@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>README</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@charset "UTF-8";
+:root{color-scheme:light;--ink:#182b39;--muted:#526879;--line:#d6e2e8;--accent:#146b79;--pale:#f1f7f8}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:2.2rem 2rem 4rem;max-width:1100px;color:var(--ink);font:16px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#fff}
+h1,h2,h3{line-height:1.3;color:#123d4c}
+h1{font-size:2rem;border-bottom:3px solid var(--accent);padding-bottom:.6rem}
+h2{font-size:1.42rem;margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:#075c70;text-underline-offset:3px}
+p,li{max-width:85ch}
+table{border-collapse:collapse;display:block;overflow-x:auto;width:100%;margin:1.2rem 0}
+th,td{border:1px solid var(--line);padding:.6rem .7rem;vertical-align:top;min-width:7rem}
+th{background:var(--pale);text-align:left;white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:650;color:var(--accent)}
+code{background:#edf3f5;padding:.1em .3em;border-radius:3px}
+blockquote{border-left:4px solid var(--accent);padding:.3rem 1rem;color:var(--muted);background:var(--pale)}
+@media(max-width:640px){body{padding:1rem;font-size:15px}h1{font-size:1.6rem}table{font-size:14px}}
+@media print{body{max-width:none;padding:0;font-size:10.5pt}a{color:#000;text-decoration:none}table{display:table;overflow:visible}tr{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<h1 id="d基座集成与验收任务书">D｜基座集成与验收：任务书</h1>
+<p>交接版：2026-11-05。精确代码基线见交接包 MANIFEST.json。你负责让
+RiskCase、Derivative、DerivReport 在同一任务与代次下接入现有
+FastAPI、MongoDB、Redis worker 和 Vue
+页面，并用端到端证据证明各分支结果。先读 <a href="PROGRESS.md">本角色进展快照</a>、<a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md">总体方案第
+3、5、8 节</a>、<a href="../../../d0/contracts.md">契约</a>、<a href="../../../d0/agent-bundles.v1.schema.json">Schema</a>、<a href="../../../d0/acceptance-traceability.md">验收矩阵</a>及项目根目录
+AGENTS.md。</p>
+<p>环境准备和跨机器运行命令见<a href="../../portable-setup.md">新电脑复现说明</a>。个人 ZIP
+是阅读副本，开发使用共用 Git 基线。</p>
+<h2 id="你接手时的状态">你接手时的状态</h2>
+<p>D1
+的本机任务、投递、恢复和缺数路径已有工程验收；正式三包持久化、报告发布、模型运行接口及跨包验证尚未实现。当前正式报告始终
+409。演示预览与正式报告必须保持隔离。</p>
+<h2 id="按表推进">按表推进</h2>
+<p>在状态栏把 ☐ 改为 ☑ 并附测试输出或交付路径。你负责契约与集成，不代替
+A/B/C 改写业务结论或模型。</p>
+<table>
+<thead>
+<tr>
+<th>状态与顺序</th>
+<th>前置条件</th>
+<th>具体工作</th>
+<th>本步交付物</th>
+<th>验收证据</th>
+<th>下一步接收人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>☐ D0</td>
+<td>获得共同基线</td>
+<td>校验基线哈希、启动本机依赖、运行已有后端/前端测试，记录当前 API
+与状态</td>
+<td>环境和基线复现记录</td>
+<td>本机可观察当前缺数与演示路径；测试结果有命令和输出</td>
+<td>A、B、C</td>
+</tr>
+<tr>
+<td>☐ D1</td>
+<td>D0；四方参加契约确认</td>
+<td>补稳定的上游包
+ID、章节/主张结构和缺数/权限/歧义非成功结果；固定正反样例和跨包引用规则</td>
+<td>修订契约、Schema、样例、契约测试</td>
+<td>A/B/C
+逐项确认；主体、代次、哈希、商品、方向、条款/行情错配能被拒</td>
+<td>A、B、C</td>
+</tr>
+<tr>
+<td>☐ D2</td>
+<td>D1；A/C/B 各有合成包</td>
+<td>把三阶段接入 worker 和
+MongoDB，保存包版本、快照引用及审计；提交时比较代次、哈希、租约</td>
+<td>阶段适配器、持久化与恢复测试</td>
+<td>重复投递不重复发布；旧 worker 不覆盖新代次；失败包有可解释状态</td>
+<td>B、项目负责人</td>
+</tr>
+<tr>
+<td>☐ D3</td>
+<td>D2</td>
+<td>接入模型/报告查询 API 与 Vue 当前代次显示；正式报告只读 REPORT_READY
+版本</td>
+<td>API、页面、状态说明、测试</td>
+<td>未就绪返回 409
+和下一步；模拟预览不进入正式路径；更正输入后旧页面清空</td>
+<td>项目负责人</td>
+</tr>
+<tr>
+<td>☐ D4</td>
+<td>D3</td>
+<td>运行 R1/R2/I1/S1/G1 与 E1/E2/P1/P2/P3
+等固定样例，覆盖来源失败、分支失效、旧代次和重启</td>
+<td>验收矩阵实际结果、失败归属、端到端记录</td>
+<td>三包及报告引用同一冻结输入；摘要、章节、审计、API 状态一致</td>
+<td>A、B、C、项目负责人</td>
+</tr>
+<tr>
+<td>☐ D5</td>
+<td>D4</td>
+<td>汇总三位负责人的
+DELIVERY.md、测试与未关闭条件，准备演示和最终签收记录</td>
+<td>集成交付说明、运行手册、演示步骤</td>
+<td>工程联调与真实资料能力分开签收；阻断项有负责人和下一步</td>
+<td>项目负责人</td>
+</tr>
+</tbody>
+</table>
+<h2 id="完成标准">完成标准</h2>
+<p>交付契约与正反样例、三阶段适配器、API/前端、端到端测试、故障恢复记录、状态/审计对照和
+DELIVERY.md。MongoDB 是持久真相，Redis
+只负责投递；当前代次之外的报告不能从正式接口返回。详见 <a href="../../../d0/evaluation-protocol.md">验收协议</a>。</p>
+<p>若 A 缺获准来源、C 缺行情/条款或 B
+缺事实卡，仍须用合成输入证明工程链路，并在真实任务上保留
+NEED_MORE_DATA、停估或 409。不能把本机未认证复核当可信业务审批。</p>
+<h2 id="交给下游">交给下游</h2>
+<p>向 A/B/C
+提供固定样例、契约差异和失败归属；向项目负责人提供共同基线、各模块提交、可重放命令、端到端结果和真实资料未关闭项。任何
+Schema 变动先更新样例/测试并通知所有消费者。</p>
+<h1 id="基座集成交接进展快照">基座集成交接进展快照</h1>
+<p>快照日期：2026-11-05。完整历史以 <a href="../../../d0/progress.md">项目进度</a> 和 <a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md">总体方案</a>
+为准。基线提交以交接包 MANIFEST.json 为准。</p>
+<h2 id="已有能力">已有能力</h2>
+<ul>
+<li>D1 本机工程验收范围覆盖 Vue、FastAPI、MongoDB 事务、Redis
+Streams、relay、独立
+worker、租约、重领、输入代次和错误/缺数路径；当前没有正式报告发布链路。来源：<a href="../../../d0/progress.md#2026-10-31-d1-工程验收收口">D1
+工程验收收口</a>、<a href="../../../../infra/README.md">本机依赖说明</a>。</li>
+<li>用户可以创建/恢复任务、修正主体、输入四环节资料、查看 RiskCase
+候选、本机复核、来源线索和当前代次审计。来源：<a href="../../../d0/progress.md#2026-10-31-d2-用户资料入口">D2
+用户资料入口</a>、<a href="../../../d0/progress.md#2026-11-02-d2-来源线索与当前代次审计">D2
+来源线索与当前代次审计</a>。</li>
+<li>演示任务可以读取隔离的 12 章模拟预览，正式报告仍为
+409；演示检查点有文件哈希与数据库引用检查。来源：<a href="../../../d0/progress.md#2026-11-02-模拟定性报告预览">模拟定性报告预览</a>。</li>
+</ul>
+<h2 id="尚未完成">尚未完成</h2>
+<ul>
+<li>三个正式 Agent
+包的持久化、调度和跨包一致性核验；正式报告版本、发布与旧版失效；模型运行
+API；真实纵向端到端样例。</li>
+<li>当前 Schema 尚缺稳定上游包
+ID、章节和主张映射细节，以及非成功结果契约；这些须在并行开发前由四方确认。来源：<a href="../../2026-11-05-四人分工与交接清单.md">四人分工与交接清单</a>、<a href="../../../d0/agent-bundles.v1.schema.json">Schema</a>。</li>
+<li>当前仓库在交接前有大量未跟踪项目文件且没有远程仓库；只分享旧 Git
+提交会漏代码。来源：交接时的 Git 状态审计，以包内 MANIFEST.json
+和基线提交为准。</li>
+</ul>
+<h2 id="接手入口">接手入口</h2>
+<p>先看 <a href="README.md">基座集成任务书</a>、<a href="../../../d0/contracts.md">契约</a>、<a href="../../../d0/acceptance-traceability.md">验收对照</a>；代码从
+backend/app/worker.py、mongo_repository.py、main.py、frontend/src/App.vue
+和 frontend/src/api/runs.ts 阅读。</p>
+</body>
+</html>

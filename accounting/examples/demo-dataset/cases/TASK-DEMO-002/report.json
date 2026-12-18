@@ -1,0 +1,28 @@
+{
+  "kind": "DerivReportResult",
+  "schema_version": "1.0",
+  "bundle_id": "REPORT-TRADE-001",
+  "task_id": "TASK-DEMO-002",
+  "company_id": "TRADE-001",
+  "as_of": "2026-12-31",
+  "generation_id": "GEN-DEMO-002",
+  "input_version": 1,
+  "input_hash": "demo",
+  "producer_node": "derivreport",
+  "case_bundle_id": "CASE-DEMO-002",
+  "derivatives_bundle_id": "DERIV-TRADE-001",
+  "report_type": "QUANTITATIVE_RESEARCH",
+  "report_status": "REPORT_READY",
+  "validation_results": [
+    "PASS"
+  ],
+  "branch_statuses": [
+    {
+      "proposal_id": "PRO-TRADE-001",
+      "exposure_id": "EXP-TRADE-001",
+      "branch_status": "QUANTIFIED"
+    }
+  ],
+  "chapters": [],
+  "claim_mappings": []
+}

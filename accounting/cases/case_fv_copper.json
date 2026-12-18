@@ -1,0 +1,54 @@
+{
+  "title": "电解铜存货价格锁定（公允价值套期）",
+  "relation": {
+    "id": "H-2026-042",
+    "name": "电解铜存货价格锁定",
+    "entity": "华东制造有限公司",
+    "type": "fair_value",
+    "hedged": {
+      "ref": "INV-CU-2026",
+      "description": "500 吨电解铜存货，成本 69,000 元/吨",
+      "kind": "asset",
+      "notional": 500,
+      "currency": "CNY",
+      "maturity": "2026-12-31",
+      "risk": "commodity",
+      "account": "存货"
+    },
+    "instrument": {
+      "ref": "CU-2026-112",
+      "description": "沪铜期货空头",
+      "kind": "futures",
+      "notional": 500,
+      "currency": "CNY",
+      "start": "2026-09-15",
+      "end": "2027-03-15",
+      "counterparty": "国泰君安期货",
+      "credit_rating": "AA",
+      "terms": {
+        "direction": "short",
+        "entry_price": "72000",
+        "inception_price": "72000",
+        "multiplier": "1",
+        "spot_key": "电解铜",
+        "futures_key": "电解铜期货"
+      }
+    },
+    "ratio": 1.0,
+    "designated_on": "2026-09-15",
+    "method": "美元抵销法 + 基差分析",
+    "correlation": 0.976
+  },
+  "valuation": {
+    "as_of": "2026-12-31",
+    "instrument_fv": 1180000,
+    "hedged_pv": -1250000
+  },
+  "expected": {
+    "deferred_oci": "0.00",
+    "ineffective_pnl": "-70000.00",
+    "offset": "0.9440",
+    "conclusion": "effective",
+    "carrying_adjustment": "-1250000.00"
+  }
+}

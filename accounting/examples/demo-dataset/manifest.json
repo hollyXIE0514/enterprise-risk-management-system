@@ -1,0 +1,20 @@
+{
+  "dataset_id": "DEMO-2026-12",
+  "version": "1.0",
+  "source": "SYNTHETIC",
+  "as_of": "2026-12-31",
+  "cases": [
+    {
+      "taskId": "TASK-DEMO-001",
+      "dir": "cases/TASK-DEMO-001"
+    },
+    {
+      "taskId": "TASK-DEMO-002",
+      "dir": "cases/TASK-DEMO-002"
+    },
+    {
+      "taskId": "TASK-DEMO-003",
+      "dir": "cases/TASK-DEMO-003"
+    }
+  ]
+}

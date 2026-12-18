@@ -1,0 +1,1335 @@
+{
+  "meta": {
+    "schema_version": "3.0",
+    "bundle_id": "DERIV-ASSUME-0001",
+    "task_id": "TASK-0001",
+    "source_case_bundle_id": "CASE-ASSUME-0001",
+    "code_version": "mock-1.0.0",
+    "created_at": "2026-09-30T20:30:00+08:00",
+    "validation_status": "PASSED"
+  },
+  "instrument": {
+    "instrument_id": "INST-001",
+    "instrument_name": "碳酸锂欧式领式期权（买入看涨 126,000 + 卖出看跌 108,000）",
+    "instrument_type": "COLLAR",
+    "structure_family": "COLLAR",
+    "underlying": "LC",
+    "underlying_contract": "LC2701",
+    "contract_unit": "1 吨/手",
+    "quote_unit": "元/吨",
+    "currency": "CNY",
+    "multiplier": 1,
+    "tick_size": {
+      "value": "10",
+      "unit": "元/吨",
+      "display_unit": "元/吨",
+      "display_precision": 0,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "EV-020"
+    },
+    "strike_price": {
+      "value": "126000.00",
+      "unit": "元/吨",
+      "display_unit": "元/吨",
+      "display_precision": 2,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "DR-001",
+      "as_of": "2026-09-30",
+      "assumption_note": "拟议执行价，+5.0% 虚值"
+    },
+    "put_strike": {
+      "value": "108000.00",
+      "unit": "元/吨",
+      "display_unit": "元/吨",
+      "display_precision": 2,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "DR-001",
+      "as_of": "2026-09-30",
+      "assumption_note": "拟议看跌腿执行价，-10.0% 贴水"
+    },
+    "expiration_date": "2026-10-30",
+    "tenor_years": {
+      "value": "0.0822",
+      "unit": "年",
+      "display_unit": "年",
+      "display_precision": 4,
+      "source_type": "CALCULATION",
+      "source_ref": "CALC-001"
+    },
+    "exercise_style": "EUROPEAN",
+    "settlement_type": "CASH",
+    "settlement_currency": "CNY",
+    "notional_quantity": {
+      "value": "10000",
+      "unit": "吨",
+      "display_unit": "吨",
+      "display_precision": 0,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "DR-001"
+    },
+    "notional_lots": 10000,
+    "coverage_ratio": {
+      "value": "0.48",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "CALCULATION",
+      "source_ref": "CHK-002"
+    },
+    "premium_per_unit": {
+      "value": "2280.19",
+      "unit": "元/吨",
+      "display_unit": "元/吨",
+      "display_precision": 2,
+      "source_type": "CALCULATION",
+      "source_ref": "CALC-001"
+    },
+    "total_premium": {
+      "value": "22801900.00",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "CALCULATION",
+      "source_ref": "CALC-001"
+    },
+    "max_loss": {
+      "value": "1102801900.00",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "CALCULATION",
+      "source_ref": "CALC-001"
+    },
+    "max_gain": null,
+    "breakeven_price": {
+      "value": "128280.19",
+      "unit": "元/吨",
+      "display_unit": "元/吨",
+      "display_precision": 2,
+      "source_type": "CALCULATION",
+      "source_ref": "CALC-001"
+    },
+    "payoff_direction": "PAY_ON_UP",
+    "payoff_formula_id": "COLLAR",
+    "terms": {
+      "underlying": "LC",
+      "structure": "COLLAR",
+      "call_strike": "126000",
+      "put_strike": "108000",
+      "expiry": "2026-10-30",
+      "quantity": "10000",
+      "settlement": "CASH"
+    },
+    "legs": [
+      {
+        "leg_id": "LEG-001",
+        "side": "BUY",
+        "option_type": "CALL",
+        "strike_price": {
+          "value": "126000.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "premium_per_unit": {
+          "value": "4611.35",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "notional_quantity": {
+          "value": "10000",
+          "unit": "吨",
+          "display_unit": "吨",
+          "display_precision": 0,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "delta": {
+          "value": "0.3979",
+          "unit": "无量纲",
+          "display_unit": "无量纲",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "gamma": {
+          "value": "0.000022",
+          "unit": "1/(元/吨)",
+          "display_unit": "1/(元/吨)",
+          "display_precision": 6,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "vega": {
+          "value": "132.5934",
+          "unit": "元/吨 per 1%",
+          "display_unit": "元/吨 per 1%",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "theta": {
+          "value": "-113.8336",
+          "unit": "元/吨/日",
+          "display_unit": "元/吨/日",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "rho": {
+          "value": "-3.7902",
+          "unit": "元/吨 per 1%",
+          "display_unit": "元/吨 per 1%",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        }
+      },
+      {
+        "leg_id": "LEG-002",
+        "side": "SELL",
+        "option_type": "PUT",
+        "strike_price": {
+          "value": "108000.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "premium_per_unit": {
+          "value": "2331.16",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "notional_quantity": {
+          "value": "10000",
+          "unit": "吨",
+          "display_unit": "吨",
+          "display_precision": 0,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "delta": {
+          "value": "-0.2149",
+          "unit": "无量纲",
+          "display_unit": "无量纲",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "gamma": {
+          "value": "0.000017",
+          "unit": "1/(元/吨)",
+          "display_unit": "1/(元/吨)",
+          "display_precision": 6,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "vega": {
+          "value": "100.4365",
+          "unit": "元/吨 per 1%",
+          "display_unit": "元/吨 per 1%",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "theta": {
+          "value": "-86.1723",
+          "unit": "元/吨/日",
+          "display_unit": "元/吨/日",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "rho": {
+          "value": "-1.9160",
+          "unit": "元/吨 per 1%",
+          "display_unit": "元/吨 per 1%",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        }
+      }
+    ],
+    "design_rationale_id": "DR-001",
+    "source_type": "DEMO_ASSUMPTION",
+    "source_ref": "DR-001",
+    "review_status": "VERIFIED"
+  },
+  "market_snapshot": {
+    "snapshot_id": "SNP-001",
+    "as_of": "2026-09-30",
+    "underlying": "LC",
+    "underlying_contract": "LC2701",
+    "spot_price": {
+      "value": "120000.00",
+      "unit": "元/吨",
+      "display_unit": "元/吨",
+      "display_precision": 2,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "EV-021",
+      "as_of": "2026-09-30"
+    },
+    "futures_price": {
+      "value": "120000.00",
+      "unit": "元/吨",
+      "display_unit": "元/吨",
+      "display_precision": 2,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "EV-021",
+      "as_of": "2026-09-30"
+    },
+    "basis": {
+      "value": "0.00",
+      "unit": "元/吨",
+      "display_unit": "元/吨",
+      "display_precision": 2,
+      "source_type": "CALCULATION",
+      "source_ref": "EV-021"
+    },
+    "historical_volatility": {
+      "value": "0.51",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "CALCULATION",
+      "source_ref": "EV-021",
+      "as_of": "2026-09-30"
+    },
+    "hv_window": "2025-01~2026-09，21 个月度点（期货主力代理口径）",
+    "hv_recent": {
+      "value": "0.55",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "CALCULATION",
+      "source_ref": "EV-021"
+    },
+    "implied_volatility": {
+      "value": "0.55",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "EV-022"
+    },
+    "iv_source": "五矿期货《新能源期权早报》全合约隐波均值（2026-08 上旬 0.5537–0.5540）",
+    "risk_free_rate": {
+      "value": "0.02",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "EV-020",
+      "as_of": "2026-09-30",
+      "assumption_note": "常数利率假设"
+    },
+    "rate_tenor": "1Y",
+    "calendar": "CFFEX",
+    "day_count": "ACT/365",
+    "price_series": [
+      {
+        "date": "2025-01-27",
+        "close": {
+          "value": "79620.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-02-28",
+        "close": {
+          "value": "75200.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-03-31",
+        "close": {
+          "value": "74160.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-04-30",
+        "close": {
+          "value": "65960.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-05-30",
+        "close": {
+          "value": "59800.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-06-30",
+        "close": {
+          "value": "62260.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-07-31",
+        "close": {
+          "value": "68280.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-08-29",
+        "close": {
+          "value": "77180.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-09-30",
+        "close": {
+          "value": "72800.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-10-31",
+        "close": {
+          "value": "80780.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-11-28",
+        "close": {
+          "value": "96420.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2025-12-31",
+        "close": {
+          "value": "121580.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2026-01-30",
+        "close": {
+          "value": "148200.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2026-02-27",
+        "close": {
+          "value": "176040.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2026-03-31",
+        "close": {
+          "value": "157200.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2026-04-30",
+        "close": {
+          "value": "189080.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2026-05-29",
+        "close": {
+          "value": "179740.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2026-06-30",
+        "close": {
+          "value": "163360.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2026-07-31",
+        "close": {
+          "value": "137760.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2026-08-31",
+        "close": {
+          "value": "161000.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      },
+      {
+        "date": "2026-09-30",
+        "close": {
+          "value": "118420.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-021"
+        }
+      }
+    ],
+    "price_stats": {
+      "period_start": "2023-07-21",
+      "period_end": "2026-09-30",
+      "trading_days": 776,
+      "high_price": {
+        "value": "240450.00",
+        "unit": "元/吨",
+        "display_unit": "元/吨",
+        "display_precision": 2,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-021"
+      },
+      "high_date": "2023-07-26",
+      "low_price": {
+        "value": "58400.00",
+        "unit": "元/吨",
+        "display_unit": "元/吨",
+        "display_precision": 2,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-021"
+      },
+      "low_date": "2025-06-23",
+      "max_gain_pct": {
+        "value": "311.73",
+        "unit": "%",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "CALCULATION",
+        "source_ref": "EV-021"
+      },
+      "max_drawdown_pct": {
+        "value": "-75.71",
+        "unit": "%",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "CALCULATION",
+        "source_ref": "EV-021"
+      },
+      "amplitude": {
+        "value": "182050.00",
+        "unit": "元/吨",
+        "display_unit": "元/吨",
+        "display_precision": 2,
+        "source_type": "CALCULATION",
+        "source_ref": "EV-021"
+      },
+      "current_price": {
+        "value": "118420.00",
+        "unit": "元/吨",
+        "display_unit": "元/吨",
+        "display_precision": 2,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-021"
+      }
+    },
+    "data_quality": "VERIFIED",
+    "source_type": "DEMO_ASSUMPTION",
+    "source_ref": "EV-021",
+    "review_status": "VERIFIED"
+  },
+  "model_runs": [
+    {
+      "run_id": "CALC-001",
+      "run_type": "PRICING",
+      "model_name": "Collar-Black76",
+      "model_version": "1.0",
+      "code_version": "mock-1.0.0",
+      "input_refs": {
+        "snapshot_id": "SNP-001",
+        "instrument_id": "INST-001",
+        "risk_ids": [
+          "RP-001"
+        ],
+        "case_bundle_id": "CASE-7F3A2C91D0B4"
+      },
+      "parameters": {
+        "F": "120000",
+        "K_call": "126000",
+        "K_put": "108000",
+        "T": "0.08219178082191780821917808219",
+        "r": "0.017",
+        "sigma": "0.5141379502703289",
+        "day_count": "ACT/365"
+      },
+      "numeric_fields": {
+        "price": {
+          "value": "2280.19",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "delta": {
+          "value": "0.6128",
+          "unit": "无量纲",
+          "display_unit": "无量纲",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "gamma": {
+          "value": "0.000005",
+          "unit": "1/(元/吨)",
+          "display_unit": "1/(元/吨)",
+          "display_precision": 6,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "vega": {
+          "value": "32.1568",
+          "unit": "元/吨 per 1%",
+          "display_unit": "元/吨 per 1%",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "theta": {
+          "value": "-27.6613",
+          "unit": "元/吨/日",
+          "display_unit": "元/吨/日",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "rho": {
+          "value": "-1.8741",
+          "unit": "元/吨 per 1%",
+          "display_unit": "元/吨 per 1%",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "premium_total": {
+          "value": "22801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "max_loss": {
+          "value": "1102801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "breakeven": {
+          "value": "128280.19",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "strike": {
+          "value": "126000.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "put_strike": {
+          "value": "108000.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "notional_quantity": {
+          "value": "10000",
+          "unit": "吨",
+          "display_unit": "吨",
+          "display_precision": 0,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "T": {
+          "value": "0.0822",
+          "unit": "年",
+          "display_unit": "年",
+          "display_precision": 4,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "premium_to_notional_ratio": {
+          "value": "0.02",
+          "unit": "ratio",
+          "display_unit": "%",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        },
+        "notional_principal": {
+          "value": "1260000000.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "CALC-001"
+        }
+      },
+      "validation_status": "PASSED",
+      "validation_messages": [],
+      "assumptions": [
+        "期货价≈远期价",
+        "波动率常数",
+        "利率常数"
+      ],
+      "created_at": "2026-09-30T20:30:00+08:00"
+    },
+    {
+      "run_id": "SCN-001",
+      "run_type": "SCENARIO",
+      "model_name": "Collar-Black76",
+      "model_version": "1.0",
+      "code_version": "mock-1.0.0",
+      "input_refs": {
+        "snapshot_id": "SNP-001",
+        "instrument_id": "INST-001",
+        "risk_ids": [
+          "RP-001"
+        ],
+        "case_bundle_id": "CASE-7F3A2C91D0B4"
+      },
+      "parameters": {},
+      "numeric_fields": {
+        "terminal_price": {
+          "value": "180000.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-001"
+        },
+        "price_change_pct": {
+          "value": "50.00",
+          "unit": "%",
+          "display_unit": "%",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-001"
+        },
+        "unhedged_cashflow": {
+          "value": "1800000000.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-001"
+        },
+        "option_payoff": {
+          "value": "540000000.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-001"
+        },
+        "premium_cost": {
+          "value": "22801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-001"
+        },
+        "hedged_cashflow": {
+          "value": "1282801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-001"
+        },
+        "cost_saving": {
+          "value": "517198100.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-001"
+        },
+        "coverage_ratio": {
+          "value": "0.48",
+          "unit": "ratio",
+          "display_unit": "%",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-001"
+        },
+        "residual_exposure": {
+          "value": "10800",
+          "unit": "吨",
+          "display_unit": "吨",
+          "display_precision": 0,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-001"
+        }
+      },
+      "scenario_id": "SCN-001",
+      "scenario_name": "锂价暴涨至 18 万",
+      "scenario_type": "PESSIMISTIC",
+      "scenario_basis": "2026H1 现货 11.7→20.1 万约 +72%、期货盘中高点 20.15 万的历史行情",
+      "anchor_ref": "CASE-A01",
+      "probability": null,
+      "residual_risk_note": "未覆盖的 10800 吨仍暴露于价格波动",
+      "validation_status": "PASSED"
+    },
+    {
+      "run_id": "SCN-002",
+      "run_type": "SCENARIO",
+      "model_name": "Collar-Black76",
+      "model_version": "1.0",
+      "code_version": "mock-1.0.0",
+      "input_refs": {
+        "snapshot_id": "SNP-001",
+        "instrument_id": "INST-001",
+        "risk_ids": [
+          "RP-001"
+        ],
+        "case_bundle_id": "CASE-7F3A2C91D0B4"
+      },
+      "parameters": {},
+      "numeric_fields": {
+        "terminal_price": {
+          "value": "110000.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-002"
+        },
+        "price_change_pct": {
+          "value": "-8.33",
+          "unit": "%",
+          "display_unit": "%",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-002"
+        },
+        "unhedged_cashflow": {
+          "value": "1100000000.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-002"
+        },
+        "option_payoff": {
+          "value": "0.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-002"
+        },
+        "premium_cost": {
+          "value": "22801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-002"
+        },
+        "hedged_cashflow": {
+          "value": "1122801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-002"
+        },
+        "cost_saving": {
+          "value": "-22801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-002"
+        },
+        "coverage_ratio": {
+          "value": "0.48",
+          "unit": "ratio",
+          "display_unit": "%",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-002"
+        },
+        "residual_exposure": {
+          "value": "10800",
+          "unit": "吨",
+          "display_unit": "吨",
+          "display_precision": 0,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-002"
+        }
+      },
+      "scenario_id": "SCN-002",
+      "scenario_name": "锂价回落至 11 万",
+      "scenario_type": "NEUTRAL",
+      "scenario_basis": "2026-09 单月 -24% 后的低位盘整",
+      "anchor_ref": "CASE-A05",
+      "probability": null,
+      "residual_risk_note": "未覆盖的 10800 吨仍暴露于价格波动",
+      "validation_status": "PASSED"
+    },
+    {
+      "run_id": "SCN-003",
+      "run_type": "SCENARIO",
+      "model_name": "Collar-Black76",
+      "model_version": "1.0",
+      "code_version": "mock-1.0.0",
+      "input_refs": {
+        "snapshot_id": "SNP-001",
+        "instrument_id": "INST-001",
+        "risk_ids": [
+          "RP-001"
+        ],
+        "case_bundle_id": "CASE-7F3A2C91D0B4"
+      },
+      "parameters": {},
+      "numeric_fields": {
+        "terminal_price": {
+          "value": "91200.00",
+          "unit": "元/吨",
+          "display_unit": "元/吨",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-003"
+        },
+        "price_change_pct": {
+          "value": "-24.00",
+          "unit": "%",
+          "display_unit": "%",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-003"
+        },
+        "unhedged_cashflow": {
+          "value": "912000000.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-003"
+        },
+        "option_payoff": {
+          "value": "-168000000.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-003"
+        },
+        "premium_cost": {
+          "value": "22801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-003"
+        },
+        "hedged_cashflow": {
+          "value": "1102801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-003"
+        },
+        "cost_saving": {
+          "value": "-190801900.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-003"
+        },
+        "coverage_ratio": {
+          "value": "0.48",
+          "unit": "ratio",
+          "display_unit": "%",
+          "display_precision": 2,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-003"
+        },
+        "residual_exposure": {
+          "value": "10800",
+          "unit": "吨",
+          "display_unit": "吨",
+          "display_precision": 0,
+          "source_type": "CALCULATION",
+          "source_ref": "SCN-003"
+        }
+      },
+      "scenario_id": "SCN-003",
+      "scenario_name": "锂价下行至 9.12 万",
+      "scenario_type": "OPTIMISTIC",
+      "scenario_basis": "2025 年 6 月低点 58,400 元/吨以来的下行通道",
+      "anchor_ref": "CASE-A02",
+      "probability": null,
+      "residual_risk_note": "未覆盖的 10800 吨仍暴露于价格波动",
+      "validation_status": "PASSED"
+    },
+    {
+      "run_id": "CHK-001",
+      "run_type": "CHECK",
+      "model_name": "DirectionCheck",
+      "model_version": "1.0",
+      "code_version": "mock-1.0.0",
+      "input_refs": {
+        "instrument_id": "INST-001",
+        "risk_ids": [
+          "RP-001"
+        ],
+        "case_bundle_id": "CASE-7F3A2C91D0B4"
+      },
+      "parameters": {},
+      "numeric_fields": {},
+      "check_id": "CHK-001",
+      "check_type": "DIRECTION",
+      "is_aligned": true,
+      "coverage_ratio": {
+        "value": "0.48",
+        "unit": "ratio",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "CALCULATION",
+        "source_ref": "CHK-001"
+      },
+      "external_purchase_quantity": {
+        "value": "20800",
+        "unit": "吨/月",
+        "display_unit": "吨/月",
+        "display_precision": 0,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-012"
+      },
+      "notional_quantity": {
+        "value": "10000",
+        "unit": "吨",
+        "display_unit": "吨",
+        "display_precision": 0,
+        "source_type": "CALCULATION",
+        "source_ref": "CHK-001"
+      },
+      "uncovered_quantity": {
+        "value": "10800",
+        "unit": "吨",
+        "display_unit": "吨",
+        "display_precision": 0,
+        "source_type": "CALCULATION",
+        "source_ref": "CHK-001"
+      },
+      "conclusion": "买入看涨赔付方向与采购成本上行敞口一致（COST_UP ↔ PAY_ON_UP）",
+      "explanation": "COST_UP ↔ PAY_ON_UP",
+      "evidence_refs": [
+        "EV-002"
+      ],
+      "validation_status": "PASSED"
+    },
+    {
+      "run_id": "CHK-002",
+      "run_type": "CHECK",
+      "model_name": "CoverageCheck",
+      "model_version": "1.0",
+      "code_version": "mock-1.0.0",
+      "input_refs": {
+        "instrument_id": "INST-001",
+        "risk_ids": [
+          "RP-001"
+        ],
+        "case_bundle_id": "CASE-7F3A2C91D0B4"
+      },
+      "parameters": {},
+      "numeric_fields": {},
+      "check_id": "CHK-002",
+      "check_type": "COVERAGE",
+      "is_aligned": true,
+      "coverage_ratio": {
+        "value": "0.48",
+        "unit": "ratio",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "CALCULATION",
+        "source_ref": "CHK-002"
+      },
+      "external_purchase_quantity": {
+        "value": "20800",
+        "unit": "吨/月",
+        "display_unit": "吨/月",
+        "display_precision": 0,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-012"
+      },
+      "notional_quantity": {
+        "value": "10000",
+        "unit": "吨",
+        "display_unit": "吨",
+        "display_precision": 0,
+        "source_type": "CALCULATION",
+        "source_ref": "CHK-002"
+      },
+      "uncovered_quantity": {
+        "value": "10800",
+        "unit": "吨",
+        "display_unit": "吨",
+        "display_precision": 0,
+        "source_type": "CALCULATION",
+        "source_ref": "CHK-002"
+      },
+      "conclusion": "覆盖率 48.08%（分母为外部采购量），未覆盖 10,800 吨",
+      "explanation": "coverage_ratio = notional / external_purchase_quantity",
+      "evidence_refs": [
+        "EV-012"
+      ],
+      "validation_status": "PASSED"
+    }
+  ],
+  "design_rationale": {
+    "rationale_id": "DR-001",
+    "design_principle": "为净采购方的成本上行风险购买保险，以卖出看跌腿降低净权利金",
+    "objective": "锁定采购成本上限，保留部分下跌受益空间",
+    "target_risk_ids": [
+      "RP-001"
+    ],
+    "clause_risk_mapping": [
+      {
+        "risk_id": "RP-001",
+        "clause_field": "strike_price",
+        "clause_value_ref": "INST-001.strike_price",
+        "match_strength": "HIGH",
+        "rationale": "执行价锁定采购上限，PAY_ON_UP 与 COST_UP 方向一致",
+        "evidence_ref": "EV-002"
+      },
+      {
+        "risk_id": "RP-001",
+        "clause_field": "put_strike",
+        "clause_value_ref": "INST-001.put_strike",
+        "match_strength": "MEDIUM",
+        "rationale": "卖出看跌腿以放弃部分下跌受益换取低净权利金",
+        "evidence_ref": "EV-002"
+      }
+    ],
+    "parameter_tradeoffs": [
+      {
+        "parameter": "strike_price",
+        "chosen_ref": "INST-001.strike_price",
+        "alternatives": [
+          "120000",
+          "130000"
+        ],
+        "rationale": "+5% 虚值在保费与保护力度间折中"
+      }
+    ],
+    "suitability": {
+      "budget_ratio": {
+        "value": "0.02",
+        "unit": "ratio",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "CALCULATION",
+        "source_ref": "CALC-001"
+      },
+      "liquidity_assessment": "标的期货流动性充足",
+      "operational_complexity": "低（两腿场内期权）",
+      "legal_compliance": "场内期权，合规路径清晰",
+      "note": "首期试点 10,000 吨，覆盖 1 个月"
+    },
+    "failure_modes": [
+      {
+        "trigger": "价格大幅下跌",
+        "consequence": "卖出看跌腿义务、放弃下跌受益",
+        "mitigation": "控制名义规模与覆盖期",
+        "anchor": "SCN-003"
+      },
+      {
+        "trigger": "覆盖期结束后续月份裸露",
+        "consequence": "覆盖缺口期间成本重新暴露",
+        "mitigation": "滚动续作或展期",
+        "anchor": "SCN-002"
+      }
+    ],
+    "rejected_alternatives": [
+      {
+        "structure": "累计期权",
+        "reason": "敲出风险与复杂度不匹配首期试点"
+      }
+    ],
+    "company_feature_refs": [
+      {
+        "fact_id": "FACT-FIN-002",
+        "usage": "保费占净利润比例"
+      },
+      {
+        "fact_id": "FACT-OPS-002",
+        "usage": "覆盖率分母（外部采购量）"
+      }
+    ],
+    "model_selection": {
+      "chosen_model": "Black-76（两腿分别解析）",
+      "alternatives": [
+        "Monte Carlo"
+      ],
+      "reason": "欧式期货期权，Black-76 解析解足够且可复现",
+      "applicability": "利率与波动率平稳市况"
+    },
+    "assumptions": [
+      "期货价≈远期价",
+      "波动率常数",
+      "利率常数"
+    ],
+    "review_status": "VERIFIED",
+    "version": "1.0"
+  },
+  "assumptions": [
+    {
+      "assumption_id": "ASM-001",
+      "category": "MODEL",
+      "statement": "期货价格近似远期价格，忽略基差",
+      "impact": "对期权价值影响有限",
+      "disclosure_section": "S08",
+      "source_ref": "EV-020"
+    },
+    {
+      "assumption_id": "ASM-002",
+      "category": "MODEL",
+      "statement": "波动率为常数（取历史波动率）",
+      "impact": "未反映隐波曲面的期限/执行价结构",
+      "disclosure_section": "S08",
+      "source_ref": "EV-020"
+    },
+    {
+      "assumption_id": "ASM-003",
+      "category": "DATA",
+      "statement": "无风险利率 1.7% 为常数假设",
+      "impact": "对短期限期权价值影响有限",
+      "disclosure_section": "S08",
+      "source_ref": "EV-020"
+    },
+    {
+      "assumption_id": "ASM-004",
+      "category": "CASE",
+      "statement": "首期试点名义量 10,000 吨，仅覆盖 1 个月",
+      "impact": "覆盖缺口需在 S07/S11 披露",
+      "disclosure_section": "S11",
+      "source_ref": "EV-012"
+    },
+    {
+      "assumption_id": "ASM-005",
+      "category": "IMPLEMENTATION",
+      "statement": "解析解未做 Monte Carlo 对照",
+      "impact": "缺少 MC 偏差披露",
+      "disclosure_section": "S08",
+      "source_ref": "EV-020"
+    }
+  ],
+  "data_gaps": []
+}

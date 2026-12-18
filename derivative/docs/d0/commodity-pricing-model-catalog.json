@@ -1,0 +1,96 @@
+{
+  "catalog_version": "0.1.0-draft",
+  "selection_rule": "The LLM proposes exactly one pricing_model_id and numerical_method_id from entries whose selection_enabled is true. Deterministic code checks every assumption, term feature and required input before calculation. Rejection causes LLM reselection or branch suspension; code does not silently substitute a model.",
+  "status_note": "All entries are PLANNED and selection_enabled=false until the corresponding code and independent validation evidence exist. This catalog contains no prices, calibration parameters or enterprise data.",
+  "models": [
+    {
+      "model_id": "deterministic_cashflow",
+      "description": "Dated contractual cash flows discounted from RiskCase-supplied curves and terms.",
+      "applicable_product_codes": ["COMMODITY_LINEAR"],
+      "required_input_groups": ["complete_terms", "forward_and_basis_curves", "discount_curve", "margin_or_collateral_terms"],
+      "allowed_method_ids": ["discounted_cashflow"],
+      "rejection_conditions": ["unresolved_fixing_or_payment_rule", "commodity_or_unit_mismatch"],
+      "validation_requirements": ["cashflow_event_reconciliation", "sign_reversal", "independent_discounted_sum"],
+      "status": "PLANNED",
+      "selection_enabled": false
+    },
+    {
+      "model_id": "black76",
+      "description": "Lognormal forward or futures price dynamics; Black-76 closed form for matching European terms, with separately validated tree or PDE methods for early exercise.",
+      "applicable_product_codes": ["VANILLA_OPTION", "STRADDLE", "STRANGLE", "STRIP", "STRAP", "BUTTERFLY_SPREAD", "BULL_SPREAD", "BEAR_SPREAD"],
+      "required_input_groups": ["forward_or_futures_price", "matching_lognormal_volatility", "discount_curve", "exercise_and_settlement_terms"],
+      "allowed_method_ids": ["analytic_black76", "binomial_tree", "finite_difference"],
+      "rejection_conditions": ["nonpositive_forward_or_strike_for_log_form", "unmatched_vol_quote_convention", "early_exercise_with_analytic_black76"],
+      "validation_requirements": ["put_call_parity_when_applicable", "expiry_payoff_limit", "tree_or_grid_convergence", "independent_leg_sum"],
+      "status": "PLANNED",
+      "selection_enabled": false
+    },
+    {
+      "model_id": "bachelier",
+      "description": "Normal forward or futures price dynamics, including where negative prices are possible under the supplied market convention.",
+      "applicable_product_codes": ["VANILLA_OPTION", "STRADDLE", "STRANGLE", "STRIP", "STRAP", "BUTTERFLY_SPREAD", "BULL_SPREAD", "BEAR_SPREAD"],
+      "required_input_groups": ["forward_or_futures_price", "matching_normal_volatility", "discount_curve", "exercise_and_settlement_terms"],
+      "allowed_method_ids": ["analytic_bachelier", "binomial_tree", "finite_difference"],
+      "rejection_conditions": ["normal_volatility_unavailable", "unmatched_vol_quote_convention", "early_exercise_with_analytic_bachelier"],
+      "validation_requirements": ["put_call_parity_when_applicable", "expiry_payoff_limit", "tree_or_grid_convergence", "independent_leg_sum"],
+      "status": "PLANNED",
+      "selection_enabled": false
+    },
+    {
+      "model_id": "spot_gbm",
+      "description": "Single-commodity geometric Brownian spot process with explicitly sourced carry and basis assumptions.",
+      "applicable_product_codes": ["VANILLA_OPTION", "ASIAN_OPTION", "BARRIER_OPTION", "LOOKBACK_OPTION", "FORWARD_START_OPTION", "LADDER_OPTION", "SHARK_FIN_OPTION", "STRADDLE", "STRANGLE", "STRIP", "STRAP", "BUTTERFLY_SPREAD", "BULL_SPREAD", "BEAR_SPREAD", "OTHER_SINGLE_UNDERLYING_OPTION", "QUANTITY_OR_TERMINATION_OPTION"],
+      "required_input_groups": ["spot_or_forward_curve", "matching_volatility", "carry_and_basis_assumptions", "discount_curve", "complete_event_terms"],
+      "allowed_method_ids": ["analytic_spot_gbm", "binomial_tree", "finite_difference", "quadrature", "monte_carlo", "least_squares_monte_carlo"],
+      "rejection_conditions": ["nonpositive_price_for_log_process", "missing_carry_or_basis", "path_state_unavailable", "analytic_formula_not_exact_for_terms"],
+      "validation_requirements": ["event_boundary", "path_or_grid_convergence", "independent_method", "cashflow_reconciliation"],
+      "status": "PLANNED",
+      "selection_enabled": false
+    },
+    {
+      "model_id": "local_volatility",
+      "description": "Single-commodity local-volatility process calibrated to an adequate option surface.",
+      "applicable_product_codes": ["VANILLA_OPTION", "ASIAN_OPTION", "BARRIER_OPTION", "LOOKBACK_OPTION", "FORWARD_START_OPTION", "LADDER_OPTION", "SHARK_FIN_OPTION", "OTHER_SINGLE_UNDERLYING_OPTION", "QUANTITY_OR_TERMINATION_OPTION"],
+      "required_input_groups": ["arbitrage_checked_option_surface", "forward_curve", "discount_curve", "complete_event_terms", "seasoned_state_if_started"],
+      "allowed_method_ids": ["finite_difference", "monte_carlo", "least_squares_monte_carlo"],
+      "rejection_conditions": ["surface_too_sparse_or_inconsistent", "extrapolation_unapproved", "path_state_unavailable"],
+      "validation_requirements": ["surface_repricing", "grid_or_path_convergence", "independent_method", "boundary_checks"],
+      "status": "PLANNED",
+      "selection_enabled": false
+    },
+    {
+      "model_id": "commodity_two_factor",
+      "description": "Commodity spot/long-run or short/long factor dynamics for term structure and operational optionality when calibrated inputs exist.",
+      "applicable_product_codes": ["VANILLA_OPTION", "ASIAN_OPTION", "BARRIER_OPTION", "LOOKBACK_OPTION", "FORWARD_START_OPTION", "LADDER_OPTION", "SHARK_FIN_OPTION", "OTHER_SINGLE_UNDERLYING_OPTION", "QUANTITY_OR_TERMINATION_OPTION", "OPERATIONAL_OPTIONALITY"],
+      "required_input_groups": ["commodity_forward_curve", "tenor_volatility_or_history", "factor_calibration_inputs", "discount_curve", "complete_event_and_operational_terms"],
+      "allowed_method_ids": ["monte_carlo", "least_squares_monte_carlo", "dynamic_programming"],
+      "rejection_conditions": ["factors_not_identifiable", "calibration_failure", "operational_state_unavailable"],
+      "validation_requirements": ["curve_repricing", "path_convergence", "independent_reduced_state_solver", "operational_feasibility"],
+      "status": "PLANNED",
+      "selection_enabled": false
+    },
+    {
+      "model_id": "correlated_multifactor",
+      "description": "Joint commodity factor dynamics for spreads, baskets and correlated operational choices.",
+      "applicable_product_codes": ["MULTI_UNDERLYING_OPTION", "OPERATIONAL_OPTIONALITY"],
+      "required_input_groups": ["all_underlying_curves", "all_volatility_inputs", "joint_history_or_correlation", "discount_curve", "synchronized_fixing_terms"],
+      "allowed_method_ids": ["monte_carlo", "least_squares_monte_carlo", "dynamic_programming"],
+      "rejection_conditions": ["correlation_matrix_not_psd", "missing_underlying", "fixing_dates_not_aligned"],
+      "validation_requirements": ["correlation_psd", "joint_path_convergence", "independent_reduced_case", "cashflow_reconciliation"],
+      "status": "PLANNED",
+      "selection_enabled": false
+    }
+  ],
+  "numerical_methods": [
+    { "method_id": "discounted_cashflow", "requires": ["dated_cashflows", "discount_curve"], "checks": ["independent_discounted_sum", "unit_and_sign"], "status": "PLANNED" },
+    { "method_id": "analytic_black76", "requires": ["european_exercise", "black76_assumptions"], "checks": ["parity", "expiry_limit", "independent_method"], "status": "PLANNED" },
+    { "method_id": "analytic_bachelier", "requires": ["european_exercise", "normal_volatility_convention"], "checks": ["parity", "expiry_limit", "independent_method"], "status": "PLANNED" },
+    { "method_id": "analytic_spot_gbm", "requires": ["exact_analytic_payoff_match", "spot_gbm_assumptions"], "checks": ["boundary", "independent_method"], "status": "PLANNED" },
+    { "method_id": "binomial_tree", "requires": ["discretizable_state", "exercise_schedule"], "checks": ["grid_convergence", "early_exercise_bounds"], "status": "PLANNED" },
+    { "method_id": "finite_difference", "requires": ["pde_state_and_boundary_conditions"], "checks": ["grid_convergence", "boundary_conditions"], "status": "PLANNED" },
+    { "method_id": "quadrature", "requires": ["integrable_payoff_and_density"], "checks": ["integration_convergence", "independent_method"], "status": "PLANNED" },
+    { "method_id": "monte_carlo", "requires": ["path_dynamics", "event_schedule"], "checks": ["seed_reproducibility", "confidence_interval", "path_convergence"], "status": "PLANNED" },
+    { "method_id": "least_squares_monte_carlo", "requires": ["early_exercise_state", "path_dynamics"], "checks": ["exercise_policy", "seed_reproducibility", "independent_reduced_case"], "status": "PLANNED" },
+    { "method_id": "dynamic_programming", "requires": ["finite_operational_state", "transition_rule"], "checks": ["constraint_feasibility", "independent_reduced_case"], "status": "PLANNED" }
+  ]
+}

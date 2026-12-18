@@ -1,0 +1,2248 @@
+{
+  "kind": "CaseAnalysisBundle",
+  "schema_version": "1.0",
+  "bundle_id": "SYN_COMPLETE_CASE_001",
+  "task_id": "SYN_TASK_001",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "company_name": "湖南裕能新能源电池材料股份有限公司",
+  "as_of": "2025-12-31",
+  "as_of_provenance": "R-A2 口径：企业资料基准日；本主体资料为 2025 年度年报（年精度），按终裁填当年 2025-12-31；情景/决策时点由 risk_paths 各步 period 承载。",
+  "generation_id": "SYN_COMPLETE_GENERATION_002",
+  "input_version": 2,
+  "input_hash": "dd52ebcbed3946b6731f2184071643965db993f1a3286c5b43d6f83584a7ab88",
+  "producer_node": "riskcase",
+  "reference_ids": [
+    "SRC-301358-AR2025",
+    "SRC-301358-FIN-2021-2025",
+    "SRC-301358-DERIV-2023-2025",
+    "SRC-RISKCASE-CASELIB"
+  ],
+  "outcome": "SUCCESS",
+  "identity_status": "CONFIRMED",
+  "profile": {
+    "revenue_100m": {
+      "value": 346.247683,
+      "unit": "亿元",
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "cost_total_100m": {
+      "value": 327.298284,
+      "unit": "亿元",
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "commodity_cost_ratio": {
+      "value": null,
+      "unit": null,
+      "provenance": null,
+      "field_status": "UNKNOWN"
+    },
+    "commodity_dependence": {
+      "value": "主原料",
+      "unit": null,
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "procurement_mode": {
+      "value": null,
+      "unit": null,
+      "provenance": null,
+      "field_status": "UNKNOWN"
+    },
+    "debt_ratio": {
+      "value": 0.6689,
+      "unit": "ratio",
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "gross_margin": {
+      "value": 0.0915,
+      "unit": "ratio",
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "ocf_to_revenue": {
+      "value": -0.04466,
+      "unit": "ratio",
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "futures_ratio": {
+      "value": null,
+      "unit": null,
+      "provenance": null,
+      "field_status": "UNKNOWN"
+    },
+    "notional_end_100m": {
+      "value": 1.31142,
+      "unit": "亿元",
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "证券与衍生品投资专项报告转录（过渡来源，2025 年度）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-DERIV-2023-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "notional_purchased_100m": {
+      "value": 13.609054,
+      "unit": "亿元",
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "证券与衍生品投资专项报告转录（过渡来源，2025 年度）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-DERIV-2023-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "hedge_years_disclosed": {
+      "value": 3,
+      "unit": "年",
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "hedge_years_required": {
+      "value": 3,
+      "unit": "年",
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "direction": {
+      "value": "INPUT_COST",
+      "unit": null,
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    },
+    "commodity": {
+      "value": "碳酸锂",
+      "unit": null,
+      "provenance": {
+        "source_type": "PUBLIC_SOURCE",
+        "verification_method": "年报/专项报告转录（引文页码核验）",
+        "verification_status": "CHECKED",
+        "reference_id": "SRC-301358-FIN-2021-2025",
+        "version": "1.0"
+      },
+      "field_status": "PUBLIC_CORROBORATED"
+    }
+  },
+  "risk_paths": [
+    {
+      "risk_path_id": "RP-301358-LC-INPUT-001",
+      "commodity": "碳酸锂（合约品种 LC，GFEX）",
+      "direction_code": "INPUT_COST",
+      "business_link": {
+        "support_type": "DIRECT_SOURCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2025",
+        "reference_ids": [
+          "SRC-301358-AR2025",
+          "SRC-301358-FIN-2021-2025"
+        ],
+        "unknown_conditions": [],
+        "allowed_wording": "公司主营业务为磷酸铁锂正极材料研发生产，碳酸锂为核心原材料（商品依赖等级：主原料）。"
+      },
+      "exposure_direction": {
+        "support_type": "DIRECT_SOURCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2026-06",
+        "reference_ids": [
+          "SRC-301358-AR2025"
+        ],
+        "unknown_conditions": [
+          "长协/现货采购模式未在现有资料披露（B3=null），敞口形成节奏未知"
+        ],
+        "allowed_wording": "碳酸锂为公司主原料且以外购为主，敞口方向为原料成本上升风险（direction_code=INPUT_COST）。"
+      },
+      "transmission": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2026-06",
+        "reference_ids": [
+          "SRC-301358-FIN-2021-2025"
+        ],
+        "inference_conditions": [
+          "碳酸锂为市场化定价品种，现货与期货价格波动传导至采购成本",
+          "2025 年公司毛利率 9.15%，成本上升向毛利的传导敏感"
+        ],
+        "unknown_conditions": [
+          "定价节奏（点价周期与基准）未披露，传导即时性未知"
+        ],
+        "allowed_wording": "若碳酸锂市场价格上行，公司原材料采购成本将随之上升；2025 年毛利率 9.15%，成本缓冲空间有限。"
+      },
+      "business_impact": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2026-06",
+        "reference_ids": [
+          "SRC-301358-FIN-2021-2025"
+        ],
+        "inference_conditions": [
+          "若产品售价调整滞后于原料成本上行，毛利率进一步承压",
+          "2025 年经营现金流/营收为 -4.47%，缓冲有限"
+        ],
+        "unknown_conditions": [
+          "售价向下游的传导机制与滞后时长未知，不作实际损益断言"
+        ],
+        "allowed_wording": "若碳酸锂价格大幅上行且售价传导滞后，公司盈利空间可能收窄（2025 年毛利率 9.15%、经营现金流/营收 -4.47%）；上述为条件性影响表述，不构成对实际损益的断言。"
+      }
+    }
+  ],
+  "fact_cards": [
+    {
+      "fact_card_id": "FC-301358-GM-2025",
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "scope": "毛利率与成本传导",
+      "period": "2025",
+      "risk_direction": "INPUT_COST",
+      "evidence_ids": [
+        "SRC-301358-FIN-2021-2025"
+      ],
+      "license_status": "PUBLIC_SOURCE",
+      "version": "1.0",
+      "text_without_raw_numbers": "报告期年度公司毛利率处于低位（{gross_margin_report_period}），原料价格波动向毛利的传导较为敏感。",
+      "typed_placeholders": [
+        "{gross_margin_report_period}"
+      ]
+    },
+    {
+      "fact_card_id": "FC-301358-OCF-2025",
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "scope": "经营现金流缓冲",
+      "period": "2025",
+      "risk_direction": "INPUT_COST",
+      "evidence_ids": [
+        "SRC-301358-FIN-2021-2025"
+      ],
+      "license_status": "PUBLIC_SOURCE",
+      "version": "1.0",
+      "text_without_raw_numbers": "报告期年度经营现金流相对营收为（{ocf_to_revenue_report_period}），利润与现金流对成本冲击的缓冲有限。",
+      "typed_placeholders": [
+        "{ocf_to_revenue_report_period}"
+      ]
+    }
+  ],
+  "case_records": [
+    {
+      "case_record_id": "CR-603906.SH",
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "commodity": "碳酸锂",
+      "occurred_period": "2025",
+      "reference_ids": [
+        "SRC-RISKCASE-CASELIB-603906.SH",
+        "SRC-301358-FIN-2021-2025"
+      ],
+      "summary": "案例 江苏龙蟠科技股份有限公司（603906.SH，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似且红线状态 clear（C1=0.0343 带内、C2=0.1286 带内）——披露与套保行为可正面参照",
+      "transfer_boundary": "高相似且红线状态 clear（C1=0.0343 带内、C2=0.1286 带内）——披露与套保行为可正面参照",
+      "adoption_class": "REFERENCEABLE",
+      "indicators": {
+        "score": {
+          "value": 0.8198390182920756,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "band": {
+          "value": "高相似",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "red_line_status": {
+          "value": "clear",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "coverage": {
+          "value": 0.6900000000000001,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "a3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "a4": {
+          "value": "主原料",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b1": {
+          "value": 0.36,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b2": {
+          "value": 75.0,
+          "unit": "亿元",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b3": {
+          "value": "混合",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c1": {
+          "value": 0.03428571428571429,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c2": {
+          "value": 0.12857142857142856,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c3": {
+          "value": 0.6,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c4": {
+          "value": 1.0,
+          "unit": "年",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d1": {
+          "value": 0.65,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d2": {
+          "value": 0.06,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d3": {
+          "value": 0.02,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e1": {
+          "value": 0.3,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e2": {
+          "value": 0.35,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e3": {
+          "value": -0.03,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-603906.SH",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        }
+      },
+      "transferability": {
+        "case_record_id": "CR-603906.SH",
+        "similarities": [
+          {
+            "indicator": "A4",
+            "target_value": "主原料",
+            "case_value": "主原料",
+            "score": 1.0
+          },
+          {
+            "indicator": "C4",
+            "target_value": 1.0,
+            "case_value": 1.0,
+            "score": 1.0
+          },
+          {
+            "indicator": "D1",
+            "target_value": 0.6689,
+            "case_value": 0.65,
+            "score": 0.9452394058022691
+          }
+        ],
+        "differences": [
+          {
+            "indicator": "B2",
+            "target_value": 346.247683,
+            "case_value": 75.0,
+            "score": 0.43320478981700294
+          },
+          {
+            "indicator": "D3",
+            "target_value": -0.044665,
+            "case_value": 0.02,
+            "score": 0.6395450355954406
+          },
+          {
+            "indicator": "E3",
+            "target_value": -0.04,
+            "case_value": -0.03,
+            "score": 0.7165313105737892
+          }
+        ],
+        "non_transferable": [
+          {
+            "kind": "DEMO_ASSUMPTION",
+            "detail": "案例指标为仿真档案，仅演示对照，禁止作为真实结论引用"
+          }
+        ],
+        "applicable_conditions": "同为碳酸锂原料成本端（G1 商品同链、G2 方向同侧均通过）；参照边界以 transfer_boundary 与 non_transferable 为准。"
+      }
+    },
+    {
+      "case_record_id": "CR-002805.SZ",
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "commodity": "碳酸锂",
+      "occurred_period": "2025",
+      "reference_ids": [
+        "SRC-RISKCASE-CASELIB-002805.SZ",
+        "SRC-301358-FIN-2021-2025"
+      ],
+      "summary": "案例 山东丰元化学股份有限公司（002805.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似且红线状态 clear（C1=0.0857 带内、C2=0.3095 带内）——披露与套保行为可正面参照",
+      "transfer_boundary": "高相似且红线状态 clear（C1=0.0857 带内、C2=0.3095 带内）——披露与套保行为可正面参照",
+      "adoption_class": "REFERENCEABLE",
+      "indicators": {
+        "score": {
+          "value": 0.7696852391164698,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "band": {
+          "value": "高相似",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "red_line_status": {
+          "value": "clear",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "coverage": {
+          "value": 0.6900000000000001,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "a3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "a4": {
+          "value": "主原料",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b1": {
+          "value": 0.38,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b2": {
+          "value": 22.0,
+          "unit": "亿元",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b3": {
+          "value": "混合",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c1": {
+          "value": 0.08571428571428572,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c2": {
+          "value": 0.30952380952380953,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c3": {
+          "value": 0.7,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c4": {
+          "value": 1.0,
+          "unit": "年",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d1": {
+          "value": 0.55,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d2": {
+          "value": 0.1,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d3": {
+          "value": 0.03,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e1": {
+          "value": 0.25,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e2": {
+          "value": 0.3,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e3": {
+          "value": -0.04,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002805.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        }
+      },
+      "transferability": {
+        "case_record_id": "CR-002805.SZ",
+        "similarities": [
+          {
+            "indicator": "A4",
+            "target_value": "主原料",
+            "case_value": "主原料",
+            "score": 1.0
+          },
+          {
+            "indicator": "C4",
+            "target_value": 1.0,
+            "case_value": 1.0,
+            "score": 1.0
+          },
+          {
+            "indicator": "E3",
+            "target_value": -0.04,
+            "case_value": -0.04,
+            "score": 1.0
+          }
+        ],
+        "differences": [
+          {
+            "indicator": "B2",
+            "target_value": 346.247683,
+            "case_value": 22.0,
+            "score": 0.36787944117144233
+          },
+          {
+            "indicator": "C2",
+            "target_value": 0.04157997357541905,
+            "case_value": 0.30952380952380953,
+            "score": 0.5851496386492611
+          },
+          {
+            "indicator": "D3",
+            "target_value": -0.044665,
+            "case_value": 0.03,
+            "score": 0.5968297049368394
+          }
+        ],
+        "non_transferable": [
+          {
+            "kind": "DEMO_ASSUMPTION",
+            "detail": "案例指标为仿真档案，仅演示对照，禁止作为真实结论引用"
+          }
+        ],
+        "applicable_conditions": "同为碳酸锂原料成本端（G1 商品同链、G2 方向同侧均通过）；参照边界以 transfer_boundary 与 non_transferable 为准。"
+      }
+    },
+    {
+      "case_record_id": "CR-300037.SZ",
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "commodity": "碳酸锂",
+      "occurred_period": "2025",
+      "reference_ids": [
+        "SRC-RISKCASE-CASELIB-300037.SZ",
+        "SRC-301358-FIN-2021-2025"
+      ],
+      "summary": "案例 深圳新宙邦科技股份有限公司（300037.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：中相似且红线状态 clear（C1=0.016 带内、C2=0.0533 带内）——披露与套保行为可正面参照",
+      "transfer_boundary": "中相似且红线状态 clear（C1=0.016 带内、C2=0.0533 带内）——披露与套保行为可正面参照",
+      "adoption_class": "REFERENCEABLE",
+      "indicators": {
+        "score": {
+          "value": 0.5971029707944876,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "band": {
+          "value": "中相似",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "red_line_status": {
+          "value": "clear",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "coverage": {
+          "value": 0.6900000000000001,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "a3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "a4": {
+          "value": "辅料之一",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b1": {
+          "value": 0.12,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b2": {
+          "value": 89.0,
+          "unit": "亿元",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b3": {
+          "value": "长协为主",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c1": {
+          "value": 0.016,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c2": {
+          "value": 0.05333333333333334,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c3": {
+          "value": 0.5,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c4": {
+          "value": 0.6666666666666666,
+          "unit": "年",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d1": {
+          "value": 0.4,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d2": {
+          "value": 0.2,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d3": {
+          "value": 0.1,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e1": {
+          "value": 0.35,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e2": {
+          "value": 0.4,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e3": {
+          "value": -0.05,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300037.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        }
+      },
+      "transferability": {
+        "case_record_id": "CR-300037.SZ",
+        "similarities": [
+          {
+            "indicator": "C2",
+            "target_value": 0.04157997357541905,
+            "case_value": 0.05333333333333334,
+            "score": 0.9767674112427116
+          },
+          {
+            "indicator": "C1",
+            "target_value": 0.004006803775359849,
+            "case_value": 0.016,
+            "score": 0.9608112293844557
+          },
+          {
+            "indicator": "E1",
+            "target_value": 0.186,
+            "case_value": 0.35,
+            "score": 0.8360000000000001
+          }
+        ],
+        "differences": [
+          {
+            "indicator": "C4",
+            "target_value": 1.0,
+            "case_value": 0.6666666666666666,
+            "score": 0.035673993347252395
+          },
+          {
+            "indicator": "D3",
+            "target_value": -0.044665,
+            "case_value": 0.1,
+            "score": 0.36787944117144233
+          },
+          {
+            "indicator": "D1",
+            "target_value": 0.6689,
+            "case_value": 0.4,
+            "score": 0.44876698519963915
+          }
+        ],
+        "non_transferable": [
+          {
+            "kind": "DEMO_ASSUMPTION",
+            "detail": "案例指标为仿真档案，仅演示对照，禁止作为真实结论引用"
+          }
+        ],
+        "applicable_conditions": "同为碳酸锂原料成本端（G1 商品同链、G2 方向同侧均通过）；参照边界以 transfer_boundary 与 non_transferable 为准。"
+      }
+    },
+    {
+      "case_record_id": "CR-300432.SZ",
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "commodity": "碳酸锂",
+      "occurred_period": "2025",
+      "reference_ids": [
+        "SRC-RISKCASE-CASELIB-300432.SZ",
+        "SRC-301358-FIN-2021-2025"
+      ],
+      "summary": "案例 四川富临精工股份有限公司（300432.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似且红线状态 hit（C1=0.0 低于低配线、C2=0.0 低于低配线），套保操作触红线——不可参照其操作，作反面教材警示",
+      "transfer_boundary": "高相似且红线状态 hit（C1=0.0 低于低配线、C2=0.0 低于低配线），套保操作触红线——不可参照其操作，作反面教材警示",
+      "adoption_class": "NOT_REFERENCEABLE",
+      "indicators": {
+        "score": {
+          "value": 0.7799945742499944,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "band": {
+          "value": "高相似",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "red_line_status": {
+          "value": "hit",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "coverage": {
+          "value": 0.6900000000000001,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "a3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "a4": {
+          "value": "主原料",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b1": {
+          "value": 0.33,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b2": {
+          "value": 65.0,
+          "unit": "亿元",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b3": {
+          "value": "长协为主",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c1": {
+          "value": 0.0,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c2": {
+          "value": 0.0,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c3": {
+          "value": 0.0,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c4": {
+          "value": 0.3333333333333333,
+          "unit": "年",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d1": {
+          "value": 0.45,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d2": {
+          "value": 0.14,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d3": {
+          "value": 0.06,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e1": {
+          "value": 0.2,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e2": {
+          "value": 0.25,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e3": {
+          "value": -0.04,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300432.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        }
+      },
+      "transferability": {
+        "case_record_id": "CR-300432.SZ",
+        "similarities": [
+          {
+            "indicator": "A4",
+            "target_value": "主原料",
+            "case_value": "主原料",
+            "score": 1.0
+          },
+          {
+            "indicator": "E3",
+            "target_value": -0.04,
+            "case_value": -0.04,
+            "score": 1.0
+          },
+          {
+            "indicator": "C1",
+            "target_value": 0.004006803775359849,
+            "case_value": 0.0,
+            "score": 0.9867327831927748
+          }
+        ],
+        "differences": [
+          {
+            "indicator": "C4",
+            "target_value": 1.0,
+            "case_value": 0.3333333333333333,
+            "score": 0.0012726338013398079
+          },
+          {
+            "indicator": "B2",
+            "target_value": 346.247683,
+            "case_value": 65.0,
+            "score": 0.420048403299365
+          },
+          {
+            "indicator": "D3",
+            "target_value": -0.044665,
+            "case_value": 0.06,
+            "score": 0.48505202844521833
+          }
+        ],
+        "non_transferable": [
+          {
+            "kind": "RED_LINE_HIT",
+            "detail": "高相似且红线状态 hit（C1=0.0 低于低配线、C2=0.0 低于低配线），套保操作触红线——不可参照其操作，作反面教材警示"
+          },
+          {
+            "kind": "DEMO_ASSUMPTION",
+            "detail": "案例指标为仿真档案，仅演示对照，禁止作为真实结论引用"
+          }
+        ],
+        "applicable_conditions": "同为碳酸锂原料成本端（G1 商品同链、G2 方向同侧均通过）；参照边界以 transfer_boundary 与 non_transferable 为准。"
+      }
+    },
+    {
+      "case_record_id": "CR-002407.SZ",
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "commodity": "碳酸锂",
+      "occurred_period": "2025",
+      "reference_ids": [
+        "SRC-RISKCASE-CASELIB-002407.SZ",
+        "SRC-301358-FIN-2021-2025"
+      ],
+      "summary": "案例 多氟多新材料股份有限公司（002407.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：低相似（红线状态 clear）——相似度不足，仅作行业背景参考，不构成可参照案例",
+      "transfer_boundary": "低相似（红线状态 clear）——相似度不足，仅作行业背景参考，不构成可参照案例",
+      "adoption_class": "BACKGROUND",
+      "indicators": {
+        "score": {
+          "value": 0.4390157259438538,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "band": {
+          "value": "低相似",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "red_line_status": {
+          "value": "clear",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "coverage": {
+          "value": 0.6900000000000001,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "a3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "a4": {
+          "value": "边缘",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b1": {
+          "value": 0.06,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b2": {
+          "value": 120.0,
+          "unit": "亿元",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b3": {
+          "value": "散单为主",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c1": {
+          "value": 0.017857142857142856,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c2": {
+          "value": 0.06696428571428571,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c3": {
+          "value": 0.4,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c4": {
+          "value": 0.6666666666666666,
+          "unit": "年",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d1": {
+          "value": 0.5,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d2": {
+          "value": 0.18,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d3": {
+          "value": 0.08,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e1": {
+          "value": 0.45,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e2": {
+          "value": 0.5,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e3": {
+          "value": -0.06,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-002407.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        }
+      },
+      "transferability": {
+        "case_record_id": "CR-002407.SZ",
+        "similarities": [
+          {
+            "indicator": "C1",
+            "target_value": 0.004006803775359849,
+            "case_value": 0.017857142857142856,
+            "score": 0.9548817225168176
+          },
+          {
+            "indicator": "C2",
+            "target_value": 0.04157997357541905,
+            "case_value": 0.06696428571428571,
+            "score": 0.9504985673845915
+          },
+          {
+            "indicator": "E1",
+            "target_value": 0.186,
+            "case_value": 0.45,
+            "score": 0.736
+          }
+        ],
+        "differences": [
+          {
+            "indicator": "A4",
+            "target_value": "主原料",
+            "case_value": "边缘",
+            "score": 0.0
+          },
+          {
+            "indicator": "C4",
+            "target_value": 1.0,
+            "case_value": 0.6666666666666666,
+            "score": 0.035673993347252395
+          },
+          {
+            "indicator": "D3",
+            "target_value": -0.044665,
+            "case_value": 0.08,
+            "score": 0.4224223824130316
+          }
+        ],
+        "non_transferable": [
+          {
+            "kind": "DEMO_ASSUMPTION",
+            "detail": "案例指标为仿真档案，仅演示对照，禁止作为真实结论引用"
+          }
+        ],
+        "applicable_conditions": "同为碳酸锂原料成本端（G1 商品同链、G2 方向同侧均通过）；参照边界以 transfer_boundary 与 non_transferable 为准。"
+      }
+    },
+    {
+      "case_record_id": "CR-300769.SZ",
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "commodity": "碳酸锂",
+      "occurred_period": "2025",
+      "reference_ids": [
+        "SRC-RISKCASE-CASELIB-300769.SZ",
+        "SRC-301358-FIN-2021-2025"
+      ],
+      "summary": "案例 深圳市德方纳米科技股份有限公司（300769.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似但红线状态 unknown（案例方 C1/C2 不可现算（名义金额未披露，禁止插补））——质量未定级，参照前须核对原始披露；coverage 不足 0.6（INSUFFICIENT_DATA），仅备查、不出案例记录",
+      "transfer_boundary": "高相似但红线状态 unknown（案例方 C1/C2 不可现算（名义金额未披露，禁止插补））——质量未定级，参照前须核对原始披露；coverage 不足 0.6（INSUFFICIENT_DATA），仅备查、不出案例记录",
+      "adoption_class": "BACKGROUND",
+      "indicators": {
+        "score": {
+          "value": 0.8463755098114463,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "band": {
+          "value": "高相似",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "red_line_status": {
+          "value": "unknown",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "确定性代码产出（相似度引擎复算）；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "coverage": {
+          "value": 0.55,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "a3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "a4": {
+          "value": "主原料",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b1": {
+          "value": 0.42,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b2": {
+          "value": 118.0,
+          "unit": "亿元",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "b3": {
+          "value": "混合",
+          "unit": null,
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c1": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "c2": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "c3": {
+          "value": 0.78,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "c4": {
+          "value": 1.0,
+          "unit": "年",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d1": {
+          "value": 0.61,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d2": {
+          "value": 0.11,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "d3": {
+          "value": 0.04,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e1": {
+          "value": 0.413,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e2": {
+          "value": 0.543,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        },
+        "e3": {
+          "value": -0.05,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "DEMO_ASSUMPTION",
+            "verification_method": "案例库转录+确定性算分复算；仿真档案指标（演示对照，禁止作为真实结论引用）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-300769.SZ",
+            "version": "1.0"
+          },
+          "field_status": "USER_PROVIDED_UNCORROBORATED"
+        }
+      },
+      "transferability": {
+        "case_record_id": "CR-300769.SZ",
+        "similarities": [
+          {
+            "indicator": "A4",
+            "target_value": "主原料",
+            "case_value": "主原料",
+            "score": 1.0
+          },
+          {
+            "indicator": "C4",
+            "target_value": 1.0,
+            "case_value": 1.0,
+            "score": 1.0
+          },
+          {
+            "indicator": "D2",
+            "target_value": 0.0915,
+            "case_value": 0.11,
+            "score": 0.8852626638128549
+          }
+        ],
+        "differences": [
+          {
+            "indicator": "B2",
+            "target_value": 346.247683,
+            "case_value": 118.0,
+            "score": 0.4946375358319285
+          },
+          {
+            "indicator": "D3",
+            "target_value": -0.044665,
+            "case_value": 0.04,
+            "score": 0.5569673390762135
+          },
+          {
+            "indicator": "E2",
+            "target_value": 0.176,
+            "case_value": 0.543,
+            "score": 0.633
+          }
+        ],
+        "non_transferable": [
+          {
+            "kind": "COVERAGE_INSUFFICIENT",
+            "detail": "coverage<0.6（INSUFFICIENT_DATA），仅备查"
+          },
+          {
+            "kind": "DEMO_ASSUMPTION",
+            "detail": "案例指标为仿真档案，仅演示对照，禁止作为真实结论引用"
+          }
+        ],
+        "applicable_conditions": "同为碳酸锂原料成本端（G1 商品同链、G2 方向同侧均通过）；参照边界以 transfer_boundary 与 non_transferable 为准。"
+      }
+    },
+    {
+      "case_record_id": "CR-688275.SH",
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "commodity": "碳酸锂",
+      "occurred_period": "2025",
+      "reference_ids": [
+        "SRC-RISKCASE-CASELIB-688275.SH",
+        "SRC-301358-FIN-2021-2025"
+      ],
+      "summary": "案例 湖北万润新能源科技股份有限公司（688275.SH，真实转录）与目标企业碳酸锂原料成本敞口的对照：高相似但红线状态 unknown（案例方 C1/C2 不可现算（名义金额未披露，禁止插补））——质量未定级，参照前须核对原始披露；coverage 不足 0.6（INSUFFICIENT_DATA），仅备查、不出案例记录",
+      "transfer_boundary": "高相似但红线状态 unknown（案例方 C1/C2 不可现算（名义金额未披露，禁止插补））——质量未定级，参照前须核对原始披露；coverage 不足 0.6（INSUFFICIENT_DATA），仅备查、不出案例记录",
+      "adoption_class": "BACKGROUND",
+      "indicators": {
+        "score": {
+          "value": 0.8531526045662954,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "确定性代码产出（相似度引擎复算）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "band": {
+          "value": "高相似",
+          "unit": null,
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "确定性代码产出（相似度引擎复算）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "red_line_status": {
+          "value": "unknown",
+          "unit": null,
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "确定性代码产出（相似度引擎复算）",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "coverage": {
+          "value": 0.35,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "案例库转录+确定性算分复算",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "a3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "a4": {
+          "value": "主原料",
+          "unit": null,
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "案例库转录+确定性算分复算",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "b1": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "b2": {
+          "value": 114.917839,
+          "unit": "亿元",
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "案例库转录+确定性算分复算",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "b3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "c1": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "c2": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "c3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "c4": {
+          "value": 1.0,
+          "unit": "年",
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "案例库转录+确定性算分复算",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "d1": {
+          "value": 0.7356,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "案例库转录+确定性算分复算",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "d2": {
+          "value": 0.0482,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "案例库转录+确定性算分复算",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "d3": {
+          "value": 0.048886,
+          "unit": "ratio",
+          "provenance": {
+            "source_type": "PUBLIC_SOURCE",
+            "verification_method": "案例库转录+确定性算分复算",
+            "verification_status": "CHECKED",
+            "reference_id": "SRC-RISKCASE-CASELIB-688275.SH",
+            "version": "1.0"
+          },
+          "field_status": "PUBLIC_CORROBORATED"
+        },
+        "e1": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "e2": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        },
+        "e3": {
+          "value": null,
+          "unit": null,
+          "provenance": null,
+          "field_status": "UNKNOWN"
+        }
+      },
+      "transferability": {
+        "case_record_id": "CR-688275.SH",
+        "similarities": [
+          {
+            "indicator": "A4",
+            "target_value": "主原料",
+            "case_value": "主原料",
+            "score": 1.0
+          },
+          {
+            "indicator": "C4",
+            "target_value": 1.0,
+            "case_value": 1.0,
+            "score": 1.0
+          },
+          {
+            "indicator": "D1",
+            "target_value": 0.6689,
+            "case_value": 0.7356,
+            "score": 0.8197560277474221
+          }
+        ],
+        "differences": [
+          {
+            "indicator": "B2",
+            "target_value": 346.247683,
+            "case_value": 114.917839,
+            "score": 0.48995799722312733
+          },
+          {
+            "indicator": "D3",
+            "target_value": -0.044665,
+            "case_value": 0.048886,
+            "score": 0.5237853328296342
+          },
+          {
+            "indicator": "D2",
+            "target_value": 0.0915,
+            "case_value": 0.0482,
+            "score": 0.7518309793741548
+          }
+        ],
+        "non_transferable": [
+          {
+            "kind": "COVERAGE_INSUFFICIENT",
+            "detail": "coverage<0.6（INSUFFICIENT_DATA），仅备查"
+          }
+        ],
+        "applicable_conditions": "同为碳酸锂原料成本端（G1 商品同链、G2 方向同侧均通过）；参照边界以 transfer_boundary 与 non_transferable 为准。"
+      }
+    }
+  ],
+  "data_gaps": [
+    "B1_lithium_cost_ratio：年报成本构成（直接材料占比）资料未入库，待年报 PDF 到位后转录",
+    "B3_procurement_mode：长协/现货采购模式未在现有资料中披露，置 null",
+    "C3_futures_ratio：套保公告许可期货/期权/远期组合工具（301358_2025套保公告_2025-03-15.pdf#p1），专项报告仅列「商品」一行，未披露期货名义金额占比，置 null",
+    "C1/C2 分子取自证券与衍生品投资专项报告（过渡来源），正式年报附注待入",
+    "案例库 6 家为仿真档案（DEMO_ASSUMPTION），其指标仅作演示对照，不得作为真实结论引用"
+  ]
+}

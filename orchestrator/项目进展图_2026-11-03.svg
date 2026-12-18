@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690" role="img" aria-labelledby="title desc">
+  <title id="title">企业智能风险管理系统当前进展</title>
+  <desc id="desc">截至 2026 年 11 月 3 日，系统底座已完成本机工程验收；风险识别进行中；12 章报告只有模拟预览；衍生品计算和平台扩展尚未开始。下一关是资料使用条件和可信业务复核。</desc>
+  <rect width="1200" height="690" fill="#f7f9fc"/>
+  <text x="72" y="66" fill="#18283e" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="34" font-weight="700">项目进展：从可运行的系统，走向可信的企业报告</text>
+  <text x="73" y="104" fill="#58697f" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="20">截至 2026 年 11 月 3 日 · 湖南裕能为试点，模拟内容与真实结论分开</text>
+
+  <line x1="102" y1="170" x2="102" y2="525" stroke="#c7d2e2" stroke-width="5" stroke-linecap="round"/>
+
+  <circle cx="102" cy="176" r="18" fill="#23735b"/>
+  <path d="M94 176l5 5 11-12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="145" y="132" width="984" height="91" rx="14" fill="#e9f5ef"/>
+  <text x="174" y="171" fill="#15553e" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="25" font-weight="700">① 系统底座  ·  已完成本机工程验收</text>
+  <text x="174" y="202" fill="#365346" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18">前后端、任务处理、进度查看、故障恢复和旧结果隔离已跑通。</text>
+
+  <circle cx="102" cy="282" r="18" fill="#2563a8"/>
+  <circle cx="102" cy="282" r="6" fill="#fff"/>
+  <rect x="145" y="238" width="984" height="91" rx="14" fill="#e9f1fb"/>
+  <text x="174" y="277" fill="#174b80" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="25" font-weight="700">② 风险识别  ·  正在推进</text>
+  <text x="174" y="308" fill="#3b5877" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18">可补充商品风险资料、检查四步传导路径；真实证据与可信复核仍待补齐。</text>
+
+  <circle cx="102" cy="388" r="18" fill="#b77c21"/>
+  <rect x="95" y="381" width="14" height="14" rx="2" fill="#fff"/>
+  <rect x="145" y="344" width="984" height="91" rx="14" fill="#fff3de"/>
+  <text x="174" y="383" fill="#805417" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="25" font-weight="700">③ 报告  ·  目前只有模拟预览</text>
+  <text x="174" y="414" fill="#755d38" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18">可展示 12 章定性报告结构；正式企业报告尚不能生成。</text>
+
+  <circle cx="102" cy="494" r="18" fill="#8b98aa"/>
+  <rect x="97" y="489" width="10" height="10" rx="2" fill="#fff"/>
+  <rect x="145" y="450" width="984" height="91" rx="14" fill="#edf0f4"/>
+  <text x="174" y="489" fill="#435164" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="25" font-weight="700">④ 衍生品计算与扩展  ·  尚未开始</text>
+  <text x="174" y="520" fill="#596779" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18">先共同确定企业敞口、产品条款和评价口径，再开展定价、回测及后续扩展。</text>
+
+  <rect x="72" y="576" width="1057" height="70" rx="13" fill="#1d3553"/>
+  <text x="98" y="605" fill="#d2e1f1" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="18">下一道关口</text>
+  <text x="98" y="632" fill="#fff" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="22" font-weight="700">确认资料可如何使用，并落实可信业务复核 → 再形成有依据的真实定性报告</text>
+</svg>

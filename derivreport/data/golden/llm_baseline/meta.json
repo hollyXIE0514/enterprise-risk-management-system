@@ -1,0 +1,62 @@
+{
+  "model": "deepseek-chat",
+  "prompt_version": "n2-v6",
+  "created_at": "2026-11-29T09:32:27.687224+00:00",
+  "bundles": {
+    "case_sha256": "f954eb55c59186d3d6c067c530e073d223269edb504b9767b83df2b3effe13f5",
+    "derivative_sha256": "ea5923a704229f8f3ff921e4f6a37a432d35eac0a49e753d1e31a6cae31a1f96",
+    "sealed_at": "2026-11-29T09:32:27.687224+00:00"
+  },
+  "metrics": {
+    "count": 109,
+    "sections_covered": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10",
+      "S11",
+      "S12"
+    ],
+    "sections_missing": [],
+    "by_type": {
+      "FACT": 15,
+      "MODEL_RESULT": 19,
+      "MODEL_INTERPRETATION": 60,
+      "CASE_CONCLUSION": 14,
+      "DISCLAIMER": 1
+    },
+    "by_role": {
+      "lead": 11,
+      "body": 98
+    },
+    "by_criticality": {
+      "BLOCKING": 92,
+      "REMOVABLE": 17
+    },
+    "placeholder_total": 238,
+    "literal_number_claims": [],
+    "literal_number_count": 0,
+    "length_avg": 250.7,
+    "length_min": 27,
+    "length_max": 523,
+    "duplicate_claim_ids": [],
+    "invalid_claim_types": [],
+    "disclaimer_count": 1,
+    "anchors": {
+      "total": 434,
+      "valid": 434,
+      "invalid": [],
+      "invalid_count": 0,
+      "rate": 1.0,
+      "claims_without_anchor": []
+    },
+    "anchor_rate": 1.0,
+    "claims_without_anchor": 0
+  }
+}

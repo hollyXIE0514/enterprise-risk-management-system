@@ -1,0 +1,67 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "version": "1",
+  "input_hash": "3dfd928e7ec4e0e168d879f855cd87240c98e91cde61784fec8de57ffb6ddedc",
+  "base_input_hash": "b6863463993a9d7190555c58daeb885b52958720cee7f34d20aa711ef3129ec2",
+  "scenario_set_hash": "e89437311ce4cfc8289f46283a1d79cce5e68a0d778896ecd26826b94fc56e1e",
+  "case_analysis_bundle": {
+    "kind": "CaseAnalysisBundle",
+    "schema_version": "1.0",
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "bundle_id": "SYN_COMPLETE_CASE_001",
+    "task_id": "SYN_TASK_001",
+    "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+    "company_name": "单企业期货套期合成测试主体",
+    "identity_status": "CONFIRMED",
+    "outcome": "SUCCESS",
+    "as_of": "2030-01-01T09:00:00+08:00",
+    "generation_id": "SYN_COMPLETE_GENERATION_001",
+    "input_version": 1,
+    "producer_node": "RISKCASE",
+    "reference_ids": ["SYNTHETIC_SOURCE_001"],
+    "data_gaps": [],
+    "risk_paths": [{
+      "risk_path_id": "SYN_RISK_PATH_001",
+      "commodity": "合成商品",
+      "commodity_id": "SYNTHETIC_COMMODITY_001",
+      "direction_code": "INPUT_COST",
+      "exposure_direction": "UP",
+      "business_link": "合成采购合同含未锁价数量",
+      "transmission": "指定部分的单位采购价格随合成期货基准变动",
+      "business_impact": "基准价格上涨使该部分采购现金流出增加",
+      "reference_ids": ["SYNTHETIC_SOURCE_001"]
+    }]
+  },
+  "designation": {
+    "item_id": "SYN_DESIGNATED_PURCHASE_001",
+    "business_leg_id": "SYN_PURCHASE_001",
+    "quantity": 40,
+    "kind": "FORECAST_TRANSACTION",
+    "account": "存货",
+    "hedge_type": "CASH_FLOW_HEDGE",
+    "risk": "COMMODITY"
+  },
+  "trade": {
+    "term_id": "SYN_NEW_FUTURE_001",
+    "contract_id": "SYN_EXECUTED_FUTURE_001",
+    "counterparty": "合成期货经纪方",
+    "credit_rating": "AA",
+    "direction": "BUY"
+  },
+  "measurement": {
+    "source_ref": "SYN_HEDGE_ACCOUNTING_MARKS_V1",
+    "market_snapshot_id": "SYN_HEDGE_ACCOUNTING_MARKET_END_V1",
+    "designation_as_of": "2030-01-01T09:00:00+08:00",
+    "market_as_of": "2030-06-30T16:00:00+08:00",
+    "instrument_price_start": 100000,
+    "instrument_price_end": 110000,
+    "hedged_item_price_start": 100000,
+    "hedged_item_price_end": 110000,
+    "discount_factor": 1,
+    "currency": "CNY"
+  },
+  "expected": {
+    "instrument_fv": 400000,
+    "hedged_pv": -400000
+  }
+}

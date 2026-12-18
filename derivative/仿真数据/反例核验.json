@@ -1,0 +1,128 @@
+{
+  "missing_quantity": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "INPUT_GAP",
+    "checks": {
+      "test_only_input_projection_accepted": true
+    },
+    "issues": [
+      "TOTAL_QUANTITY_UNKNOWN",
+      "UNIT_UNKNOWN"
+    ],
+    "unconnected_stages": [
+      "full_exposure_determination",
+      "runtime_term_mapping",
+      "model_run_validation",
+      "derivatives_bundle_assembly"
+    ]
+  },
+  "permission_denied": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "INPUT_REJECTED",
+    "checks": {},
+    "issues": [
+      "SOURCE_PERMISSION_GAP"
+    ],
+    "unconnected_stages": [
+      "full_exposure_determination",
+      "runtime_term_mapping",
+      "model_run_validation",
+      "derivatives_bundle_assembly"
+    ]
+  },
+  "missing_volatility": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "VALUATION_SUSPENDED",
+    "checks": {
+      "test_only_input_projection_accepted": true,
+      "pre_net_unfixed_tonnes": 80.0
+    },
+    "issues": [
+      "VOLATILITY_UNKNOWN"
+    ],
+    "unconnected_stages": [
+      "full_exposure_determination",
+      "runtime_term_mapping",
+      "model_run_validation",
+      "derivatives_bundle_assembly"
+    ]
+  },
+  "missing_payoff_definition": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "VALUATION_SUSPENDED",
+    "checks": {
+      "test_only_input_projection_accepted": true,
+      "pre_net_unfixed_tonnes": 80.0
+    },
+    "issues": [
+      "PAYOFF_DEFINITION_UNKNOWN"
+    ],
+    "unconnected_stages": [
+      "full_exposure_determination",
+      "runtime_term_mapping",
+      "model_run_validation",
+      "derivatives_bundle_assembly"
+    ]
+  },
+  "direction_conflict": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "DIRECTION_CONFLICT",
+    "checks": {
+      "test_only_input_projection_accepted": true
+    },
+    "issues": [
+      "DIRECTION_CONFLICT"
+    ],
+    "unconnected_stages": [
+      "full_exposure_determination",
+      "runtime_term_mapping",
+      "model_run_validation",
+      "derivatives_bundle_assembly"
+    ]
+  },
+  "future_market_snapshot": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "INPUT_REJECTED",
+    "checks": {},
+    "issues": [
+      "LOOKAHEAD_FIELD"
+    ],
+    "unconnected_stages": [
+      "full_exposure_determination",
+      "runtime_term_mapping",
+      "model_run_validation",
+      "derivatives_bundle_assembly"
+    ]
+  },
+  "mixed_quote_times": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "VALUATION_SUSPENDED",
+    "checks": {
+      "test_only_input_projection_accepted": true,
+      "pre_net_unfixed_tonnes": 80.0
+    },
+    "issues": [
+      "MARKET_TIME_MISMATCH"
+    ],
+    "unconnected_stages": [
+      "full_exposure_determination",
+      "runtime_term_mapping",
+      "model_run_validation",
+      "derivatives_bundle_assembly"
+    ]
+  },
+  "stale_generation": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "INPUT_REJECTED",
+    "checks": {},
+    "issues": [
+      "STALE_GENERATION"
+    ],
+    "unconnected_stages": [
+      "full_exposure_determination",
+      "runtime_term_mapping",
+      "model_run_validation",
+      "derivatives_bundle_assembly"
+    ]
+  }
+}

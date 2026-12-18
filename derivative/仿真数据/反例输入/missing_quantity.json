@@ -1,0 +1,1557 @@
+{
+  "manifest": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "generator_version": "1",
+    "scenario_id": "SYN_SINGLE_PURCHASE_LONG_CALL",
+    "as_of": "2030-01-01T09:00:00+08:00",
+    "scope": "local_derivative_tool_verification",
+    "real_company_or_market_data_used": false,
+    "variant": "missing_quantity"
+  },
+  "risk_case_context": {
+    "case_bundle_id": "SYN_CASE_001",
+    "company_id": "SYNTHETIC_COMPANY_001",
+    "risk_path_id": "SYN_RISK_PATH_001",
+    "adverse_price_direction": "UP"
+  },
+  "input_bundle": {
+    "kind": "DerivativeInputBundle",
+    "schema_version": "2.0",
+    "bundle_id": "SYN_INPUT_BUNDLE_001",
+    "task_id": "SYN_TASK_001",
+    "company_id": "SYNTHETIC_COMPANY_001",
+    "case_bundle_id": "SYN_CASE_001",
+    "as_of": "2030-01-01T09:00:00+08:00",
+    "generation_id": "SYN_GENERATION_001",
+    "input_version": 1,
+    "input_hash": "5b890e77bd8c40aba2899e51ed98f24cd33609fb18ec824cf4718fd97e91dd59",
+    "producer_node": "RISKCASE",
+    "reference_ids": [
+      "SYNTHETIC_SOURCE_001",
+      "SYN_RISK_PATH_001",
+      "SYN_CALL_001"
+    ],
+    "exposure_inputs": [
+      {
+        "exposure_input_id": "SYN_EXPOSURE_INPUT_001",
+        "risk_path_id": "SYN_RISK_PATH_001",
+        "commodity_id": "SYNTHETIC_COMMODITY_001",
+        "business_legs": [
+          {
+            "leg_id": "SYN_PURCHASE_001",
+            "side": "PURCHASE",
+            "fields": {
+              "quantity_schedule": {
+                "value": null,
+                "value_type": "OBJECT",
+                "unit": "tonne",
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "UNKNOWN",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "price_formula": {
+                "value": {
+                  "expression_kind": "REFERENCE",
+                  "expression": {
+                    "op": "MARKET_REF",
+                    "ref_id": "SYN_FUTURE_PRICE",
+                    "unit": "CNY/tonne",
+                    "currency": "CNY"
+                  },
+                  "result_unit": "CNY/tonne",
+                  "result_currency": "CNY",
+                  "rounding_rule": "NONE"
+                },
+                "value_type": "OBJECT",
+                "unit": "CNY/tonne",
+                "currency": "CNY",
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "fixing_schedule": {
+                "value": {
+                  "date": "2030-07-01"
+                },
+                "value_type": "OBJECT",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "delivery_schedule": {
+                "value": {
+                  "date": "2030-07-01"
+                },
+                "value_type": "OBJECT",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "payment_schedule": {
+                "value": {
+                  "date": "2030-07-02"
+                },
+                "value_type": "OBJECT",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "commodity_specification": {
+                "value": "SYNTHETIC_GRADE",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "currency": {
+                "value": "CNY",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "fixed_price_portion": {
+                "value": 20,
+                "value_type": "NUMBER",
+                "unit": "tonne",
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "fixed_purchase_price": {
+                "value": 100000,
+                "value_type": "NUMBER",
+                "unit": "CNY/tonne",
+                "currency": "CNY",
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "price_pass_through_rule": {
+                "value": {
+                  "fraction": 0
+                },
+                "value_type": "OBJECT",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "execution_status": {
+                "value": "ORDERED",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "basis_adjustment": {
+                "value": 0,
+                "value_type": "NUMBER",
+                "unit": "CNY/tonne",
+                "currency": "CNY",
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              }
+            }
+          }
+        ],
+        "existing_protections": [],
+        "fields": {
+          "commodity_specification": {
+            "value": "SYNTHETIC_GRADE",
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "region": {
+            "value": "SYNTHETIC_REGION",
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "evaluation_period": {
+            "value": "2030-01-01/2030-07-01",
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "quantity_uncertainty": {
+            "value": "NONE_IN_FIXTURE",
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "natural_hedge": {
+            "value": 0,
+            "value_type": "NUMBER",
+            "unit": "tonne",
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "risk_transmission": {
+            "value": "PURCHASE_PRICE_UP",
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "inventory_records": {
+            "value": {
+              "quantity": 0,
+              "unit": "tonne"
+            },
+            "value_type": "OBJECT",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "price_pass_through_rule": {
+            "value": {
+              "fraction": 0
+            },
+            "value_type": "OBJECT",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          }
+        }
+      }
+    ],
+    "terms_catalog": [
+      {
+        "term_id": "SYN_CALL_001",
+        "term_version": "1",
+        "product_code": "VANILLA_OPTION",
+        "venue_type": "EXCHANGE",
+        "contracting_context_ref": "SYN_CONTEXT_001",
+        "underlying_refs": [
+          "SYN_FUTURE_001"
+        ],
+        "feature_ids": [],
+        "fields": {
+          "notional_schedule": {
+            "value": {
+              "schedule_kind": "ONE_PERIOD",
+              "rows": [
+                {
+                  "period_start": "2030-01-01",
+                  "period_end": "2030-07-01",
+                  "quantity": 80,
+                  "unit": "tonne",
+                  "status": "SYNTHETIC"
+                }
+              ]
+            },
+            "value_type": "OBJECT",
+            "unit": "tonne",
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "underlying_index": {
+            "value": {
+              "underlying_kind": "FUTURE",
+              "commodity_id": "SYNTHETIC_COMMODITY_001",
+              "source_code": "SYN_FUTURE_001",
+              "delivery_period": "2030-07",
+              "quote_unit": "CNY/tonne",
+              "currency": "CNY",
+              "timezone": "+08:00"
+            },
+            "value_type": "OBJECT",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "fixing_rule": {
+            "value": {
+              "source": "SYN_FUTURE_PRICE"
+            },
+            "value_type": "OBJECT",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "observation_schedule": {
+            "value": {
+              "monitoring_kind": "DISCRETE",
+              "times": [
+                "2030-07-01T16:00:00+08:00"
+              ],
+              "price_source_ref": "SYN_FUTURE_PRICE",
+              "boundary_equality_rule": "INCLUSIVE"
+            },
+            "value_type": "OBJECT",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "payoff_definition": {
+            "value": {
+              "expression_kind": "PAYOFF",
+              "expression": {
+                "op": "POSITIVE_PART",
+                "unit": "CNY/tonne",
+                "currency": "CNY",
+                "args": [
+                  {
+                    "op": "SUBTRACT",
+                    "unit": "CNY/tonne",
+                    "currency": "CNY",
+                    "args": [
+                      {
+                        "op": "MARKET_REF",
+                        "ref_id": "SYN_FUTURE_PRICE",
+                        "unit": "CNY/tonne",
+                        "currency": "CNY"
+                      },
+                      {
+                        "op": "CONSTANT",
+                        "value": 100000,
+                        "unit": "CNY/tonne",
+                        "currency": "CNY"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "result_unit": "CNY/tonne",
+              "result_currency": "CNY",
+              "rounding_rule": "NONE"
+            },
+            "value_type": "OBJECT",
+            "unit": "CNY/tonne",
+            "currency": "CNY",
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "exercise_rule": {
+            "value": {
+              "style": "EUROPEAN",
+              "exercise_times": [
+                "2030-07-01T16:00:00+08:00"
+              ],
+              "deadline": "2030-07-01T16:00:00+08:00",
+              "exercise_quantity_rule": "FULL",
+              "resulting_position_ref": "SYN_FUTURE_001"
+            },
+            "value_type": "OBJECT",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "settlement_rule": {
+            "value": "CASH",
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "payment_schedule": {
+            "value": {
+              "date": "2030-07-02"
+            },
+            "value_type": "OBJECT",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "delivery_rule": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": "NOT_USED_FOR_TEST_LONG_CALL",
+            "verification_status": "NOT_APPLICABLE",
+            "field_status": "NOT_APPLICABLE",
+            "permission_ref": null
+          },
+          "premium_and_fees": {
+            "value": null,
+            "value_type": "OBJECT",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "margin_or_collateral_rule": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": "NOT_USED_FOR_TEST_LONG_CALL",
+            "verification_status": "NOT_APPLICABLE",
+            "field_status": "NOT_APPLICABLE",
+            "permission_ref": null
+          },
+          "disruption_rule": {
+            "value": null,
+            "value_type": "OBJECT",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "option_type": {
+            "value": "CALL",
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "strike": {
+            "value": 100000,
+            "value_type": "NUMBER",
+            "unit": "CNY/tonne",
+            "currency": "CNY",
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          },
+          "time_to_expiry": {
+            "value": 0.5,
+            "value_type": "NUMBER",
+            "unit": "year",
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          }
+        },
+        "events": [
+          {
+            "event_id": "SYN_FIXING",
+            "event_type": "FIXING",
+            "sequence": 1,
+            "depends_on_event_ids": [],
+            "schedule_ref": "observation_schedule",
+            "rule_ref": "fixing_rule"
+          },
+          {
+            "event_id": "SYN_PAYOFF",
+            "event_type": "PAYOFF",
+            "sequence": 2,
+            "depends_on_event_ids": [
+              "SYN_FIXING"
+            ],
+            "schedule_ref": "payment_schedule",
+            "rule_ref": "payoff_definition"
+          }
+        ],
+        "source_ref": "SYNTHETIC_SOURCE_001",
+        "permission_ref": "SYNTHETIC_PERMISSION_001"
+      }
+    ],
+    "market_snapshots": [
+      {
+        "market_snapshot_id": "SYN_MARKET_001",
+        "observed_at": "2029-12-31T16:00:00+08:00",
+        "quotes": [
+          {
+            "quote_id": "SYN_FUTURE_PRICE",
+            "commodity_id": "SYNTHETIC_COMMODITY_001",
+            "quote_kind": "INDICATIVE",
+            "fields": {
+              "price_or_volatility": {
+                "value": 100000,
+                "value_type": "NUMBER",
+                "unit": "CNY/tonne",
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quote_unit": {
+                "value": "CNY/tonne",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quote_currency": {
+                "value": "CNY",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "delivery_period": {
+                "value": "2030-07",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "bid_ask_side": {
+                "value": "NONE",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quoted_quantity": {
+                "value": 0,
+                "value_type": "NUMBER",
+                "unit": "lot",
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quote_convention": {
+                "value": {
+                  "instrument_ref": "SYN_FUTURE_001",
+                  "quote_basis": "SETTLEMENT",
+                  "price_or_vol_kind": "PRICE",
+                  "volatility_model": null,
+                  "tenor_or_expiry": "2030-07-01",
+                  "strike": 100000,
+                  "delivery_period": "2030-07",
+                  "bid_ask_side": "NONE"
+                },
+                "value_type": "OBJECT",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "trading_venue": {
+                "value": "SYNTHETIC_VENUE",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "market_state": {
+                "value": "TEST_ONLY",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              }
+            }
+          },
+          {
+            "quote_id": "SYN_OPTION_VOL",
+            "commodity_id": "SYNTHETIC_COMMODITY_001",
+            "quote_kind": "INDICATIVE",
+            "fields": {
+              "price_or_volatility": {
+                "value": 0.2,
+                "value_type": "NUMBER",
+                "unit": "annual_fraction",
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quote_unit": {
+                "value": "annual_fraction",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quote_currency": {
+                "value": "CNY",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "delivery_period": {
+                "value": "2030-07",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "bid_ask_side": {
+                "value": "NONE",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quoted_quantity": {
+                "value": 0,
+                "value_type": "NUMBER",
+                "unit": "lot",
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quote_convention": {
+                "value": {
+                  "instrument_ref": "SYN_CALL_001",
+                  "quote_basis": "IMPLIED",
+                  "price_or_vol_kind": "VOLATILITY",
+                  "volatility_model": "LOGNORMAL",
+                  "tenor_or_expiry": "2030-07-01",
+                  "strike": 100000,
+                  "delivery_period": "2030-07",
+                  "bid_ask_side": "NONE"
+                },
+                "value_type": "OBJECT",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "trading_venue": {
+                "value": "SYNTHETIC_VENUE",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "market_state": {
+                "value": "TEST_ONLY",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              }
+            }
+          },
+          {
+            "quote_id": "SYN_DISCOUNT_FACTOR",
+            "commodity_id": "SYNTHETIC_COMMODITY_001",
+            "quote_kind": "INDICATIVE",
+            "fields": {
+              "price_or_volatility": {
+                "value": 0.98,
+                "value_type": "NUMBER",
+                "unit": "fraction",
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quote_unit": {
+                "value": "fraction",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quote_currency": {
+                "value": "CNY",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "delivery_period": {
+                "value": "2030-07",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "bid_ask_side": {
+                "value": "NONE",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quoted_quantity": {
+                "value": 0,
+                "value_type": "NUMBER",
+                "unit": "lot",
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "quote_convention": {
+                "value": {
+                  "instrument_ref": "SYN_CNY_DISCOUNT",
+                  "quote_basis": "DISCOUNT_FACTOR",
+                  "price_or_vol_kind": "PRICE",
+                  "volatility_model": null,
+                  "tenor_or_expiry": "2030-07-01",
+                  "strike": 100000,
+                  "delivery_period": "2030-07",
+                  "bid_ask_side": "NONE"
+                },
+                "value_type": "OBJECT",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "trading_venue": {
+                "value": "SYNTHETIC_VENUE",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              },
+              "market_state": {
+                "value": "TEST_ONLY",
+                "value_type": "STRING",
+                "unit": null,
+                "currency": null,
+                "observed_at": "2029-12-31T16:00:00+08:00",
+                "valid_from": null,
+                "valid_to": null,
+                "source_ref": "SYNTHETIC_SOURCE_001",
+                "verification_method": "SYNTHETIC_RULE_CHECK",
+                "verification_status": "CHECKED",
+                "field_status": "SYNTHETIC_TEST_ONLY",
+                "permission_ref": "SYNTHETIC_PERMISSION_001"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "history_sets": [],
+    "stress_boundaries": [
+      {
+        "risk_factor": {
+          "value": "SYN_FUTURE_PRICE",
+          "value_type": "STRING",
+          "unit": null,
+          "currency": null,
+          "observed_at": "2029-12-31T16:00:00+08:00",
+          "valid_from": null,
+          "valid_to": null,
+          "source_ref": "SYNTHETIC_SOURCE_001",
+          "verification_method": "SYNTHETIC_RULE_CHECK",
+          "verification_status": "CHECKED",
+          "field_status": "SYNTHETIC_TEST_ONLY",
+          "permission_ref": "SYNTHETIC_PERMISSION_001"
+        },
+        "scenario_kind": {
+          "value": "STRESS",
+          "value_type": "STRING",
+          "unit": null,
+          "currency": null,
+          "observed_at": "2029-12-31T16:00:00+08:00",
+          "valid_from": null,
+          "valid_to": null,
+          "source_ref": "SYNTHETIC_SOURCE_001",
+          "verification_method": "SYNTHETIC_RULE_CHECK",
+          "verification_status": "CHECKED",
+          "field_status": "SYNTHETIC_TEST_ONLY",
+          "permission_ref": "SYNTHETIC_PERMISSION_001"
+        },
+        "boundary_or_event": {
+          "value": 120000,
+          "value_type": "NUMBER",
+          "unit": "CNY/tonne",
+          "currency": "CNY",
+          "observed_at": "2029-12-31T16:00:00+08:00",
+          "valid_from": null,
+          "valid_to": null,
+          "source_ref": "SYNTHETIC_SOURCE_001",
+          "verification_method": "SYNTHETIC_RULE_CHECK",
+          "verification_status": "CHECKED",
+          "field_status": "SYNTHETIC_TEST_ONLY",
+          "permission_ref": "SYNTHETIC_PERMISSION_001"
+        },
+        "applicable_period": {
+          "value": "2030-07",
+          "value_type": "STRING",
+          "unit": null,
+          "currency": null,
+          "observed_at": "2029-12-31T16:00:00+08:00",
+          "valid_from": null,
+          "valid_to": null,
+          "source_ref": "SYNTHETIC_SOURCE_001",
+          "verification_method": "SYNTHETIC_RULE_CHECK",
+          "verification_status": "CHECKED",
+          "field_status": "SYNTHETIC_TEST_ONLY",
+          "permission_ref": "SYNTHETIC_PERMISSION_001"
+        },
+        "joint_move_rule": {
+          "value": null,
+          "value_type": "STRING",
+          "unit": null,
+          "currency": null,
+          "observed_at": null,
+          "valid_from": null,
+          "valid_to": null,
+          "source_ref": null,
+          "verification_method": "NOT_USED_FOR_TEST_LONG_CALL",
+          "verification_status": "NOT_APPLICABLE",
+          "field_status": "NOT_APPLICABLE",
+          "permission_ref": null
+        }
+      }
+    ],
+    "enterprise_constraints": {
+      "risk_objective": {
+        "value": "LIMIT_PURCHASE_COST",
+        "value_type": "STRING",
+        "unit": null,
+        "currency": null,
+        "observed_at": "2029-12-31T16:00:00+08:00",
+        "valid_from": null,
+        "valid_to": null,
+        "source_ref": "SYNTHETIC_SOURCE_001",
+        "verification_method": "SYNTHETIC_RULE_CHECK",
+        "verification_status": "CHECKED",
+        "field_status": "SYNTHETIC_TEST_ONLY",
+        "permission_ref": "SYNTHETIC_PERMISSION_001"
+      },
+      "management_horizon": {
+        "value": "2030-07",
+        "value_type": "STRING",
+        "unit": null,
+        "currency": null,
+        "observed_at": "2029-12-31T16:00:00+08:00",
+        "valid_from": null,
+        "valid_to": null,
+        "source_ref": "SYNTHETIC_SOURCE_001",
+        "verification_method": "SYNTHETIC_RULE_CHECK",
+        "verification_status": "CHECKED",
+        "field_status": "SYNTHETIC_TEST_ONLY",
+        "permission_ref": "SYNTHETIC_PERMISSION_001"
+      },
+      "allowed_and_prohibited_products": {
+        "value": {
+          "allowed": [
+            "VANILLA_OPTION"
+          ],
+          "prohibited": []
+        },
+        "value_type": "OBJECT",
+        "unit": null,
+        "currency": null,
+        "observed_at": "2029-12-31T16:00:00+08:00",
+        "valid_from": null,
+        "valid_to": null,
+        "source_ref": "SYNTHETIC_SOURCE_001",
+        "verification_method": "SYNTHETIC_RULE_CHECK",
+        "verification_status": "CHECKED",
+        "field_status": "SYNTHETIC_TEST_ONLY",
+        "permission_ref": "SYNTHETIC_PERMISSION_001"
+      },
+      "premium_budget": {
+        "value": null,
+        "value_type": "NUMBER",
+        "unit": null,
+        "currency": null,
+        "observed_at": null,
+        "valid_from": null,
+        "valid_to": null,
+        "source_ref": null,
+        "verification_method": null,
+        "verification_status": "PENDING",
+        "field_status": "UNKNOWN",
+        "permission_ref": null
+      },
+      "margin_and_liquidity_limit": {
+        "value": null,
+        "value_type": "NUMBER",
+        "unit": null,
+        "currency": null,
+        "observed_at": null,
+        "valid_from": null,
+        "valid_to": null,
+        "source_ref": null,
+        "verification_method": null,
+        "verification_status": "PENDING",
+        "field_status": "UNKNOWN",
+        "permission_ref": null
+      },
+      "counterparty_limit": {
+        "value": null,
+        "value_type": "STRING",
+        "unit": null,
+        "currency": null,
+        "observed_at": null,
+        "valid_from": null,
+        "valid_to": null,
+        "source_ref": null,
+        "verification_method": "NOT_USED_FOR_TEST_LONG_CALL",
+        "verification_status": "NOT_APPLICABLE",
+        "field_status": "NOT_APPLICABLE",
+        "permission_ref": null
+      },
+      "operational_limit": {
+        "value": null,
+        "value_type": "OBJECT",
+        "unit": null,
+        "currency": null,
+        "observed_at": null,
+        "valid_from": null,
+        "valid_to": null,
+        "source_ref": null,
+        "verification_method": null,
+        "verification_status": "PENDING",
+        "field_status": "UNKNOWN",
+        "permission_ref": null
+      },
+      "approval_rule": {
+        "value": null,
+        "value_type": "OBJECT",
+        "unit": null,
+        "currency": null,
+        "observed_at": null,
+        "valid_from": null,
+        "valid_to": null,
+        "source_ref": null,
+        "verification_method": null,
+        "verification_status": "PENDING",
+        "field_status": "UNKNOWN",
+        "permission_ref": null
+      }
+    },
+    "contracting_contexts": [
+      {
+        "context_id": "SYN_CONTEXT_001",
+        "venue_type": "EXCHANGE",
+        "counterparty_id": null,
+        "fields": {
+          "counterparty": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "venue_or_master_agreement": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "confirmation_template": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "governing_law": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "dispute_resolution": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "contract_language": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "effective_and_termination": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "notice_rule": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "settlement_account": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "delivery_arrangement": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "tax_and_fees": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "collateral_rule": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "early_termination": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "signing_authority": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "internal_approval": {
+            "value": null,
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": null,
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": null,
+            "verification_method": null,
+            "verification_status": "PENDING",
+            "field_status": "UNKNOWN",
+            "permission_ref": null
+          },
+          "signing_entity": {
+            "value": "SYNTHETIC_COMPANY_001",
+            "value_type": "STRING",
+            "unit": null,
+            "currency": null,
+            "observed_at": "2029-12-31T16:00:00+08:00",
+            "valid_from": null,
+            "valid_to": null,
+            "source_ref": "SYNTHETIC_SOURCE_001",
+            "verification_method": "SYNTHETIC_RULE_CHECK",
+            "verification_status": "CHECKED",
+            "field_status": "SYNTHETIC_TEST_ONLY",
+            "permission_ref": "SYNTHETIC_PERMISSION_001"
+          }
+        }
+      }
+    ],
+    "source_refs": [
+      {
+        "source_record_id": "SYNTHETIC_SOURCE_001",
+        "source_id": "SELF_GENERATED_TEST",
+        "version": "1",
+        "location": "仿真数据/simulate.py",
+        "published_at": "2029-12-31T16:00:00+08:00",
+        "obtained_at": "2029-12-31T16:00:00+08:00",
+        "permission_ref": "SYNTHETIC_PERMISSION_001"
+      }
+    ],
+    "permission_records": [
+      {
+        "permission_id": "SYNTHETIC_PERMISSION_001",
+        "acquire": "ALLOWED",
+        "retain": "ALLOWED",
+        "internal_calculation": "ALLOWED",
+        "model_transfer": "ALLOWED",
+        "report_display": "ALLOWED",
+        "export": "ALLOWED"
+      }
+    ],
+    "data_gaps": []
+  }
+}

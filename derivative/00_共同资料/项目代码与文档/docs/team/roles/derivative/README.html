@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>README</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@charset "UTF-8";
+:root{color-scheme:light;--ink:#182b39;--muted:#526879;--line:#d6e2e8;--accent:#146b79;--pale:#f1f7f8}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:2.2rem 2rem 4rem;max-width:1100px;color:var(--ink);font:16px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#fff}
+h1,h2,h3{line-height:1.3;color:#123d4c}
+h1{font-size:2rem;border-bottom:3px solid var(--accent);padding-bottom:.6rem}
+h2{font-size:1.42rem;margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:#075c70;text-underline-offset:3px}
+p,li{max-width:85ch}
+table{border-collapse:collapse;display:block;overflow-x:auto;width:100%;margin:1.2rem 0}
+th,td{border:1px solid var(--line);padding:.6rem .7rem;vertical-align:top;min-width:7rem}
+th{background:var(--pale);text-align:left;white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:650;color:var(--accent)}
+code{background:#edf3f5;padding:.1em .3em;border-radius:3px}
+blockquote{border-left:4px solid var(--accent);padding:.3rem 1rem;color:var(--muted);background:var(--pale)}
+@media(max-width:640px){body{padding:1rem;font-size:15px}h1{font-size:1.6rem}table{font-size:14px}}
+@media print{body{max-width:none;padding:0;font-size:10.5pt}a{color:#000;text-decoration:none}table{display:table;overflow:visible}tr{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<h1 id="cderivative项目负责人任务书">C｜Derivative：项目负责人任务书</h1>
+<p>交接版：2026-11-05。精确代码基线见交接包
+MANIFEST.json。你主持衍生品设计、定价和回测的业务决策，并保证每项企业适用结果都有敞口、条款、行情和独立验证依据。先读
+<a href="PROGRESS.md">本角色进展快照</a>、<a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md">总体方案第
+6 和 7 节</a>、<a href="../../../d0/contracts.md">契约</a>、<a href="../../../d0/agent-bundles.v1.schema.json">Schema</a>、<a href="../../../d0/gold-standard-cases.md">金标准样例</a>及项目根目录
+AGENTS.md。</p>
+<p>环境准备和跨机器运行命令见<a href="../../portable-setup.md">新电脑复现说明</a>。个人 ZIP
+是阅读副本，开发使用共用 Git 基线。</p>
+<h2 id="你接手时的状态">你接手时的状态</h2>
+<p>RiskCase 仍是待核候选，正式
+DerivativesBundle、ModelRun、期货现金流、期权估值与回测尚未实现。公开数据和试点公司评估提供方向，不等于获准行情或真实净敞口。模拟
+2000 吨/月不能用于企业适用计算。</p>
+<h2 id="按表推进">按表推进</h2>
+<p>在状态栏把 ☐ 改为 ☑
+并附决策记录或可复算结果。产品和计算口径由你审定；未满足门槛的分支停估。</p>
+<table>
+<thead>
+<tr>
+<th>状态与顺序</th>
+<th>前置条件</th>
+<th>具体工作</th>
+<th>本步交付物</th>
+<th>验收证据</th>
+<th>下一步接收人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>☐ C0</td>
+<td>获得共同基线</td>
+<td>与 A 对齐法律主体、商品、期间、风险方向；与 B/D 对齐包 ID
+和报告用字段</td>
+<td>产品范围与不利方向决策记录</td>
+<td>风险路径和拟研究产品对应；M1 字段经四方确认</td>
+<td>A、B、D</td>
+</tr>
+<tr>
+<td>☐ C1</td>
+<td>C0</td>
+<td>定义 Exposure
+逐字段来源、单位、期间和校验状态；核对当前有效合约条款及市场快照用途许可</td>
+<td>敞口字段表、条款版本表、行情权限/缺口表</td>
+<td>缺关键数量/期限/价格口径保持
+UNKNOWN；旧规则和演示参数不冒充现行输入</td>
+<td>B、D</td>
+</tr>
+<tr>
+<td>☐ C2</td>
+<td>C1；合成输入冻结</td>
+<td>先实现期货现金流、未对冲/对冲后比较、费用/基差/方向及边界分析</td>
+<td>可复算 ModelRun 样例、独立基准和测试</td>
+<td>固定输入独立复算一致；方向、单位、时点与输入版本一致</td>
+<td>B、D</td>
+</tr>
+<tr>
+<td>☐ C3</td>
+<td>C1/C2；逐产品规则与行情门槛已满足</td>
+<td>确定期权行权方式、定价模型、波动率/贴现输入；再逐产品开展估值与回测、压力测试</td>
+<td>产品决策、模型验证、回测记录或停估说明</td>
+<td>规则/行情/模型任一不合格则 VALUATION_SUSPENDED；随机结果可重现</td>
+<td>B、D</td>
+</tr>
+<tr>
+<td>☐ C4</td>
+<td>C2；C3 可停估</td>
+<td>生成 DerivativesBundle，逐分支记录状态与原因，逐 ModelRun
+冻结所用字段版本和限制</td>
+<td>正反 JSON 样例、产品包、测试</td>
+<td>E1/E2/P1/P2/P3 对应分支状态正确；用户敞口结论标为条件性</td>
+<td>B、D</td>
+</tr>
+<tr>
+<td>☐ C5</td>
+<td>C4</td>
+<td>与 B/D 贯通报告与审计，核对每个数值在章节和来源上的引用</td>
+<td>DELIVERY.md、计算复算记录、已知局限</td>
+<td>已验证分支能进入报告；失败分支及派生结论被移除并重核</td>
+<td>项目负责人、D</td>
+</tr>
+</tbody>
+</table>
+<h2 id="完成标准">完成标准</h2>
+<p>交付敞口/产品/模型决策记录、可复算的期货样例、符合门槛时的期权及回测、DerivativesBundle、独立验证结果和
+DELIVERY.md。期货不以期权波动率为门槛；缺市场快照或关键敞口时不发布企业适用效果。真实数据许可、规则附件和企业敞口未关闭时，合成工程链路与真实能力分别签收。</p>
+<h2 id="交给下游">交给下游</h2>
+<p>给 B：每个产品的分支状态、停估原因、ModelRun
+字段路径、单位、行情时点、逐字段敞口来源及条件性措辞。给
+D：冻结输入和版本、可复算样例、失败状态与测试结果。给
+A：需要补的商品/敞口事实，不能要求 A 推算净头寸。</p>
+<h1 id="derivative-交接进展快照">Derivative 交接进展快照</h1>
+<p>快照日期：2026-11-05。完整历史以 <a href="../../../d0/progress.md">项目进度</a> 和 <a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md">总体方案</a>
+为准。基线提交以交接包 MANIFEST.json 为准。</p>
+<h2 id="已有能力">已有能力</h2>
+<ul>
+<li>已有风险路径门槛、用户资料入口和 RiskCase
+候选，但真实商品风险结论仍未形成。来源：<a href="../../../d0/progress.md#riskcase-前置门槛衍生品工作之前">RiskCase
+前置门槛</a>、<a href="../../../d0/progress.md#2026-11-02-d2-riskcase-候选与本机复核">D2
+候选</a>。</li>
+<li>D0 契约草案规定敞口逐字段来源、产品分支状态和 ModelRun
+冻结信息；这些目前是设计与 Schema，不是已运行的衍生品模块。来源：<a href="../../../d0/contracts.md">契约草案</a>、<a href="../../../d0/agent-bundles.v1.schema.json">Schema</a>。</li>
+<li>已有公开数据、Tushare 120
+积分、牧原试点和湖南裕能公告的可行性评估。评估不是行情授权，也不是可计算的企业净敞口。来源：<a href="../../../d0/public-data-feasibility.md">公开数据评估</a>、<a href="../../../d0/tushare-feasibility.md">Tushare 核查</a>、<a href="../../../d0/muyuan-derivatives-feasibility.md">牧原评估</a>。</li>
+</ul>
+<h2 id="尚未完成">尚未完成</h2>
+<ul>
+<li>产品专属敞口、当前有效交易所条款、获准且匹配时点的行情与波动率、独立模型基准、期货现金流、期权估值和回测均未实现或未关闭。</li>
+<li>模拟 2000 吨/月属于 DEMO_ASSUMPTION /
+UNKNOWN，不可当成真实企业头寸。来源：<a href="../../../d0/progress.md#2026-11-02-模拟路径组件拆分">模拟路径组件拆分</a>。</li>
+<li>衍生品设计和计算由项目负责人高度参与确定；数据缺失时交付停估原因与缺口，而不是企业适用估值。来源：<a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md#6-计算与产品扩展">总体方案第
+6 节</a>。</li>
+</ul>
+<h2 id="接手入口">接手入口</h2>
+<p>先看 <a href="README.md">Derivative 任务书</a>、<a href="../../../d0/gold-standard-cases.md">金标准样例</a>、<a href="../../../d0/source-matrix.md">来源矩阵</a>。与 RiskCase 和
+DerivReport 共同冻结商品、方向、单位、期间、包 ID 及引用规则。</p>
+</body>
+</html>

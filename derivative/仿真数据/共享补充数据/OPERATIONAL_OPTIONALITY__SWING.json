@@ -1,0 +1,286 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "product_code": "OPERATIONAL_OPTIONALITY",
+  "structure": "SWING",
+  "base_input_hash": "c20af16266c33ca8eddebda090a0e1d7363a3212951a7ea2a624c8cb13550124",
+  "scenario_set_id": "SYN_COMPANY_FUTURES_BASE_UP_DOWN_V1",
+  "version": "shared-operational-path-v1",
+  "source_refs": [
+    {
+      "path": "仿真数据/all_products.py",
+      "function": "build_scenario",
+      "generator_version": "5"
+    },
+    {
+      "path": "仿真数据/enterprise_case.py",
+      "function": "build_enterprise_case",
+      "base_input_hash": "b6863463993a9d7190555c58daeb885b52958720cee7f34d20aa711ef3129ec2"
+    },
+    {
+      "path": "仿真数据/operational_family_cases.py",
+      "kind": "invented_locked_path"
+    }
+  ],
+  "permission": "TEST_ONLY_NO_ENTERPRISE_INFERENCE",
+  "term_id": "SYN_TERM_OPERATIONAL_OPTIONALITY__SWING",
+  "term_version": "SYNTHETIC_PATH_1",
+  "period_obligations": [
+    {
+      "period": "2030-01-02",
+      "settlement_date": "2030-01-02",
+      "unit": "tonne",
+      "holder_signed_cash_unit": "CNY",
+      "locked_nominated_quantity": 1,
+      "spot_cny_per_tonne": 80000,
+      "discount_factor": 1,
+      "period_min_tonnes": 0,
+      "period_max_tonnes": 2
+    },
+    {
+      "period": "2030-04-01",
+      "settlement_date": "2030-04-01",
+      "unit": "tonne",
+      "holder_signed_cash_unit": "CNY",
+      "locked_nominated_quantity": 0,
+      "spot_cny_per_tonne": 120000,
+      "discount_factor": 0.9,
+      "period_min_tonnes": 0,
+      "period_max_tonnes": 2
+    },
+    {
+      "period": "2030-07-01",
+      "settlement_date": "2030-07-01",
+      "unit": "tonne",
+      "holder_signed_cash_unit": "CNY",
+      "locked_nominated_quantity": 2,
+      "spot_cny_per_tonne": 150000,
+      "discount_factor": 0.8,
+      "period_min_tonnes": 0,
+      "period_max_tonnes": 2
+    }
+  ],
+  "term_field_overrides": {
+    "test_locked_path_terms": {
+      "value": {
+        "source_classification": "SYNTHETIC_CONTRACT",
+        "required_marker": "EXPLICIT_TERMS_V1",
+        "quantity_unit": "tonne",
+        "periods": [
+          "2030-01-02",
+          "2030-04-01",
+          "2030-07-01"
+        ],
+        "strike": 100000,
+        "nomination": [
+          1,
+          0,
+          2
+        ],
+        "period_min": [
+          0,
+          0,
+          0
+        ],
+        "period_max": [
+          2,
+          2,
+          2
+        ],
+        "total_min": 3,
+        "total_max": 4,
+        "prior_used": 0,
+        "nomination_locked": true
+      },
+      "value_type": "OBJECT",
+      "unit": null,
+      "currency": null,
+      "observed_at": "2029-12-31T16:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_ref": "SYNTHETIC_SOURCE_001",
+      "verification_method": "SYNTHETIC_RULE_CHECK",
+      "verification_status": "CHECKED",
+      "field_status": "SYNTHETIC_TEST_ONLY",
+      "permission_ref": "SYNTHETIC_PERMISSION_001"
+    },
+    "test_locked_path_market": {
+      "value": {
+        "source_classification": "SYNTHETIC_MARKET",
+        "spot": [
+          80000,
+          120000,
+          150000
+        ],
+        "discount_factors": [
+          1,
+          0.9,
+          0.8
+        ],
+        "currency": "CNY",
+        "price_unit": "CNY/tonne"
+      },
+      "value_type": "OBJECT",
+      "unit": null,
+      "currency": null,
+      "observed_at": "2029-12-31T16:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_ref": "SYNTHETIC_SOURCE_001",
+      "verification_method": "SYNTHETIC_RULE_CHECK",
+      "verification_status": "CHECKED",
+      "field_status": "SYNTHETIC_TEST_ONLY",
+      "permission_ref": "SYNTHETIC_PERMISSION_001"
+    },
+    "test_period_obligations": {
+      "value": [
+        {
+          "period": "2030-01-02",
+          "settlement_date": "2030-01-02",
+          "unit": "tonne",
+          "holder_signed_cash_unit": "CNY",
+          "locked_nominated_quantity": 1,
+          "spot_cny_per_tonne": 80000,
+          "discount_factor": 1,
+          "period_min_tonnes": 0,
+          "period_max_tonnes": 2
+        },
+        {
+          "period": "2030-04-01",
+          "settlement_date": "2030-04-01",
+          "unit": "tonne",
+          "holder_signed_cash_unit": "CNY",
+          "locked_nominated_quantity": 0,
+          "spot_cny_per_tonne": 120000,
+          "discount_factor": 0.9,
+          "period_min_tonnes": 0,
+          "period_max_tonnes": 2
+        },
+        {
+          "period": "2030-07-01",
+          "settlement_date": "2030-07-01",
+          "unit": "tonne",
+          "holder_signed_cash_unit": "CNY",
+          "locked_nominated_quantity": 2,
+          "spot_cny_per_tonne": 150000,
+          "discount_factor": 0.8,
+          "period_min_tonnes": 0,
+          "period_max_tonnes": 2
+        }
+      ],
+      "value_type": "ARRAY",
+      "unit": null,
+      "currency": null,
+      "observed_at": "2029-12-31T16:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_ref": "SYNTHETIC_SOURCE_001",
+      "verification_method": "SYNTHETIC_RULE_CHECK",
+      "verification_status": "CHECKED",
+      "field_status": "SYNTHETIC_TEST_ONLY",
+      "permission_ref": "SYNTHETIC_PERMISSION_001"
+    },
+    "nomination_schedule": {
+      "value": {
+        "dates": [
+          "2030-01-02",
+          "2030-04-01",
+          "2030-07-01"
+        ],
+        "quantity_tonnes": [
+          1,
+          0,
+          2
+        ],
+        "locked": true
+      },
+      "value_type": "OBJECT",
+      "unit": null,
+      "currency": null,
+      "observed_at": "2029-12-31T16:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_ref": "SYNTHETIC_SOURCE_001",
+      "verification_method": "SYNTHETIC_RULE_CHECK",
+      "verification_status": "CHECKED",
+      "field_status": "SYNTHETIC_TEST_ONLY",
+      "permission_ref": "SYNTHETIC_PERMISSION_001"
+    },
+    "daily_and_total_volume_bounds": {
+      "value": {
+        "period_min_tonnes": [
+          0,
+          0,
+          0
+        ],
+        "period_max_tonnes": [
+          2,
+          2,
+          2
+        ],
+        "total_min_tonnes": 3,
+        "total_max_tonnes": 4,
+        "prior_used_tonnes": 0
+      },
+      "value_type": "OBJECT",
+      "unit": null,
+      "currency": null,
+      "observed_at": "2029-12-31T16:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_ref": "SYNTHETIC_SOURCE_001",
+      "verification_method": "SYNTHETIC_RULE_CHECK",
+      "verification_status": "CHECKED",
+      "field_status": "SYNTHETIC_TEST_ONLY",
+      "permission_ref": "SYNTHETIC_PERMISSION_001"
+    },
+    "terminal_obligation": {
+      "value": {
+        "date": "2030-07-01",
+        "terminal_inventory_tonnes": null,
+        "terminal_input_inventory_tonnes": null,
+        "terminal_delivery_tonnes": null
+      },
+      "value_type": "OBJECT",
+      "unit": null,
+      "currency": null,
+      "observed_at": "2029-12-31T16:00:00+08:00",
+      "valid_from": null,
+      "valid_to": null,
+      "source_ref": "SYNTHETIC_SOURCE_001",
+      "verification_method": "SYNTHETIC_RULE_CHECK",
+      "verification_status": "CHECKED",
+      "field_status": "SYNTHETIC_TEST_ONLY",
+      "permission_ref": "SYNTHETIC_PERMISSION_001"
+    }
+  },
+  "negative_variants": [
+    {
+      "variant_id": "SWING_REJECT_REQUIRED_STATE_OR_LIMIT",
+      "field_path": [
+        "term_field_overrides",
+        "test_locked_path_terms",
+        "value",
+        "nomination"
+      ],
+      "action": "replace",
+      "value": [
+        3,
+        0,
+        2
+      ],
+      "expected_status": "INPUT_REJECTED",
+      "expected_stop_point": "operational_family_runner.run_case",
+      "expected_issue_contains": "nomination violates period bounds"
+    }
+  ],
+  "model_catalog_status": "PLANNED",
+  "valuation_status": "PATH_CASHFLOW_ONLY",
+  "limitations": [
+    "NO_OPTIMAL_NOMINATION_POLICY",
+    "NO_FAIR_VALUE_MODEL",
+    "NO_ENTERPRISE_PNL_OR_MODEL_RUN",
+    "NOT_REAL_COMPANY_OR_MARKET_DATA"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "task_id": "TASK-0002",
+  "trace_id": "TRACE-4B8D",
+  "request_id": "REQ-0002",
+  "report_type": "HEDGE_STRATEGY_EVAL",
+  "report_id": "RPT-2026-0002",
+  "report_version": "1.0.0",
+  "report_date": "2026-06-22",
+  "company_id": "COMP-001",
+  "company_name": "湖南裕能新能源电池材料股份有限公司",
+  "llm_usage_flag": true,
+  "language": "zh-CN",
+  "include_audit_appendix": true,
+  "data_coverage": {
+    "real_ratio": 0.55,
+    "assumption_count": 5,
+    "assumption_list": [
+      "业务台账为合成试点数据",
+      "期权报价为合成报价",
+      "期货价按主力连续锚定",
+      "单耗与月采购量为推算",
+      "利率为常数假设"
+    ],
+    "source_mix": {
+      "PUBLIC_SOURCE": 0.55,
+      "CALCULATION": 0.3,
+      "DEMO_ASSUMPTION": 0.15
+    },
+    "coverage_notes": "市场数据与公司披露为公开来源并可逐条溯源；业务台账与期权报价为合成数据，已在正文披露"
+  },
+  "version_quad": {
+    "input_hash": "sha256:3a0d933084c7e216",
+    "code_version": "merge-1.0.0",
+    "prompt_version": "n2-v1.0",
+    "model_version": "black76-v1.0"
+  },
+  "valuation_basis": {
+    "point_in_time": "2026-06-22",
+    "generated_at": "2026-12-02T23:10:00+08:00",
+    "note": "本报告按 2026-06-22 时点重建（当时视角），仅使用该日及以前已公开的信息；方案为回溯性的时点方案，不代表当前市场。"
+  },
+  "review_record": null,
+  "degrade_policy": "FAIL_CLOSED",
+  "output_formats": [
+    "pdf",
+    "md"
+  ],
+  "requested_by": "user-001",
+  "requested_at": "2026-06-22T09:00:00+08:00",
+  "deadline": null
+}

@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>报告复核副本</title>
+<style>body{max-width:580px;margin:10vh auto;padding:24px;font:15px/1.8 "Microsoft YaHei",sans-serif;color:#163450}button{border:0;background:#08796f;color:white;border-radius:6px;padding:12px 20px;cursor:pointer}a{color:#21629b}button:disabled{opacity:.6}</style>
+<h2>从核验材料生成独立复核稿</h2><p>使用本轮两份报告输入重新生成可编辑的仿真草稿。已有复核稿将直接打开。编辑、审核与版本记录保存在报告服务，原始报告及其会计凭证保持不变。</p>
+<button id="open">继续到报告审核台</button><p role="status" id="state"></p><a id="all" href="/">返回全部报告</a>
+<script>
+const message=document.getElementById('state'),button=document.getElementById('open');
+const mode=new URLSearchParams(location.search).get('mode');
+const [prefix,page,stamp]=window.name.split(':');
+const integrated=window.parent!==window && prefix==='riskdesk' && location.pathname==='/desk/'+stamp;
+function switchPage(page){
+ parent.postMessage({type:'desk-report',page,stamp},'http://127.0.0.1:8790');
+}
+if(integrated)document.getElementById('all').onclick=e=>{e.preventDefault();switchPage('reports')};
+const dest=mode==='edit'?'编辑台':mode==='verify'?'核查中心':'审核台';
+const ai=mode==='ai';
+button.textContent=ai?'确认生成或打开 AI 研究稿':'继续到'+dest;
+if(ai){
+ document.querySelector('h2').textContent='AI 研究稿';
+ document.querySelector('h2 + p').textContent='从本轮核验材料生成独立草稿，保留原版图表和测算。首次生成、失败重试和驳回重写会向 DeepSeek 发送字段目录、仿真方案说明、AI 论述、对应仿真证据数值及审核反馈，可能产生费用。请勿填写敏感信息。已有稿件直接打开，归档和账簿保持不变。';
+ message.textContent='默认关闭。需在启动工作台前配置 WORKBENCH_REPORT_AI=1 和 DEEPSEEK_API_KEY。';
+}
+async function openTask(){
+ button.disabled=true;
+ try {
+ const result=await fetch(location.pathname,{method:'POST',headers:{...(ai?{'X-Workbench':'login','X-Workbench-AI':'generate'}:{}),Authorization:'Bearer '+(localStorage.getItem('dr_token')||'')}});
+ if(result.status===401){location.replace('/login?next='+encodeURIComponent(location.pathname+location.search));return}
+ const data=await result.json();if(!result.ok)throw Error(data.detail||'创建失败');
+ message.textContent='正在准备本轮复核稿…';
+ const id=encodeURIComponent(data.task_id);
+ let status=data.status;
+ for(let i=0;i<25;i++){
+   const r=await fetch('/api/tasks/'+data.task_id);
+   if(!r.ok)throw Error('报告状态读取失败，请重试');
+   status=(await r.json()).status;
+   if(!['QUEUED','RUNNING'].includes(status))break;
+   await new Promise(resolve=>setTimeout(resolve,900));
+ }
+ const ready=['REPORT_READY','FINAL','PUBLISH_BLOCKED'].includes(status);
+ if(integrated&&!ready&&['edit','verify'].includes(page)){
+   message.textContent='复核稿尚未就绪，请检查审核页的生成状态。';
+   switchPage('review');
+   return;
+ }
+ location.replace(ready&&mode==='edit'?'/editor/'+id:ready&&mode==='verify'?'/verify/'+id:'/?task='+id)
+ }catch(e){message.textContent=e.message;button.disabled=false}
+}
+button.onclick=openTask;
+const referringOrigin=document.referrer?new URL(document.referrer).origin:'';
+if(!ai&&(referringOrigin==='http://127.0.0.1:8790'||referringOrigin===location.origin)){
+ document.querySelector('h2').textContent='正在打开'+dest;
+ button.hidden=true;
+ openTask().finally(()=>{button.hidden=false;});
+}
+</script></html>

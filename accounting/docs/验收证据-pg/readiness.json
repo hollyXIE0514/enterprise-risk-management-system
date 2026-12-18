@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-01T20:05:44",
+  "mode": "connected",
+  "counts": {
+    "relations": 2,
+    "exposures": 2,
+    "attachments": 1,
+    "users": 4,
+    "entities": 2,
+    "journalEntries": 4
+  },
+  "quality": {
+    "relations": 2,
+    "healthy": 2,
+    "issues": 0
+  },
+  "market": {
+    "as_of": "2026-12-01",
+    "ok": true
+  },
+  "auditChain": {
+    "ok": true,
+    "total": 63
+  },
+  "evaluation": {
+    "passed": 30,
+    "total": 30
+  },
+  "backup": {
+    "ok": true,
+    "file": "haa-20261201-200544.dump",
+    "size": 57722
+  },
+  "tests": {
+    "passed": true,
+    "count": 283,
+    "tail": [
+      "Ran 283 tests in 67.677s",
+      "",
+      "OK (skipped=1)"
+    ]
+  },
+  "status": "pass"
+}

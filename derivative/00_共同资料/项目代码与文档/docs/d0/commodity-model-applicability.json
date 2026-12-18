@@ -1,0 +1,191 @@
+{
+  "rules_version": "0.1.1-draft",
+  "status_note": "All routes are PLANNED. A route becomes ENABLED only after its engine, calibration, independent check and authorized real-input verification have passed. No market values are present here.",
+  "decision_order": [
+    "term_feature_exact_match",
+    "model_and_method_ids_exist",
+    "product_model_method_route_exists_and_enabled",
+    "exercise_and_payoff_conditions_hold",
+    "required_market_and_seasoned_inputs_are_available",
+    "calibration_and_numerical_validation_pass"
+  ],
+  "failure_codes": [
+    "UNKNOWN_MODEL_OR_METHOD",
+    "CATALOG_VERSION_MISMATCH",
+    "RULES_VERSION_MISMATCH",
+    "ROUTE_NOT_ENABLED",
+    "APPLICABILITY_CHECK_UNAVAILABLE",
+    "UNSUPPORTED_FEATURE_COMBINATION",
+    "EXERCISE_METHOD_MISMATCH",
+    "MARKET_CONVENTION_MISMATCH",
+    "PRICE_DOMAIN_MISMATCH",
+    "MISSING_MARKET_INPUT",
+    "MISSING_SEASONED_STATE",
+    "CALIBRATION_FAILED",
+    "NUMERICAL_VALIDATION_FAILED"
+  ],
+  "routes": [
+    {
+      "rule_id": "LINEAR_DCF",
+      "product_codes": ["COMMODITY_LINEAR"],
+      "model_id": "deterministic_cashflow",
+      "method_ids": ["discounted_cashflow"],
+      "conditions": ["dated_fixing_quantity_payment_and_delivery_terms_complete", "forward_basis_and_discount_inputs_match_the_contract"],
+      "checks": ["signed_cashflow_reconciliation", "unit_currency_and_calendar_consistency", "independent_discounted_sum"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "FUTURES_EUROPEAN_BLACK76",
+      "product_codes": ["VANILLA_OPTION"],
+      "model_id": "black76",
+      "method_ids": ["analytic_black76"],
+      "conditions": ["one_european_vanilla_leg", "futures_or_forward_underlying", "positive_forward_and_strike", "matching_lognormal_volatility_convention", "no_path_or_early_exercise_feature"],
+      "checks": ["expiry_payoff_limit", "put_call_parity_when_applicable", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "FUTURES_EUROPEAN_NORMAL",
+      "product_codes": ["VANILLA_OPTION"],
+      "model_id": "bachelier",
+      "method_ids": ["analytic_bachelier"],
+      "conditions": ["one_european_vanilla_leg", "futures_or_forward_underlying", "matching_normal_volatility_convention", "no_path_or_early_exercise_feature"],
+      "checks": ["expiry_payoff_limit", "put_call_parity_when_applicable", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "SPOT_EUROPEAN_GBM",
+      "product_codes": ["VANILLA_OPTION"],
+      "model_id": "spot_gbm",
+      "method_ids": ["analytic_spot_gbm"],
+      "conditions": ["one_european_vanilla_leg", "positive_spot_and_strike", "sourced_carry_and_basis", "matching_lognormal_volatility_convention", "no_path_or_early_exercise_feature"],
+      "checks": ["expiry_payoff_limit", "put_call_parity_when_applicable", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "FUTURES_EARLY_EXERCISE_BLACK76",
+      "product_codes": ["VANILLA_OPTION"],
+      "model_id": "black76",
+      "method_ids": ["binomial_tree", "finite_difference"],
+      "conditions": ["american_or_bermudan_exercise", "futures_or_forward_underlying", "positive_price_domain", "exercise_dates_and_resulting_position_defined", "matching_lognormal_volatility_convention"],
+      "checks": ["early_exercise_value_bound", "grid_convergence", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "FUTURES_EARLY_EXERCISE_NORMAL",
+      "product_codes": ["VANILLA_OPTION"],
+      "model_id": "bachelier",
+      "method_ids": ["binomial_tree", "finite_difference"],
+      "conditions": ["american_or_bermudan_exercise", "futures_or_forward_underlying", "exercise_dates_and_resulting_position_defined", "matching_normal_volatility_convention"],
+      "checks": ["early_exercise_value_bound", "grid_convergence", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "SPOT_EARLY_EXERCISE_GBM",
+      "product_codes": ["VANILLA_OPTION"],
+      "model_id": "spot_gbm",
+      "method_ids": ["binomial_tree", "finite_difference"],
+      "conditions": ["american_or_bermudan_exercise", "positive_spot_domain", "sourced_carry_and_basis", "exercise_dates_and_resulting_position_defined"],
+      "checks": ["early_exercise_value_bound", "grid_convergence", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "VANILLA_LOCAL_VOL",
+      "product_codes": ["VANILLA_OPTION"],
+      "model_id": "local_volatility",
+      "method_ids": ["finite_difference", "monte_carlo", "least_squares_monte_carlo"],
+      "conditions": ["arbitrage_checked_surface_and_forward_curve_available", "method_covers_contract_exercise_style", "monte_carlo_only_when_no_early_exercise", "least_squares_monte_carlo_only_with_validated_early_exercise_policy", "surface_extrapolation_policy_explicit"],
+      "checks": ["market_surface_repricing", "exercise_value_bound_if_applicable", "grid_or_path_convergence"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "VANILLA_COMMODITY_TWO_FACTOR",
+      "product_codes": ["VANILLA_OPTION"],
+      "model_id": "commodity_two_factor",
+      "method_ids": ["monte_carlo", "least_squares_monte_carlo"],
+      "conditions": ["commodity_factors_identifiable_from_riskcase_inputs", "method_covers_contract_exercise_style", "monte_carlo_only_when_no_early_exercise", "least_squares_monte_carlo_only_with_validated_early_exercise_policy", "forward_curve_repriced"],
+      "checks": ["curve_repricing", "exercise_policy_if_applicable", "path_convergence", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "SINGLE_PATH_GBM_MC",
+      "product_codes": ["ASIAN_OPTION", "BARRIER_OPTION", "LOOKBACK_OPTION", "FORWARD_START_OPTION", "LADDER_OPTION", "SHARK_FIN_OPTION", "OTHER_SINGLE_UNDERLYING_OPTION", "QUANTITY_OR_TERMINATION_OPTION"],
+      "model_id": "spot_gbm",
+      "method_ids": ["monte_carlo", "least_squares_monte_carlo"],
+      "conditions": ["full_event_and_seasoned_state_available", "positive_price_domain", "sourced_carry_and_basis", "monte_carlo_only_when_no_early_exercise", "least_squares_monte_carlo_only_with_validated_early_exercise_policy", "if_continuous_barrier_then_validated_monitoring_correction_or_exact_method"],
+      "checks": ["event_boundary", "historical_state_preserved", "path_convergence", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "SINGLE_PATH_LOCAL_VOL",
+      "product_codes": ["ASIAN_OPTION", "BARRIER_OPTION", "LOOKBACK_OPTION", "FORWARD_START_OPTION", "LADDER_OPTION", "SHARK_FIN_OPTION", "OTHER_SINGLE_UNDERLYING_OPTION", "QUANTITY_OR_TERMINATION_OPTION"],
+      "model_id": "local_volatility",
+      "method_ids": ["finite_difference", "monte_carlo", "least_squares_monte_carlo"],
+      "conditions": ["surface_calibration_and_extrapolation_checked", "full_event_and_seasoned_state_available", "method_state_dimension_and_exercise_compatible", "monte_carlo_only_when_no_early_exercise", "least_squares_monte_carlo_only_with_validated_early_exercise_policy", "if_continuous_barrier_then_validated_monitoring_correction_or_exact_method"],
+      "checks": ["surface_repricing", "event_boundary", "grid_or_path_convergence", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "SINGLE_PATH_TWO_FACTOR",
+      "product_codes": ["ASIAN_OPTION", "BARRIER_OPTION", "LOOKBACK_OPTION", "FORWARD_START_OPTION", "LADDER_OPTION", "SHARK_FIN_OPTION", "OTHER_SINGLE_UNDERLYING_OPTION", "QUANTITY_OR_TERMINATION_OPTION"],
+      "model_id": "commodity_two_factor",
+      "method_ids": ["monte_carlo", "least_squares_monte_carlo"],
+      "conditions": ["factor_calibration_and_curve_repricing_checked", "full_event_and_seasoned_state_available", "method_covers_contract_exercise_style", "monte_carlo_only_when_no_early_exercise", "least_squares_monte_carlo_only_with_validated_early_exercise_policy", "if_continuous_barrier_then_validated_monitoring_correction_or_exact_method"],
+      "checks": ["curve_repricing", "event_boundary", "path_convergence", "independent_method"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "EUROPEAN_COMBINATION_BY_LEG",
+      "product_codes": ["STRADDLE", "STRANGLE", "STRIP", "STRAP", "BUTTERFLY_SPREAD", "BULL_SPREAD", "BEAR_SPREAD"],
+      "model_id": "black76",
+      "method_ids": ["analytic_black76"],
+      "conditions": ["each_leg_is_european_vanilla", "each_leg_satisfies_futures_european_black76", "actual_leg_directions_ratios_strikes_and_expiry_from_terms", "all_legs_share_compatible_settlement_and_market_snapshot"],
+      "checks": ["each_leg_checked", "signed_leg_value_sum", "net_premium", "combined_payoff"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "NORMAL_COMBINATION_BY_LEG",
+      "product_codes": ["STRADDLE", "STRANGLE", "STRIP", "STRAP", "BUTTERFLY_SPREAD", "BULL_SPREAD", "BEAR_SPREAD"],
+      "model_id": "bachelier",
+      "method_ids": ["analytic_bachelier"],
+      "conditions": ["each_leg_is_european_vanilla", "each_leg_satisfies_futures_european_normal", "actual_leg_directions_ratios_strikes_and_expiry_from_terms", "all_legs_share_compatible_settlement_and_market_snapshot"],
+      "checks": ["each_leg_checked", "signed_leg_value_sum", "net_premium", "combined_payoff"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "SPOT_COMBINATION_BY_LEG",
+      "product_codes": ["STRADDLE", "STRANGLE", "STRIP", "STRAP", "BUTTERFLY_SPREAD", "BULL_SPREAD", "BEAR_SPREAD"],
+      "model_id": "spot_gbm",
+      "method_ids": ["analytic_spot_gbm"],
+      "conditions": ["each_leg_is_european_vanilla", "each_leg_satisfies_spot_european_gbm", "actual_leg_directions_ratios_strikes_and_expiry_from_terms", "all_legs_share_compatible_settlement_and_market_snapshot"],
+      "checks": ["each_leg_checked", "signed_leg_value_sum", "net_premium", "combined_payoff"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "MULTI_UNDERLYING_JOINT_PATH",
+      "product_codes": ["MULTI_UNDERLYING_OPTION"],
+      "model_id": "correlated_multifactor",
+      "method_ids": ["monte_carlo", "least_squares_monte_carlo"],
+      "conditions": ["all_underlyings_and_fixings_aligned", "correlation_matrix_positive_semidefinite", "joint_calibration_inputs_available", "method_covers_contract_exercise_style", "monte_carlo_only_when_no_early_exercise", "least_squares_monte_carlo_only_with_validated_early_exercise_policy"],
+      "checks": ["correlation_psd", "joint_path_convergence", "independent_reduced_case", "cross_currency_and_unit_reconciliation"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "OPERATIONAL_TWO_FACTOR",
+      "product_codes": ["OPERATIONAL_OPTIONALITY"],
+      "model_id": "commodity_two_factor",
+      "method_ids": ["least_squares_monte_carlo", "dynamic_programming"],
+      "conditions": ["inventory_capacity_rate_loss_and_nomination_terms_complete", "all_operational_states_available", "factor_calibration_inputs_available"],
+      "checks": ["physical_feasibility", "terminal_obligation", "independent_reduced_state_solver"],
+      "status": "PLANNED"
+    },
+    {
+      "rule_id": "OPERATIONAL_CORRELATED_FACTORS",
+      "product_codes": ["OPERATIONAL_OPTIONALITY"],
+      "model_id": "correlated_multifactor",
+      "method_ids": ["least_squares_monte_carlo", "dynamic_programming"],
+      "conditions": ["multiple_risk_factors_required_by_contract", "inventory_capacity_rate_loss_and_nomination_terms_complete", "all_operational_states_available", "joint_calibration_inputs_available"],
+      "checks": ["physical_feasibility", "correlation_psd", "terminal_obligation", "independent_reduced_state_solver"],
+      "status": "PLANNED"
+    }
+  ]
+}

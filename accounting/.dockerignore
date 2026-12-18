@@ -1,0 +1,9 @@
+.git
+__pycache__
+*.pyc
+server/haa.db
+backups
+docs/screens
+.browser
+*.dump
+.env

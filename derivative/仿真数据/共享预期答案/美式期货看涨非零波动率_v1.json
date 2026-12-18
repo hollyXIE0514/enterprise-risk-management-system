@@ -1,0 +1,17 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "version": "1",
+  "source": "independent explicit log-price finite-difference calculation",
+  "inputs": {
+    "future_cny_per_tonne": 100000,
+    "strike_cny_per_tonne": 100000,
+    "volatility_annual": 0.2,
+    "discount_factor_half_year": 0.98,
+    "expiry_years": 0.4958904109589041,
+    "exercise_style": "AMERICAN"
+  },
+  "grid": {"price_steps": 300, "time_steps": 4000, "log_width": 1},
+  "expected_model_value_cny_per_tonne": 5521.216242899458,
+  "tree_comparison_tolerance_cny_per_tonne": 80,
+  "note": "Numerical algorithm cross-check, not an independent executable market quote."
+}

@@ -1,0 +1,8 @@
+{
+  "as_of": "2025",
+  "E1_price_percentile": 0.186,
+  "E2_vol_percentile": 0.176,
+  "E3_basis_rate": -0.04,
+  "source_type": "REAL",
+  "source_note": "2025 全年行情实算值，转录自方案 §4.9 与 Task 2 裕能条目核验（00_项目文档/RiskCase_输入输出与相似度量化方案_2026-11-20.md）"
+}

@@ -1,0 +1,43 @@
+html.desk-report {
+  --ink:#142b46;--text:#142b46;--muted:#5c7087;--accent:#087d74;
+  --line:#dde6ee;--bg:#f3f6fa;--ok:#087d74;
+}
+.desk-report body {font:14px/1.55 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink)}
+.desk-report .topbar .brand,.desk-report .kicker,.task-report .task-meta :is(.edit-link,.verify-link){display:none}
+.desk-report #app .topbar {padding:9px 2.55%;background:white;border-bottom:1px solid var(--line);color:var(--ink);box-shadow:none;gap:10px;flex-wrap:wrap}
+.desk-report .topbar :is(.who,.save,.current){color:var(--muted)}
+.desk-report .topbar :is(.lock,.save.pending){color:#935a0e}
+.desk-report .topbar :is(.lock.on,.save.saved){color:var(--accent)}
+.desk-report .topbar :is(.save.error,.save.conflict){color:#ad281f}
+.desk-report .topbar .toolbar{width:100%;justify-content:space-between;flex-wrap:wrap}
+.desk-report .topbar button,.desk-report .toolbar button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid #cddae6;color:#2f506a;border-radius:6px;background:white}
+.desk-report #app button.primary,.desk-report #app .btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.desk-report #app :is(.toolbar,.side-tabs) button.on{color:var(--accent);background:#e5f6f2;border-color:#addecf}
+.desk-report .split .doc{line-height:1.85}
+.desk-report .split{gap:14px;padding:14px 2.55%}
+.desk-report .split :is(.doc,.side),.desk-report #app .preview{border:1px solid var(--line);border-radius:10px;background:white}
+.desk-report .tp{background:#f7fafc;color:var(--ink)}
+.desk-report .head{flex-wrap:wrap}
+.desk-report .head .actions,.desk-report .app>.toolbar{flex-wrap:wrap}
+.desk-report .head h1{font-size:20px}
+.desk-report .wrap:has(.head){max-width:none;padding:16px 2.55%}
+.desk-report form.card{width:min(380px,92vw);box-shadow:0 4px 15px #11253c08;border-radius:10px}
+@media(max-width:820px){
+ .desk-report .split{padding:6px;gap:6px}
+ .desk-report .toolbar .hint{display:none}
+ .desk-report #app .topbar{padding:6px 10px}
+ .desk-report .app>.toolbar{flex-wrap:nowrap;overflow-x:auto}
+ .desk-report .app>.toolbar button{white-space:nowrap}
+}
+
+.desk-report #app .topbar .btn.ghost{border-color:#cddae6;color:#2f506a;background:white}
+.desk-report #app .topbar .btn.ghost:hover{background:#e5f6f2;color:#087d74}
+.desk-report #app .tp-step.current,.desk-report #app .tp-step .sub{color:var(--accent)}
+.desk-report #app .tp-fill:not(.failed),.desk-report #app .tp-step.current .dot{background:var(--accent);box-shadow:none}
+.desk-report #app .preview{padding:14px 18px}
+.desk-report .layout .content{padding:14px 2.55%}
+@media(min-width:950px) and (max-width:1100px){
+ .task-report #app .preview-body{grid-template-columns:minmax(300px,36%) minmax(0,1fr);overflow:hidden}
+ .task-report #app .review-col{overflow-y:auto}
+ .task-report #app .report-frame{height:100%;min-height:0}
+}

@@ -1,0 +1,14 @@
+Draft 2020-12 validator: jsonschema 4.26.0.
+A bundle: 0 schema violations.
+DerivativesBundle_SYN_TASK_001_SYN_COMPLETE_GENERATION_002_all-products.json
+ALL GATES PASS
+DERIVATIVE DELIVERY CHECKS PASS
+schema violations: 0; proposals: 57; ModelRuns: 1
+DerivativesBundle_SYN_TASK_001_SYN_COMPLETE_GENERATION_002_valuation-suspended.json
+ALL GATES PASS
+DERIVATIVE DELIVERY CHECKS PASS
+schema violations: 0; proposals: 1; ModelRuns: 0
+RV-12 expected rejection:
+GATE FAIL: GATE 4 check_chain
+  direction:mismatch: exposure DEF-B3-SYNTHETIC-EXPOSURE-001 (leg RP-301358-LC-INPUT-001) direction 'OUTPUT_REVENUE' does not match its risk path direction 'INPUT_COST'
+RV-11: SCN- absent in both inputs. N0 not executed.

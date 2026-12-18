@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/tradingagents/d0/agent-bundles.v1.schema.json",
+  "title": "Enterprise risk management Agent bundles v1 draft",
+  "description": "D0 draft contract. The example.invalid identifier is a non-resolving placeholder, not a hosted schema.",
+  "oneOf": [
+    { "$ref": "#/$defs/CaseAnalysisBundle" },
+    { "$ref": "#/$defs/DerivativesBundle" },
+    { "$ref": "#/$defs/DerivReportResult" }
+  ],
+  "$defs": {
+    "Envelope": {
+      "type": "object",
+      "required": ["schema_version", "task_id", "company_id", "as_of", "generation_id", "input_version", "input_hash", "producer_node", "reference_ids"],
+      "properties": {
+        "schema_version": { "const": "1.0" },
+        "task_id": { "type": "string", "minLength": 1 },
+        "company_id": { "type": "string", "minLength": 1 },
+        "as_of": { "type": "string", "format": "date" },
+        "generation_id": { "type": "string", "minLength": 1 },
+        "input_version": { "type": "integer", "minimum": 1 },
+        "input_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "producer_node": { "type": "string", "minLength": 1 },
+        "reference_ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "required": ["source_type", "verification_method", "verification_status", "reference_id", "version"],
+      "properties": {
+        "source_type": { "enum": ["PUBLIC_SOURCE", "USER_PROVIDED", "DEMO_ASSUMPTION", "AI_DRAFT"] },
+        "verification_method": { "type": "string", "minLength": 1 },
+        "verification_status": { "enum": ["PENDING", "CHECKED", "FAILED"] },
+        "reference_id": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "RiskPathStep": {
+      "type": "object",
+      "required": ["support_type", "company_id", "period", "reference_ids", "unknown_conditions", "allowed_wording"],
+      "allOf": [
+        {
+          "if": { "properties": { "support_type": { "enum": ["DIRECT_SOURCE", "USER_PROVIDED"] } } },
+          "then": { "properties": { "reference_ids": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "support_type": { "const": "CONDITIONAL_INFERENCE" } } },
+          "then": {
+            "required": ["inference_conditions", "unknown_conditions"],
+            "properties": {
+              "inference_conditions": { "minItems": 1 },
+              "unknown_conditions": { "minItems": 1 }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "support_type": { "enum": ["DIRECT_SOURCE", "USER_PROVIDED", "CONDITIONAL_INFERENCE", "UNKNOWN"] },
+        "company_id": { "type": "string", "minLength": 1 },
+        "period": { "type": "string", "minLength": 1 },
+        "reference_ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "inference_conditions": { "type": "array", "items": { "type": "string" } },
+        "unknown_conditions": { "type": "array", "items": { "type": "string" } },
+        "allowed_wording": { "type": "string" }
+      }
+    },
+    "RiskPath": {
+      "type": "object",
+      "required": ["risk_path_id", "commodity", "business_link", "exposure_direction", "transmission", "business_impact"],
+      "properties": {
+        "risk_path_id": { "type": "string", "minLength": 1 },
+        "commodity": { "type": "string", "minLength": 1 },
+        "business_link": { "$ref": "#/$defs/RiskPathStep" },
+        "exposure_direction": { "$ref": "#/$defs/RiskPathStep" },
+        "transmission": { "$ref": "#/$defs/RiskPathStep" },
+        "business_impact": { "$ref": "#/$defs/RiskPathStep" }
+      }
+    },
+    "VerifiedFactCard": {
+      "type": "object",
+      "required": ["fact_card_id", "company_id", "scope", "period", "risk_direction", "evidence_ids", "license_status", "version", "text_without_raw_numbers"],
+      "properties": {
+        "fact_card_id": { "type": "string", "minLength": 1 },
+        "company_id": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string" },
+        "period": { "type": "string" },
+        "risk_direction": { "type": "string" },
+        "evidence_ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "license_status": { "type": "string" },
+        "version": { "type": "string", "minLength": 1 },
+        "text_without_raw_numbers": { "type": "string" },
+        "typed_placeholders": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ExposureField": {
+      "type": "object",
+      "required": ["value", "unit", "provenance", "field_status"],
+      "properties": {
+        "value": {},
+        "unit": { "type": "string" },
+        "provenance": { "anyOf": [{ "$ref": "#/$defs/Provenance" }, { "type": "null" }] },
+        "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED", "UNKNOWN"] }
+      },
+      "if": { "properties": { "field_status": { "const": "UNKNOWN" } } },
+      "then": { "properties": { "value": { "type": "null" }, "provenance": { "type": "null" } } },
+      "else": { "properties": { "provenance": { "$ref": "#/$defs/Provenance" } } }
+    },
+    "Exposure": {
+      "type": "object",
+      "required": ["exposure_id", "commodity_role", "direction", "quantity", "tenor", "price_basis", "exposure_source_status"],
+      "properties": {
+        "exposure_id": { "type": "string", "minLength": 1 },
+        "commodity_role": { "$ref": "#/$defs/ExposureField" },
+        "direction": { "$ref": "#/$defs/ExposureField" },
+        "quantity": { "$ref": "#/$defs/ExposureField" },
+        "tenor": { "$ref": "#/$defs/ExposureField" },
+        "price_basis": { "$ref": "#/$defs/ExposureField" },
+        "exposure_source_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED", "MIXED", "INCOMPLETE"] }
+      }
+    },
+    "InstrumentProposal": {
+      "type": "object",
+      "required": ["proposal_id", "exposure_id", "product_type", "terms_version", "branch_status", "branch_reason", "model_run_id"],
+      "properties": {
+        "proposal_id": { "type": "string", "minLength": 1 },
+        "exposure_id": { "type": "string", "minLength": 1 },
+        "product_type": { "type": "string", "minLength": 1 },
+        "contract_id": { "type": ["string", "null"] },
+        "terms_version": { "type": ["string", "null"] },
+        "branch_status": { "enum": ["QUANTIFIED", "QUALITATIVE_ONLY", "VALUATION_SUSPENDED"] },
+        "branch_reason": { "type": "string" },
+        "model_run_id": { "type": ["string", "null"] }
+      },
+      "if": { "properties": { "branch_status": { "const": "QUANTIFIED" } } },
+      "then": {
+        "properties": {
+          "terms_version": { "type": "string", "minLength": 1 },
+          "model_run_id": { "type": "string", "minLength": 1 }
+        }
+      },
+      "else": { "properties": { "model_run_id": { "type": "null" } } }
+    },
+    "ModelRun": {
+      "type": "object",
+      "required": ["model_run_id", "input_hash", "market_snapshot_id", "field_version_refs", "model_version", "code_version", "dependency_version", "validation_status", "results", "limitations"],
+      "properties": {
+        "model_run_id": { "type": "string", "minLength": 1 },
+        "input_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "market_snapshot_id": { "type": "string", "minLength": 1 },
+        "field_version_refs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "model_version": { "type": "string", "minLength": 1 },
+        "code_version": { "type": "string", "minLength": 1 },
+        "dependency_version": { "type": "string", "minLength": 1 },
+        "parameters": { "type": "object" },
+        "random_seed": { "type": ["integer", "null"] },
+        "validation_status": { "enum": ["PENDING", "CHECKED", "FAILED"] },
+        "results": { "type": "object" },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "CaseAnalysisBundle": {
+      "allOf": [
+        { "$ref": "#/$defs/Envelope" },
+        {
+          "type": "object",
+          "required": ["kind", "company_name", "identity_status", "risk_paths", "fact_cards", "case_records", "data_gaps"],
+          "properties": {
+            "kind": { "const": "CaseAnalysisBundle" },
+            "company_name": { "type": "string", "minLength": 1 },
+            "identity_status": { "const": "CONFIRMED" },
+            "risk_paths": { "type": "array", "items": { "$ref": "#/$defs/RiskPath" } },
+            "fact_cards": { "type": "array", "items": { "$ref": "#/$defs/VerifiedFactCard" } },
+            "case_records": { "type": "array", "items": { "type": "object" } },
+            "data_gaps": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "DerivativesBundle": {
+      "allOf": [
+        { "$ref": "#/$defs/Envelope" },
+        {
+          "type": "object",
+          "required": ["kind", "case_bundle_id", "exposures", "proposals", "model_runs", "data_gaps"],
+          "properties": {
+            "kind": { "const": "DerivativesBundle" },
+            "case_bundle_id": { "type": "string", "minLength": 1 },
+            "exposures": { "type": "array", "items": { "$ref": "#/$defs/Exposure" } },
+            "proposals": { "type": "array", "items": { "$ref": "#/$defs/InstrumentProposal" } },
+            "model_runs": { "type": "array", "items": { "$ref": "#/$defs/ModelRun" } },
+            "data_gaps": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "DerivReportResult": {
+      "allOf": [
+        { "$ref": "#/$defs/Envelope" },
+        {
+          "type": "object",
+          "required": ["kind", "case_bundle_id", "derivatives_bundle_id", "report_type", "report_status", "chapters", "audit_appendix", "claim_mappings", "branch_statuses", "validation_results"],
+          "properties": {
+            "kind": { "const": "DerivReportResult" },
+            "case_bundle_id": { "type": "string", "minLength": 1 },
+            "derivatives_bundle_id": { "type": "string", "minLength": 1 },
+            "report_type": { "enum": ["QUALITATIVE_RESEARCH", "QUANTITATIVE_RESEARCH"] },
+            "report_status": { "enum": ["NOT_GENERATED", "DRAFT", "VERIFYING", "REPORT_BLOCKED", "REPORT_READY", "SUPERSEDED"] },
+            "chapters": { "type": "array", "items": { "type": "object" }, "minItems": 12, "maxItems": 12 },
+            "audit_appendix": { "type": "object" },
+            "claim_mappings": { "type": "array", "items": { "type": "object" } },
+            "branch_statuses": { "type": "array", "items": { "type": "object" } },
+            "validation_results": { "type": "array", "items": { "enum": ["PASS", "BLOCKING", "BRANCH_INVALID", "REMOVABLE", "GAP"] } }
+          }
+        }
+      ]
+    }
+  }
+}

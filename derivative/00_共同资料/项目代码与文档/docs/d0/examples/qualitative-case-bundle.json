@@ -1,0 +1,71 @@
+{
+  "kind": "CaseAnalysisBundle",
+  "schema_version": "1.0",
+  "task_id": "SYNTHETIC-TASK-1",
+  "company_id": "SYNTHETIC-COMPANY-1",
+  "as_of": "2026-10-29",
+  "generation_id": "SYNTHETIC-GEN-1",
+  "input_version": 1,
+  "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "producer_node": "riskcase",
+  "reference_ids": ["SYNTHETIC-EVIDENCE-1"],
+  "company_name": "合成示例企业",
+  "identity_status": "CONFIRMED",
+  "risk_paths": [
+    {
+      "risk_path_id": "SYNTHETIC-RISK-PATH-1",
+      "commodity": "合成商品A",
+      "business_link": {
+        "support_type": "DIRECT_SOURCE",
+        "company_id": "SYNTHETIC-COMPANY-1",
+        "period": "合成报告期",
+        "reference_ids": ["SYNTHETIC-EVIDENCE-1"],
+        "unknown_conditions": [],
+        "allowed_wording": "合成资料记载该主体采购合成商品A。"
+      },
+      "exposure_direction": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "SYNTHETIC-COMPANY-1",
+        "period": "未来期间未确认",
+        "reference_ids": ["SYNTHETIC-EVIDENCE-1"],
+        "inference_conditions": ["确有未来采购需求"],
+        "unknown_conditions": ["采购量", "既有对冲"],
+        "allowed_wording": "若仍需采购且没有完全对冲，价格上行可能增加采购成本。"
+      },
+      "transmission": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "SYNTHETIC-COMPANY-1",
+        "period": "未来期间未确认",
+        "reference_ids": ["SYNTHETIC-EVIDENCE-1"],
+        "inference_conditions": ["合同价格随市场变化"],
+        "unknown_conditions": ["定价条款", "库存覆盖", "转嫁能力"],
+        "allowed_wording": "若采购价格随市场上行且无法完全转嫁，成本可能受影响。"
+      },
+      "business_impact": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "SYNTHETIC-COMPANY-1",
+        "period": "未来期间未确认",
+        "reference_ids": ["SYNTHETIC-EVIDENCE-1"],
+        "inference_conditions": ["成本增加未被其他因素抵消"],
+        "unknown_conditions": ["合同", "库存", "净敞口", "实际现金流"],
+        "allowed_wording": "若成本增加且未被抵消，经营现金流可能承压；实际幅度和时点未知。"
+      }
+    }
+  ],
+  "fact_cards": [
+    {
+      "fact_card_id": "SYNTHETIC-FACT-1",
+      "company_id": "SYNTHETIC-COMPANY-1",
+      "scope": "采购业务",
+      "period": "合成报告期",
+      "risk_direction": "采购端",
+      "evidence_ids": ["SYNTHETIC-EVIDENCE-1"],
+      "license_status": "SYNTHETIC_ONLY",
+      "version": "1",
+      "text_without_raw_numbers": "该主体采购合成商品A。",
+      "typed_placeholders": []
+    }
+  ],
+  "case_records": [],
+  "data_gaps": ["未来采购量", "合同定价", "市场快照"]
+}

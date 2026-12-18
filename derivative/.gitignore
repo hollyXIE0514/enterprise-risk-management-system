@@ -1,0 +1,37 @@
+# Original handoff package; retained locally as a migration source.
+/00_共同资料/
+/04_Derivative_项目负责人/
+/00_从这里开始.*
+/00_风险诊断到敞口分析_职责与任务调整_2026-11-08.md
+/阅读样式.css
+
+# Local execution state and generated output.
+/仿真数据/LLM仿真_*.json
+/仿真数据/本次LLM仿真结果.json
+/runtime/
+/.superpowers/
+/.venv/
+/backend/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+dist/
+build/
+coverage/
+*.log
+*.sqlite3
+*.db
+Thumbs.db
+.DS_Store
+
+# Credentials and local configuration.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

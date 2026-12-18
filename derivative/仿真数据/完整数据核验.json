@@ -1,0 +1,19 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "status": "DATA_READY_FOR_SIMULATED_SINGLE_OPTION_PATH",
+  "issues": [],
+  "counts": {
+    "business_legs": 1,
+    "market_quotes": 9,
+    "history_sets": 10,
+    "history_observations": 50,
+    "stress_factors": 5,
+    "unknown_fields": 0
+  },
+  "does_not_certify": [
+    "full_exposure_engine",
+    "term_to_model_adapter",
+    "independent_model_validation",
+    "DerivativesBundle"
+  ]
+}

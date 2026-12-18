@@ -1,0 +1,94 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "version": "2.2",
+  "case_id": "SYN_YUNENG_MULTIBATCH_202606_V2",
+  "label": "湖南裕能业务原型：分批采购、延迟定价与正极材料销售",
+  "commodity": "电池级碳酸锂当量",
+  "currency": "CNY",
+  "as_of": "2026-06-22",
+  "source_notes": {
+    "business_pattern": "湖南裕能2026年半年度报告披露部分锂源延迟定价采购，以及预计销售与采购的锂价套保。",
+    "business_public_source": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-20/a00dc25e-49d7-40cd-a440-a951bc8ffce2.PDF",
+    "venue_public_sources": ["https://static.cninfo.com.cn/finalpage/2026-04-23/1225155071.PDF", "https://static.cninfo.com.cn/finalpage/2026-05-19/1225317629.PDF"],
+    "private_actuals": "UNKNOWN：逐笔合同主体、实际数量与配方、库存成本、点价公式与日期、已有套保、批次预算、报价及资金规则。",
+    "assumption_basis": "以上一版为产品范围与测试量级参考，采用归一化100吨，构造三类可手算的业务批次。日期、数值、行情与合同全为仿真。以工作日代替交易日历，同一到期日按仿真规则平仓或结算。"
+  },
+  "business": {
+    "reference_spot_cny_per_tonne": 100000,
+    "batches": [
+      {"id": "INVENTORY", "kind": "已锁价库存", "tonnes": 30, "fixed_cost_cny_per_tonne": 100000, "fixed_cost_date": "2026-06-22"},
+      {"id": "DEFERRED", "kind": "已签延迟定价采购", "tonnes": 40, "buy_fixing_dates": ["2026-08-12"]},
+      {"id": "REPLENISH", "kind": "待补采、销售已锁价", "tonnes": 30, "buy_fixing_dates": ["2026-08-12"],
+       "fixed_sales_cny_per_tonne": 110000, "fixed_sales_date": "2026-08-12"}
+    ],
+    "sale_reference_cny_per_tonne": 110000,
+    "existing_futures": [{"direction": "LONG", "tonnes": 5, "series": "SYN_LC_202609", "entry_cny_per_tonne": 102000}],
+    "profiles": [
+      {"id": "BASE", "label": "基准：采购与销售错期，延迟采购对应销售部分联动",
+       "linked_sales": [
+         {"batch": "INVENTORY", "tonnes": 30, "pass_through": 1, "dates": ["2026-07-10"]},
+         {"batch": "DEFERRED", "tonnes": 20, "pass_through": 0.75, "dates": ["2026-07-08", "2026-07-10"]},
+         {"batch": "DEFERRED", "tonnes": 20, "pass_through": 0.75, "dates": ["2026-08-10", "2026-08-12"]}
+       ]},
+      {"id": "ALIGNED", "label": "部分采购提前定价，销售锂价完全联动",
+       "buy_date_overrides": {"DEFERRED": ["2026-07-08", "2026-07-10"]},
+       "linked_sales": [
+         {"batch": "INVENTORY", "tonnes": 30, "pass_through": 1, "dates": ["2026-07-10"]},
+         {"batch": "DEFERRED", "tonnes": 20, "pass_through": 1, "dates": ["2026-07-08", "2026-07-10"]},
+         {"batch": "DEFERRED", "tonnes": 20, "pass_through": 1, "dates": ["2026-08-10", "2026-08-12"]}
+       ]},
+      {"id": "LOW_PASS_THROUGH", "label": "仅降低延迟采购对应销售端的锂价传导比例",
+       "linked_sales": [
+         {"batch": "INVENTORY", "tonnes": 30, "pass_through": 1, "dates": ["2026-07-10"]},
+         {"batch": "DEFERRED", "tonnes": 20, "pass_through": 0.25, "dates": ["2026-07-08", "2026-07-10"]},
+         {"batch": "DEFERRED", "tonnes": 20, "pass_through": 0.25, "dates": ["2026-08-10", "2026-08-12"]}
+       ]}
+    ]
+  },
+  "policy": {
+    "minimum_contribution_cny": 1000000,
+    "premium_budget_cny": 350000,
+    "incremental_liquidity_budget_cny": 850000,
+    "tail_fraction": 0.05,
+    "similar_tail_cny": 1000,
+    "quantity_fractions": [0.25, 0.5, 1.0]
+  },
+  "quotes": {
+    "method": "同一估值日按共同隐波产生两边合成报价。美式使用期货树，场外领口用Black-76，场外路径产品用条件路径估值。各报价加减同一绝对点差；报价不从风险情景反推。",
+    "implied_volatility": 0.42,
+    "annual_funding_rate": 0.035,
+    "option_half_spread_cny_per_tonne": 120,
+    "round_trip_fee_cny_per_tonne_per_leg": 20,
+    "margin_rate": 0.12,
+    "otc_initial_collateral_rate": 0.08,
+    "collar_otm_cny_per_tonne": 5000,
+    "barrier_distance_cny_per_tonne": 12000,
+    "series": [
+      {"id": "SYN_LC_202608", "contract_month": "2026-08", "hedge_end": "2026-07-10",
+       "forward": 100000, "quote_capacity_tonnes": 100, "observations": ["2026-06-26", "2026-07-03", "2026-07-10"]},
+      {"id": "SYN_LC_202609", "contract_month": "2026-09", "hedge_end": "2026-08-12",
+       "forward": 102000, "quote_capacity_tonnes": 100, "observations": ["2026-07-17", "2026-07-24", "2026-07-31", "2026-08-07", "2026-08-12"]}
+    ]
+  },
+  "market": {
+    "source": "仅用对称合成混合分布预制配对冲击。GARCH(1,1)参数和各窗口为仿真假设，无实际行情校准。期货两月共享百分比变动，保留初始月差，未模拟独立日历价差因子。",
+    "spot_garch": {"omega": 0.00004, "alpha": 0.09, "beta": 0.84, "next_variance": 0.00045},
+    "future_garch": {"omega": 0.00004, "alpha": 0.10, "beta": 0.83, "next_variance": 0.00050},
+    "path_count": 800,
+    "shock_pairs": 400,
+    "windows": [
+      {"id": "DECISION", "bank_seed": 601, "path_seed": 701, "correlation": 0.88, "variance_scale": 1.0},
+      {"id": "INDEPENDENT_WINDOWS", "bank_seed": 602, "path_seed": 702, "correlation": 0.88, "variance_scale": 1.0},
+      {"id": "VOLATILE_WIDE_BASIS", "bank_seed": 603, "path_seed": 703, "correlation": 0.62, "variance_scale": 1.60}
+    ],
+    "stress": [
+      {"id": "FLAT", "spot_factors": [1, 1, 1], "futures_factors": [1, 1, 1]},
+      {"id": "UP", "spot_factors": [1, 1.14, 1.23], "futures_factors": [1, 1.13, 1.22]},
+      {"id": "DOWN", "spot_factors": [1, 0.86, 0.77], "futures_factors": [1, 0.87, 0.78]},
+      {"id": "UP_THEN_DOWN", "spot_factors": [1, 1.18, 0.86], "futures_factors": [1, 1.19, 0.87]},
+      {"id": "DOWN_THEN_UP", "spot_factors": [1, 0.84, 1.17], "futures_factors": [1, 0.85, 1.18]},
+      {"id": "SPOT_BASIS_UP", "spot_factors": [1, 1.10, 1.10], "futures_factors": [1, 1, 1]},
+      {"id": "SPOT_BASIS_DOWN", "spot_factors": [1, 0.90, 0.90], "futures_factors": [1, 1, 1]}
+    ]
+  }
+}

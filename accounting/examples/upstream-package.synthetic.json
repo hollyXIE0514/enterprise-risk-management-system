@@ -1,0 +1,233 @@
+{
+  "case": {
+    "kind": "CaseAnalysisBundle",
+    "schema_version": "1.0",
+    "bundle_id": "CASE-DEMO-0001",
+    "task_id": "TASK-DEMO-1",
+    "company_id": "CABLE-001",
+    "company_name": "合成电缆厂",
+    "as_of": "2026-12-31",
+    "generation_id": "GEN-DEMO-1",
+    "input_version": 1,
+    "input_hash": "demo",
+    "producer_node": "riskcase",
+    "reference_ids": [
+      "EV-CU-001"
+    ],
+    "outcome": "SUCCESS",
+    "identity_status": "CONFIRMED",
+    "risk_paths": [
+      {
+        "risk_path_id": "RP-CU-001",
+        "commodity": "电解铜",
+        "direction_code": "INPUT_COST",
+        "business_link": {
+          "support_type": "DIRECT_SOURCE",
+          "company_id": "CABLE-001",
+          "period": "2026-12",
+          "reference_ids": [
+            "EV-CU-001"
+          ],
+          "unknown_conditions": [],
+          "allowed_wording": "该主体采购电解铜，有采购合同为证。"
+        },
+        "exposure_direction": {
+          "support_type": "CONDITIONAL_INFERENCE",
+          "company_id": "CABLE-001",
+          "period": "2027-03",
+          "reference_ids": [
+            "EV-CU-001"
+          ],
+          "inference_conditions": [
+            "存在未来采购需求"
+          ],
+          "unknown_conditions": [
+            "锁价比例"
+          ],
+          "allowed_wording": "若铜价上行且未锁价，采购成本可能上升。"
+        },
+        "transmission": {
+          "support_type": "CONDITIONAL_INFERENCE",
+          "company_id": "CABLE-001",
+          "period": "2027-03",
+          "reference_ids": [
+            "EV-CU-001"
+          ],
+          "inference_conditions": [
+            "售价不能同步传导"
+          ],
+          "unknown_conditions": [
+            "转嫁能力"
+          ],
+          "allowed_wording": "若成本上行且无法转嫁，毛利可能下降。"
+        },
+        "business_impact": {
+          "support_type": "CONDITIONAL_INFERENCE",
+          "company_id": "CABLE-001",
+          "period": "2027-03",
+          "reference_ids": [
+            "EV-CU-001"
+          ],
+          "inference_conditions": [
+            "成本上升未被抵消"
+          ],
+          "unknown_conditions": [
+            "实际现金流"
+          ],
+          "allowed_wording": "若成本上升且未抵消，经营现金流可能承压。"
+        }
+      }
+    ],
+    "fact_cards": [],
+    "case_records": [],
+    "data_gaps": []
+  },
+  "derivatives": {
+    "kind": "DerivativesBundle",
+    "schema_version": "1.0",
+    "bundle_id": "DERIV-DEMO-0001",
+    "task_id": "TASK-DEMO-1",
+    "company_id": "CABLE-001",
+    "as_of": "2026-12-31",
+    "generation_id": "GEN-DEMO-1",
+    "input_version": 1,
+    "input_hash": "demo",
+    "producer_node": "derivative",
+    "reference_ids": [
+      "EV-CU-001",
+      "MKT-CU-2026-12"
+    ],
+    "case_bundle_id": "CASE-DEMO-0001",
+    "exposures": [
+      {
+        "exposure_id": "EXP-CU-001",
+        "commodity_role": {
+          "value": "电解铜",
+          "unit": "吨"
+        },
+        "direction": {
+          "value": "INPUT_COST"
+        },
+        "quantity": {
+          "value": 100,
+          "unit": "吨"
+        },
+        "tenor": {
+          "value": "2027-03-31",
+          "unit": null
+        },
+        "price_basis": {
+          "value": "72000",
+          "unit": "元/吨"
+        },
+        "locked_quantity": {
+          "value": 60,
+          "unit": "吨"
+        },
+        "open_quantity": {
+          "value": 40,
+          "unit": "吨"
+        },
+        "unreconciled_quantity": {
+          "value": 0,
+          "unit": "吨"
+        },
+        "hedge_existing": {
+          "value": 0,
+          "unit": "吨"
+        },
+        "hedge_coverage_basis": "OPEN_ONLY",
+        "hedged_item": {
+          "kind": "forecast",
+          "account": "存货",
+          "maturity": "2027-03-31",
+          "hedge_type": "cash_flow",
+          "risk": "commodity"
+        },
+        "exposure_source_status": "USER_PROVIDED_UNCORROBORATED"
+      }
+    ],
+    "proposals": [
+      {
+        "proposal_id": "PRO-CU-001",
+        "exposure_id": "EXP-CU-001",
+        "product_type": "期货",
+        "contract_id": "CU-2601",
+        "terms_version": "T1",
+        "branch_status": "QUANTIFIED",
+        "branch_reason": "条款、行情、敞口齐备，模型验证通过。",
+        "model_run_id": "MR-CU-001",
+        "contract_terms": {
+          "contract_id": "CU-2601",
+          "terms_version": "T1",
+          "instrument_kind": "futures",
+          "notional": 40,
+          "currency": "CNY",
+          "start": "2026-12-01",
+          "end": "2027-03-31",
+          "price": "72000",
+          "direction": "short",
+          "multiplier": "1",
+          "settlement": "cash",
+          "counterparty": "合成期货公司",
+          "credit_rating": "AA"
+        }
+      }
+    ],
+    "model_runs": [
+      {
+        "model_run_id": "MR-CU-001",
+        "input_hash": "demo",
+        "market_snapshot_id": "MKT-CU-2026-12",
+        "market_as_of": "2026-12-31",
+        "field_version_refs": [
+          "EXP-CU-001"
+        ],
+        "model_version": "futures-cashflow-v1",
+        "code_version": "demo-2026-12",
+        "dependency_version": "demo",
+        "parameters": {
+          "multiplier": 1
+        },
+        "random_seed": null,
+        "validation_status": "CHECKED",
+        "results": {
+          "instrument_fv": 104400,
+          "hedged_pv": -100000
+        },
+        "limitations": [
+          "合成数据，仅用于工程检查"
+        ]
+      }
+    ],
+    "data_gaps": []
+  },
+  "report": {
+    "kind": "DerivReportResult",
+    "schema_version": "1.0",
+    "bundle_id": "REPORT-DEMO-0001",
+    "task_id": "TASK-DEMO-1",
+    "company_id": "CABLE-001",
+    "as_of": "2026-12-31",
+    "generation_id": "GEN-DEMO-1",
+    "input_version": 1,
+    "input_hash": "demo",
+    "producer_node": "derivreport",
+    "case_bundle_id": "CASE-DEMO-0001",
+    "derivatives_bundle_id": "DERIV-DEMO-0001",
+    "report_type": "QUANTITATIVE_RESEARCH",
+    "report_status": "REPORT_READY",
+    "validation_results": [
+      "PASS"
+    ],
+    "branch_statuses": [
+      {
+        "proposal_id": "PRO-CU-001",
+        "exposure_id": "EXP-CU-001",
+        "branch_status": "QUANTIFIED"
+      }
+    ],
+    "chapters": [],
+    "claim_mappings": []
+  }
+}

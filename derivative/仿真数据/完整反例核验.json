@@ -1,0 +1,89 @@
+{
+  "case_identity_mismatch": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "DATA_NOT_READY",
+    "issues": [
+      "CASE_IDENTITY_MISMATCH"
+    ],
+    "counts": {
+      "business_legs": 1,
+      "market_quotes": 9,
+      "history_sets": 10,
+      "history_observations": 50,
+      "stress_factors": 5,
+      "unknown_fields": 0
+    },
+    "does_not_certify": [
+      "full_exposure_engine",
+      "term_to_model_adapter",
+      "independent_model_validation",
+      "DerivativesBundle"
+    ]
+  },
+  "strike_unknown": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "DATA_NOT_READY",
+    "issues": [
+      "STRIKE_UNKNOWN",
+      "UNKNOWN_SELECTED_PATH_FIELD"
+    ],
+    "counts": {
+      "business_legs": 1,
+      "market_quotes": 9,
+      "history_sets": 10,
+      "history_observations": 50,
+      "stress_factors": 5,
+      "unknown_fields": 1
+    },
+    "does_not_certify": [
+      "full_exposure_engine",
+      "term_to_model_adapter",
+      "independent_model_validation",
+      "DerivativesBundle"
+    ]
+  },
+  "history_lookahead": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "DATA_NOT_READY",
+    "issues": [
+      "HISTORY_LOOKAHEAD",
+      "LOOKAHEAD_FIELD"
+    ],
+    "counts": {
+      "business_legs": 1,
+      "market_quotes": 9,
+      "history_sets": 10,
+      "history_observations": 50,
+      "stress_factors": 5,
+      "unknown_fields": 0
+    },
+    "does_not_certify": [
+      "full_exposure_engine",
+      "term_to_model_adapter",
+      "independent_model_validation",
+      "DerivativesBundle"
+    ]
+  },
+  "bid_ask_inverted": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "status": "DATA_NOT_READY",
+    "issues": [
+      "BID_ASK_INVERTED",
+      "HISTORY_SNAPSHOT_MISMATCH"
+    ],
+    "counts": {
+      "business_legs": 1,
+      "market_quotes": 9,
+      "history_sets": 10,
+      "history_observations": 50,
+      "stress_factors": 5,
+      "unknown_fields": 0
+    },
+    "does_not_certify": [
+      "full_exposure_engine",
+      "term_to_model_adapter",
+      "independent_model_validation",
+      "DerivativesBundle"
+    ]
+  }
+}

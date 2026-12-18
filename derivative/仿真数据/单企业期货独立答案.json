@@ -1,0 +1,11 @@
+{
+  "classification": "SYNTHETIC_TEST_ORACLE",
+  "basis": "Hand-calculated from the written synthetic contract: purchase 20 fixed + 70 floating tonnes, sale 50 tonnes at 80000 + 0.4 × future, inventory 10 tonnes at book cost 100000, existing long future 10 tonnes, new long future 40 tonnes, fee 5 CNY per lot.",
+  "reference_future_cny_per_tonne": 100000,
+  "residual_purchase_sensitivity_tonnes": 40,
+  "scenarios": {
+    "BASE": {"future_cny_per_tonne": 100000, "baseline_cny": -4000000, "adopted_cny": -4000200},
+    "UP": {"future_cny_per_tonne": 120000, "baseline_cny": -4800000, "adopted_cny": -4000200},
+    "DOWN": {"future_cny_per_tonne": 80000, "baseline_cny": -3200000, "adopted_cny": -4000200}
+  }
+}

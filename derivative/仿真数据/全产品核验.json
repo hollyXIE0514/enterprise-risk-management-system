@@ -1,0 +1,1887 @@
+{
+  "matrix_version": "0.1.0-draft",
+  "catalog_product_codes": 19,
+  "structure_cases": 57,
+  "structural_fixtures_ready": 57,
+  "negative_cases": 57,
+  "negative_blocked": 57,
+  "product_support_status": "PLANNED",
+  "runtime_validation": "NOT_CONNECTED",
+  "cases": {
+    "COMMODITY_LINEAR__FUTURE": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "FUTURE",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "COMMODITY_LINEAR__FORWARD": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "FORWARD",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "COMMODITY_LINEAR__FIXED_FLOATING_SWAP": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "FIXED_FLOATING_SWAP",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "COMMODITY_LINEAR__BASIS_SWAP": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "BASIS_SWAP",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "COMMODITY_LINEAR__INDEX_SWAP": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "INDEX_SWAP",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__EUROPEAN_CALL": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "EUROPEAN_CALL",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__EUROPEAN_PUT": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "EUROPEAN_PUT",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__AMERICAN_CALL": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "AMERICAN_CALL",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__AMERICAN_PUT": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "AMERICAN_PUT",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__BERMUDAN_CALL": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "BERMUDAN_CALL",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__BERMUDAN_PUT": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "BERMUDAN_PUT",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__CAP": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "CAP",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__FLOOR": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "FLOOR",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__COLLAR": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "COLLAR",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__COMMODITY_SWAPTION": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "COMMODITY_SWAPTION",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "ASIAN_OPTION__FIXED_STRIKE_AVERAGE": {
+      "product_code": "ASIAN_OPTION",
+      "structure": "FIXED_STRIKE_AVERAGE",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "ASIAN_OPTION__FLOATING_STRIKE_AVERAGE": {
+      "product_code": "ASIAN_OPTION",
+      "structure": "FLOATING_STRIKE_AVERAGE",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__SINGLE_BARRIER": {
+      "product_code": "BARRIER_OPTION",
+      "structure": "SINGLE_BARRIER",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__DOUBLE_BARRIER": {
+      "product_code": "BARRIER_OPTION",
+      "structure": "DOUBLE_BARRIER",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__KNOCK_IN": {
+      "product_code": "BARRIER_OPTION",
+      "structure": "KNOCK_IN",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__KNOCK_OUT": {
+      "product_code": "BARRIER_OPTION",
+      "structure": "KNOCK_OUT",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK": {
+      "product_code": "LOOKBACK_OPTION",
+      "structure": "FIXED_STRIKE_LOOKBACK",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK": {
+      "product_code": "LOOKBACK_OPTION",
+      "structure": "FLOATING_STRIKE_LOOKBACK",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "FORWARD_START_OPTION__FUTURE_STRIKE_FIXING": {
+      "product_code": "FORWARD_START_OPTION",
+      "structure": "FUTURE_STRIKE_FIXING",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "LADDER_OPTION__TERM_DEFINED_LADDER": {
+      "product_code": "LADDER_OPTION",
+      "structure": "TERM_DEFINED_LADDER",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN": {
+      "product_code": "SHARK_FIN_OPTION",
+      "structure": "TERM_DEFINED_COMMODITY_SHARK_FIN",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "STRADDLE__CALL_AND_PUT_SAME_STRIKE": {
+      "product_code": "STRADDLE",
+      "structure": "CALL_AND_PUT_SAME_STRIKE",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES": {
+      "product_code": "STRANGLE",
+      "structure": "CALL_AND_PUT_DIFFERENT_STRIKES",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION": {
+      "product_code": "STRIP",
+      "structure": "TERM_DEFINED_PUT_HEAVY_COMBINATION",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION": {
+      "product_code": "STRAP",
+      "structure": "TERM_DEFINED_CALL_HEAVY_COMBINATION",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BUTTERFLY_SPREAD__CALL_BUTTERFLY": {
+      "product_code": "BUTTERFLY_SPREAD",
+      "structure": "CALL_BUTTERFLY",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BUTTERFLY_SPREAD__PUT_BUTTERFLY": {
+      "product_code": "BUTTERFLY_SPREAD",
+      "structure": "PUT_BUTTERFLY",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "product_code": "BUTTERFLY_SPREAD",
+      "structure": "OTHER_VERIFIED_LEG_FORM",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BULL_SPREAD__BULL_CALL": {
+      "product_code": "BULL_SPREAD",
+      "structure": "BULL_CALL",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BULL_SPREAD__BULL_PUT": {
+      "product_code": "BULL_SPREAD",
+      "structure": "BULL_PUT",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "product_code": "BULL_SPREAD",
+      "structure": "OTHER_VERIFIED_LEG_FORM",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BEAR_SPREAD__BEAR_CALL": {
+      "product_code": "BEAR_SPREAD",
+      "structure": "BEAR_CALL",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BEAR_SPREAD__BEAR_PUT": {
+      "product_code": "BEAR_SPREAD",
+      "structure": "BEAR_PUT",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "product_code": "BEAR_SPREAD",
+      "structure": "OTHER_VERIFIED_LEG_FORM",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "DIGITAL",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__RANGE": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "RANGE",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "CORRIDOR",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__RESET": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "RESET",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "CHOOSER",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "COMPOUND",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "COMMODITY_SPREAD",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "CALENDAR_SPREAD",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__BASKET": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "BASKET",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__BEST_OF": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "BEST_OF",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__WORST_OF": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "WORST_OF",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR": {
+      "product_code": "QUANTITY_OR_TERMINATION_OPTION",
+      "structure": "ACCUMULATOR",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR": {
+      "product_code": "QUANTITY_OR_TERMINATION_OPTION",
+      "structure": "DEACCUMULATOR",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION": {
+      "product_code": "QUANTITY_OR_TERMINATION_OPTION",
+      "structure": "TARGET_REDEMPTION",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__SWING": {
+      "product_code": "OPERATIONAL_OPTIONALITY",
+      "structure": "SWING",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY": {
+      "product_code": "OPERATIONAL_OPTIONALITY",
+      "structure": "FLEXIBLE_DELIVERY",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__STORAGE": {
+      "product_code": "OPERATIONAL_OPTIONALITY",
+      "structure": "STORAGE",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__TOLLING": {
+      "product_code": "OPERATIONAL_OPTIONALITY",
+      "structure": "TOLLING",
+      "status": "STRUCTURAL_FIXTURE_READY",
+      "issues": [],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    }
+  },
+  "negative_results": {
+    "COMMODITY_LINEAR__FUTURE": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "FUTURE",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "COMMODITY_LINEAR__FORWARD": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "FORWARD",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "COMMODITY_LINEAR__FIXED_FLOATING_SWAP": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "FIXED_FLOATING_SWAP",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "COMMODITY_LINEAR__BASIS_SWAP": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "BASIS_SWAP",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "COMMODITY_LINEAR__INDEX_SWAP": {
+      "product_code": "COMMODITY_LINEAR",
+      "structure": "INDEX_SWAP",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__EUROPEAN_CALL": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "EUROPEAN_CALL",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__EUROPEAN_PUT": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "EUROPEAN_PUT",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__AMERICAN_CALL": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "AMERICAN_CALL",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__AMERICAN_PUT": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "AMERICAN_PUT",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__BERMUDAN_CALL": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "BERMUDAN_CALL",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__BERMUDAN_PUT": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "BERMUDAN_PUT",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__CAP": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "CAP",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__FLOOR": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "FLOOR",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__COLLAR": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "COLLAR",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__COMMODITY_SWAPTION": {
+      "product_code": "VANILLA_OPTION",
+      "structure": "COMMODITY_SWAPTION",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "ASIAN_OPTION__FIXED_STRIKE_AVERAGE": {
+      "product_code": "ASIAN_OPTION",
+      "structure": "FIXED_STRIKE_AVERAGE",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "ASIAN_OPTION__FLOATING_STRIKE_AVERAGE": {
+      "product_code": "ASIAN_OPTION",
+      "structure": "FLOATING_STRIKE_AVERAGE",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__SINGLE_BARRIER": {
+      "product_code": "BARRIER_OPTION",
+      "structure": "SINGLE_BARRIER",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__DOUBLE_BARRIER": {
+      "product_code": "BARRIER_OPTION",
+      "structure": "DOUBLE_BARRIER",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__KNOCK_IN": {
+      "product_code": "BARRIER_OPTION",
+      "structure": "KNOCK_IN",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__KNOCK_OUT": {
+      "product_code": "BARRIER_OPTION",
+      "structure": "KNOCK_OUT",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK": {
+      "product_code": "LOOKBACK_OPTION",
+      "structure": "FIXED_STRIKE_LOOKBACK",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK": {
+      "product_code": "LOOKBACK_OPTION",
+      "structure": "FLOATING_STRIKE_LOOKBACK",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "FORWARD_START_OPTION__FUTURE_STRIKE_FIXING": {
+      "product_code": "FORWARD_START_OPTION",
+      "structure": "FUTURE_STRIKE_FIXING",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "LADDER_OPTION__TERM_DEFINED_LADDER": {
+      "product_code": "LADDER_OPTION",
+      "structure": "TERM_DEFINED_LADDER",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN": {
+      "product_code": "SHARK_FIN_OPTION",
+      "structure": "TERM_DEFINED_COMMODITY_SHARK_FIN",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "STRADDLE__CALL_AND_PUT_SAME_STRIKE": {
+      "product_code": "STRADDLE",
+      "structure": "CALL_AND_PUT_SAME_STRIKE",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES": {
+      "product_code": "STRANGLE",
+      "structure": "CALL_AND_PUT_DIFFERENT_STRIKES",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION": {
+      "product_code": "STRIP",
+      "structure": "TERM_DEFINED_PUT_HEAVY_COMBINATION",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION": {
+      "product_code": "STRAP",
+      "structure": "TERM_DEFINED_CALL_HEAVY_COMBINATION",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BUTTERFLY_SPREAD__CALL_BUTTERFLY": {
+      "product_code": "BUTTERFLY_SPREAD",
+      "structure": "CALL_BUTTERFLY",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BUTTERFLY_SPREAD__PUT_BUTTERFLY": {
+      "product_code": "BUTTERFLY_SPREAD",
+      "structure": "PUT_BUTTERFLY",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "product_code": "BUTTERFLY_SPREAD",
+      "structure": "OTHER_VERIFIED_LEG_FORM",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BULL_SPREAD__BULL_CALL": {
+      "product_code": "BULL_SPREAD",
+      "structure": "BULL_CALL",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BULL_SPREAD__BULL_PUT": {
+      "product_code": "BULL_SPREAD",
+      "structure": "BULL_PUT",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "product_code": "BULL_SPREAD",
+      "structure": "OTHER_VERIFIED_LEG_FORM",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BEAR_SPREAD__BEAR_CALL": {
+      "product_code": "BEAR_SPREAD",
+      "structure": "BEAR_CALL",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BEAR_SPREAD__BEAR_PUT": {
+      "product_code": "BEAR_SPREAD",
+      "structure": "BEAR_PUT",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "product_code": "BEAR_SPREAD",
+      "structure": "OTHER_VERIFIED_LEG_FORM",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "COMBINATION_LEGS_MISSING",
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "SIMULTANEOUS_LEG_EXECUTION_NOT_VERIFIED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "DIGITAL",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__RANGE": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "RANGE",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "CORRIDOR",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__RESET": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "RESET",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "CHOOSER",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND": {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structure": "COMPOUND",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "COMMODITY_SPREAD",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "CALENDAR_SPREAD",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__BASKET": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "BASKET",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__BEST_OF": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "BEST_OF",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__WORST_OF": {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structure": "WORST_OF",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED",
+        "CORRELATION_MATRIX_NOT_CALIBRATED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR": {
+      "product_code": "QUANTITY_OR_TERMINATION_OPTION",
+      "structure": "ACCUMULATOR",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR": {
+      "product_code": "QUANTITY_OR_TERMINATION_OPTION",
+      "structure": "DEACCUMULATOR",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION": {
+      "product_code": "QUANTITY_OR_TERMINATION_OPTION",
+      "structure": "TARGET_REDEMPTION",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__SWING": {
+      "product_code": "OPERATIONAL_OPTIONALITY",
+      "structure": "SWING",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY": {
+      "product_code": "OPERATIONAL_OPTIONALITY",
+      "structure": "FLEXIBLE_DELIVERY",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__STORAGE": {
+      "product_code": "OPERATIONAL_OPTIONALITY",
+      "structure": "STORAGE",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__TOLLING": {
+      "product_code": "OPERATIONAL_OPTIONALITY",
+      "structure": "TOLLING",
+      "status": "DATA_NOT_READY",
+      "issues": [
+        "REQUIRED_TERM_UNKNOWN"
+      ],
+      "product_support_status": "PLANNED",
+      "pricing_input_ready": false,
+      "pricing_blockers": [
+        "TERM_TO_MODEL_ADAPTER_NOT_CONNECTED",
+        "INDEPENDENT_NUMERICAL_BENCHMARK_NOT_CONNECTED",
+        "FORMAL_RISK_CASE_NOT_AVAILABLE",
+        "FULL_CURVE_OR_SURFACE_INPUTS_NOT_PROVIDED"
+      ],
+      "runtime_validation": "NOT_CONNECTED"
+    }
+  }
+}

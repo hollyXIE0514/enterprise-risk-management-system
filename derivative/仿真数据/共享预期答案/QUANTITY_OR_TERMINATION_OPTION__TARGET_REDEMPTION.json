@@ -1,0 +1,46 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "product_code": "QUANTITY_OR_TERMINATION_OPTION",
+  "structure": "TARGET_REDEMPTION",
+  "base_input_hash": "c20eb1d911d7e21009658942e420750ca5aa6e3e51577e676c26dba6aa20c5ef",
+  "scenario_set_id": "SYN_COMPANY_FUTURES_BASE_UP_DOWN_V1",
+  "version": "shared-operational-path-v1",
+  "oracle_method": "INDEPENDENT_LITERAL_HAND_ARITHMETIC",
+  "scenario_id": "LOCKED_THREE_PERIOD_TEST_PATH",
+  "scenario_cashflow": [
+    {
+      "period": "2030-01-02",
+      "quantity_tonnes": 4,
+      "cashflow_cny": -40000,
+      "discount_factor": 1,
+      "discounted_cashflow_cny": -40000,
+      "cumulative_quantity": 4,
+      "target_progress_cny": 10000
+    },
+    {
+      "period": "2030-04-01",
+      "quantity_tonnes": 1.25,
+      "cashflow_cny": 50000,
+      "discount_factor": 0.9,
+      "discounted_cashflow_cny": 45000.0,
+      "cumulative_quantity": 5.25,
+      "target_progress_cny": 60000
+    },
+    {
+      "period": "2030-07-01",
+      "quantity_tonnes": 0,
+      "cashflow_cny": 0,
+      "discount_factor": 0.8,
+      "discounted_cashflow_cny": 0.0,
+      "cumulative_quantity": 5.25,
+      "target_progress_cny": 60000
+    }
+  ],
+  "discounted_cashflow_cny": 5000,
+  "terminal_state": "TARGET_REACHED",
+  "valuation_status": "PATH_CASHFLOW_ONLY",
+  "model_catalog_status": "PLANNED",
+  "meaning": "Conditional cash flow on an invented locked path; no time-zero fair value or optimal decision policy"
+}

@@ -1,0 +1,103 @@
+{
+  "kind": "DerivativesBundle",
+  "schema_version": "1.0",
+  "bundle_id": "DERIV-TRADE-001",
+  "task_id": "TASK-DEMO-002",
+  "company_id": "TRADE-001",
+  "as_of": "2026-12-31",
+  "generation_id": "GEN-DEMO-002",
+  "input_version": 1,
+  "input_hash": "demo",
+  "producer_node": "derivative",
+  "reference_ids": [
+    "EV-TRADE-001"
+  ],
+  "case_bundle_id": "CASE-DEMO-002",
+  "exposures": [
+    {
+      "exposure_id": "EXP-TRADE-001",
+      "commodity_role": {
+        "value": "美元",
+        "unit": "USD"
+      },
+      "direction": {
+        "value": "OUTPUT_REVENUE"
+      },
+      "quantity": {
+        "value": 1000000,
+        "unit": "USD"
+      },
+      "tenor": {
+        "value": "2027-06-30",
+        "unit": null
+      },
+      "price_basis": {
+        "value": "7.18",
+        "unit": "USD/USD"
+      },
+      "locked_quantity": {
+        "value": 0,
+        "unit": "USD"
+      },
+      "open_quantity": {
+        "value": 1000000,
+        "unit": "USD"
+      },
+      "unreconciled_quantity": {
+        "value": 0,
+        "unit": "USD"
+      },
+      "hedge_existing": {
+        "value": 0,
+        "unit": "USD"
+      },
+      "hedge_coverage_basis": "OPEN_ONLY",
+      "hedged_item": {
+        "kind": "forecast",
+        "account": "被套期项目",
+        "maturity": "2027-06-30",
+        "hedge_type": "cash_flow",
+        "risk": "fx"
+      },
+      "exposure_source_status": "USER_PROVIDED_UNCORROBORATED"
+    }
+  ],
+  "proposals": [
+    {
+      "proposal_id": "PRO-TRADE-001",
+      "exposure_id": "EXP-TRADE-001",
+      "product_type": "远期",
+      "contract_id": "FX-2601",
+      "terms_version": "T1",
+      "branch_status": "QUANTIFIED",
+      "branch_reason": "条款、行情、敞口齐备，模型验证通过。",
+      "model_run_id": "MR-TRADE-001",
+      "contract_terms": {
+        "contract_id": "FX-2601",
+        "terms_version": "T1",
+        "instrument_kind": "forward",
+        "notional": 1000000,
+        "currency": "USD",
+        "start": "2026-12-01",
+        "end": "2027-06-30",
+        "price": "7.18",
+        "direction": "sell",
+        "multiplier": "1",
+        "settlement": "cash",
+        "counterparty": "合成银行",
+        "credit_rating": "AA+"
+      }
+    }
+  ],
+  "model_runs": [
+    {
+      "model_run_id": "MR-TRADE-001",
+      "validation_status": "CHECKED",
+      "market_as_of": "2026-12-31",
+      "results": {
+        "instrument_fv": 72000,
+        "hedged_pv": -60000
+      }
+    }
+  ]
+}

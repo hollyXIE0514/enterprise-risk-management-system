@@ -1,0 +1,143 @@
+"""上游数据包接入与会计包输出测试。"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+from copy import deepcopy
+from unittest import mock
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from server import auth, bundles, db, service  # noqa: E402
+
+PACKAGE = json.loads((ROOT / "examples/upstream-package.synthetic.json").read_text(encoding="utf-8"))
+
+
+class BundleTests(unittest.TestCase):
+    def setUp(self):
+        fd, self.path = tempfile.mkstemp(suffix=".db")
+        os.close(fd)
+        self.conn = db.init(self.path)
+        self.accountant = auth.authenticate(self.conn, "chenke", "demo1234")
+        self.reviewer = auth.authenticate(self.conn, "wangmin", "demo1234")
+        self.env = mock.patch.dict(os.environ, {"HAA_MODE": "connected"})
+        self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+        self.conn.close()
+        os.unlink(self.path)
+
+    def test_import_creates_pending_relation(self):
+        result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        self.assertEqual(result["status"], "READY_FOR_REVIEW")
+        self.assertEqual(len(result["relations"]), 1)
+
+        relation_id = result["relations"][0]["relationId"]
+        relation = service.get_relation(self.conn, relation_id)
+        self.assertEqual(relation["status"], "pending")
+        self.assertEqual(relation["hedged"]["amount"], 40.0)
+        self.assertAlmostEqual(relation["ratio"], 1.0, places=4)
+
+        link = self.conn.execute("SELECT * FROM bundle_link WHERE relation_id = ?", (relation_id,)).fetchone()
+        self.assertEqual(link["case_bundle_id"], "CASE-DEMO-0001")
+        self.assertEqual(link["derivatives_bundle_id"], "DERIV-DEMO-0001")
+
+    def test_full_chain_and_export(self):
+        result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        relation_id = result["relations"][0]["relationId"]
+
+        service.approve(self.conn, relation_id, self.reviewer, "approved")
+        service.run_test(self.conn, relation_id)
+        service.generate_entries(self.conn, relation_id, self.accountant)
+
+        bundle = bundles.export_bundle(self.conn, [relation_id])
+        self.assertEqual(bundle["kind"], "HedgeAccountingBundle")
+        self.assertEqual(bundle["case_bundle_id"], "CASE-DEMO-0001")
+        self.assertEqual(bundle["derivatives_bundle_id"], "DERIV-DEMO-0001")
+        self.assertEqual(len(bundle["relations"]), 1)
+
+        relation = bundle["relations"][0]
+        self.assertEqual(relation["measurement"]["ineffective"], 4400.0)
+        self.assertTrue(relation["journals"])
+        self.assertTrue(relation["document"]["validation"]["passed"])
+
+    def test_non_success_rejected(self):
+        package = deepcopy(PACKAGE)
+        package["case"]["outcome"] = "INSUFFICIENT_DATA"
+        with self.assertRaises(bundles.BundleError):
+            bundles.import_package(self.conn, package, self.accountant)
+
+    def test_identity_not_confirmed(self):
+        package = deepcopy(PACKAGE)
+        package["case"]["identity_status"] = "AMBIGUOUS"
+        with self.assertRaises(bundles.BundleError):
+            bundles.import_package(self.conn, package, self.accountant)
+
+    def test_generation_mismatch(self):
+        package = deepcopy(PACKAGE)
+        package["derivatives"]["generation_id"] = "GEN-OTHER"
+        with self.assertRaises(bundles.BundleError):
+            bundles.import_package(self.conn, package, self.accountant)
+
+    def test_locked_open_mismatch(self):
+        package = deepcopy(PACKAGE)
+        package["derivatives"]["exposures"][0]["open_quantity"]["value"] = 35
+        result = bundles.import_package(self.conn, package, self.accountant)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertTrue(result["gaps"])
+
+    def test_missing_open_quantity(self):
+        package = deepcopy(PACKAGE)
+        del package["derivatives"]["exposures"][0]["open_quantity"]
+        result = bundles.import_package(self.conn, package, self.accountant)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertIn("open_quantity", result["gaps"][0])
+
+    def test_duplicate_import_returns_existing_relations(self):
+        # 集成说明 6.4 / 编排契约：重复导入幂等返回已有关系，不重复建账。
+        first = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        second = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        self.assertTrue(second["duplicate"])
+        self.assertEqual(second["status"], "ALREADY_IMPORTED")
+        self.assertEqual([r["relationId"] for r in second["relations"]],
+                         [r["relationId"] for r in first["relations"]])
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM hedge_relation").fetchone()[0], 6)
+
+    def test_bundle_import_rollback(self):
+        from server import batches
+
+        result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        relation_id = result["relations"][0]["relationId"]
+        batch_id = result["batchId"]
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM hedge_relation").fetchone()[0], 6)
+
+        batches.rollback(self.conn, batch_id, self.accountant)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM hedge_relation").fetchone()[0], 5)
+        self.assertIsNone(self.conn.execute(
+            "SELECT 1 FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone())
+
+    def test_rollback_blocked_after_approval(self):
+        from server import batches
+
+        result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        service.approve(self.conn, result["relations"][0]["relationId"], self.reviewer, "approved")
+        with self.assertRaises(ValueError):
+            batches.rollback(self.conn, result["batchId"], self.accountant)
+
+    def test_unquantified_branch_is_gap(self):
+        package = deepcopy(PACKAGE)
+        package["derivatives"]["proposals"][0]["branch_status"] = "VALUATION_SUSPENDED"
+        result = bundles.import_package(self.conn, package, self.accountant)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertTrue(any("未量化" in gap for gap in result["gaps"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

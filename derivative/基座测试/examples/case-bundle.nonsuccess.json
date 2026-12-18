@@ -1,0 +1,19 @@
+{
+  "kind": "CaseAnalysisBundle",
+  "schema_version": "1.0",
+  "bundle_id": "CASE-BUNDLE-SYN1-GAP-0001",
+  "task_id": "SYNTHETIC-TASK-1",
+  "company_id": "SYNTHETIC-COMPANY-1",
+  "as_of": "2026-10-29",
+  "generation_id": "SYNTHETIC-GEN-1",
+  "input_version": 1,
+  "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "producer_node": "riskcase",
+  "reference_ids": ["SYNTHETIC-SOURCE-LEAD-1"],
+  "outcome": "SOURCE_PERMISSION_UNKNOWN",
+  "gap_code": "SOURCE_PERMISSION_UNKNOWN",
+  "gap_detail": "已人工定位年报公告链接，但自动获取、原文留存、模型传输与报告导出四项权限均为 UNKNOWN；按契约不得推断为允许，RiskCase 停在缺数状态。",
+  "company_name": "合成示例企业",
+  "identity_status": "CONFIRMED",
+  "data_gaps": ["公告正文未获准自动获取", "原文留存权限未知", "模型传输权限未知"]
+}

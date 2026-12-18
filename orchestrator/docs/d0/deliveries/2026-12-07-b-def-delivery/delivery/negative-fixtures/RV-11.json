@@ -1,0 +1,9 @@
+{
+  "case_id": "RV-11",
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "case_bundle_path": "../../A-bundle-reference.json",
+  "derivatives_bundle_path": "../generated/DerivativesBundle_SYN_TASK_001_SYN_COMPLETE_GENERATION_002_all-products.json",
+  "report_request": {"report_type": "STRESS_TEST"},
+  "test_condition": "No SCN- scenario record is provided.",
+  "expected_report_gate": "NEED_MORE_DATA"
+}

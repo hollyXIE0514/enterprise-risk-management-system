@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>套期会计智能体 · HAA Console</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">H</div>
+      <div class="brand-text">
+        <strong>套期会计智能体</strong>
+        <span>HAA Console</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <a class="nav-item" href="#/dashboard" data-view="dashboard">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>
+        <span>工作台</span>
+      </a>
+      <a class="nav-item" href="#/inbox" data-view="inbox">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3z"/><path d="M3 9h4l1.5 2h3L13 9h4"/></svg>
+        <span>待办</span>
+      </a>
+      <a class="nav-item" href="#/exposures" data-view="exposures">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5 10 3l7 3.5-7 3.5-7-3.5Z"/><path d="m3 10.5 7 3.5 7-3.5"/><path d="m3 14.5 7 3.5 7-3.5"/></svg>
+        <span>敞口池</span>
+      </a>
+      <a class="nav-item" href="#/relations" data-view="relations">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16.2 6v8L10 17.2 3.8 14V6L10 2.8Z"/><path d="m10 10 6.2-4M10 10v7.2M10 10 3.8 6"/></svg>
+        <span>套期关系</span>
+      </a>
+      <a class="nav-item" href="#/disclosure" data-view="disclosure">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.8h7l3 3v11.4H5V2.8Z"/><path d="M12 2.8v3h3"/><path d="M7.5 9h5M7.5 12h5M7.5 15h3"/></svg>
+        <span>披露包</span>
+      </a>
+      <a class="nav-item" href="#/close" data-view="close">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3h8v2H6z"/><path d="M5 4.5h10v12.5H5z"/><path d="m7.5 10 1.8 1.8L13 8"/></svg>
+        <span>期末关账</span>
+      </a>
+      <a class="nav-item" href="#/quality" data-view="quality">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15a7 7 0 1 1 14 0"/><path d="m10 11 3.2-2.4"/><circle cx="10" cy="11" r="1"/></svg>
+        <span>数据质量</span>
+      </a>
+      <a class="nav-item" href="#/settings" data-view="settings">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5 5l1.5 1.5M13.5 13.5 15 15M15 5l-1.5 1.5M6.5 13.5 5 15"/></svg>
+        <span>系统设置</span>
+      </a>
+      <a class="nav-item" href="#/audit" data-view="audit">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4.2l2.8 1.6"/></svg>
+        <span>审计轨迹</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="period-card">
+        <span>报告期</span>
+        <strong>2026 年 12 月</strong>
+        <em>数据截至 2026-12-31</em>
+      </div>
+      <button class="reset-btn" data-action="reset-demo">重新加载数据</button>
+      <div class="user">
+        <div class="avatar" id="user-avatar">陈</div>
+        <div style="flex:1">
+          <strong id="user-name">陈可</strong>
+          <span id="user-role">套期会计专员</span>
+        </div>
+        <button class="logout-btn" id="logout-btn" data-action="logout" hidden>退出</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs" id="crumbs">
+        <span class="crumb-root">工作台</span>
+      </div>
+      <div class="topbar-actions">
+        <label class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg>
+          <input id="global-search" type="search" placeholder="搜索关系编号、名称或合约" autocomplete="off">
+        </label>
+        <span class="demo-badge">演示数据</span>
+        <div class="topbar-user" id="topbar-user" hidden>
+          <span id="topbar-name">陈可</span>
+          <button class="btn btn-ghost btn-sm" data-action="logout">退出</button>
+        </div>
+        <button class="btn btn-ghost assistant-trigger" data-action="open-assistant">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2.6 1.6 4.1 4.1 1.6-4.1 1.6L10 14l-1.6-4.1L4.3 8.3l4.1-1.6L10 2.6Z"/><path d="m15.6 13 .8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></svg>
+          智能助手
+        </button>
+      </div>
+    </header>
+    <div id="view" class="view"></div>
+  </div>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <strong>智能助手</strong>
+      <span id="assistant-status">本机查询 · 只读</span>
+    </div>
+    <button class="icon-btn" data-action="close-assistant" aria-label="关闭">
+      <svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg>
+    </button>
+  </div>
+  <div class="assistant-context">
+    <label for="assistant-relation">套期关系</label>
+    <select id="assistant-relation"></select>
+    <label class="assistant-opt" hidden><input type="checkbox" id="assistant-ai"> 使用 AI 解读 · 按次确认</label>
+  </div>
+  <div class="drawer-body" id="chat-body" aria-live="polite"></div>
+  <div class="drawer-quick" id="chat-quick"></div>
+  <form class="drawer-input" id="chat-form">
+    <input id="chat-input" type="text" placeholder="问有效性、储备、分录或复核事项…" maxlength="360" autocomplete="off">
+    <button class="btn btn-primary" type="submit">发送</button>
+  </form>
+</div>
+<div class="drawer-scrim" id="scrim" data-action="close-assistant"></div>
+
+<div class="modal-scrim" id="modal" hidden>
+  <div class="modal-card" id="modal-body"></div>
+</div>
+
+<div class="login-gate" id="login-gate" hidden>
+  <form class="login-card" id="login-form">
+    <div class="login-brand">
+      <div class="brand-mark">H</div>
+      <div>
+        <strong>套期会计智能体</strong>
+        <span>HAA Console</span>
+      </div>
+    </div>
+    <h2>登录</h2>
+    <p class="login-hint">演示账号密码均为 demo1234</p>
+    <label class="login-field">用户名<input id="login-user" autocomplete="username" value="chenke"></label>
+    <label class="login-field">密码<input id="login-pass" type="password" autocomplete="current-password" value="demo1234"></label>
+    <div class="login-error" id="login-error"></div>
+    <button class="btn btn-primary login-submit" type="submit">登录</button>
+    <button class="btn btn-ghost login-submit" type="button" id="sso-btn" hidden>企业登录</button>
+    <div class="login-quick">
+      <button type="button" data-user="chenke">陈可 · 会计</button>
+      <button type="button" data-user="wangmin">王敏 · 复核</button>
+      <button type="button" data-user="auditor">审计 · 只读</button>
+    </div>
+  </form>
+</div>
+
+<div class="login-gate" id="connect-gate" hidden>
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">H</div>
+      <div>
+        <strong>套期会计智能体</strong>
+        <span>HAA Console</span>
+      </div>
+    </div>
+    <h2>未连接到内核服务</h2>
+    <p class="login-hint">接口没有响应。可能是服务没启动，或者已经停止。</p>
+    <button class="btn btn-primary login-submit" data-action="retry-connect">重试</button>
+    <button class="btn btn-ghost login-submit" style="margin-top:8px" data-action="offline-mode">以离线演示继续</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="modal-root"></div>
+
+<script src="data.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

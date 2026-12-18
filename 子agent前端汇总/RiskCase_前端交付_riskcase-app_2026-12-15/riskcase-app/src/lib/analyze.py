@@ -1,0 +1,489 @@
+# src/lib/analyze.py
+"""表单分析流主管线（Task 9）：企业表单 → 敞口判断 → 相似度配对 →
+可参照/不可参照（反面教材）分流 → 基本建议 → 数字一致性后处理。
+
+纪律（CLAUDE.md 可审计红线 1/2/4）：分数与分流全部由确定性代码完成
+（similarity.score_match / rank_matches / 本模块 split_matches）；LLM 只做
+解释，输入是算好的结构化明细（不含任何公告原文），输出逐数字经
+verify.check_numbers 校验，未核验数字尾部标注、不删正文。
+
+版本登记（改动在此追加，不改历史行）：
+- v1（2026-12-01，Task 9）：初版四件套 CompanyForm / judge_exposure /
+  build_advice_prompt / run_analysis（+ split_matches 分流三分）。
+  控制器 2026-12-01 裁定逐条落位：
+  1. 表单 → target dict 同构转换在 judge_exposure 内完成（键形态对齐
+     similarity 短键路径）；direction 买入→INPUT_COST / 卖出→OUTPUT_REVENUE
+     （主要腿口径，G2 登记口径）。C1/C2 现算源三字段
+     （notional_end_100m/notional_purchased_100m/cost_total_100m）原样进 dict。
+  2. 目标自身红线：自报数据 = 真实口径，允许判定（设计 §10-1）；复用
+     similarity.red_line_status，单年度条目 {year: as_of 年, c1, c2,
+     zero_disclosed: False, source_type: "USER_PROVIDED"}；notional 或 cost
+     缺 → c1/c2 为 None，由 red_line_status fail-closed 判 unknown
+     （与案例方同规：可算项触线仍 hit，缺失项未触线按 unknown 贡献）。
+  3. 建议输入纪律：prompt 只含结构化明细（matches 九键 JSON + 表单摘要 +
+     缺口清单），不含任何公告原文；四规则逐字进 system——①只依据明细，
+     数字照读不许增删改 ②条件推断必须"若……则……"，禁用断言词
+     [将导致/必然/已造成/实际亏损/公司损失]（直接来源支撑的事实平叙除外）
+     ③存在 DEMO_ASSUMPTION 数据时必须向用户说明哪些是仿真填充
+     ④资料没有的答"暂无数据"并说明缺口。
+  4. advice 后处理：check_numbers 校验；allowed = prompt 全文中出现过的一
+     切数字串（数字照读集合：LLM 看到什么才允许写什么），另收整数拼写变体
+     （JSON repr "130.0" 与行文 "130" 同值异形，非模糊匹配——数字本身不改写）；
+     未核验数字追加到 advice 尾部标注，不删除正文。
+  5. 分流三分：反面教材 → not_referenceable（不可参照的操作；insufficient
+     仍进——警示方向 fail-safe）；正面参考/未定级 → referenceable，但
+     insufficient（coverage < 0.6，方案 §4.6-4 不出案例记录）拦截改入
+     background 备查（fail-closed 不晋级）；行业背景参考 → background；
+     出局（G1/G2 拦截或 band < 0.35）不进任何列，仅留 matches 备查。
+     每条带 {company_id, company_name, band, total_score, red_line_status,
+     action, reason}，reason 为 action 与红线明细的确定性字符串拼接，不过 LLM。
+  6. commodity 默认 "碳酸锂"，2026-12-03 起表单可选其他品种（G1 v1 字符串判等；
+     非碳酸锂品种将与现有案例库 G1 不匹配——属预期行为，扩库后自然匹配）。
+  已知后果（v1 如实登记，v2 修复）：v1 把 E 维当作"表单没有的数据"置 None，
+  三家配对 coverage 实算 0.49/0.35/0.54 全部 < 0.6，未定级/正面一律不得晋级
+  referenceable——控制器 2026-12-03 裁定 1 判定根因：E 维是市场共享状态
+  （方案 §4.4：E1/E2 为目标基准日行情分位、E3 两家共用同一条基差），企业
+  用户不可能自报，目标侧应由系统注入，不是缺口，见 v2。
+- v2（2026-12-03，Task 9 修复轮）：目标侧 E 维从共享行情参考注入
+  （控制器 2026-12-03 裁定 1）。run_analysis 从 store["market_reference"]
+  （data/market_reference.json，单例表，data_store TABLES 追加该键）把
+  E1_price_percentile/E2_vol_percentile/E3_basis_rate 注入 target.indicators
+  的 E1/E2/E3（短键）；judge_exposure（无 store 形参）保持 E=None，注入在
+  run_analysis 原地完成并随 exposure 返回；market_reference 缺文件或缺值时
+  才记 data_gaps（fail-honest），E 维不再默认算缺口。实算恢复：欣旺达×裕能
+  3.45/5.0 = 0.69（反面教材渲染，B1/B3/C3 null 依旧如实降级）、欣旺达×德方
+  3.7/5.0 = 0.74（德方无 deriv_notes 行，案例侧 C1/C2 不可现算，裁定预估的
+  4.4/5.0=0.88 系未扣该项；0.74 ≥ 0.6 → 正面参考恢复）、万润 0.35 维持
+  INSUFFICIENT 不入两列——三分流恢复。
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Callable, Literal
+
+from pydantic import BaseModel
+
+from src.lib.llm import chat
+from src.lib.similarity import RED_LINES, rank_matches, red_line_status, score_match
+from src.lib.verify import check_numbers
+
+
+# ---------------------------------------------------------------------------
+# 企业表单（brief 字段清单逐字；字段增删须走计划变更）
+# ---------------------------------------------------------------------------
+
+class CompanyForm(BaseModel):
+    """企业套保资料表。notional/cost 三字段为填表必填项（可 None 值，缺填
+    由 judge_exposure 记缺口并 fail-closed）。"""
+
+    company_id: str
+    company_name: str
+    main_business: str
+    direction: Literal["买入", "卖出"]
+    lithium_dependence: Literal["主原料", "辅料之一", "边缘"]
+    lithium_cost_ratio: float
+    revenue_100m: float
+    cost_total_100m: float
+    procurement_mode: Literal["长协为主", "混合", "散单为主"]
+    notional_end_100m: float | None
+    notional_purchased_100m: float | None
+    futures_ratio: float | None
+    hedge_years_disclosed: int | None
+    hedge_years_required: int = 3
+    debt_ratio: float
+    gross_margin: float
+    ocf_to_revenue: float
+    as_of: str = "2025"  # 资料基准日默认最近完整年度（行情基准同口径）；UI 留空即用
+    commodity: str = "碳酸锂"  # 2026-12-03 起表单可选品种（此前固定碳酸锂，裁定 6 口径仍适用）
+
+
+# 默认品种（登记裁定 6；表单 commodity 未填时的兜底值）
+COMMODITY = "碳酸锂"
+
+# 方向 → 主要腿 direction_code（G2 登记口径：买入=成本端 INPUT_COST）
+_DIRECTION_CODES = {"买入": "INPUT_COST", "卖出": "OUTPUT_REVENUE"}
+
+# matches 九键（方案 §4.8 输出包键，prompt 明细按此切片）
+MATCH_KEYS = ("match_id", "gate_result", "total_score", "band", "coverage",
+              "indicator_values", "dimension_scores", "red_line_status", "action")
+
+_NUM_TOKEN_RE = re.compile(r"\d[\d,，.]*")
+_INT_SPELLING_RE = re.compile(r"^(\d+)\.0+$")
+
+
+def _year_of(value) -> int | None:
+    """期间值 → 年份整数（取前 4 位数字）；取不到 → None。"""
+    s = str(value) if value is not None else ""
+    return int(s[:4]) if len(s) >= 4 and s[:4].isdigit() else None
+
+
+def _ratio(numerator, denominator):
+    """比值：任一为 None 或分母非正 → None（不插补、不除零）。"""
+    if numerator is None or denominator is None or denominator <= 0:
+        return None
+    return numerator / denominator
+
+
+# ---------------------------------------------------------------------------
+# 敞口判断（方向 + 目标自身红线 + 同构 target dict + 表单侧缺口）
+# ---------------------------------------------------------------------------
+
+def judge_exposure(form: CompanyForm) -> dict:
+    """敞口判断（设计 §10-1）。
+
+    返回 {company_id, company_name, direction, direction_code, commodity,
+    as_of, c1, c2, red_line_status, target, form_summary, data_gaps}；
+    target 为 Task 5 score_match 同构 dict（short-key 形态），C1/C2 由表单
+    notional/cost 现算（裁定 1）。红线用自报数据判（裁定 2）：任一 notional
+    或 cost 缺 → c1/c2 有 None → red_line_status 按 fail-closed 给 unknown
+    或 hit（可算项触线优先），与案例方判定同规。
+    """
+    direction_code = _DIRECTION_CODES[form.direction]
+    c1 = _ratio(form.notional_end_100m, form.cost_total_100m)
+    c2 = _ratio(form.notional_purchased_100m, form.cost_total_100m)
+    red_line = red_line_status([{
+        "year": _year_of(form.as_of),
+        "c1": c1,
+        "c2": c2,
+        "zero_disclosed": False,          # 表单不收集零持仓声明，按未声明处理
+        "source_type": "USER_PROVIDED",   # 自报数据 = 真实口径（设计 §10-1）
+    }])
+
+    target = {
+        "company_id": form.company_id,
+        "commodity": form.commodity,
+        "direction_code": direction_code,
+        "period": form.as_of,
+        "notional_end_100m": form.notional_end_100m,
+        "notional_purchased_100m": form.notional_purchased_100m,
+        "cost_total_100m": form.cost_total_100m,
+        "indicators": {
+            "A4": form.lithium_dependence,
+            "B1": form.lithium_cost_ratio,
+            "B2": form.revenue_100m,
+            "B3": form.procurement_mode,
+            "C3": form.futures_ratio,
+            "C4_years_disclosed": form.hedge_years_disclosed,
+            "C4_years_required": form.hedge_years_required,
+            "D1": form.debt_ratio,
+            "D2": form.gross_margin,
+            "D3": form.ocf_to_revenue,
+            "E1": None,   # E 维预置 None（v2 裁定 1）：由 run_analysis 从
+            "E2": None,   # market_reference 注入市场共享行情值，不插补、
+            "E3": None,   # 缺参考才降级并记缺口
+        },
+    }
+
+    gaps: list[str] = []
+    missing = [name for name, v in (("期末名义金额", form.notional_end_100m),
+                                    ("报告期内购入名义金额", form.notional_purchased_100m))
+               if v is None]
+    if missing:
+        gaps.append("目标侧 " + "、".join(missing) + " 未填报，对应 C1/C2 不可现算"
+                    + ("，红线无法排除触线按 unknown 处理" if red_line == "unknown" else ""))
+    if form.futures_ratio is None:
+        gaps.append("目标侧期货占比（C3）未填报，置 null")
+    if form.hedge_years_disclosed is None:
+        gaps.append("目标侧连续套保已披露年数（C4）未填报，置 null")
+    # E 维不是表单缺口（v2 裁定 1）：E1/E2/E3 是市场共享状态，由 run_analysis
+    # 从 market_reference 注入；注入缺值时才在该处记缺口。
+
+    return {"company_id": form.company_id,
+            "company_name": form.company_name,
+            "direction": form.direction,
+            "direction_code": direction_code,
+            "commodity": form.commodity,
+            "as_of": form.as_of,
+            "c1": c1,
+            "c2": c2,
+            "red_line_status": red_line,
+            "target": target,
+            "form_summary": form.model_dump(),
+            "data_gaps": gaps}
+
+
+# ---------------------------------------------------------------------------
+# 采纳分流三分（裁定 5）
+# ---------------------------------------------------------------------------
+
+def _fmt(v) -> str:
+    """红线明细数值展示（round 4 位；None → 未披露）。仅用于确定性理由串。"""
+    if v is None:
+        return "未披露"
+    return str(round(float(v), 4))
+
+
+def _line_note(c1, c2) -> str:
+    """案例方 C1/C2 相对红线四线值的确定性描述（复用 similarity.RED_LINES）。"""
+    notes = []
+    for name, v, lo, hi in (("C1", c1, "c1_low", "c1_high"),
+                            ("C2", c2, "c2_low", "c2_high")):
+        if v is None:
+            continue
+        r = round(v, 4)
+        if r < RED_LINES[lo]:
+            notes.append(f"{name}={_fmt(v)} 低于低配线")
+        elif r > RED_LINES[hi]:
+            notes.append(f"{name}={_fmt(v)} 超过超配线")
+        else:
+            notes.append(f"{name}={_fmt(v)} 带内")
+    return "、".join(notes) if notes else "案例方 C1/C2 不可现算（名义金额未披露，禁止插补）"
+
+
+def _reason(m: dict) -> str:
+    """理由摘要：action 与红线明细的确定性拼接，不过 LLM（裁定 5）。"""
+    band = m.get("band")
+    rl = m.get("red_line_status")
+    action = m.get("action") or ""
+    iv = m.get("indicator_values") or {}
+    line = _line_note((iv.get("C1") or {}).get("case"),
+                      (iv.get("C2") or {}).get("case"))
+    if action.startswith("反面教材"):
+        head = (f"{band}且红线状态 hit（{line}），套保操作触红线——不可参照其操作，"
+                f"作反面教材警示")
+    elif action.startswith("正面参考"):
+        head = f"{band}且红线状态 clear（{line}）——披露与套保行为可正面参照"
+    elif action.startswith("行业背景"):
+        head = f"{band}（红线状态 {rl}）——相似度不足，仅作行业背景参考，不构成可参照案例"
+    elif action.startswith("进 case_records"):
+        head = f"{band}但红线状态 unknown（{line}）——质量未定级，参照前须核对原始披露"
+    else:  # 出局（ACTION_OUT）
+        head = f"{band}（{action}）"
+    if m.get("insufficient") is True:
+        head += "；coverage 不足 0.6（INSUFFICIENT_DATA），仅备查、不出案例记录"
+    return head
+
+
+def split_matches(ranked: list[dict], store: dict) -> dict:
+    """采纳分流三分（裁定 5）：返回 {referenceable, not_referenceable, background}。
+
+    - 反面教材 → not_referenceable（不可参照的操作；insufficient 仍进——
+      警示方向 fail-safe，理由串注明 coverage 局限）；
+    - 正面参考 / 未定级 → referenceable；insufficient（coverage < 0.6，
+      方案 §4.6-4 不出案例记录）拦截 → background 备查（fail-closed 不晋级）；
+    - 行业背景参考 → background；
+    - 出局（G1/G2 拦截或 band < 0.35）→ 不进任何列，仅留 matches 备查。
+    每条 entry：{company_id, company_name, match_id, band, total_score,
+    red_line_status, action, insufficient, reason}。
+    """
+    companies = {str(c.get("company_id") or "").split(".")[0]: c
+                 for c in store.get("companies", [])}
+    referenceable: list[dict] = []
+    not_referenceable: list[dict] = []
+    background: list[dict] = []
+    for m in ranked:
+        mid = m.get("match_id") or ""
+        company = next((companies[b] for b in companies if f"-REF-{b}-" in mid), {})
+        action = m.get("action") or ""
+        entry = {"company_id": company.get("company_id"),
+                 "company_name": company.get("company_name"),
+                 "match_id": mid,
+                 "band": m.get("band"),
+                 "total_score": m.get("total_score"),
+                 "red_line_status": m.get("red_line_status"),
+                 "action": action,
+                 "insufficient": m.get("insufficient") is True,
+                 "reason": _reason(m)}
+        if action.startswith("反面教材"):
+            not_referenceable.append(entry)
+        elif action.startswith("行业背景"):
+            background.append(entry)
+        elif m.get("insufficient") is True:
+            background.append(entry)
+        elif action.startswith("正面参考") or action.startswith("进 case_records"):
+            referenceable.append(entry)
+        # 出局：不进任何列
+    return {"referenceable": referenceable,
+            "not_referenceable": not_referenceable,
+            "background": background}
+
+
+# ---------------------------------------------------------------------------
+# 建议 prompt（裁定 3：四规则逐字进 system；只含结构化明细，不含公告原文）
+# ---------------------------------------------------------------------------
+
+# 四规则逐字（控制器 2026-12-01 裁定 3；改动即纪律变更，须走计划变更）
+ADVICE_RULES = (
+    "一、只依据明细，数字照读不许增删改。\n"
+    "二、条件推断必须“若……则……”句式表达，禁用断言词"
+    "[将导致/必然/已造成/实际亏损/公司损失]（直接来源支撑的事实平叙除外）。\n"
+    "三、存在 DEMO_ASSUMPTION 数据时必须向用户说明哪些是仿真填充。\n"
+    "四、资料没有的答“暂无数据”并说明缺口。"
+)
+
+# 读者身份附加规则（2026-12-03 负责人需求：结论一致、表述分层）。
+# boss 版追加第五条——只动表述层，数字照读与四规则纪律不变；
+# audience 参数（"analyst"/"boss"）由 CLI 读者选择传入。
+AUDIENCE_BOSS_RULE = (
+    "五、读者是企业经营者：用经营语言表达，避免指标代码与金融术语，"
+    "结论先行；数字仍须照读原文。"
+)
+
+
+def build_advice_prompt(analysis: dict, audience: str = "analyst",
+                        extra_docs: list[dict] | None = None) -> str:
+    """纯函数：敞口分析 dict → 完整建议 prompt。
+
+    内容仅三类结构化明细：matches 九键 JSON + 表单摘要 + 缺口清单，外加
+    逐字四规则（run_analysis 将整段作为 system 消息发出）。不含任何公告原文。
+    analysis 允许只含部分键（exposure/matches/data_gaps 均可缺省）。
+    audience="boss" 时追加经营者读者规则（表述分层、结论不变）。
+    """
+    exposure = analysis.get("exposure") or {}
+    matches = analysis.get("matches") or []
+    gaps = analysis.get("data_gaps") or []
+    summary = exposure.get("form_summary")
+    if summary is None:
+        summary = {k: exposure.get(k) for k in
+                   ("company_id", "company_name", "direction", "direction_code", "as_of")}
+    nine = [{k: m.get(k) for k in MATCH_KEYS} for m in matches]
+    rules = ADVICE_RULES + ("\n" + AUDIENCE_BOSS_RULE if audience == "boss" else "")
+    lines = ["【角色】企业套保风险分析助手，基于结构化明细撰写分析建议。",
+             "【输出纪律】",
+             rules]
+    if extra_docs:
+        lines += ["【用户上传资料】（企业自行提供，视为已核实用户提供数据，"
+                  "引用时注明出自用户上传文件）"]
+        lines += [f"- {d['filename']}：{d['text'][:1500]}" for d in extra_docs]
+    lines += ["【目标企业表单摘要】",
+             json.dumps(summary, ensure_ascii=False),
+             f"【敞口判断】方向 {exposure.get('direction_code')}，"
+             f"目标自身红线状态 {exposure.get('red_line_status') or '未判定'}",
+             "【匹配明细】（九键结构化 JSON，全部分数由确定性代码算定）",
+             json.dumps(nine, ensure_ascii=False),
+             "【缺口清单】",
+             json.dumps(gaps, ensure_ascii=False)]
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# 数字照读集合与主流程
+# ---------------------------------------------------------------------------
+
+# 目标侧 E 维共享行情参考的注入源键（market_reference 单例表 → 短键）
+_E_MARKET_KEYS = (("E1", "E1_price_percentile"),
+                  ("E2", "E2_vol_percentile"),
+                  ("E3", "E3_basis_rate"))
+
+
+def _market_reference(store: dict) -> dict:
+    """store 中的单例行情参考（data_store 兼容行表/单例两种装载形态）。"""
+    ref = store.get("market_reference") or {}
+    if isinstance(ref, list):
+        ref = ref[0] if ref else {}
+    return ref if isinstance(ref, dict) else {}
+
+
+def _inject_market_e(exp: dict, store: dict) -> list[str]:
+    """目标侧 E 维注入（v2 裁定 1，控制器 2026-12-03）。
+
+    E1/E2/E3 是市场共享状态（方案 §4.4：E1/E2 为目标基准日行情分位、E3
+    两家共用同一条基差），企业表单不收集，由系统从 store["market_reference"]
+    注入 target.indicators（原地修改，exposure 随 run_analysis 返回时已带值）。
+    仅在表单侧预置 None 时注入——不覆盖任何已填值；注入不改变 provenance：
+    exposure["market_reference"] 记 {as_of, source_type, source_note}。
+    返回缺值的 E 键列表（供缺口清单）：缺文件或缺值 fail-honest，不插补。
+    """
+    ref = _market_reference(store)
+    ind = exp["target"]["indicators"]
+    missing = []
+    for code, key in _E_MARKET_KEYS:
+        if ind.get(code) is None:
+            v = ref.get(key)
+            if v is None:
+                missing.append(code)
+            else:
+                ind[code] = v
+    if ref:
+        exp["market_reference"] = {k: ref.get(k)
+                                   for k in ("as_of", "source_type", "source_note")}
+    return missing
+
+
+def _payload_numbers(text: str) -> set[str]:
+    """prompt 载荷中出现过的一切数字串（裁定 4：LLM 看到什么才允许写什么）。
+
+    另收整数拼写变体：JSON repr 写 "130.0" 而行文写 "130" 是同值异形，
+    数字本身未增删改（非模糊匹配——除该尾零形态外不做任何变换）。
+    """
+    out: set[str] = set()
+    for tok in _NUM_TOKEN_RE.findall(text):
+        t = tok.replace(",", "").replace("，", "")
+        out.add(t)
+        m = _INT_SPELLING_RE.match(t)
+        if m:
+            out.add(m.group(1))
+        try:  # ×100 同值异形（0.0915 → 9.15）：仅比值 token（0 < v ≤ 1）
+            # 才有百分比形态——量纲数字（如 5.0 亿元）×100 会撞车放行编造值
+            # （2026-12-03 实测误报两连：先修 9.15 误拦，后堵 500 误放）
+            f = float(t)
+            if 0 < f <= 1:
+                out.add(f"{f * 100:.2f}".rstrip("0").rstrip("."))
+        except ValueError:
+            pass
+    return out
+
+
+def _unverified_note(flagged: list[str]) -> str:
+    return "⚠ 未核验数字：" + "、".join(flagged) + "（未能在结构化明细中核验到，请勿采信）"
+
+
+def run_analysis(form: CompanyForm, store: dict,
+                 llm: Callable = chat, audience: str = "analyst",
+                 extra_docs: list[dict] | None = None) -> dict:
+    """表单分析流主管线。
+
+    敞口判断 → E 维共享行情注入（v2 裁定 1）→ 案例库逐企业 score_match →
+    rank_matches 采纳排序 → split_matches 三分 → build_advice_prompt →
+    llm 建议 → check_numbers 后处理（未核验数字尾部标注，不删正文）。
+    audience（"analyst"/"boss"）只影响建议的表述层级，结论与数字同源。
+
+    返回 {exposure, matches（排序后，含 insufficient 标记）, referenceable,
+    not_referenceable, background, advice, data_gaps}（brief 六键 + 裁定 5
+    要求单列的 background）。缺口清单 = 表单侧缺口 + 案例方数据缺口 +
+    仿真档案声明（DEMO_ASSUMPTION 数值不得作为真实结论引用）。
+    llm 默认真实 chat（temperature 0，哈希台账由 chat 记）；测试注入替身。
+    """
+    exp = judge_exposure(form)
+    missing_e = _inject_market_e(exp, store)
+    target = exp["target"]
+    matches = [score_match(target, company, store)
+               for company in store.get("companies", [])]
+    ranked = rank_matches(matches)
+    split = split_matches(ranked, store)
+
+    gaps = list(exp["data_gaps"])
+    if missing_e:
+        gaps.append("目标侧 E 维（" + "、".join(missing_e) + "）共享行情参考缺值"
+                    "（data/market_reference.json 未配置），置 null，配对 coverage 相应下降")
+    for company in store.get("companies", []):
+        name = company.get("company_name") or company.get("company_id")
+        if company.get("source_type") == "DEMO_ASSUMPTION":
+            gaps.append(f"案例方 {name}（{company.get('company_id')}）档案为仿真数据"
+                        f"（DEMO_ASSUMPTION），数值不得作为真实结论引用")
+        for g in company.get("data_gaps", []):
+            gaps.append(f"案例方 {name}：{g}")
+
+    analysis = {"exposure": exp, "matches": ranked, "data_gaps": gaps,
+                "referenceable": split["referenceable"],
+                "not_referenceable": split["not_referenceable"],
+                "background": split["background"]}
+    prompt = build_advice_prompt(analysis, audience=audience,
+                                 extra_docs=extra_docs)
+    messages = [{"role": "system", "content": prompt},
+                {"role": "user", "content": "请依据以上明细与纪律输出分析建议。"}]
+    advice = llm(messages) or ""
+
+    flagged = check_numbers(advice, _payload_numbers(prompt))
+    if flagged:
+        advice = advice + "\n\n" + _unverified_note(flagged)
+
+    return {"exposure": exp,
+            "matches": ranked,
+            "referenceable": split["referenceable"],
+            "not_referenceable": split["not_referenceable"],
+            "background": split["background"],
+            "advice": advice,
+            "data_gaps": gaps}

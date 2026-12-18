@@ -1,0 +1,554 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/tradingagents/d0/agent-bundles.v2.schema.json",
+  "title": "RiskCase to Derivative and Derivative to DerivReport v2 draft",
+  "description": "Structural contract only. Product-specific completeness, provenance joins, permissions and numerical validity require deterministic checks. No example enterprise or market values are included.",
+  "oneOf": [
+    { "$ref": "#/$defs/DerivativeInputBundle" },
+    { "$ref": "#/$defs/DerivativesBundle" }
+  ],
+  "$defs": {
+    "Id": { "type": "string", "minLength": 1 },
+    "Hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "Envelope": {
+      "type": "object",
+      "required": ["kind", "schema_version", "bundle_id", "task_id", "company_id", "as_of", "generation_id", "input_version", "input_hash", "producer_node", "reference_ids"],
+      "properties": {
+        "kind": { "type": "string" },
+        "schema_version": { "const": "2.0" },
+        "bundle_id": { "$ref": "#/$defs/Id" },
+        "task_id": { "$ref": "#/$defs/Id" },
+        "company_id": { "$ref": "#/$defs/Id" },
+        "as_of": { "$ref": "#/$defs/Timestamp" },
+        "generation_id": { "$ref": "#/$defs/Id" },
+        "input_version": { "type": "integer", "minimum": 1 },
+        "input_hash": { "$ref": "#/$defs/Hash" },
+        "producer_node": { "enum": ["RISKCASE", "DERIVATIVE"] },
+        "reference_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true }
+      }
+    },
+    "PermissionStatus": { "enum": ["ALLOWED", "DENIED", "UNKNOWN", "NOT_APPLICABLE"] },
+    "PermissionRecord": {
+      "type": "object",
+      "required": ["permission_id", "acquire", "retain", "internal_calculation", "model_transfer", "report_display", "export"],
+      "properties": {
+        "permission_id": { "$ref": "#/$defs/Id" },
+        "acquire": { "$ref": "#/$defs/PermissionStatus" },
+        "retain": { "$ref": "#/$defs/PermissionStatus" },
+        "internal_calculation": { "$ref": "#/$defs/PermissionStatus" },
+        "model_transfer": { "$ref": "#/$defs/PermissionStatus" },
+        "report_display": { "$ref": "#/$defs/PermissionStatus" },
+        "export": { "$ref": "#/$defs/PermissionStatus" },
+        "restriction_ref": { "type": ["string", "null"] }
+      }
+    },
+    "SourceRecord": {
+      "type": "object",
+      "required": ["source_record_id", "source_id", "version", "location", "published_at", "obtained_at", "permission_ref"],
+      "properties": {
+        "source_record_id": { "$ref": "#/$defs/Id" },
+        "source_id": { "$ref": "#/$defs/Id" },
+        "version": { "$ref": "#/$defs/Id" },
+        "location": { "$ref": "#/$defs/Id" },
+        "published_at": { "anyOf": [{ "$ref": "#/$defs/Timestamp" }, { "type": "null" }] },
+        "obtained_at": { "$ref": "#/$defs/Timestamp" },
+        "permitted_excerpt": { "type": ["string", "null"] },
+        "permission_ref": { "$ref": "#/$defs/Id" }
+      }
+    },
+    "Field": {
+      "type": "object",
+      "required": ["value", "value_type", "unit", "currency", "observed_at", "valid_from", "valid_to", "source_ref", "verification_method", "verification_status", "field_status", "permission_ref"],
+      "properties": {
+        "value": {},
+        "value_type": { "enum": ["NUMBER", "STRING", "BOOLEAN", "DATE", "DATETIME", "OBJECT", "ARRAY"] },
+        "unit": { "type": ["string", "null"] },
+        "currency": { "type": ["string", "null"] },
+        "observed_at": { "anyOf": [{ "$ref": "#/$defs/Timestamp" }, { "type": "null" }] },
+        "valid_from": { "anyOf": [{ "$ref": "#/$defs/Timestamp" }, { "type": "null" }] },
+        "valid_to": { "anyOf": [{ "$ref": "#/$defs/Timestamp" }, { "type": "null" }] },
+        "source_ref": { "type": ["string", "null"] },
+        "verification_method": { "type": ["string", "null"] },
+        "verification_status": { "enum": ["PENDING", "CHECKED", "FAILED", "NOT_APPLICABLE"] },
+        "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED", "UNKNOWN", "NOT_APPLICABLE"] },
+        "permission_ref": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["field_status"], "properties": { "field_status": { "enum": ["UNKNOWN", "NOT_APPLICABLE"] } } },
+          "then": { "properties": { "value": { "type": "null" } } },
+          "else": {
+            "properties": {
+              "source_ref": { "$ref": "#/$defs/Id" },
+              "permission_ref": { "$ref": "#/$defs/Id" },
+              "verification_method": { "$ref": "#/$defs/Id" },
+              "observed_at": { "$ref": "#/$defs/Timestamp" }
+            }
+          }
+        },
+        { "if": { "required": ["value_type", "field_status"], "properties": { "value_type": { "const": "NUMBER" }, "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED"] } } }, "then": { "properties": { "value": { "type": "number" } } } },
+        { "if": { "required": ["value_type", "field_status"], "properties": { "value_type": { "const": "STRING" }, "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED"] } } }, "then": { "properties": { "value": { "type": "string" } } } },
+        { "if": { "required": ["value_type", "field_status"], "properties": { "value_type": { "const": "BOOLEAN" }, "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED"] } } }, "then": { "properties": { "value": { "type": "boolean" } } } },
+        { "if": { "required": ["value_type", "field_status"], "properties": { "value_type": { "const": "DATE" }, "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED"] } } }, "then": { "properties": { "value": { "type": "string", "format": "date" } } } },
+        { "if": { "required": ["value_type", "field_status"], "properties": { "value_type": { "const": "DATETIME" }, "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED"] } } }, "then": { "properties": { "value": { "$ref": "#/$defs/Timestamp" } } } },
+        { "if": { "required": ["value_type", "field_status"], "properties": { "value_type": { "const": "OBJECT" }, "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED"] } } }, "then": { "properties": { "value": { "type": "object" } } } },
+        { "if": { "required": ["value_type", "field_status"], "properties": { "value_type": { "const": "ARRAY" }, "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED"] } } }, "then": { "properties": { "value": { "type": "array" } } } }
+      ]
+    },
+    "Fields": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/Field" }
+    },
+    "BusinessLeg": {
+      "type": "object",
+      "required": ["leg_id", "side", "fields"],
+      "properties": {
+        "leg_id": { "$ref": "#/$defs/Id" },
+        "side": { "enum": ["PURCHASE", "SALE"] },
+        "fields": {
+          "allOf": [
+            { "$ref": "#/$defs/Fields" },
+            { "required": ["quantity_schedule", "price_formula", "fixing_schedule", "delivery_schedule", "payment_schedule", "commodity_specification", "currency", "fixed_price_portion", "price_pass_through_rule", "execution_status", "basis_adjustment"] }
+          ]
+        }
+      }
+    },
+    "ExposureInput": {
+      "type": "object",
+      "required": ["exposure_input_id", "risk_path_id", "commodity_id", "business_legs", "existing_protections", "fields"],
+      "properties": {
+        "exposure_input_id": { "$ref": "#/$defs/Id" },
+        "risk_path_id": { "$ref": "#/$defs/Id" },
+        "commodity_id": { "$ref": "#/$defs/Id" },
+        "business_legs": { "type": "array", "items": { "$ref": "#/$defs/BusinessLeg" } },
+        "existing_protections": { "type": "array", "items": { "$ref": "#/$defs/TermRef" } },
+        "fields": {
+          "allOf": [
+            { "$ref": "#/$defs/Fields" },
+            { "required": ["commodity_specification", "region", "evaluation_period", "quantity_uncertainty", "natural_hedge", "risk_transmission", "inventory_records", "price_pass_through_rule"] }
+          ]
+        }
+      }
+    },
+    "Exposure": {
+      "type": "object",
+      "required": ["exposure_id", "exposure_input_ids", "risk_path_id", "commodity_id", "adverse_price_direction", "business_legs", "existing_protections", "fields"],
+      "properties": {
+        "exposure_id": { "$ref": "#/$defs/Id" },
+        "exposure_input_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "minItems": 1, "uniqueItems": true },
+        "risk_path_id": { "$ref": "#/$defs/Id" },
+        "commodity_id": { "$ref": "#/$defs/Id" },
+        "adverse_price_direction": { "enum": ["UP", "DOWN", "TWO_SIDED", "CONDITIONAL"] },
+        "business_legs": { "type": "array", "items": { "$ref": "#/$defs/BusinessLeg" }, "minItems": 1 },
+        "existing_protections": { "type": "array", "items": { "$ref": "#/$defs/TermRef" } },
+        "fields": {
+          "allOf": [
+            { "$ref": "#/$defs/Fields" },
+            { "required": ["commodity_specification", "region", "evaluation_period", "net_price_sensitive_quantity", "price_basis", "quantity_uncertainty", "natural_hedge", "risk_transmission"] }
+          ]
+        }
+      }
+    },
+    "ExposureAssessment": {
+      "type": "object",
+      "required": ["assessment_id", "exposure_input_id", "risk_path_id", "status", "exposure_ids", "reason", "data_gap_paths"],
+      "properties": {
+        "assessment_id": { "$ref": "#/$defs/Id" },
+        "exposure_input_id": { "$ref": "#/$defs/Id" },
+        "risk_path_id": { "$ref": "#/$defs/Id" },
+        "status": { "enum": ["DETERMINED", "INPUT_GAP", "DIRECTION_CONFLICT"] },
+        "exposure_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true },
+        "reason": { "type": "string" },
+        "data_gap_paths": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true }
+      },
+      "allOf": [
+        { "if": { "required": ["status"], "properties": { "status": { "const": "DETERMINED" } } }, "then": { "properties": { "exposure_ids": { "minItems": 1 } } }, "else": { "properties": { "exposure_ids": { "maxItems": 0 } } } },
+        { "if": { "required": ["status"], "properties": { "status": { "const": "INPUT_GAP" } } }, "then": { "properties": { "data_gap_paths": { "minItems": 1 } } } }
+      ]
+    },
+    "TermRef": {
+      "type": "object",
+      "required": ["term_id", "position_side", "remaining_quantity", "covered_leg_ids", "coverage_rule"],
+      "properties": {
+        "term_id": { "$ref": "#/$defs/Id" },
+        "position_side": { "enum": ["LONG", "SHORT"] },
+        "remaining_quantity": { "$ref": "#/$defs/Field" },
+        "covered_leg_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true },
+        "coverage_rule": { "$ref": "#/$defs/Field" }
+      }
+    },
+    "TermEvent": {
+      "type": "object",
+      "required": ["event_id", "event_type", "sequence", "depends_on_event_ids", "schedule_ref", "rule_ref"],
+      "properties": {
+        "event_id": { "$ref": "#/$defs/Id" },
+        "event_type": { "enum": ["FIXING", "STRIKE_FIXING", "BARRIER_CHECK", "LADDER_STEP", "EXERCISE", "PAYOFF", "SETTLEMENT", "DELIVERY", "TERMINATION"] },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "depends_on_event_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true },
+        "schedule_ref": { "$ref": "#/$defs/Id" },
+        "rule_ref": { "$ref": "#/$defs/Id" }
+      }
+    },
+    "Term": {
+      "type": "object",
+      "required": ["term_id", "term_version", "product_code", "venue_type", "contracting_context_ref", "underlying_refs", "feature_ids", "fields", "events", "source_ref", "permission_ref"],
+      "properties": {
+        "term_id": { "$ref": "#/$defs/Id" },
+        "term_version": { "$ref": "#/$defs/Id" },
+        "product_code": { "$ref": "#/$defs/Id" },
+        "venue_type": { "enum": ["EXCHANGE", "OTC"] },
+        "contracting_context_ref": { "$ref": "#/$defs/Id" },
+        "underlying_refs": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "minItems": 1 },
+        "feature_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true },
+        "fields": {
+          "allOf": [
+            { "$ref": "#/$defs/Fields" },
+            { "required": ["notional_schedule", "underlying_index", "fixing_rule", "observation_schedule", "payoff_definition", "exercise_rule", "settlement_rule", "payment_schedule", "delivery_rule", "premium_and_fees", "margin_or_collateral_rule", "disruption_rule"] }
+          ]
+        },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/TermEvent" } },
+        "seasoned_state": { "$ref": "#/$defs/Fields" },
+        "source_ref": { "$ref": "#/$defs/Id" },
+        "permission_ref": { "$ref": "#/$defs/Id" }
+      }
+    },
+    "MarketSnapshot": {
+      "type": "object",
+      "required": ["market_snapshot_id", "observed_at", "quotes"],
+      "properties": {
+        "market_snapshot_id": { "$ref": "#/$defs/Id" },
+        "observed_at": { "$ref": "#/$defs/Timestamp" },
+        "quotes": { "type": "array", "items": { "$ref": "#/$defs/MarketQuote" } }
+      }
+    },
+    "MarketQuote": {
+      "type": "object",
+      "required": ["quote_id", "commodity_id", "quote_kind", "fields"],
+      "properties": {
+        "quote_id": { "$ref": "#/$defs/Id" },
+        "commodity_id": { "$ref": "#/$defs/Id" },
+        "quote_kind": { "enum": ["OBSERVED_TRADE", "EXECUTABLE_BID", "EXECUTABLE_ASK", "INDICATIVE", "MODEL_MARK"] },
+        "fields": {
+          "allOf": [
+            { "$ref": "#/$defs/Fields" },
+            { "required": ["price_or_volatility", "quote_unit", "quote_currency", "delivery_period", "bid_ask_side", "quoted_quantity", "quote_convention", "trading_venue", "market_state"] }
+          ]
+        }
+      }
+    },
+    "HistoryObservation": {
+      "type": "object",
+      "required": ["observation_id", "commodity_or_contract_ref", "observed_at", "available_at", "revision_status", "value"],
+      "properties": {
+        "observation_id": { "$ref": "#/$defs/Id" },
+        "commodity_or_contract_ref": { "$ref": "#/$defs/Id" },
+        "observed_at": { "$ref": "#/$defs/Timestamp" },
+        "available_at": { "$ref": "#/$defs/Timestamp" },
+        "revision_status": { "enum": ["ORIGINAL", "REVISED", "MISSING"] },
+        "value": { "$ref": "#/$defs/Field" }
+      }
+    },
+    "HistorySet": {
+      "type": "object",
+      "required": ["history_set_id", "series_type", "observations", "source_ref", "permission_ref"],
+      "properties": {
+        "history_set_id": { "$ref": "#/$defs/Id" },
+        "series_type": { "$ref": "#/$defs/Id" },
+        "observations": { "type": "array", "items": { "$ref": "#/$defs/HistoryObservation" } },
+        "source_ref": { "$ref": "#/$defs/Id" },
+        "permission_ref": { "$ref": "#/$defs/Id" }
+      }
+    },
+    "ContractingContext": {
+      "type": "object",
+      "required": ["context_id", "venue_type", "counterparty_id", "fields"],
+      "properties": {
+        "context_id": { "$ref": "#/$defs/Id" },
+        "venue_type": { "enum": ["EXCHANGE", "OTC"] },
+        "counterparty_id": { "type": ["string", "null"] },
+        "fields": {
+          "allOf": [
+            { "$ref": "#/$defs/Fields" },
+            { "required": ["signing_entity", "counterparty", "venue_or_master_agreement", "confirmation_template", "governing_law", "dispute_resolution", "contract_language", "effective_and_termination", "notice_rule", "settlement_account", "delivery_arrangement", "tax_and_fees", "collateral_rule", "early_termination", "signing_authority", "internal_approval"] }
+          ]
+        }
+      }
+    },
+    "DataGap": {
+      "type": "object",
+      "required": ["field_path", "exposure_id", "reason", "blocked_calculation", "source_attempts"],
+      "properties": {
+        "field_path": { "$ref": "#/$defs/Id" },
+        "exposure_id": { "type": ["string", "null"] },
+        "exposure_input_id": { "type": ["string", "null"] },
+        "risk_path_id": { "type": ["string", "null"] },
+        "term_id": { "type": ["string", "null"] },
+        "feature_id": { "type": ["string", "null"] },
+        "reason": { "$ref": "#/$defs/Id" },
+        "blocked_calculation": { "$ref": "#/$defs/Id" },
+        "expected_unit": { "type": ["string", "null"] },
+        "expected_period": { "type": ["string", "null"] },
+        "required_permission": { "type": ["string", "null"] },
+        "base_generation_id": { "type": ["string", "null"] },
+        "base_input_hash": { "anyOf": [{ "$ref": "#/$defs/Hash" }, { "type": "null" }] },
+        "source_attempts": { "type": "array", "items": { "$ref": "#/$defs/Id" } }
+      },
+      "anyOf": [
+        { "properties": { "exposure_id": { "$ref": "#/$defs/Id" } } },
+        { "required": ["exposure_input_id", "risk_path_id"], "properties": { "exposure_input_id": { "$ref": "#/$defs/Id" }, "risk_path_id": { "$ref": "#/$defs/Id" } } },
+        { "required": ["term_id"], "properties": { "term_id": { "$ref": "#/$defs/Id" } } }
+      ],
+      "allOf": [
+        { "if": { "required": ["exposure_input_id"], "properties": { "exposure_input_id": { "$ref": "#/$defs/Id" } } }, "then": { "required": ["risk_path_id"], "properties": { "risk_path_id": { "$ref": "#/$defs/Id" } } } }
+      ]
+    },
+    "DataSupplementRequest": {
+      "allOf": [
+        { "$ref": "#/$defs/DataGap" },
+        {
+          "type": "object",
+          "required": ["request_id", "expected_unit", "expected_period", "required_permission", "base_generation_id", "base_input_hash"],
+          "properties": {
+            "request_id": { "$ref": "#/$defs/Id" },
+            "expected_period": { "$ref": "#/$defs/Id" },
+            "required_permission": { "$ref": "#/$defs/Id" },
+            "base_generation_id": { "$ref": "#/$defs/Id" },
+            "base_input_hash": { "$ref": "#/$defs/Hash" }
+          }
+        }
+      ]
+    },
+    "DerivativeInputBundle": {
+      "allOf": [
+        { "$ref": "#/$defs/Envelope" },
+        {
+          "type": "object",
+          "required": ["case_bundle_id", "exposure_inputs", "terms_catalog", "market_snapshots", "history_sets", "stress_boundaries", "enterprise_constraints", "contracting_contexts", "source_refs", "permission_records", "data_gaps"],
+          "properties": {
+            "kind": { "const": "DerivativeInputBundle" },
+            "producer_node": { "const": "RISKCASE" },
+            "case_bundle_id": { "$ref": "#/$defs/Id" },
+            "exposure_inputs": { "type": "array", "items": { "$ref": "#/$defs/ExposureInput" }, "minItems": 1 },
+            "terms_catalog": { "type": "array", "items": { "$ref": "#/$defs/Term" } },
+            "market_snapshots": { "type": "array", "items": { "$ref": "#/$defs/MarketSnapshot" } },
+            "history_sets": { "type": "array", "items": { "$ref": "#/$defs/HistorySet" } },
+            "stress_boundaries": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  { "$ref": "#/$defs/Fields" },
+                  { "required": ["risk_factor", "scenario_kind", "boundary_or_event", "applicable_period", "joint_move_rule"] }
+                ]
+              }
+            },
+            "enterprise_constraints": {
+              "allOf": [
+                { "$ref": "#/$defs/Fields" },
+                { "required": ["risk_objective", "management_horizon", "allowed_and_prohibited_products", "premium_budget", "margin_and_liquidity_limit", "counterparty_limit", "operational_limit", "approval_rule"] }
+              ]
+            },
+            "contracting_contexts": { "type": "array", "items": { "$ref": "#/$defs/ContractingContext" } },
+            "source_refs": { "type": "array", "items": { "$ref": "#/$defs/SourceRecord" } },
+            "permission_records": { "type": "array", "items": { "$ref": "#/$defs/PermissionRecord" } },
+            "data_gaps": { "type": "array", "items": { "$ref": "#/$defs/DataGap" } }
+          }
+        }
+      ]
+    },
+    "ModelProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term_ids", "pricing_model_id", "numerical_method_id", "applicability_rule_id", "assumptions", "rationale", "catalog_version", "rules_version"],
+      "properties": {
+        "term_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "minItems": 1, "uniqueItems": true },
+        "pricing_model_id": { "$ref": "#/$defs/Id" },
+        "numerical_method_id": { "$ref": "#/$defs/Id" },
+        "applicability_rule_id": { "$ref": "#/$defs/Id" },
+        "assumptions": { "type": "array", "items": { "$ref": "#/$defs/Id" } },
+        "rationale": { "$ref": "#/$defs/Id" },
+        "catalog_version": { "$ref": "#/$defs/Id" },
+        "rules_version": { "$ref": "#/$defs/Id" }
+      }
+    },
+    "InstrumentProposal": {
+      "type": "object",
+      "required": ["proposal_id", "exposure_id", "product_code", "strategy_term_id", "term_ids", "suitability_reason", "branch_status", "rejection_reasons", "model_proposals"],
+      "properties": {
+        "proposal_id": { "$ref": "#/$defs/Id" },
+        "exposure_id": { "$ref": "#/$defs/Id" },
+        "product_code": { "$ref": "#/$defs/Id" },
+        "strategy_term_id": { "type": ["string", "null"] },
+        "term_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "minItems": 1 },
+        "suitability_reason": { "type": "string" },
+        "branch_status": { "enum": ["QUANTIFIED", "QUALITATIVE_ONLY", "VALUATION_SUSPENDED"] },
+        "rejection_reasons": { "type": "array", "items": { "type": "string" } },
+        "model_proposals": { "type": "array", "items": { "$ref": "#/$defs/ModelProposal" } }
+      }
+    },
+    "ModelRun": {
+      "type": "object",
+      "required": ["model_run_id", "input_hash", "term_ids", "term_version_refs", "market_snapshot_id", "model_proposal", "applicability_status", "validation_status", "engine_version", "code_version", "dependency_versions", "random_seed", "validation_records", "results", "limitations"],
+      "properties": {
+        "model_run_id": { "$ref": "#/$defs/Id" },
+        "input_hash": { "$ref": "#/$defs/Hash" },
+        "term_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "minItems": 1 },
+        "term_version_refs": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "minItems": 1 },
+        "market_snapshot_id": { "$ref": "#/$defs/Id" },
+        "model_proposal": { "$ref": "#/$defs/ModelProposal" },
+        "applicability_status": { "enum": ["CHECKED", "REJECTED"] },
+        "validation_status": { "enum": ["CHECKED", "FAILED", "PENDING"] },
+        "engine_version": { "$ref": "#/$defs/Id" },
+        "code_version": { "$ref": "#/$defs/Id" },
+        "dependency_versions": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Id" } },
+        "random_seed": { "type": ["integer", "null"] },
+        "validation_records": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true },
+        "results": { "type": "object" },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ContractLeg": {
+      "type": "object",
+      "required": ["leg_id", "term_id", "term_version", "position_side", "fields", "field_bindings"],
+      "properties": {
+        "leg_id": { "$ref": "#/$defs/Id" },
+        "term_id": { "$ref": "#/$defs/Id" },
+        "term_version": { "$ref": "#/$defs/Id" },
+        "position_side": { "enum": ["LONG", "SHORT"] },
+        "field_bindings": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/Id" } },
+        "fields": {
+          "allOf": [
+            { "$ref": "#/$defs/Fields" },
+            { "required": ["underlying", "quantity_schedule", "strike_or_fixed_price", "payoff_definition", "observation_schedule", "exercise_rule", "settlement_rule", "premium_and_fees"] }
+          ]
+        }
+      }
+    },
+    "DerivativeContractDraft": {
+      "type": "object",
+      "required": ["contract_draft_id", "contract_draft_version", "exposure_id", "proposal_id", "strategy_term_id", "strategy_term_version", "generation_id", "input_hash", "terms_hash", "contract_hash", "status", "review_status", "legs", "fields", "missing_term_paths", "source_refs"],
+      "properties": {
+        "contract_draft_id": { "$ref": "#/$defs/Id" },
+        "contract_draft_version": { "$ref": "#/$defs/Id" },
+        "exposure_id": { "$ref": "#/$defs/Id" },
+        "proposal_id": { "$ref": "#/$defs/Id" },
+        "strategy_term_id": { "type": ["string", "null"] },
+        "strategy_term_version": { "type": ["string", "null"] },
+        "generation_id": { "$ref": "#/$defs/Id" },
+        "input_hash": { "$ref": "#/$defs/Hash" },
+        "terms_hash": { "$ref": "#/$defs/Hash" },
+        "contract_hash": { "$ref": "#/$defs/Hash" },
+        "status": { "enum": ["COMPLETE_FOR_REVIEW", "CONTRACT_INCOMPLETE"] },
+        "review_status": { "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "legs": { "type": "array", "items": { "$ref": "#/$defs/ContractLeg" } },
+        "fields": {
+          "allOf": [
+            { "$ref": "#/$defs/Fields" },
+            { "required": ["signing_entity", "counterparty", "venue_or_master_agreement", "confirmation_template", "governing_law", "dispute_resolution", "contract_language", "effective_and_termination", "notice_rule", "settlement_account", "delivery_arrangement", "tax_and_fees", "collateral_rule", "early_termination", "signing_authority", "internal_approval"] }
+          ]
+        },
+        "missing_term_paths": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true },
+        "source_refs": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "COMPLETE_FOR_REVIEW" } }, "required": ["status"] },
+          "then": { "properties": { "legs": { "minItems": 1 }, "missing_term_paths": { "maxItems": 0 } } }
+        }
+      ]
+    },
+    "CalculatedMetric": {
+      "type": "object",
+      "required": ["metric_id", "value", "unit", "currency", "calculation_version", "model_run_ids"],
+      "properties": {
+        "metric_id": { "$ref": "#/$defs/Id" },
+        "value": { "type": "number" },
+        "unit": { "$ref": "#/$defs/Id" },
+        "currency": { "type": ["string", "null"] },
+        "calculation_version": { "$ref": "#/$defs/Id" },
+        "model_run_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" } }
+      }
+    },
+    "AnalysisResult": {
+      "type": "object",
+      "required": ["result_id", "exposure_id", "proposal_id", "input_hash", "result_kind", "status", "scenario_set_id", "model_run_ids", "metrics", "validation_record_ids", "limitations"],
+      "properties": {
+        "result_id": { "$ref": "#/$defs/Id" },
+        "exposure_id": { "$ref": "#/$defs/Id" },
+        "proposal_id": { "$ref": "#/$defs/Id" },
+        "input_hash": { "$ref": "#/$defs/Hash" },
+        "result_kind": { "enum": ["ENTERPRISE_PNL", "HISTORICAL_REPLAY", "STRESS", "COST_AND_LIQUIDITY"] },
+        "status": { "enum": ["CHECKED", "FAILED", "SUSPENDED"] },
+        "scenario_set_id": { "type": ["string", "null"] },
+        "model_run_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" } },
+        "metrics": { "type": "array", "items": { "$ref": "#/$defs/CalculatedMetric" } },
+        "validation_record_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "CHECKED" } }, "required": ["status"] }, "then": { "properties": { "metrics": { "minItems": 1 }, "validation_record_ids": { "minItems": 1 } } } },
+        { "if": { "properties": { "result_kind": { "enum": ["HISTORICAL_REPLAY", "STRESS"] }, "status": { "const": "CHECKED" } }, "required": ["result_kind", "status"] }, "then": { "properties": { "scenario_set_id": { "$ref": "#/$defs/Id" } } } }
+      ]
+    },
+    "ValidationRecord": {
+      "type": "object",
+      "required": ["validation_record_id", "check_id", "status", "target_id", "method_version", "reason"],
+      "properties": {
+        "validation_record_id": { "$ref": "#/$defs/Id" },
+        "check_id": { "$ref": "#/$defs/Id" },
+        "status": { "enum": ["PASS", "FAIL", "GAP"] },
+        "target_id": { "$ref": "#/$defs/Id" },
+        "method_version": { "$ref": "#/$defs/Id" },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "Recommendation": {
+      "type": "object",
+      "required": ["exposure_id", "branch_status", "selected_contract_draft_ids", "model_run_ids", "analysis_result_ids", "reason", "rank_trace"],
+      "properties": {
+        "exposure_id": { "$ref": "#/$defs/Id" },
+        "branch_status": { "enum": ["QUANTIFIED", "QUALITATIVE_ONLY", "VALUATION_SUSPENDED"] },
+        "selected_contract_draft_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" }, "uniqueItems": true },
+        "model_run_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" } },
+        "analysis_result_ids": { "type": "array", "items": { "$ref": "#/$defs/Id" } },
+        "reason": { "type": "string" },
+        "rank_trace": { "type": "array", "items": { "type": "object" } }
+      },
+      "allOf": [
+        { "if": { "properties": { "branch_status": { "const": "QUANTIFIED" } }, "required": ["branch_status"] }, "then": { "properties": { "selected_contract_draft_ids": { "minItems": 1 }, "model_run_ids": { "minItems": 1 }, "analysis_result_ids": { "minItems": 1 } } } }
+      ]
+    },
+    "DerivativesBundle": {
+      "allOf": [
+        { "$ref": "#/$defs/Envelope" },
+        {
+          "type": "object",
+          "required": ["case_bundle_id", "input_bundle_id", "applicability_rules_version", "contract_rules_version", "exposure_assessments", "exposures", "proposals", "contract_drafts", "recommendations", "model_runs", "analysis_results", "validation_records", "supplement_requests", "data_gaps"],
+          "properties": {
+            "kind": { "const": "DerivativesBundle" },
+            "producer_node": { "const": "DERIVATIVE" },
+            "case_bundle_id": { "$ref": "#/$defs/Id" },
+            "input_bundle_id": { "$ref": "#/$defs/Id" },
+            "applicability_rules_version": { "$ref": "#/$defs/Id" },
+            "contract_rules_version": { "$ref": "#/$defs/Id" },
+            "exposure_assessments": { "type": "array", "items": { "$ref": "#/$defs/ExposureAssessment" } },
+            "exposures": { "type": "array", "items": { "$ref": "#/$defs/Exposure" } },
+            "proposals": { "type": "array", "items": { "$ref": "#/$defs/InstrumentProposal" } },
+            "contract_drafts": { "type": "array", "items": { "$ref": "#/$defs/DerivativeContractDraft" } },
+            "recommendations": { "type": "array", "items": { "$ref": "#/$defs/Recommendation" } },
+            "model_runs": { "type": "array", "items": { "$ref": "#/$defs/ModelRun" } },
+            "analysis_results": { "type": "array", "items": { "$ref": "#/$defs/AnalysisResult" } },
+            "validation_records": { "type": "array", "items": { "$ref": "#/$defs/ValidationRecord" } },
+            "supplement_requests": { "type": "array", "items": { "$ref": "#/$defs/DataSupplementRequest" } },
+            "data_gaps": { "type": "array", "items": { "$ref": "#/$defs/DataGap" } }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "product_code": "VANILLA_OPTION",
+  "structure": "COLLAR",
+  "base_input_hash": "7b0359f5602359a57fddbd0d58e23aeb4fb0ae0ecadc4f5bb0819cea502a3a11",
+  "scenario_set_id": "SYN_COMPANY_FUTURES_BASE_UP_DOWN_V1",
+  "valuation_status": "ZERO_VOL_DEGENERATE_BOUNDARY_ONLY",
+  "model_price_benchmark_status": "INDEPENDENT_CASHFLOW_IDENTITY_ONLY",
+  "model_price_benchmark_scope": "Zero-volatility deterministic forward path; no nonzero-volatility or production model validation",
+  "model_price_benchmark_cny": 2000.0,
+  "premium_derivation": "40 tonnes times long ASK minus short BID",
+  "scenario_cashflows": {
+    "BASE": {
+      "fixing_prices_cny_per_tonne": [
+        100000,
+        100000
+      ],
+      "exercise_decision": null,
+      "exercise_net_swap_pv_cny": null,
+      "payment_cashflows_cny": [
+        0,
+        0
+      ],
+      "gross_cashflow_cny": 0,
+      "premium_cny": 12000,
+      "fee_cny": 400,
+      "net_after_premium_and_fee_cny": -12400
+    },
+    "UP": {
+      "fixing_prices_cny_per_tonne": [
+        110000,
+        120000
+      ],
+      "exercise_decision": null,
+      "exercise_net_swap_pv_cny": null,
+      "payment_cashflows_cny": [
+        100000,
+        300000
+      ],
+      "gross_cashflow_cny": 400000,
+      "premium_cny": 12000,
+      "fee_cny": 400,
+      "net_after_premium_and_fee_cny": 387600
+    },
+    "DOWN": {
+      "fixing_prices_cny_per_tonne": [
+        90000,
+        80000
+      ],
+      "exercise_decision": null,
+      "exercise_net_swap_pv_cny": null,
+      "payment_cashflows_cny": [
+        -100000,
+        -300000
+      ],
+      "gross_cashflow_cny": -400000,
+      "premium_cny": 12000,
+      "fee_cny": 400,
+      "net_after_premium_and_fee_cny": -412400
+    }
+  },
+  "route_status": "PLANNED",
+  "enterprise_valuation_status": "NOT_ESTABLISHED"
+}

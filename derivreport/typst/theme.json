@@ -1,0 +1,36 @@
+{
+  "name": "DerivReport 机构级研究报告",
+  "version": "1.0.0",
+  "page": {
+    "paper": "a4",
+    "margin_x_cm": 2.2,
+    "margin_y_cm": 2.4
+  },
+  "font": {
+    "zh": ["Microsoft YaHei", "SimHei", "SimSun", "Noto Sans CJK SC", "Source Han Sans SC"],
+    "latin": ["Arial", "Times New Roman"],
+    "mono": ["Consolas"]
+  },
+  "size": {
+    "body": 10.5,
+    "lead": 10.5,
+    "h1": 16,
+    "h2": 12,
+    "cover_title": 26,
+    "cover_subtitle": 12,
+    "caption": 9,
+    "table": 9,
+    "note": 8.5
+  },
+  "color": {
+    "ink": "#1a365d",
+    "accent": "#2b6cb0",
+    "muted": "#5b6b7f",
+    "line": "#cbd5e0",
+    "soft": "#f7fafc",
+    "warn": "#b45309",
+    "danger": "#b91c1c"
+  },
+  "draft_mark": "草稿 · 待审",
+  "confidential": "机 密 · 仅供内部风险管理决策使用"
+}

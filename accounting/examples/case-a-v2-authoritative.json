@@ -1,0 +1,115 @@
+{
+  "kind": "CaseAnalysisBundle",
+  "schema_version": "1.0",
+  "bundle_id": "SYN_COMPLETE_CASE_001",
+  "task_id": "SYN_TASK_001",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "company_name": "湖南裕能新能源电池材料股份有限公司",
+  "as_of": "2025-12-31",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "input_version": 1,
+  "input_hash": "sha256:dd52ebcbed3946b6731f2184071643965db993f1a3286c5b43d6f83584a7ab88",
+  "producer_node": "riskcase",
+  "reference_ids": [
+    "SRC-301358-AR2025",
+    "SRC-301358-FIN-2021-2025",
+    "SRC-301358-DERIV-2023-2025"
+  ],
+  "outcome": "SUCCESS",
+  "identity_status": "CONFIRMED",
+  "risk_paths": [
+    {
+      "risk_path_id": "RP-301358-LC-INPUT-001",
+      "commodity": "碳酸锂（合约品种 LC，GFEX）",
+      "direction_code": "INPUT_COST",
+      "business_link": {
+        "support_type": "DIRECT_SOURCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2025",
+        "reference_ids": [
+          "SRC-301358-AR2025",
+          "SRC-301358-FIN-2021-2025"
+        ],
+        "unknown_conditions": [],
+        "allowed_wording": "公司主营业务为磷酸铁锂正极材料研发生产，碳酸锂为核心原材料（商品依赖等级：主原料）。"
+      },
+      "exposure_direction": {
+        "support_type": "DIRECT_SOURCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2026-06",
+        "reference_ids": [
+          "SRC-301358-AR2025"
+        ],
+        "unknown_conditions": [
+          "长协/现货采购模式未在现有资料披露（B3_procurement_mode=null），敞口的形成节奏（分批定价时点）未知"
+        ],
+        "allowed_wording": "碳酸锂为公司主原料且以外购为主，敞口方向为原料成本上升风险（direction_code=INPUT_COST）。"
+      },
+      "transmission": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2026-06",
+        "reference_ids": [
+          "SRC-301358-FIN-2021-2025"
+        ],
+        "inference_conditions": [
+          "碳酸锂为市场化定价品种，现货与期货价格波动传导至采购成本",
+          "2025 年公司毛利率 9.15%，成本上升向毛利的传导敏感"
+        ],
+        "unknown_conditions": [],
+        "allowed_wording": "若碳酸锂市场价格上行，公司原材料采购成本将随之上升；2025 年毛利率 9.15%，成本缓冲空间有限，价格波动对成本的传导较为直接。"
+      },
+      "business_impact": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2026-06",
+        "reference_ids": [
+          "SRC-301358-FIN-2021-2025"
+        ],
+        "inference_conditions": [
+          "若产品售价调整滞后于原料成本上行，毛利率进一步承压",
+          "2025 年经营现金流/营收为 -4.47%，利润与现金流对成本冲击的缓冲有限"
+        ],
+        "unknown_conditions": [],
+        "allowed_wording": "若碳酸锂价格大幅上行且售价传导滞后，公司盈利空间可能收窄（2025 年毛利率 9.15%、经营现金流/营收 -4.47%）；上述为条件性影响表述，不构成对实际损益的断言。"
+      }
+    }
+  ],
+  "fact_cards": [],
+  "case_records": [],
+  "data_gaps": [
+    {
+      "description": "B1_lithium_cost_ratio：年报成本构成（直接材料占比）资料未入库，待年报 PDF 到位后转录",
+      "needed_inputs": [
+        "年报成本构成附注页",
+        "套保专项公告"
+      ],
+      "next_action": "原始 PDF 到位后由 A 转录替换，缺口关闭"
+    },
+    {
+      "description": "B3_procurement_mode：长协/现货采购模式未在现有资料中披露，置 null",
+      "needed_inputs": [
+        "年报成本构成附注页",
+        "套保专项公告"
+      ],
+      "next_action": "原始 PDF 到位后由 A 转录替换，缺口关闭"
+    },
+    {
+      "description": "C3_futures_ratio：套保公告许可期货/期权/远期组合工具（301358_2025套保公告_2025-03-15.pdf#p1），专项报告仅列「商品」一行，未披露期货名义金额占比，置 null",
+      "needed_inputs": [
+        "年报成本构成附注页",
+        "套保专项公告"
+      ],
+      "next_action": "原始 PDF 到位后由 A 转录替换，缺口关闭"
+    },
+    {
+      "description": "C1/C2 分子取自证券与衍生品投资专项报告（过渡来源），正式年报附注待入",
+      "needed_inputs": [
+        "年报成本构成附注页",
+        "套保专项公告"
+      ],
+      "next_action": "原始 PDF 到位后由 A 转录替换，缺口关闭"
+    }
+  ],
+  "scenario_type": "SYNTHETIC_TEST"
+}

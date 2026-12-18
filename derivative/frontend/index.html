@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Derivative Agent · 商品价格风险分析</title>
+  <meta name="description" content="运行碳酸锂套保仿真，查看衍生品合约、风险敏感度和历史回放。">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body data-view="overview" data-standalone="derivative">
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Derivative Agent">
+      <a class="brand" href="/" aria-label="Derivative Agent 首页"><span class="brand-mark" aria-hidden="true">D</span><span>Derivative <wbr>Agent</span></a>
+      <nav class="workspace-nav" aria-label="工作台导航">
+        <button type="button" data-view="overview" data-title="分析总览" aria-current="page"><span aria-hidden="true">▦</span>分析总览</button>
+        <button type="button" data-view="contract" data-title="示意合约" disabled><span aria-hidden="true">≡</span>示意合约</button>
+        <button type="button" data-view="greeks" data-title="希腊字母" disabled><span aria-hidden="true">Δ</span>希腊字母</button>
+        <button type="button" data-view="replay" data-title="历史行情" disabled><span aria-hidden="true">⌁</span>历史行情</button>
+        <button type="button" data-detail="record-dialog" aria-haspopup="dialog" disabled><span aria-hidden="true">◷</span>运行记录</button>
+      </nav>
+      <div class="sidebar-context"><strong>碳酸锂</strong><span>方案对比 · 仿真</span></div>
+    </aside>
+    <div class="workspace-main">
+      <header class="topbar">
+        <div class="breadcrumb"><span>工作台</span><span aria-hidden="true">/</span><h1 id="view-label">分析总览</h1></div>
+        <div class="top-actions"><p id="valuation" hidden></p><button id="run" type="button">运行分析</button></div>
+      </header>
+      <div class="run-status" id="run-panel">
+        <ol class="run-flow" aria-label="分析流程">
+          <li>准备数据</li><li>模型计算</li><li>生成结果</li>
+        </ol>
+        <p id="run-status" role="status" aria-live="polite">等待运行</p>
+        <progress id="run-progress" aria-label="分析进度" hidden></progress>
+      </div>
+      <main class="shell">
+        <form class="panel policy" id="policy">
+          <fieldset id="inputs">
+            <legend>仿真条件</legend>
+            <div id="model-mode" hidden>
+              <div class="mode-line">
+                <label>运行模式 <select id="analysis-mode">
+                  <option value="offline">离线仿真</option>
+                  <option value="online">AI 在线分析与报告</option>
+                </select></label>
+                <span id="model-connection" role="status">本地计算与规则写作</span>
+                <button type="button" class="detail-button" id="probe-model" hidden>测试连接</button>
+              </div>
+              <p id="model-note" hidden>在线运行将向 DeepSeek 发送仿真业务、预算、冻结案例分类与指标、候选条款及测算结果、报告证据及审核内容，按调用计费。模型不代替用户指定方案。</p>
+            </div>
+            <div class="constraints">
+              <label>经营目标<select id="objective">
+                <option value="compare">并列比较（未指定偏好）</option>
+                <option value="protection">控制极端亏损</option>
+                <option value="liquidity">降低资金峰值</option>
+                <option value="premium">降低权利金</option>
+              </select></label>
+              <label>新增资金上限（万元）<input id="liquidity" type="number" min="0" step="0.01" value="85" required></label>
+              <label>权利金上限（万元）<input id="premium" type="number" min="0" step="0.01" value="35" required></label>
+              <label>每期保护上限（%）<input id="coverage" type="number" min="0" max="100" step="1" value="100" required></label>
+            </div>
+            <div class="switches">
+              <label><input id="short-options" type="checkbox" checked>允许卖出期权腿</label>
+              <label><input id="path-options" type="checkbox" checked>允许亚式与障碍结构</label>
+              <label><input id="garch" type="checkbox" checked>GARCH 补充风险评估</label>
+              <span id="dirty" role="status"></span>
+            </div>
+          </fieldset>
+        </form>
+        <section class="panel start-panel" id="start-panel" aria-labelledby="start-title">
+          <h2 id="start-title">碳酸锂商品价格风险分析</h2>
+          <p id="start-note">选择仿真条件并运行分析，比较经营贡献、保护成本和资金压力。</p>
+          <dl><div><dt>分析案例</dt><dd>RiskCase 碳酸锂</dd></div><div><dt>运行方式</dt><dd>历史行情与仿真业务台账</dd></div></dl>
+        </section>
+
+        <section class="panel online-notes" id="online-notes" hidden>
+          <div class="section-head"><h2>模型分析</h2><span class="table-note" id="online-stats"></span></div>
+          <div id="online-body"></div>
+        </section>
+        <article id="results" hidden aria-labelledby="results-title">
+          <section class="panel comparison">
+            <div class="section-head"><div><h2>方案比较</h2><p id="scope"></p></div>
+              <label>查看明细 <select id="inspect"></select></label>
+            </div>
+            <div id="comparison"></div>
+            <p class="table-note" id="method"></p>
+            <div class="handoff">
+              <div class="handoff-actions">
+                <button type="button" class="detail-button" id="report-only">仅生成比较报告</button>
+                <button type="button" class="detail-button" id="designate">指定当前方案并演练会计</button>
+              </div>
+              <p id="designation-note"></p>
+              <div id="receipt" role="status"></div>
+            </div>
+          </section>
+          <section class="overview" id="overview-panel" aria-labelledby="results-title">
+            <h2 id="results-title" class="sr-only">本轮分析结果</h2>
+            <div class="outcomes">
+              <section id="stress-outcome" class="outcome" aria-labelledby="stress-outcome-title">
+                <h3 id="stress-outcome-title">固定情景 · 最差经营贡献</h3>
+                <div id="stress-outcome-content"></div>
+              </section>
+              <section id="history-outcome" class="outcome" aria-labelledby="history-outcome-title">
+                <h3 id="history-outcome-title">固定情景 · 新增资金峰值</h3>
+                <div id="history-outcome-content"></div>
+              </section>
+            </div>
+            <dl class="summary" id="summary"></dl>
+            <section class="panel diagnostics">
+              <h2>稳健性与资金复核</h2>
+              <p id="warning"></p><p id="sensitivity"></p>
+              <details><summary>逐情景对照与数量敏感性</summary><div id="stress-table"></div><div id="quantity-table"></div></details>
+            </section>
+          </section>
+
+          <div class="result-grid">
+            <section class="panel" id="contract" aria-labelledby="contract-title">
+              <div class="section-head"><h2 id="contract-title">衍生品示意合约</h2></div>
+              <div id="contract-content"></div>
+            </section>
+
+            <div class="result-side" id="result-side">
+              <section class="panel" id="greeks" aria-labelledby="greeks-title">
+                <div class="section-head">
+                  <h2 id="greeks-title">希腊字母</h2>
+                  <button type="button" class="detail-button" data-detail="greeks-dialog" aria-haspopup="dialog">敏感度明细</button>
+                </div>
+                <div id="greeks-content"></div>
+              </section>
+
+              <section class="panel" id="replay" aria-labelledby="replay-title">
+                <div class="section-head replay-head">
+                  <div><h2 id="replay-title">历史代理回放 · 首个结构行情节选</h2><p id="replay-period"></p></div>
+                  <button type="button" class="detail-button" data-detail="replay-dialog" aria-haspopup="dialog">行情明细</button>
+                </div>
+                <p id="replay-unavailable" class="notice" hidden></p>
+                <div id="replay-content">
+                  <dl class="replay-metrics" id="replay-metrics"></dl>
+                  <figure class="chart" aria-labelledby="chart-title">
+                    <figcaption class="chart-heading">
+                      <div id="chart-title"><strong id="chart-measure">场外领口期权 · 挂钩期货代理价</strong> <span>万元/吨</span></div>
+                    </figcaption>
+                    <div class="legend" aria-hidden="true"><span>挂钩期货代理价</span><span id="call-line" class="call">买入看涨执行价</span><span id="put-line" class="put">卖出看跌执行价</span></div>
+                    <canvas id="replay-chart" tabindex="0" aria-label="历史上涨行情片段。使用左右方向键查看各日代理价。"></canvas>
+                    <p id="chart-readout" class="chart-readout" aria-live="polite"></p>
+                  </figure>
+                </div>
+              </section>
+            </div>
+          </div>
+        </article>
+        <footer class="site-footer">
+          <span>研究演示 · RiskCase 历史行情、仿真业务台账和模拟合约报价</span>
+          <span id="run-id" hidden></span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="greeks-dialog" class="detail-dialog" aria-labelledby="greeks-detail-title">
+    <div class="dialog-head">
+      <h2 id="greeks-detail-title">敏感度明细</h2>
+      <form method="dialog"><button type="submit" class="detail-button">关闭</button></form>
+    </div>
+    <p class="table-note">以下指标按估值日计算，反映本轮新增衍生品头寸对价格、波动率等因素的敏感度。</p>
+    <div id="greeks-detail"></div>
+  </dialog>
+  <dialog id="replay-dialog" class="detail-dialog" aria-labelledby="replay-detail-title">
+    <div class="dialog-head">
+      <h2 id="replay-detail-title">历史行情片段明细</h2>
+      <form method="dialog"><button type="submit" class="detail-button">关闭</button></form>
+    </div>
+    <p class="table-note">按历史主力连续合约的变动推算挂钩期货代理价，执行价取自本轮示意合约。</p>
+    <div id="replay-daily"></div>
+  </dialog>
+  <dialog id="record-dialog" class="detail-dialog record-dialog" aria-labelledby="record-title">
+    <div class="dialog-head">
+      <h2 id="record-title">本轮运行记录</h2>
+      <form method="dialog"><button type="submit" class="detail-button">关闭</button></form>
+    </div>
+    <p id="record-summary" class="table-note"></p>
+    <div id="record-stages"></div>
+  </dialog>
+</body>
+</html>

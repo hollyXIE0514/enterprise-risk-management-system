@@ -1,0 +1,24 @@
+{
+  "name": "enterprise-risk-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:api": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "vitest run",
+    "build": "vue-tsc --noEmit && vite build",
+    "dev": "vite --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^6.0.10",
+    "pdfjs-dist": "5.4.624",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@vue/test-utils": "^2.5.1",
+    "jsdom": "^27.4.0",
+    "vitest": "^3.2.7",
+    "vue-tsc": "^3.3.14"
+  }
+}

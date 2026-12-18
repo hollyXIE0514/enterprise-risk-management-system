@@ -1,0 +1,73 @@
+{
+  "kind": "DerivReportResult",
+  "schema_version": "1.0",
+  "bundle_id": "REPORT-SYN1-0001",
+  "task_id": "SYNTHETIC-TASK-1",
+  "company_id": "SYNTHETIC-COMPANY-1",
+  "as_of": "2026-10-29",
+  "generation_id": "SYNTHETIC-GEN-1",
+  "input_version": 1,
+  "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "producer_node": "derivreport",
+  "reference_ids": ["SYNTHETIC-EVIDENCE-1", "SYNTHETIC-MARKET-SNAPSHOT-1"],
+  "case_bundle_id": "CASE-BUNDLE-SYN1-0001",
+  "derivatives_bundle_id": "DERIV-BUNDLE-SYN1-0001",
+  "report_type": "QUANTITATIVE_RESEARCH",
+  "report_status": "REPORT_READY",
+  "chapters": [
+    {"chapter_number": 1, "title": "执行摘要", "status": "CONTENT", "content": "合成摘要：主体存在合成商品A的采购端价格风险；量化结论为基于所提供敞口的条件性研究结果。"},
+    {"chapter_number": 2, "title": "企业画像", "status": "CONTENT", "content": "合成画像：主体已确认，采购合成商品A。"},
+    {"chapter_number": 3, "title": "风险路径", "status": "CONTENT", "content": "四环节路径：采购关联为直接来源；方向、传导与影响为条件性推断。"},
+    {"chapter_number": 4, "title": "需求与敞口", "status": "GAP", "gap": {"description": "期限与定价基准未知", "needed_inputs": "采购期限、定价基准条款", "next_action": "向用户或来源补齐敞口期限与定价基准"}},
+    {"chapter_number": 5, "title": "可比案例", "status": "GAP", "gap": {"description": "无有原件锚定的可比案例", "needed_inputs": "带原件引用的行业案例", "next_action": "由 RiskCase 补充可迁移边界明确的案例"}},
+    {"chapter_number": 6, "title": "风险与产品匹配", "status": "CONTENT", "content": "买入套保方向与期货现金流分支匹配；条件性说明。"},
+    {"chapter_number": 7, "title": "产品结构", "status": "CONTENT", "content": "期货现金流(合成)：条款版本 SYNTHETIC-TERMS-2026-10。期权分支停估：行权方式未核实且缺波动率，本报告不给出期权估值。"},
+    {"chapter_number": 8, "title": "量化结果", "status": "CONTENT", "content": "【类型:money】合成情景结果；数值由确定性渲染器从 SYNTHETIC-MODELRUN-1 回填。"},
+    {"chapter_number": 9, "title": "敏感性与压力情景", "status": "GAP", "gap": {"description": "缺少波动率与压力参数", "needed_inputs": "合成波动率、压力情景定义", "next_action": "与 Derivative 负责人确认压力口径"}},
+    {"chapter_number": 10, "title": "执行条件与限制", "status": "CONTENT", "content": "基于用户提供敞口的条件性结果；不构成交易指令。"},
+    {"chapter_number": 11, "title": "审计附录", "status": "CONTENT", "content": "见审计附录对象：主张映射、来源状态与模型版本。"},
+    {"chapter_number": 12, "title": "结论与下一步", "status": "CONTENT", "content": "补齐敞口期限与定价基准后可细化；研究估值不是市场报价。"}
+  ],
+  "audit_appendix": {
+    "sections": ["来源与许可状态", "主张映射", "模型运行版本", "条件性结果标记"]
+  },
+  "claim_mappings": [
+    {
+      "claim_id": "SYNTHETIC-CLAIM-1",
+      "chapter_number": 2,
+      "anchor_type": "EVIDENCE",
+      "anchor_id": "SYNTHETIC-EVIDENCE-1",
+      "model_run_id": null,
+      "field_path": null
+    },
+    {
+      "claim_id": "SYNTHETIC-CLAIM-2",
+      "chapter_number": 3,
+      "anchor_type": "RISK_PATH",
+      "anchor_id": "SYNTHETIC-RISK-PATH-1",
+      "model_run_id": null,
+      "field_path": null
+    },
+    {
+      "claim_id": "SYNTHETIC-CLAIM-3",
+      "chapter_number": 8,
+      "anchor_type": "MODEL_RUN",
+      "anchor_id": "SYNTHETIC-MODELRUN-1",
+      "model_run_id": "SYNTHETIC-MODELRUN-1",
+      "field_path": "results.monthly_cash_flow_delta"
+    }
+  ],
+  "branch_statuses": [
+    {
+      "proposal_id": "SYNTHETIC-PROPOSAL-1",
+      "exposure_id": "SYNTHETIC-EXPOSURE-1",
+      "branch_status": "QUANTIFIED"
+    },
+    {
+      "proposal_id": "SYNTHETIC-PROPOSAL-OPT-1",
+      "exposure_id": "SYNTHETIC-EXPOSURE-1",
+      "branch_status": "VALUATION_SUSPENDED"
+    }
+  ],
+  "validation_results": ["PASS"]
+}

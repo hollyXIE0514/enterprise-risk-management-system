@@ -1,0 +1,23 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "version": "1",
+  "as_of": "2030-01-01T09:00:00+08:00",
+  "quotes": [
+    {
+      "quote_id": "SIM_AMERICAN_CALL_ASK_203007_100000",
+      "product": "AMERICAN_CALL",
+      "underlying_quote_id": "SYN_FUTURE_PRICE",
+      "contract_month": "2030-07",
+      "expiry": "2030-07-01",
+      "strike_cny_per_tonne": 100000,
+      "exercise_style": "AMERICAN",
+      "side": "ASK",
+      "premium_cny_per_tonne": 6000,
+      "option_fee_cny_per_lot": 8,
+      "quoted_quantity_tonnes": 100,
+      "source_status": "SYNTHETIC_TEST_ONLY",
+      "rule_reference": "https://www.gfex.com.cn/gfex/tslpzzl/202307/db1ea6ce118342ba886e5ef5b667ebe1/files/e57713398e094ca8af27b7ba49f82259.pdf",
+      "note": "Invented test quote for a hypothetical American futures call; no listing or executable market claim."
+    }
+  ]
+}

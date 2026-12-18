@@ -1,0 +1,279 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "version": "1",
+  "source": "为湖南裕能后点价采购场景构造的单批仿真假设，数量、日期、预算和报价均为测试输入。",
+  "batch": {
+    "batch_id": "SYN_LC_PROCUREMENT_203006_01",
+    "pricing_window_start": "2030-06-03",
+    "pricing_window_end": "2030-06-07",
+    "pricing_date": "2030-06-07",
+    "underlying_quote_id": "SYN_FUTURE_PRICE",
+    "pricing_basis": "与期权标的使用同一合成碳酸锂期货价格，价差假设为零",
+    "inventory_consumed_tonnes": 0
+  },
+  "assumptions": {
+    "purchase_tonnes": 400,
+    "fixed_purchase_tonnes": 50,
+    "sale_tonnes": 100,
+    "sale_pass_through": 0.5,
+    "existing_future_tonnes": 50,
+    "premium_budget_cny": 750000,
+    "liquidity_budget_cny": 750000,
+    "unit": "tonne",
+    "objective": "为指定待点价采购批次提供部分上涨保护"
+  },
+  "requested_tonnes": 120,
+  "futures_quote_capacity_tonnes": 100,
+  "option_quote_set": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "version": "BATCH_V1",
+    "as_of": "2030-01-01T09:00:00+08:00",
+    "quotes": [
+      {
+        "quote_id": "SYN_BATCH_LC_CALL_203007_100000",
+        "product": "AMERICAN_CALL",
+        "underlying_quote_id": "SYN_FUTURE_PRICE",
+        "contract_month": "2030-07",
+        "expiry": "2030-06-07",
+        "strike_cny_per_tonne": 100000,
+        "exercise_style": "AMERICAN",
+        "side": "ASK",
+        "premium_cny_per_tonne": 6000,
+        "option_fee_cny_per_lot": 8,
+        "quoted_quantity_tonnes": 100,
+        "source_status": "SYNTHETIC_TEST_ONLY",
+        "rule_reference": "SYN_BATCH_CALL_V1: 一吨一手，合成日历，价内到期行权并按同一情景价平掉所得期货"
+      }
+    ]
+  },
+  "collar_quote_set": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "version": "1",
+    "as_of": "2030-01-01T09:00:00+08:00",
+    "venue_type": "OTC",
+    "currency": "CNY",
+    "price_unit": "CNY/tonne",
+    "underlying_quote_id": "SYN_FUTURE_PRICE",
+    "contract_month": "2030-07",
+    "expiry": "2030-06-07",
+    "exercise_style": "EUROPEAN",
+    "settlement_rule": "CASH_AT_EXPIRY_ON_SYN_FUTURE_PRICE",
+    "source_status": "SYNTHETIC_TEST_ONLY",
+    "source_and_permission": {
+      "source_class": "SELF_GENERATED_TEST",
+      "source_id": "SYN_BATCH_COLLAR_20300607",
+      "internal_calculation": true,
+      "external_model_transfer": true,
+      "display": true,
+      "publication": false
+    },
+    "assumption_method": "单批点价日适配的合成两腿报价，采用圆整的测试报价和合成担保场景；各数字仅用于比较流程。",
+    "quote_pair_id": "SYN_BATCH_COLLAR_20300607",
+    "quotes": [
+      {
+        "quote_id": "SYN_BATCH_COLLAR_20300607_CALL_ASK",
+        "right": "CALL",
+        "side": "ASK",
+        "strike_cny_per_tonne": 105000,
+        "premium_cny_per_tonne": 3400,
+        "fee_cny_per_tonne": 8,
+        "quoted_quantity_tonnes": 80
+      },
+      {
+        "quote_id": "SYN_BATCH_COLLAR_20300607_PUT_BID",
+        "right": "PUT",
+        "side": "BID",
+        "strike_cny_per_tonne": 95000,
+        "premium_cny_per_tonne": 2930,
+        "fee_cny_per_tonne": 8,
+        "quoted_quantity_tonnes": 80
+      }
+    ],
+    "collateral_rule": {
+      "initial_cny_per_tonne": 3000,
+      "stress_rule": "MAX_INITIAL_OR_SHORT_PUT_INTRINSIC_ON_FROZEN_PATH"
+    },
+    "limitations": [
+      "All prices and collateral terms are invented for this synthetic test.",
+      "Single expiry, 1:1 legs and cash settlement only; no counterparty credit or legal enforceability claim.",
+      "Synthetic collateral stress is a conservative test rule, not a real OTC CSA."
+    ]
+  },
+  "path_option_quote_set": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "version": "1",
+    "venue_type": "OTC",
+    "currency": "CNY",
+    "price_unit": "CNY/tonne",
+    "as_of": "2030-01-01T09:00:00+08:00",
+    "source_and_permission": {
+      "source_class": "SELF_GENERATED_TEST",
+      "source_id": "SYN_BATCH_PATH_OPTIONS_20300607",
+      "internal_calculation": true,
+      "external_model_transfer": true,
+      "display": true,
+      "publication": false
+    },
+    "assumption_method": "同一采购批次的虚构测试报价，设定不同权利金与触发条件以核验方案比较。",
+    "quotes": [
+      {
+        "underlying_quote_id": "SYN_FUTURE_PRICE",
+        "contract_month": "2030-07",
+        "expiry": "2030-06-07",
+        "exercise_style": "EUROPEAN",
+        "settlement_rule": "CASH_AT_EXPIRY",
+        "side": "ASK",
+        "strike_cny_per_tonne": 100000,
+        "observation_dates": [
+          "2030-06-03",
+          "2030-06-05",
+          "2030-06-07"
+        ],
+        "option_fee_cny_per_lot": 12,
+        "quoted_quantity_tonnes": 100,
+        "source_status": "SYNTHETIC_TEST_ONLY",
+        "average_type": "ARITHMETIC_EQUAL",
+        "quote_id": "SYN_BATCH_ASIAN_CALL_20300607",
+        "product": "OTC_ASIAN_CALL",
+        "right": "CALL",
+        "premium_cny_per_tonne": 5350
+      },
+      {
+        "underlying_quote_id": "SYN_FUTURE_PRICE",
+        "contract_month": "2030-07",
+        "expiry": "2030-06-07",
+        "exercise_style": "EUROPEAN",
+        "settlement_rule": "CASH_AT_EXPIRY",
+        "side": "ASK",
+        "strike_cny_per_tonne": 100000,
+        "observation_dates": [
+          "2030-06-03",
+          "2030-06-05",
+          "2030-06-07"
+        ],
+        "option_fee_cny_per_lot": 12,
+        "quoted_quantity_tonnes": 100,
+        "source_status": "SYNTHETIC_TEST_ONLY",
+        "average_type": "ARITHMETIC_EQUAL",
+        "quote_id": "SYN_BATCH_ASIAN_PUT_20300607",
+        "product": "OTC_ASIAN_PUT",
+        "right": "PUT",
+        "premium_cny_per_tonne": 5300
+      },
+      {
+        "underlying_quote_id": "SYN_FUTURE_PRICE",
+        "contract_month": "2030-07",
+        "expiry": "2030-06-07",
+        "exercise_style": "EUROPEAN",
+        "settlement_rule": "CASH_AT_EXPIRY",
+        "side": "ASK",
+        "strike_cny_per_tonne": 100000,
+        "observation_dates": [
+          "2030-06-03",
+          "2030-06-05",
+          "2030-06-07"
+        ],
+        "option_fee_cny_per_lot": 12,
+        "quoted_quantity_tonnes": 100,
+        "source_status": "SYNTHETIC_TEST_ONLY",
+        "barrier_type": "UP_IN",
+        "barrier_cny_per_tonne": 112000,
+        "touch_rule": "AT_OR_BEYOND",
+        "quote_id": "SYN_BATCH_BARRIER_CALL_20300607",
+        "product": "OTC_BARRIER_CALL",
+        "right": "CALL",
+        "premium_cny_per_tonne": 4300
+      },
+      {
+        "underlying_quote_id": "SYN_FUTURE_PRICE",
+        "contract_month": "2030-07",
+        "expiry": "2030-06-07",
+        "exercise_style": "EUROPEAN",
+        "settlement_rule": "CASH_AT_EXPIRY",
+        "side": "ASK",
+        "strike_cny_per_tonne": 100000,
+        "observation_dates": [
+          "2030-06-03",
+          "2030-06-05",
+          "2030-06-07"
+        ],
+        "option_fee_cny_per_lot": 12,
+        "quoted_quantity_tonnes": 100,
+        "source_status": "SYNTHETIC_TEST_ONLY",
+        "barrier_type": "DOWN_IN",
+        "barrier_cny_per_tonne": 90000,
+        "touch_rule": "AT_OR_BEYOND",
+        "quote_id": "SYN_BATCH_BARRIER_PUT_20300607",
+        "product": "OTC_BARRIER_PUT",
+        "right": "PUT",
+        "premium_cny_per_tonne": 4100
+      },
+      {
+        "underlying_quote_id": "SYN_FUTURE_PRICE",
+        "contract_month": "2030-07",
+        "expiry": "2030-06-07",
+        "exercise_style": "EUROPEAN",
+        "settlement_rule": "CASH_AT_EXPIRY",
+        "side": "ASK",
+        "strike_cny_per_tonne": 105000,
+        "observation_dates": [
+          "2030-06-03",
+          "2030-06-05",
+          "2030-06-07"
+        ],
+        "option_fee_cny_per_lot": 12,
+        "quoted_quantity_tonnes": 100,
+        "source_status": "SYNTHETIC_TEST_ONLY",
+        "average_type": "ARITHMETIC_EQUAL",
+        "quote_id": "SYN_BATCH_ASIAN_CALL_105000_20300607",
+        "product": "OTC_ASIAN_CALL",
+        "right": "CALL",
+        "premium_cny_per_tonne": 3250
+      },
+      {
+        "underlying_quote_id": "SYN_FUTURE_PRICE",
+        "contract_month": "2030-07",
+        "expiry": "2030-06-07",
+        "exercise_style": "EUROPEAN",
+        "settlement_rule": "CASH_AT_EXPIRY",
+        "side": "ASK",
+        "strike_cny_per_tonne": 95000,
+        "observation_dates": [
+          "2030-06-03",
+          "2030-06-05",
+          "2030-06-07"
+        ],
+        "option_fee_cny_per_lot": 12,
+        "quoted_quantity_tonnes": 100,
+        "source_status": "SYNTHETIC_TEST_ONLY",
+        "average_type": "ARITHMETIC_EQUAL",
+        "quote_id": "SYN_BATCH_ASIAN_PUT_95000_20300607",
+        "product": "OTC_ASIAN_PUT",
+        "right": "PUT",
+        "premium_cny_per_tonne": 3220
+      }
+    ]
+  },
+  "path_stress_cases": [
+    {
+      "scenario_id": "UP_NO_TOUCH",
+      "pricing_date": "2030-06-07",
+      "base_scenario_id": "BASE",
+      "price_overrides_cny_per_tonne": {
+        "2030-06-03": 104000,
+        "2030-06-05": 107000,
+        "2030-06-07": 108000
+      }
+    },
+    {
+      "scenario_id": "UP_TOUCH_RETRACE",
+      "pricing_date": "2030-06-07",
+      "base_scenario_id": "BASE",
+      "price_overrides_cny_per_tonne": {
+        "2030-06-03": 104000,
+        "2030-06-05": 114000,
+        "2030-06-07": 108000
+      }
+    }
+  ]
+}

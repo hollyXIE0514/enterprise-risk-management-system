@@ -1,0 +1,16 @@
+{
+  "classification": "SYNTHETIC_TEST_ORACLE",
+  "basis": "Hand calculation using the stated 40-tonne synthetic residual, premium 5600 CNY/tonne, fee 5 CNY/lot and 1 tonne/lot. Black 76 ATM unit value is 98000 × erf(0.05).",
+  "premium_cny": 224000,
+  "fee_cny": 200,
+  "EUROPEAN_CALL": {
+    "BASE": {"baseline_cny": -4000000, "adopted_cny": -4224200},
+    "UP": {"baseline_cny": -4800000, "adopted_cny": -4224200},
+    "DOWN": {"baseline_cny": -3200000, "adopted_cny": -3424200}
+  },
+  "EUROPEAN_PUT": {
+    "BASE": {"baseline_cny": -4000000, "adopted_cny": -4224200},
+    "UP": {"baseline_cny": -4800000, "adopted_cny": -5024200},
+    "DOWN": {"baseline_cny": -3200000, "adopted_cny": -2624200}
+  }
+}

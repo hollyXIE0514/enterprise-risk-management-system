@@ -1,0 +1,14 @@
+# ============================================================
+# 本地开发依赖（含镜像不需要的重型包）
+# 用法：pip install -r requirements-dev.txt
+# ============================================================
+-r requirements-app.txt
+
+# 旧演示链路（app/ + reporting/ + db/fetch_market_data.py）仍在使用
+pandas>=2.2
+
+# 浏览器端到端脚本（scripts/e2e_editor.py / shot_html.py）
+playwright>=1.45
+
+# 仅用于与旧实现数值对拍（运行时已改用 math.erf）
+scipy>=1.12

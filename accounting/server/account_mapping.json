@@ -1,0 +1,39 @@
+{
+  "_readme": "科目角色固定，编码按客户会计科目表填写；留空时按名称显示。",
+  "derivative": {
+    "code": "",
+    "name": "衍生金融工具"
+  },
+  "oci_cash_flow": {
+    "code": "",
+    "name": "其他综合收益——现金流量套期储备"
+  },
+  "oci_cost": {
+    "code": "",
+    "name": "其他综合收益——套期成本"
+  },
+  "oci_ni": {
+    "code": "",
+    "name": "其他综合收益——外币报表折算差额"
+  },
+  "pl_ineffective": {
+    "code": "",
+    "name": "投资收益——套期无效部分"
+  },
+  "pl_fv": {
+    "code": "",
+    "name": "公允价值变动损益"
+  },
+  "inventory": {
+    "code": "",
+    "name": "存货"
+  },
+  "pl_reclass": {
+    "code": "",
+    "name": "当期损益——套期储备结转"
+  },
+  "pl_net": {
+    "code": "",
+    "name": "套期损益"
+  }
+}

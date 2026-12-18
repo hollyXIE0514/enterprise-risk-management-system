@@ -1,0 +1,5 @@
+{
+  "_comment": "把 claim_id 映射到人工判定：SUPPORT / CHALLENGE / FAIL。以下仅为格式示例，请按实际标注替换。",
+  "CLAIM-0001": "SUPPORT",
+  "CLAIM-0002": "CHALLENGE"
+}

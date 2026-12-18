@@ -1,0 +1,45 @@
+{
+  "task_id": "TASK-0001",
+  "trace_id": "TRACE-9C2E",
+  "request_id": "REQ-0001",
+  "report_type": "HEDGE_STRATEGY_EVAL",
+  "report_id": "RPT-2026-0001",
+  "report_version": "1.0.0",
+  "report_date": "2026-09-30",
+  "company_id": "COMP-001",
+  "company_name": "湖南裕能新能源电池材料股份有限公司",
+  "llm_usage_flag": true,
+  "language": "zh-CN",
+  "include_audit_appendix": true,
+  "data_coverage": {
+    "real_ratio": 0.72,
+    "assumption_count": 6,
+    "assumption_list": [
+      "月度采购量为推算",
+      "无风险利率为假设",
+      "波动率为常数假设",
+      "名义量为首期试点假设"
+    ],
+    "source_mix": {
+      "PUBLIC_SOURCE": 0.62,
+      "DEMO_ASSUMPTION": 0.3,
+      "CALCULATION": 0.08
+    },
+    "coverage_notes": "L3 敞口数据为假设，已在正文标注；SYNTHETIC 演示数据"
+  },
+  "version_quad": {
+    "input_hash": "sha256:f954eb55c59186d3",
+    "code_version": "mock-1.0.0",
+    "prompt_version": "n2-v1.0",
+    "model_version": "black76-v1.0"
+  },
+  "review_record": null,
+  "degrade_policy": "FAIL_CLOSED",
+  "output_formats": [
+    "pdf",
+    "md"
+  ],
+  "requested_by": "user-001",
+  "requested_at": "2026-09-30T21:50:00+08:00",
+  "deadline": null
+}

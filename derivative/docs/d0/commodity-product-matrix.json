@@ -1,0 +1,201 @@
+{
+  "matrix_version": "0.1.0-draft",
+  "status_meaning": {
+    "PLANNED": "Term and model requirements are specified, but pricing and independent validation have not been completed.",
+    "SUPPORTED": "Typed terms, deterministic pricing, independent validation and required real-input checks have passed."
+  },
+  "global_required_term_fields": ["notional_schedule", "payoff_definition", "exercise_rule", "settlement_rule", "premium_and_fees", "disruption_rule"],
+  "global_checks": ["same_generation_and_input_hash", "source_and_permission_resolution", "commodity_and_underlying_mapping", "unit_currency_calendar_consistency", "contract_completeness", "model_applicability", "independent_numerical_validation"],
+  "products": [
+    {
+      "product_code": "COMMODITY_LINEAR",
+      "structures": ["FUTURE", "FORWARD", "FIXED_FLOATING_SWAP", "BASIS_SWAP", "INDEX_SWAP"],
+      "required_term_fields": ["price_index", "fixing_schedule", "delivery_schedule", "payment_schedule", "margin_or_collateral_rule"],
+      "required_market_fields": ["forward_curve", "basis_curve", "discount_curve", "transaction_cost"],
+      "required_seasoned_fields": [],
+      "candidate_model_ids": ["deterministic_cashflow"],
+      "checks": ["direction_and_notional", "cashflow_balance", "basis_and_margin_path"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "VANILLA_OPTION",
+      "structures": ["EUROPEAN_CALL", "EUROPEAN_PUT", "AMERICAN_CALL", "AMERICAN_PUT", "BERMUDAN_CALL", "BERMUDAN_PUT", "CAP", "FLOOR", "COLLAR", "COMMODITY_SWAPTION"],
+      "required_term_fields": ["option_type", "strike", "expiry", "exercise_schedule", "underlying_on_exercise"],
+      "required_market_fields": ["forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": ["exercise_history_if_started"],
+      "candidate_model_ids": ["black76", "bachelier", "spot_gbm", "local_volatility", "commodity_two_factor"],
+      "checks": ["exercise_style_compatible", "put_call_parity_when_applicable", "early_exercise_bounds", "quote_convention"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "ASIAN_OPTION",
+      "structures": ["FIXED_STRIKE_AVERAGE", "FLOATING_STRIKE_AVERAGE"],
+      "required_term_fields": ["averaging_schedule", "fixing_weights", "averaging_kind", "missing_fixing_rule"],
+      "required_market_fields": ["forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": ["observed_fixings_if_started"],
+      "candidate_model_ids": ["spot_gbm", "local_volatility", "commodity_two_factor"],
+      "checks": ["weight_sum", "past_fixings_preserved", "path_convergence", "independent_method"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "BARRIER_OPTION",
+      "structures": ["SINGLE_BARRIER", "DOUBLE_BARRIER", "KNOCK_IN", "KNOCK_OUT"],
+      "required_term_fields": ["barrier_levels", "monitoring_schedule", "monitoring_price_source", "boundary_equality_rule", "rebate_and_payment_rule"],
+      "required_market_fields": ["forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": ["barrier_hit_state_if_started", "barrier_hit_time_if_started"],
+      "candidate_model_ids": ["spot_gbm", "local_volatility", "commodity_two_factor"],
+      "checks": ["barrier_boundary", "continuous_vs_discrete_monitoring", "hit_state", "independent_method"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "LOOKBACK_OPTION",
+      "structures": ["FIXED_STRIKE_LOOKBACK", "FLOATING_STRIKE_LOOKBACK"],
+      "required_term_fields": ["extremum_type", "observation_schedule", "observation_price_source", "payoff_extremum_rule"],
+      "required_market_fields": ["forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": ["observed_extremum_if_started"],
+      "candidate_model_ids": ["spot_gbm", "local_volatility", "commodity_two_factor"],
+      "checks": ["extremum_state", "monitoring_frequency", "path_convergence", "independent_method"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "FORWARD_START_OPTION",
+      "structures": ["FUTURE_STRIKE_FIXING"],
+      "required_term_fields": ["start_date", "strike_fixing_rule", "strike_reference_source", "post_start_exercise_rule"],
+      "required_market_fields": ["forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": ["fixed_strike_if_start_passed"],
+      "candidate_model_ids": ["spot_gbm", "local_volatility", "commodity_two_factor"],
+      "checks": ["strike_fixing_event", "start_date_boundary", "pre_and_post_start_valuation", "independent_method"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "LADDER_OPTION",
+      "structures": ["TERM_DEFINED_LADDER"],
+      "required_term_fields": ["ladder_levels", "ladder_transition_rule", "locked_payoff_rule", "observation_schedule", "termination_rule"],
+      "required_market_fields": ["forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": ["reached_level_if_started", "locked_payoff_if_started"],
+      "candidate_model_ids": ["spot_gbm", "local_volatility", "commodity_two_factor"],
+      "checks": ["state_transition", "level_boundary", "event_order", "independent_method"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "SHARK_FIN_OPTION",
+      "structures": ["TERM_DEFINED_COMMODITY_SHARK_FIN"],
+      "required_term_fields": ["participation_rate", "payoff_segments", "payoff_floor_and_cap", "barrier_or_termination_rule", "triggered_payment_rule", "monitoring_schedule"],
+      "required_market_fields": ["forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": ["trigger_state_if_started"],
+      "candidate_model_ids": ["spot_gbm", "local_volatility", "commodity_two_factor"],
+      "checks": ["piecewise_payoff_boundary", "triggered_payment", "extreme_path_obligation", "independent_method"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "STRADDLE",
+      "structures": ["CALL_AND_PUT_SAME_STRIKE"],
+      "required_term_fields": ["leg_terms", "leg_sides", "leg_ratios", "common_strike", "common_expiry"],
+      "required_market_fields": ["all_leg_quotes", "forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": [],
+      "candidate_model_ids": ["black76", "bachelier", "spot_gbm"],
+      "checks": ["leg_consistency", "leg_value_sum", "net_premium", "combined_payoff"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "STRANGLE",
+      "structures": ["CALL_AND_PUT_DIFFERENT_STRIKES"],
+      "required_term_fields": ["leg_terms", "leg_sides", "leg_ratios", "call_strike", "put_strike", "common_expiry"],
+      "required_market_fields": ["all_leg_quotes", "forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": [],
+      "candidate_model_ids": ["black76", "bachelier", "spot_gbm"],
+      "checks": ["strike_order", "leg_consistency", "leg_value_sum", "combined_payoff"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "STRIP",
+      "structures": ["TERM_DEFINED_PUT_HEAVY_COMBINATION"],
+      "required_term_fields": ["leg_terms", "leg_sides", "leg_ratios", "strikes", "common_expiry"],
+      "required_market_fields": ["all_leg_quotes", "forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": [],
+      "candidate_model_ids": ["black76", "bachelier", "spot_gbm"],
+      "checks": ["put_heavy_ratio_from_terms", "leg_value_sum", "net_premium", "combined_payoff"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "STRAP",
+      "structures": ["TERM_DEFINED_CALL_HEAVY_COMBINATION"],
+      "required_term_fields": ["leg_terms", "leg_sides", "leg_ratios", "strikes", "common_expiry"],
+      "required_market_fields": ["all_leg_quotes", "forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": [],
+      "candidate_model_ids": ["black76", "bachelier", "spot_gbm"],
+      "checks": ["call_heavy_ratio_from_terms", "leg_value_sum", "net_premium", "combined_payoff"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "BUTTERFLY_SPREAD",
+      "structures": ["CALL_BUTTERFLY", "PUT_BUTTERFLY", "OTHER_VERIFIED_LEG_FORM"],
+      "required_term_fields": ["leg_terms", "leg_sides", "leg_ratios", "ordered_strikes", "common_expiry"],
+      "required_market_fields": ["all_leg_quotes", "forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": [],
+      "candidate_model_ids": ["black76", "bachelier", "spot_gbm"],
+      "checks": ["strike_order", "leg_ratio", "leg_value_sum", "payoff_wings"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "BULL_SPREAD",
+      "structures": ["BULL_CALL", "BULL_PUT", "OTHER_VERIFIED_LEG_FORM"],
+      "required_term_fields": ["leg_terms", "leg_sides", "leg_ratios", "ordered_strikes", "common_expiry"],
+      "required_market_fields": ["all_leg_quotes", "forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": [],
+      "candidate_model_ids": ["black76", "bachelier", "spot_gbm"],
+      "checks": ["strike_order", "direction", "leg_value_sum", "bounded_payoff"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "BEAR_SPREAD",
+      "structures": ["BEAR_CALL", "BEAR_PUT", "OTHER_VERIFIED_LEG_FORM"],
+      "required_term_fields": ["leg_terms", "leg_sides", "leg_ratios", "ordered_strikes", "common_expiry"],
+      "required_market_fields": ["all_leg_quotes", "forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": [],
+      "candidate_model_ids": ["black76", "bachelier", "spot_gbm"],
+      "checks": ["strike_order", "direction", "leg_value_sum", "bounded_payoff"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+      "structures": ["DIGITAL", "RANGE", "CORRIDOR", "RESET", "CHOOSER", "COMPOUND"],
+      "required_term_fields": ["typed_payoff_events", "observation_schedule", "event_order", "termination_rule"],
+      "required_market_fields": ["forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": ["observed_event_state_if_started"],
+      "candidate_model_ids": ["spot_gbm", "local_volatility", "commodity_two_factor"],
+      "checks": ["event_boundary", "state_transition", "independent_method"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "MULTI_UNDERLYING_OPTION",
+      "structures": ["COMMODITY_SPREAD", "CALENDAR_SPREAD", "BASKET", "BEST_OF", "WORST_OF"],
+      "required_term_fields": ["all_underlying_refs", "weights_or_spread_direction", "synchronous_fixings", "cross_currency_rule"],
+      "required_market_fields": ["all_forward_curves", "all_vol_surfaces", "joint_history_or_correlation", "discount_curve"],
+      "required_seasoned_fields": ["fixed_components_if_started"],
+      "candidate_model_ids": ["correlated_multifactor"],
+      "checks": ["correlation_psd", "joint_fixing_alignment", "cross_currency_consistency", "independent_method"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "QUANTITY_OR_TERMINATION_OPTION",
+      "structures": ["ACCUMULATOR", "DEACCUMULATOR", "TARGET_REDEMPTION"],
+      "required_term_fields": ["periodic_quantity", "quantity_multiplier", "knockout_rule", "target_rule", "event_order"],
+      "required_market_fields": ["forward_curve", "option_quotes_or_vol_surface", "discount_curve"],
+      "required_seasoned_fields": ["accumulated_quantity_if_started", "target_progress_if_started", "termination_state_if_started"],
+      "candidate_model_ids": ["commodity_two_factor", "spot_gbm", "local_volatility"],
+      "checks": ["double_quantity_event_order", "target_reached_state", "extreme_obligation", "independent_method"],
+      "support_status": "PLANNED"
+    },
+    {
+      "product_code": "OPERATIONAL_OPTIONALITY",
+      "structures": ["SWING", "FLEXIBLE_DELIVERY", "STORAGE", "TOLLING"],
+      "required_term_fields": ["daily_and_total_volume_bounds", "nomination_schedule", "operational_constraints", "terminal_obligation", "penalty_rule"],
+      "required_market_fields": ["location_forward_curves", "volatility_inputs", "discount_curve", "operational_costs"],
+      "required_seasoned_fields": ["inventory_if_started", "used_rights_if_started"],
+      "candidate_model_ids": ["commodity_two_factor", "correlated_multifactor"],
+      "checks": ["physical_feasibility", "state_transition", "terminal_constraint", "independent_method"],
+      "support_status": "PLANNED"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "DerivReportResult",
+  "schema_version": "1.0",
+  "bundle_id": "REPORT-CABLE-001",
+  "task_id": "TASK-DEMO-001",
+  "company_id": "CABLE-001",
+  "as_of": "2026-12-31",
+  "generation_id": "GEN-DEMO-001",
+  "input_version": 1,
+  "input_hash": "demo",
+  "producer_node": "derivreport",
+  "case_bundle_id": "CASE-DEMO-001",
+  "derivatives_bundle_id": "DERIV-CABLE-001",
+  "report_type": "QUANTITATIVE_RESEARCH",
+  "report_status": "REPORT_READY",
+  "validation_results": [
+    "PASS"
+  ],
+  "branch_statuses": [
+    {
+      "proposal_id": "PRO-CABLE-001",
+      "exposure_id": "EXP-CABLE-001",
+      "branch_status": "QUANTIFIED"
+    }
+  ],
+  "chapters": [],
+  "claim_mappings": []
+}

@@ -1,0 +1,105 @@
+{
+  "manifest": {
+    "classification": "SYNTHETIC_TEST_ONLY",
+    "batch": 2,
+    "product_code": "COMMODITY_LINEAR",
+    "product_matrix_version": "0.1.0-draft",
+    "generation_id": "SYN_COMPLETE_GENERATION_001",
+    "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+    "base_fixture_ref": "单企业业务基线.json",
+    "as_of": "2030-01-01T09:00:00+08:00",
+    "model_id": "deterministic_cashflow",
+    "model_catalog_status": "PLANNED",
+    "scope": "isolated_synthetic_scenario_pricing_only"
+  },
+  "provenance": {
+    "source_id": "SELF_GENERATED_TEST_LINEAR_V1",
+    "source_version": "1",
+    "source_classification": "SYNTHETIC_MARKET_AND_CONTRACT",
+    "observed_at": "2030-01-01T09:00:00+08:00",
+    "permission": {
+      "internal_calculation": "ALLOWED",
+      "model_transfer": "ALLOWED",
+      "report_display": "ALLOWED"
+    }
+  },
+  "market_conventions": {
+    "commodity_id": "SYNTHETIC_COMMODITY_001",
+    "price_unit": "CNY/tonne",
+    "quantity_unit": "tonne",
+    "currency": "CNY",
+    "valuation_times_years": [0.25, 0.5],
+    "fixing_dates": ["2030-04-01", "2030-07-01"],
+    "payment_dates": ["2030-04-02", "2030-07-02"],
+    "discount_curve": [0.99, 0.97],
+    "scenario_status": "FROZEN_SYNTHETIC_PATHS_NOT_OBSERVED_MARKET",
+    "transaction_cost_source": "SELF_GENERATED_TEST_LINEAR_V1"
+  },
+  "market_scenarios": {
+    "BASE": {"forward_curve": [100, 105], "local_index": [102, 108], "basket_component_a": [90, 100], "basket_component_b": [100, 120]},
+    "UP": {"forward_curve": [120, 130], "local_index": [122, 134], "basket_component_a": [110, 130], "basket_component_b": [120, 150]},
+    "DOWN": {"forward_curve": [80, 85], "local_index": [81, 87], "basket_component_a": [76, 85], "basket_component_b": [80, 95]}
+  },
+  "terms": {
+    "FUTURE": {
+      "generation_id": "SYN_COMPLETE_GENERATION_001", "classification": "SYNTHETIC_CONTRACT",
+      "commodity_id": "SYNTHETIC_COMMODITY_001", "unit": "CNY/tonne", "currency": "CNY",
+      "position_side": "LONG", "quantity": 10, "contract_multiplier": 1,
+      "price_index": "forward_curve", "entry_price": 100,
+      "fixing_dates": ["2030-04-01", "2030-07-01"],
+      "payment_dates": ["2030-04-02", "2030-07-02"],
+      "delivery_schedule": ["2030-04", "2030-07"],
+      "settlement_rule": "CASH_VARIATION_MARGIN_AT_EACH_MARK",
+      "margin_or_collateral_rule": "SYNTHETIC_POSTED_BALANCE_SIMPLE_SPREAD",
+      "funding_balances": [200, 300], "funding_spread": 0.08,
+      "fee_upfront": 5
+    },
+    "FORWARD": {
+      "generation_id": "SYN_COMPLETE_GENERATION_001", "classification": "SYNTHETIC_CONTRACT",
+      "commodity_id": "SYNTHETIC_COMMODITY_001", "unit": "CNY/tonne", "currency": "CNY",
+      "position_side": "LONG", "quantity": 10, "contract_multiplier": 1,
+      "price_index": "forward_curve", "delivery_price": 102,
+      "fixing_dates": ["2030-07-01"], "payment_dates": ["2030-07-02"],
+      "delivery_schedule": ["2030-07"], "settlement_rule": "CASH_DIFFERENCE_AT_FINAL_FIXING",
+      "margin_or_collateral_rule": "UNCOLLATERALIZED_SYNTHETIC_CREDIT_CHARGE",
+      "credit_charge_per_tonne": 2
+    },
+    "FIXED_FLOATING_SWAP": {
+      "generation_id": "SYN_COMPLETE_GENERATION_001", "classification": "SYNTHETIC_CONTRACT",
+      "commodity_id": "SYNTHETIC_COMMODITY_001", "unit": "CNY/tonne", "currency": "CNY",
+      "position_side": "RECEIVE_FIRST", "quantity": 10, "contract_multiplier": 1,
+      "price_index": "forward_curve", "fixed_price": 103,
+      "fixing_dates": ["2030-04-01", "2030-07-01"],
+      "payment_dates": ["2030-04-02", "2030-07-02"],
+      "delivery_schedule": ["2030-04", "2030-07"],
+      "settlement_rule": "RECEIVE_FLOATING_PAY_FIXED_EACH_PERIOD",
+      "margin_or_collateral_rule": "UNCOLLATERALIZED_SYNTHETIC_CREDIT_CHARGE",
+      "credit_charge_per_tonne": 1
+    },
+    "BASIS_SWAP": {
+      "generation_id": "SYN_COMPLETE_GENERATION_001", "classification": "SYNTHETIC_CONTRACT",
+      "commodity_id": "SYNTHETIC_COMMODITY_001", "unit": "CNY/tonne", "currency": "CNY",
+      "position_side": "RECEIVE_FIRST", "quantity": 10, "contract_multiplier": 1,
+      "price_index": "local_index", "benchmark_index": "forward_curve", "fixed_basis": 3,
+      "fixing_dates": ["2030-04-01", "2030-07-01"],
+      "payment_dates": ["2030-04-02", "2030-07-02"],
+      "delivery_schedule": ["2030-04", "2030-07"],
+      "settlement_rule": "RECEIVE_LOCAL_PAY_BENCHMARK_PLUS_BASIS",
+      "margin_or_collateral_rule": "UNCOLLATERALIZED_SYNTHETIC_CREDIT_CHARGE",
+      "credit_charge_per_tonne": 0.5
+    },
+    "INDEX_SWAP": {
+      "generation_id": "SYN_COMPLETE_GENERATION_001", "classification": "SYNTHETIC_CONTRACT",
+      "commodity_id": "SYNTHETIC_COMMODITY_001", "unit": "CNY/tonne", "currency": "CNY",
+      "position_side": "RECEIVE_FIRST", "quantity": 10, "contract_multiplier": 1,
+      "price_index": "basket_index", "index_definition": {"components": ["basket_component_a", "basket_component_b"], "weights": [0.5, 0.5], "fixing_rule": "SAME_DATE_WEIGHTED_SUM"},
+      "fixed_price": 100,
+      "fixing_dates": ["2030-04-01", "2030-07-01"],
+      "payment_dates": ["2030-04-02", "2030-07-02"],
+      "delivery_schedule": ["2030-04", "2030-07"],
+      "settlement_rule": "RECEIVE_INDEX_PAY_FIXED_EACH_PERIOD",
+      "margin_or_collateral_rule": "UNCOLLATERALIZED_SYNTHETIC_CREDIT_CHARGE",
+      "credit_charge_per_tonne": 1
+    }
+  }
+}

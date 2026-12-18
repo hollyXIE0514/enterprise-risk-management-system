@@ -1,0 +1,111 @@
+{
+  "kind": "DerivativesBundle",
+  "schema_version": "2.0",
+  "bundle_id": "GAP_SYN_COMPLETE_INPUT_001",
+  "task_id": "SYN_TASK_001",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "as_of": "2030-01-01T09:00:00+08:00",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "input_version": 1,
+  "input_hash": "65d3d99ca4d790280c78d3a33990f28db23364636e04f54b63122e362941ec38",
+  "producer_node": "DERIVATIVE",
+  "reference_ids": [
+    "SYNTHETIC_SOURCE_001",
+    "SYN_BASIS_HISTORY",
+    "SYN_BASIS_PRICE",
+    "SYN_CALL_001",
+    "SYN_CONTEXT_001",
+    "SYN_DEPTH_HISTORY",
+    "SYN_DISCOUNT_FACTOR",
+    "SYN_DISCOUNT_HISTORY",
+    "SYN_EXISTING_FUTURE_001",
+    "SYN_EXPOSURE_INPUT_001",
+    "SYN_FEE_HISTORY",
+    "SYN_FEE_PER_LOT",
+    "SYN_FUTURE_HISTORY",
+    "SYN_FUTURE_PRICE",
+    "SYN_MARGIN_HISTORY",
+    "SYN_MARGIN_RATE",
+    "SYN_NEW_FUTURE_001",
+    "SYN_OPTION_ASK",
+    "SYN_OPTION_ASK_HISTORY",
+    "SYN_OPTION_BID",
+    "SYN_OPTION_BID_HISTORY",
+    "SYN_OPTION_VOL",
+    "SYN_RISK_PATH_001",
+    "SYN_SPOT_HISTORY",
+    "SYN_SPOT_PRICE",
+    "SYN_VOL_HISTORY"
+  ],
+  "case_bundle_id": "SYN_COMPLETE_CASE_001",
+  "input_bundle_id": "SYN_COMPLETE_INPUT_001",
+  "applicability_rules_version": "0.1.1-draft",
+  "contract_rules_version": "0.1.1-draft",
+  "exposure_assessments": [
+    {
+      "assessment_id": "ASSESSMENT_SYN_EXPOSURE_INPUT_001",
+      "exposure_input_id": "SYN_EXPOSURE_INPUT_001",
+      "risk_path_id": "SYN_RISK_PATH_001",
+      "status": "INPUT_GAP",
+      "exposure_ids": [],
+      "reason": "FIELD_UNKNOWN:quantity_schedule",
+      "data_gap_paths": [
+        "exposure_inputs[0].business_legs[0].fields.quantity_schedule"
+      ]
+    }
+  ],
+  "exposures": [],
+  "proposals": [],
+  "contract_drafts": [],
+  "recommendations": [],
+  "model_runs": [],
+  "analysis_results": [],
+  "validation_records": [
+    {
+      "validation_record_id": "EXPOSURE_GAP_SYN_EXPOSURE_INPUT_001",
+      "check_id": "AFFINE_EXPOSURE_INPUT_COMPLETENESS",
+      "status": "GAP",
+      "target_id": "SYN_EXPOSURE_INPUT_001",
+      "method_version": "AFFINE_EXPOSURE_V1",
+      "reason": "FIELD_UNKNOWN:quantity_schedule"
+    }
+  ],
+  "supplement_requests": [
+    {
+      "request_id": "supplement-b5cfa1ac896355558e85565c",
+      "field_path": "exposure_inputs[0].business_legs[0].fields.quantity_schedule",
+      "exposure_id": null,
+      "exposure_input_id": "SYN_EXPOSURE_INPUT_001",
+      "risk_path_id": "SYN_RISK_PATH_001",
+      "term_id": null,
+      "feature_id": null,
+      "reason": "QUANTITY_UNKNOWN",
+      "blocked_calculation": "EXPOSURE",
+      "expected_unit": "tonne",
+      "expected_period": "2030-07",
+      "required_permission": "internal_calculation",
+      "base_generation_id": "SYN_COMPLETE_GENERATION_001",
+      "base_input_hash": "65d3d99ca4d790280c78d3a33990f28db23364636e04f54b63122e362941ec38",
+      "source_attempts": []
+    }
+  ],
+  "data_gaps": [
+    {
+      "field_path": "exposure_inputs[0].business_legs[0].fields.quantity_schedule",
+      "exposure_id": null,
+      "exposure_input_id": "SYN_EXPOSURE_INPUT_001",
+      "risk_path_id": "SYN_RISK_PATH_001",
+      "term_id": null,
+      "feature_id": null,
+      "reason": "QUANTITY_UNKNOWN",
+      "blocked_calculation": "EXPOSURE",
+      "expected_unit": "tonne",
+      "expected_period": "2030-07",
+      "required_permission": "internal_calculation",
+      "base_generation_id": "SYN_COMPLETE_GENERATION_001",
+      "base_input_hash": "65d3d99ca4d790280c78d3a33990f28db23364636e04f54b63122e362941ec38",
+      "source_attempts": []
+    }
+  ],
+  "classification": "SYNTHETIC_TEST_ONLY"
+}

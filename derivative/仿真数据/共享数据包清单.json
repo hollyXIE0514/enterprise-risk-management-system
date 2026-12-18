@@ -1,0 +1,1283 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "matrix_version": "0.1.0-draft",
+  "structure_count": 57,
+  "structural_positive_count": 57,
+  "structural_negative_count": 57,
+  "enterprise_cashflow_connected_count": 29,
+  "supplemental_input_count": 28,
+  "production_route_status": "PLANNED",
+  "formal_model_run_status": "NOT_PRODUCED",
+  "package_scope": "STRUCTURAL_INPUTS_AND_FROZEN_CASHFLOW_TEST_DATA; MODEL_VALUATION_BENCHMARKS_VARY_BY_STRUCTURE",
+  "structures": {
+    "ASIAN_OPTION__FIXED_STRIKE_AVERAGE": {
+      "structural_input": "全产品输入/ASIAN_OPTION__FIXED_STRIKE_AVERAGE.json",
+      "negative_input": "全产品反例输入/ASIAN_OPTION__FIXED_STRIKE_AVERAGE.json",
+      "supplemental_input": "共享补充数据/ASIAN_OPTION__FIXED_STRIKE_AVERAGE.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/ASIAN_OPTION__FIXED_STRIKE_AVERAGE.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "ASIAN_OPTION__FLOATING_STRIKE_AVERAGE": {
+      "structural_input": "全产品输入/ASIAN_OPTION__FLOATING_STRIKE_AVERAGE.json",
+      "negative_input": "全产品反例输入/ASIAN_OPTION__FLOATING_STRIKE_AVERAGE.json",
+      "supplemental_input": "共享补充数据/ASIAN_OPTION__FLOATING_STRIKE_AVERAGE.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/ASIAN_OPTION__FLOATING_STRIKE_AVERAGE.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "BARRIER_OPTION__DOUBLE_BARRIER": {
+      "structural_input": "全产品输入/BARRIER_OPTION__DOUBLE_BARRIER.json",
+      "negative_input": "全产品反例输入/BARRIER_OPTION__DOUBLE_BARRIER.json",
+      "supplemental_input": "共享补充数据/BARRIER_OPTION__DOUBLE_BARRIER.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/BARRIER_OPTION__DOUBLE_BARRIER.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "BARRIER_OPTION__KNOCK_IN": {
+      "structural_input": "全产品输入/BARRIER_OPTION__KNOCK_IN.json",
+      "negative_input": "全产品反例输入/BARRIER_OPTION__KNOCK_IN.json",
+      "supplemental_input": "共享补充数据/BARRIER_OPTION__KNOCK_IN.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/BARRIER_OPTION__KNOCK_IN.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "BARRIER_OPTION__KNOCK_OUT": {
+      "structural_input": "全产品输入/BARRIER_OPTION__KNOCK_OUT.json",
+      "negative_input": "全产品反例输入/BARRIER_OPTION__KNOCK_OUT.json",
+      "supplemental_input": "共享补充数据/BARRIER_OPTION__KNOCK_OUT.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/BARRIER_OPTION__KNOCK_OUT.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "BARRIER_OPTION__SINGLE_BARRIER": {
+      "structural_input": "全产品输入/BARRIER_OPTION__SINGLE_BARRIER.json",
+      "negative_input": "全产品反例输入/BARRIER_OPTION__SINGLE_BARRIER.json",
+      "supplemental_input": "共享补充数据/BARRIER_OPTION__SINGLE_BARRIER.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/BARRIER_OPTION__SINGLE_BARRIER.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "BEAR_SPREAD__BEAR_CALL": {
+      "structural_input": "全产品输入/BEAR_SPREAD__BEAR_CALL.json",
+      "negative_input": "全产品反例输入/BEAR_SPREAD__BEAR_CALL.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "BEAR_SPREAD__BEAR_PUT": {
+      "structural_input": "全产品输入/BEAR_SPREAD__BEAR_PUT.json",
+      "negative_input": "全产品反例输入/BEAR_SPREAD__BEAR_PUT.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "structural_input": "全产品输入/BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM.json",
+      "negative_input": "全产品反例输入/BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "BULL_SPREAD__BULL_CALL": {
+      "structural_input": "全产品输入/BULL_SPREAD__BULL_CALL.json",
+      "negative_input": "全产品反例输入/BULL_SPREAD__BULL_CALL.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "BULL_SPREAD__BULL_PUT": {
+      "structural_input": "全产品输入/BULL_SPREAD__BULL_PUT.json",
+      "negative_input": "全产品反例输入/BULL_SPREAD__BULL_PUT.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "structural_input": "全产品输入/BULL_SPREAD__OTHER_VERIFIED_LEG_FORM.json",
+      "negative_input": "全产品反例输入/BULL_SPREAD__OTHER_VERIFIED_LEG_FORM.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "BUTTERFLY_SPREAD__CALL_BUTTERFLY": {
+      "structural_input": "全产品输入/BUTTERFLY_SPREAD__CALL_BUTTERFLY.json",
+      "negative_input": "全产品反例输入/BUTTERFLY_SPREAD__CALL_BUTTERFLY.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "structural_input": "全产品输入/BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM.json",
+      "negative_input": "全产品反例输入/BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "BUTTERFLY_SPREAD__PUT_BUTTERFLY": {
+      "structural_input": "全产品输入/BUTTERFLY_SPREAD__PUT_BUTTERFLY.json",
+      "negative_input": "全产品反例输入/BUTTERFLY_SPREAD__PUT_BUTTERFLY.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "COMMODITY_LINEAR__BASIS_SWAP": {
+      "structural_input": "全产品输入/COMMODITY_LINEAR__BASIS_SWAP.json",
+      "negative_input": "全产品反例输入/COMMODITY_LINEAR__BASIS_SWAP.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业基差互换独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "COMMODITY_LINEAR__FIXED_FLOATING_SWAP": {
+      "structural_input": "全产品输入/COMMODITY_LINEAR__FIXED_FLOATING_SWAP.json",
+      "negative_input": "全产品反例输入/COMMODITY_LINEAR__FIXED_FLOATING_SWAP.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业固定浮动互换独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "COMMODITY_LINEAR__FORWARD": {
+      "structural_input": "全产品输入/COMMODITY_LINEAR__FORWARD.json",
+      "negative_input": "全产品反例输入/COMMODITY_LINEAR__FORWARD.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业远期独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "COMMODITY_LINEAR__FUTURE": {
+      "structural_input": "全产品输入/COMMODITY_LINEAR__FUTURE.json",
+      "negative_input": "全产品反例输入/COMMODITY_LINEAR__FUTURE.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业期货独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "COMMODITY_LINEAR__INDEX_SWAP": {
+      "structural_input": "全产品输入/COMMODITY_LINEAR__INDEX_SWAP.json",
+      "negative_input": "全产品反例输入/COMMODITY_LINEAR__INDEX_SWAP.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业指数互换独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "FORWARD_START_OPTION__FUTURE_STRIKE_FIXING": {
+      "structural_input": "全产品输入/FORWARD_START_OPTION__FUTURE_STRIKE_FIXING.json",
+      "negative_input": "全产品反例输入/FORWARD_START_OPTION__FUTURE_STRIKE_FIXING.json",
+      "supplemental_input": "共享补充数据/FORWARD_START_OPTION__FUTURE_STRIKE_FIXING.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/FORWARD_START_OPTION__FUTURE_STRIKE_FIXING.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "LADDER_OPTION__TERM_DEFINED_LADDER": {
+      "structural_input": "全产品输入/LADDER_OPTION__TERM_DEFINED_LADDER.json",
+      "negative_input": "全产品反例输入/LADDER_OPTION__TERM_DEFINED_LADDER.json",
+      "supplemental_input": "共享补充数据/LADDER_OPTION__TERM_DEFINED_LADDER.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/LADDER_OPTION__TERM_DEFINED_LADDER.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK": {
+      "structural_input": "全产品输入/LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK.json",
+      "negative_input": "全产品反例输入/LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK.json",
+      "supplemental_input": "共享补充数据/LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK": {
+      "structural_input": "全产品输入/LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK.json",
+      "negative_input": "全产品反例输入/LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK.json",
+      "supplemental_input": "共享补充数据/LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "MULTI_UNDERLYING_OPTION__BASKET": {
+      "structural_input": "全产品输入/MULTI_UNDERLYING_OPTION__BASKET.json",
+      "negative_input": "全产品反例输入/MULTI_UNDERLYING_OPTION__BASKET.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业多标的独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "MULTI_UNDERLYING_OPTION__BEST_OF": {
+      "structural_input": "全产品输入/MULTI_UNDERLYING_OPTION__BEST_OF.json",
+      "negative_input": "全产品反例输入/MULTI_UNDERLYING_OPTION__BEST_OF.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业多标的独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD": {
+      "structural_input": "全产品输入/MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD.json",
+      "negative_input": "全产品反例输入/MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业多标的独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD": {
+      "structural_input": "全产品输入/MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD.json",
+      "negative_input": "全产品反例输入/MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业多标的独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "MULTI_UNDERLYING_OPTION__WORST_OF": {
+      "structural_input": "全产品输入/MULTI_UNDERLYING_OPTION__WORST_OF.json",
+      "negative_input": "全产品反例输入/MULTI_UNDERLYING_OPTION__WORST_OF.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业多标的独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY": {
+      "structural_input": "全产品输入/OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY.json",
+      "negative_input": "全产品反例输入/OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY.json",
+      "supplemental_input": "共享补充数据/OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "PATH_CASHFLOW_ONLY"
+    },
+    "OPERATIONAL_OPTIONALITY__STORAGE": {
+      "structural_input": "全产品输入/OPERATIONAL_OPTIONALITY__STORAGE.json",
+      "negative_input": "全产品反例输入/OPERATIONAL_OPTIONALITY__STORAGE.json",
+      "supplemental_input": "共享补充数据/OPERATIONAL_OPTIONALITY__STORAGE.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OPERATIONAL_OPTIONALITY__STORAGE.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "PATH_CASHFLOW_ONLY"
+    },
+    "OPERATIONAL_OPTIONALITY__SWING": {
+      "structural_input": "全产品输入/OPERATIONAL_OPTIONALITY__SWING.json",
+      "negative_input": "全产品反例输入/OPERATIONAL_OPTIONALITY__SWING.json",
+      "supplemental_input": "共享补充数据/OPERATIONAL_OPTIONALITY__SWING.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OPERATIONAL_OPTIONALITY__SWING.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "PATH_CASHFLOW_ONLY"
+    },
+    "OPERATIONAL_OPTIONALITY__TOLLING": {
+      "structural_input": "全产品输入/OPERATIONAL_OPTIONALITY__TOLLING.json",
+      "negative_input": "全产品反例输入/OPERATIONAL_OPTIONALITY__TOLLING.json",
+      "supplemental_input": "共享补充数据/OPERATIONAL_OPTIONALITY__TOLLING.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OPERATIONAL_OPTIONALITY__TOLLING.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "PATH_CASHFLOW_ONLY"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER": {
+      "structural_input": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER.json",
+      "negative_input": "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER.json",
+      "supplemental_input": "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND": {
+      "structural_input": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND.json",
+      "negative_input": "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND.json",
+      "supplemental_input": "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR": {
+      "structural_input": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR.json",
+      "negative_input": "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR.json",
+      "supplemental_input": "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL": {
+      "structural_input": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL.json",
+      "negative_input": "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL.json",
+      "supplemental_input": "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__RANGE": {
+      "structural_input": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json",
+      "negative_input": "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json",
+      "supplemental_input": "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__RESET": {
+      "structural_input": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__RESET.json",
+      "negative_input": "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__RESET.json",
+      "supplemental_input": "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__RESET.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__RESET.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR": {
+      "structural_input": "全产品输入/QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR.json",
+      "negative_input": "全产品反例输入/QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR.json",
+      "supplemental_input": "共享补充数据/QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "PATH_CASHFLOW_ONLY"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR": {
+      "structural_input": "全产品输入/QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR.json",
+      "negative_input": "全产品反例输入/QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR.json",
+      "supplemental_input": "共享补充数据/QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "PATH_CASHFLOW_ONLY"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION": {
+      "structural_input": "全产品输入/QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION.json",
+      "negative_input": "全产品反例输入/QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION.json",
+      "supplemental_input": "共享补充数据/QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "PATH_CASHFLOW_ONLY"
+    },
+    "SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN": {
+      "structural_input": "全产品输入/SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN.json",
+      "negative_input": "全产品反例输入/SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN.json",
+      "supplemental_input": "共享补充数据/SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN.json",
+      "structure_specific_negative": "EMBEDDED_IN_SUPPLEMENT",
+      "independent_oracle": "共享预期答案/SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "NOT_PROVIDED"
+    },
+    "STRADDLE__CALL_AND_PUT_SAME_STRIKE": {
+      "structural_input": "全产品输入/STRADDLE__CALL_AND_PUT_SAME_STRIKE.json",
+      "negative_input": "全产品反例输入/STRADDLE__CALL_AND_PUT_SAME_STRIKE.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES": {
+      "structural_input": "全产品输入/STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES.json",
+      "negative_input": "全产品反例输入/STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION": {
+      "structural_input": "全产品输入/STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION.json",
+      "negative_input": "全产品反例输入/STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION": {
+      "structural_input": "全产品输入/STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION.json",
+      "negative_input": "全产品反例输入/STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业组合期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "VANILLA_OPTION__AMERICAN_CALL": {
+      "structural_input": "全产品输入/VANILLA_OPTION__AMERICAN_CALL.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__AMERICAN_CALL.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "vanilla_vertical_oracle.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "VANILLA_OPTION__AMERICAN_PUT": {
+      "structural_input": "全产品输入/VANILLA_OPTION__AMERICAN_PUT.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__AMERICAN_PUT.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "vanilla_vertical_oracle.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "VANILLA_OPTION__BERMUDAN_CALL": {
+      "structural_input": "全产品输入/VANILLA_OPTION__BERMUDAN_CALL.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__BERMUDAN_CALL.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "vanilla_vertical_oracle.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "VANILLA_OPTION__BERMUDAN_PUT": {
+      "structural_input": "全产品输入/VANILLA_OPTION__BERMUDAN_PUT.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__BERMUDAN_PUT.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "vanilla_vertical_oracle.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "VANILLA_OPTION__CAP": {
+      "structural_input": "全产品输入/VANILLA_OPTION__CAP.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__CAP.json",
+      "supplemental_input": "共享补充数据/VANILLA_OPTION__CAP.json",
+      "structure_specific_negative": "共享反例输入/VANILLA_OPTION__CAP.json",
+      "independent_oracle": "共享预期答案/VANILLA_OPTION__CAP.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "ZERO_VOL_DEGENERATE_BOUNDARY_ONLY"
+    },
+    "VANILLA_OPTION__COLLAR": {
+      "structural_input": "全产品输入/VANILLA_OPTION__COLLAR.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__COLLAR.json",
+      "supplemental_input": "共享补充数据/VANILLA_OPTION__COLLAR.json",
+      "structure_specific_negative": "共享反例输入/VANILLA_OPTION__COLLAR.json",
+      "independent_oracle": "共享预期答案/VANILLA_OPTION__COLLAR.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "ZERO_VOL_DEGENERATE_BOUNDARY_ONLY"
+    },
+    "VANILLA_OPTION__COMMODITY_SWAPTION": {
+      "structural_input": "全产品输入/VANILLA_OPTION__COMMODITY_SWAPTION.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__COMMODITY_SWAPTION.json",
+      "supplemental_input": "共享补充数据/VANILLA_OPTION__COMMODITY_SWAPTION.json",
+      "structure_specific_negative": "共享反例输入/VANILLA_OPTION__COMMODITY_SWAPTION.json",
+      "independent_oracle": "共享预期答案/VANILLA_OPTION__COMMODITY_SWAPTION.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "ZERO_VOL_DEGENERATE_BOUNDARY_ONLY"
+    },
+    "VANILLA_OPTION__EUROPEAN_CALL": {
+      "structural_input": "全产品输入/VANILLA_OPTION__EUROPEAN_CALL.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__EUROPEAN_CALL.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业普通期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "VANILLA_OPTION__EUROPEAN_PUT": {
+      "structural_input": "全产品输入/VANILLA_OPTION__EUROPEAN_PUT.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__EUROPEAN_PUT.json",
+      "supplemental_input": null,
+      "structure_specific_negative": null,
+      "independent_oracle": "单企业普通期权独立答案.json",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "valuation_status": "EXISTING_TEST_ONLY_ORACLE"
+    },
+    "VANILLA_OPTION__FLOOR": {
+      "structural_input": "全产品输入/VANILLA_OPTION__FLOOR.json",
+      "negative_input": "全产品反例输入/VANILLA_OPTION__FLOOR.json",
+      "supplemental_input": "共享补充数据/VANILLA_OPTION__FLOOR.json",
+      "structure_specific_negative": "共享反例输入/VANILLA_OPTION__FLOOR.json",
+      "independent_oracle": "共享预期答案/VANILLA_OPTION__FLOOR.json",
+      "input_mapping_status": "NOT_CONNECTED",
+      "valuation_status": "ZERO_VOL_DEGENERATE_BOUNDARY_ONLY"
+    }
+  },
+  "files": {
+    "vanilla_vertical_oracle.json": {
+      "bytes": 1733,
+      "sha256": "783dd47ad3cc1e124f668296a4d25eb48bd8ee1baea14ce5f0b21bad1116b23d"
+    },
+    "全产品反例输入/ASIAN_OPTION__FIXED_STRIKE_AVERAGE.json": {
+      "bytes": 249261,
+      "sha256": "471cc421e269137689419b3e246d301d7e3bccc81ab39dd8673b2f17b7f029ce"
+    },
+    "全产品反例输入/ASIAN_OPTION__FLOATING_STRIKE_AVERAGE.json": {
+      "bytes": 249287,
+      "sha256": "b673ec988141e642bd991a1c506173d1bb484611c65ff61db66d9c7919d618ea"
+    },
+    "全产品反例输入/BARRIER_OPTION__DOUBLE_BARRIER.json": {
+      "bytes": 251053,
+      "sha256": "402aaeb150937193b25a4f18f91fcff9097c6e173cce6eb385f56874783e4743"
+    },
+    "全产品反例输入/BARRIER_OPTION__KNOCK_IN.json": {
+      "bytes": 250987,
+      "sha256": "b37f72cd475ebdab5360bebed00ca803bcbbb6d806bb762e85a517fba2755b20"
+    },
+    "全产品反例输入/BARRIER_OPTION__KNOCK_OUT.json": {
+      "bytes": 250998,
+      "sha256": "69b81ff7b375ed9bc0385005845f7c65a7970b6e9dd973c8023a795b4a29e525"
+    },
+    "全产品反例输入/BARRIER_OPTION__SINGLE_BARRIER.json": {
+      "bytes": 251053,
+      "sha256": "b49143ee5bf833c6fb6d2c6695ebc48ab9d6e9b5425bfe7b62c0a24677dbc425"
+    },
+    "全产品反例输入/BEAR_SPREAD__BEAR_CALL.json": {
+      "bytes": 283181,
+      "sha256": "39cc4317dd9c6703d0481ba58aac4a15df1b61cbca4f4e90745268b6b3fad11a"
+    },
+    "全产品反例输入/BEAR_SPREAD__BEAR_PUT.json": {
+      "bytes": 283165,
+      "sha256": "b8d3b9b9cceab2aabed67572fb83634175adce73079994ae281ed2b841fb5ab1"
+    },
+    "全产品反例输入/BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM.json": {
+      "bytes": 283349,
+      "sha256": "b1d5c8e8f3e74e199e82ed6a0b5db58a61e8d0fee177fd8bc4cea00f7ba4f5a2"
+    },
+    "全产品反例输入/BULL_SPREAD__BULL_CALL.json": {
+      "bytes": 283181,
+      "sha256": "bc22f64fc813a9bfb5419c43d430ef9f2ad76566a3192254b84917a90ef87216"
+    },
+    "全产品反例输入/BULL_SPREAD__BULL_PUT.json": {
+      "bytes": 283165,
+      "sha256": "d9b4158d612ef4914d8023ce66cd39dbfee1b1fef7a1b1fcb6a72a51d02720b0"
+    },
+    "全产品反例输入/BULL_SPREAD__OTHER_VERIFIED_LEG_FORM.json": {
+      "bytes": 283349,
+      "sha256": "71973b2485b83e4337248a165a4bb6a9d870434eff7c063f219f5e1bf455bf4f"
+    },
+    "全产品反例输入/BUTTERFLY_SPREAD__CALL_BUTTERFLY.json": {
+      "bytes": 297611,
+      "sha256": "51387ab4d0810237e077956faac5e9de54ebac3cbb08e80d5fdb1d04fb52389a"
+    },
+    "全产品反例输入/BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM.json": {
+      "bytes": 297737,
+      "sha256": "efe62e8ecf56770c3b84a965dc5232a7206aaafe9d5d1344ded07f17ddae2da4"
+    },
+    "全产品反例输入/BUTTERFLY_SPREAD__PUT_BUTTERFLY.json": {
+      "bytes": 297591,
+      "sha256": "431576dcb88fffe4a055e6a1ffba93ff8edc492293f9824e62b13151617bad42"
+    },
+    "全产品反例输入/COMMODITY_LINEAR__BASIS_SWAP.json": {
+      "bytes": 263884,
+      "sha256": "0aea9a85a7bb0780f2ebf9005a96c9dd91d8fc754ce73bec77cdd440745ddc24"
+    },
+    "全产品反例输入/COMMODITY_LINEAR__FIXED_FLOATING_SWAP.json": {
+      "bytes": 263970,
+      "sha256": "27a42875f429c69d2b07e5af46254f8b38604c5178e79709957300795953cb35"
+    },
+    "全产品反例输入/COMMODITY_LINEAR__FORWARD.json": {
+      "bytes": 249262,
+      "sha256": "f44746473c703f5961d0bce0a06e7d9009eae9dfd0b5f660a85098cfbab78655"
+    },
+    "全产品反例输入/COMMODITY_LINEAR__FUTURE.json": {
+      "bytes": 249491,
+      "sha256": "72c7498d3a94f1c746f8a7a04399aad778e457ced1fb52194959a7d9f9a9162c"
+    },
+    "全产品反例输入/COMMODITY_LINEAR__INDEX_SWAP.json": {
+      "bytes": 289748,
+      "sha256": "041b8eb48a46ef366e18dcb4cf900610a69cab25cd539bedd290f0f3e706bf39"
+    },
+    "全产品反例输入/FORWARD_START_OPTION__FUTURE_STRIKE_FIXING.json": {
+      "bytes": 249396,
+      "sha256": "4f60f1aee4ad11d9dba5093b253e0ca06e95a8f46774892a5addc1995f9ea734"
+    },
+    "全产品反例输入/LADDER_OPTION__TERM_DEFINED_LADDER.json": {
+      "bytes": 250164,
+      "sha256": "1f2aae28ac10eee2842c5cf46b783db9fb6cf50047946d36240684863939b568"
+    },
+    "全产品反例输入/LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK.json": {
+      "bytes": 248991,
+      "sha256": "b91b660dc1c94fbef4135ebdd1be7cffe6f38ad983e627bbb829478462a17dac"
+    },
+    "全产品反例输入/LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK.json": {
+      "bytes": 249027,
+      "sha256": "f3ad065946331db29bdc793bd7053af94fa683fffbf6dc7344134403d2bd12c9"
+    },
+    "全产品反例输入/MULTI_UNDERLYING_OPTION__BASKET.json": {
+      "bytes": 274191,
+      "sha256": "44980a0fed6e424aca76c6295047f97c6bb69a2cb3f16f5963b2cb65f25dd004"
+    },
+    "全产品反例输入/MULTI_UNDERLYING_OPTION__BEST_OF.json": {
+      "bytes": 274066,
+      "sha256": "694b8ce9f4b94bf638f9ccc9211d2703010986c3e1d875e2a1fc13876aade7ac"
+    },
+    "全产品反例输入/MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD.json": {
+      "bytes": 281009,
+      "sha256": "06d4d47f3812d3ce9acfe66a95d54266c26b2e0da327c1b58d8ffaf23b1ebc2c"
+    },
+    "全产品反例输入/MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD.json": {
+      "bytes": 274212,
+      "sha256": "9ef061c6e72d648dbf7870bba460211f5b0bf9e7eeb99d550e97ec7f63982503"
+    },
+    "全产品反例输入/MULTI_UNDERLYING_OPTION__WORST_OF.json": {
+      "bytes": 274083,
+      "sha256": "1f4fd7eb719e17325efd148291007d48c72f923263c818af83c62dbf61022ce4"
+    },
+    "全产品反例输入/OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY.json": {
+      "bytes": 263704,
+      "sha256": "5ac498039fd77fe4b9afef94c9d5e1d82cc31d926dc838d53fbfbfec48580688"
+    },
+    "全产品反例输入/OPERATIONAL_OPTIONALITY__STORAGE.json": {
+      "bytes": 263594,
+      "sha256": "676103f6567873697e73b90656f836d1087a5aabc9ac9892c5a005f360fb6625"
+    },
+    "全产品反例输入/OPERATIONAL_OPTIONALITY__SWING.json": {
+      "bytes": 263572,
+      "sha256": "fd8cfc51e08a98c94203f09fddf22f27c3150bcaa04bc46cdc0d8e11bcf6035b"
+    },
+    "全产品反例输入/OPERATIONAL_OPTIONALITY__TOLLING.json": {
+      "bytes": 263594,
+      "sha256": "5ff81ac490f047256835be3ed21fd6709ffd33201210d3ca26d106685b6077f6"
+    },
+    "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER.json": {
+      "bytes": 249461,
+      "sha256": "fcae55aa475e1f817de9b4f42e2acc41d6fcd1139d52406f7ad2403a78f377c2"
+    },
+    "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND.json": {
+      "bytes": 249472,
+      "sha256": "e67eb33ca5a271ecdb378c264c461d5fe9c3bc460faa0d6176697ed4068a8359"
+    },
+    "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR.json": {
+      "bytes": 249472,
+      "sha256": "144d9dfe7e8ce0d4e2252c127c0be8b555543504b9b4a809e509a8495ee7019f"
+    },
+    "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL.json": {
+      "bytes": 249461,
+      "sha256": "744690376a044e915d551ec14827f325ed5c48ea1077e7c79fb3a5392019ac74"
+    },
+    "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json": {
+      "bytes": 249439,
+      "sha256": "bda98bee919b50e0814a7abbab4ec1b69e2dc72d47c3a5d81bb6c965c2fd01b4"
+    },
+    "全产品反例输入/OTHER_SINGLE_UNDERLYING_OPTION__RESET.json": {
+      "bytes": 249439,
+      "sha256": "f492028d80770ee151255fb20790bff40423658450e09977459379bc3b2e4914"
+    },
+    "全产品反例输入/QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR.json": {
+      "bytes": 251019,
+      "sha256": "f405eea3518788665b3e5f2291972dfcb5d189527dc54e763302a4793a45aacd"
+    },
+    "全产品反例输入/QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR.json": {
+      "bytes": 251041,
+      "sha256": "94cf133fa59f391b21d178620601310273522285c4f5ebfd0ccc9cb55f9e4248"
+    },
+    "全产品反例输入/QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION.json": {
+      "bytes": 251085,
+      "sha256": "14114e55e80309039fa4acc665976722c407861e8c111b412ed7a4c2046499ba"
+    },
+    "全产品反例输入/SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN.json": {
+      "bytes": 251740,
+      "sha256": "7acc6fe4b8ef4f90b689d18196ad94bffc711144468b79b12350e3c974d4487e"
+    },
+    "全产品反例输入/STRADDLE__CALL_AND_PUT_SAME_STRIKE.json": {
+      "bytes": 283240,
+      "sha256": "2bb3cee39e29076d44a394f44dd6b3e6acc6200105f9747ea9e97aa895b9f867"
+    },
+    "全产品反例输入/STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES.json": {
+      "bytes": 283861,
+      "sha256": "c9963ddbe7169ddc5e1f29e5a23937934da74759ea8d522e0ed938704130a2d2"
+    },
+    "全产品反例输入/STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION.json": {
+      "bytes": 283378,
+      "sha256": "d0b9a3d4b971fe8901fbaa8e228353ccb478d7379c70af8cbd961b629aaca569"
+    },
+    "全产品反例输入/STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION.json": {
+      "bytes": 283366,
+      "sha256": "fa521c19d2ba6e0155aa4708a55725a2ede7131dc10eb2dcfdb03e95bee4fb86"
+    },
+    "全产品反例输入/VANILLA_OPTION__AMERICAN_CALL.json": {
+      "bytes": 261238,
+      "sha256": "8fc3fccdefb4429fcdbcd4e13576955507eb97823c48ac24d0ba12580059c6b4"
+    },
+    "全产品反例输入/VANILLA_OPTION__AMERICAN_PUT.json": {
+      "bytes": 261225,
+      "sha256": "8ec0b2ec37c6437abc5264f616c679d42ab26d1b1dfbcbb4876413fbcaba24b6"
+    },
+    "全产品反例输入/VANILLA_OPTION__BERMUDAN_CALL.json": {
+      "bytes": 249587,
+      "sha256": "b369c112e0c3571b93df6b59a7fce69ededdc42635a04c42f3aeea86cae3a2e6"
+    },
+    "全产品反例输入/VANILLA_OPTION__BERMUDAN_PUT.json": {
+      "bytes": 249574,
+      "sha256": "77f2e37b4f3d97bfa3a9e03db053bad21329726ae772cc5de43298d918a9d14e"
+    },
+    "全产品反例输入/VANILLA_OPTION__CAP.json": {
+      "bytes": 249857,
+      "sha256": "85be1f3097a6712a7e24a9cb9c6580494b7e6d9c708ecd16db23c9010a4b0d6a"
+    },
+    "全产品反例输入/VANILLA_OPTION__COLLAR.json": {
+      "bytes": 249967,
+      "sha256": "72aad81b4b8c351f1a912916015e3b4e23b457904ef26fd701ddee4dab22914f"
+    },
+    "全产品反例输入/VANILLA_OPTION__COMMODITY_SWAPTION.json": {
+      "bytes": 250052,
+      "sha256": "9d8647a5c10fad0be88c1668dec14a371d469d55a2e3b5df9c182acb91d2987c"
+    },
+    "全产品反例输入/VANILLA_OPTION__EUROPEAN_CALL.json": {
+      "bytes": 248192,
+      "sha256": "842ee28cd2bd8088d3544062505e9d04eede2788509c28c03c2feb0a159a5d4e"
+    },
+    "全产品反例输入/VANILLA_OPTION__EUROPEAN_PUT.json": {
+      "bytes": 248179,
+      "sha256": "3b3944d95dfefa4e949c137db828c9e516ca61c34cace3765b014f53e9ffca0f"
+    },
+    "全产品反例输入/VANILLA_OPTION__FLOOR.json": {
+      "bytes": 249879,
+      "sha256": "0600d45e5b9ea0781db30c73cd8e20cfca5546f2095c015e1a2c74eba81b59cb"
+    },
+    "全产品核验.json": {
+      "bytes": 69072,
+      "sha256": "e378c4cd6bfd3a28b5eaaa664d2abfab19f65d0377789c06f4d097b9a660f2cb"
+    },
+    "全产品输入/ASIAN_OPTION__FIXED_STRIKE_AVERAGE.json": {
+      "bytes": 249396,
+      "sha256": "0883c5533b5aa2e7268c981badd17c6353060b17068477a6ddcded7acd04e513"
+    },
+    "全产品输入/ASIAN_OPTION__FLOATING_STRIKE_AVERAGE.json": {
+      "bytes": 249422,
+      "sha256": "8b275f09af0b75d789ccbf53e19ef9411840c0af6aff84c95b8764ffddb9dc81"
+    },
+    "全产品输入/BARRIER_OPTION__DOUBLE_BARRIER.json": {
+      "bytes": 251134,
+      "sha256": "4d8efab4c008831d48684eddc2474622f9327c5c8c288c58baf5f9fee76793d5"
+    },
+    "全产品输入/BARRIER_OPTION__KNOCK_IN.json": {
+      "bytes": 251068,
+      "sha256": "a5b3bf2774b3841e1dbfaa922169182d645b7e792d88f81b4385618465d6cd54"
+    },
+    "全产品输入/BARRIER_OPTION__KNOCK_OUT.json": {
+      "bytes": 251079,
+      "sha256": "abed9e95613bf5155f6b25d2be5b5dbb9e542c0248d1166ec147e9eea5648e0b"
+    },
+    "全产品输入/BARRIER_OPTION__SINGLE_BARRIER.json": {
+      "bytes": 251134,
+      "sha256": "15dad8e60e5514fc9f1143b59e30c0f06b7b5df8cfe1fdb11034f173d79456b9"
+    },
+    "全产品输入/BEAR_SPREAD__BEAR_CALL.json": {
+      "bytes": 283587,
+      "sha256": "ae0f94299270d4b4bd227ba3e4a5897b18cdf6c6f141db466d9b263ff6e69bc2"
+    },
+    "全产品输入/BEAR_SPREAD__BEAR_PUT.json": {
+      "bytes": 283569,
+      "sha256": "9ed0241d4762bb14308538a57bf05211e25efbbfd78fa81795c0e446412586f8"
+    },
+    "全产品输入/BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM.json": {
+      "bytes": 283755,
+      "sha256": "29bf21ddeee51310d624de26ca85167a725f66cb5124abbc30c8e73dab3b2dc8"
+    },
+    "全产品输入/BULL_SPREAD__BULL_CALL.json": {
+      "bytes": 283587,
+      "sha256": "4a47e51b386aa99e16658b3b5754f6476e2c82fe5d496e82f86740a42f40e2e4"
+    },
+    "全产品输入/BULL_SPREAD__BULL_PUT.json": {
+      "bytes": 283569,
+      "sha256": "96578d9fb4a0b210162bbc19eff6f3ac598c574ab58d8bc9c36778ea4a135e80"
+    },
+    "全产品输入/BULL_SPREAD__OTHER_VERIFIED_LEG_FORM.json": {
+      "bytes": 283755,
+      "sha256": "ab7e9856bcffc0830770420884f050adf247927c7dde8412adc3c5e81a249d8f"
+    },
+    "全产品输入/BUTTERFLY_SPREAD__CALL_BUTTERFLY.json": {
+      "bytes": 298229,
+      "sha256": "622afc51c919197292d64058fa4ca909f8084b2bac92290d9fbb3d6a5ab4eac4"
+    },
+    "全产品输入/BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM.json": {
+      "bytes": 298355,
+      "sha256": "736b5b8839a2b268b0c7351f4f6e9719604e67f3fb140c8e8e4e1a3e686b3a9a"
+    },
+    "全产品输入/BUTTERFLY_SPREAD__PUT_BUTTERFLY.json": {
+      "bytes": 298206,
+      "sha256": "7e6c42e5a0a608082b93fc61c8675fe7a68f9974870564cf74d38e78142856b9"
+    },
+    "全产品输入/COMMODITY_LINEAR__BASIS_SWAP.json": {
+      "bytes": 263946,
+      "sha256": "fd29ae6371202679cc55601f5b21655731c1b2a84529c814cd8784260b652656"
+    },
+    "全产品输入/COMMODITY_LINEAR__FIXED_FLOATING_SWAP.json": {
+      "bytes": 264033,
+      "sha256": "b8cbb0dbd7c755b0690e05f3b06a3c8932ad37b1334d8e31867a11b7e0848677"
+    },
+    "全产品输入/COMMODITY_LINEAR__FORWARD.json": {
+      "bytes": 249325,
+      "sha256": "9d7e2f5acee08c8faa609646cbb2a4a79d201bb6bf814debe5b47acd82b0c09e"
+    },
+    "全产品输入/COMMODITY_LINEAR__FUTURE.json": {
+      "bytes": 249554,
+      "sha256": "3b4309a0b915434cbe65806e99a11bf436d5006752c2a3553ad0b25678e29ec7"
+    },
+    "全产品输入/COMMODITY_LINEAR__INDEX_SWAP.json": {
+      "bytes": 289816,
+      "sha256": "39e583660535afda5a8a59737de0900fed8885d1fd2914c9e3abc5d877392e19"
+    },
+    "全产品输入/FORWARD_START_OPTION__FUTURE_STRIKE_FIXING.json": {
+      "bytes": 249375,
+      "sha256": "2185e9a117834dd354f5cbd826f1f3c22fef801a14e98e0569e8752474fec3d2"
+    },
+    "全产品输入/LADDER_OPTION__TERM_DEFINED_LADDER.json": {
+      "bytes": 250214,
+      "sha256": "4a90dffac3d3310467d806a7dd9ac831db195630aa10ce6b3f5256d17717b484"
+    },
+    "全产品输入/LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK.json": {
+      "bytes": 248967,
+      "sha256": "c8f8c6e8860f0d7eae482ed9d21761816ccbf79e9ff3a3421fb8ea4ca871ded8"
+    },
+    "全产品输入/LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK.json": {
+      "bytes": 249003,
+      "sha256": "ee69bc28a4795a60f162d721487e289c3cc8661269f27b0d663369dbe4523253"
+    },
+    "全产品输入/MULTI_UNDERLYING_OPTION__BASKET.json": {
+      "bytes": 274239,
+      "sha256": "c3870663f1760c196d3a20478c229db4e8512248fa8a3a3ef8e5f32f2ab3412d"
+    },
+    "全产品输入/MULTI_UNDERLYING_OPTION__BEST_OF.json": {
+      "bytes": 274114,
+      "sha256": "09d03bbdabea7a140d6535c24d0dbc44fed7ffa78272bb4408089e653cbc62e5"
+    },
+    "全产品输入/MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD.json": {
+      "bytes": 281057,
+      "sha256": "672b0a9e8930bf0fcc889d6ac0e95fe16683e291530bc37827b984430672aeb2"
+    },
+    "全产品输入/MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD.json": {
+      "bytes": 274260,
+      "sha256": "f9b0061d625ab1617616e68db5b41e8ef9aab4dd5124da094811aae20d1ce5ca"
+    },
+    "全产品输入/MULTI_UNDERLYING_OPTION__WORST_OF.json": {
+      "bytes": 274131,
+      "sha256": "ba10109344805ebf0c89d4dd659f15b55b608bb91716152e93bf1bff7eadfb21"
+    },
+    "全产品输入/OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY.json": {
+      "bytes": 263812,
+      "sha256": "e6ba0c80d3ff96dee2e903a6f888290db481d3730039d10475078f4d600ab7e5"
+    },
+    "全产品输入/OPERATIONAL_OPTIONALITY__STORAGE.json": {
+      "bytes": 263702,
+      "sha256": "ded16549461827d40835cb4818d8b02d832cc01634ba5e844267623e52faf3eb"
+    },
+    "全产品输入/OPERATIONAL_OPTIONALITY__SWING.json": {
+      "bytes": 263680,
+      "sha256": "30ef67dc683cc02ceb288486eafaa25e54bef8fdb0ba53ddcfdd81812b0e561f"
+    },
+    "全产品输入/OPERATIONAL_OPTIONALITY__TOLLING.json": {
+      "bytes": 263702,
+      "sha256": "a2d7b592f48335a6974554781848be961447e5665a3b9714966c89de0c80f36b"
+    },
+    "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER.json": {
+      "bytes": 249651,
+      "sha256": "26ef473117ad7f6c2afda7b3bc9c797286ffc1b8d94ec8577b4983f77c8c8cd7"
+    },
+    "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND.json": {
+      "bytes": 249663,
+      "sha256": "dfc516d0440b83ef9e15524e8618dbe1a4ae52c79530e4c121458d5b1ec7b699"
+    },
+    "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR.json": {
+      "bytes": 249663,
+      "sha256": "bcab431ac013eed54b543a8555450686f9c9cba11eb40880ff9149940a52361d"
+    },
+    "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL.json": {
+      "bytes": 249651,
+      "sha256": "95f90436e2978bc13376df1a168a4fc0d9b13c802dfe5f8a0c07999935399b03"
+    },
+    "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json": {
+      "bytes": 249627,
+      "sha256": "0b2675c4598c7d6a0d4af903a30741c08d00047f47a4c0a1b746cce212a9ef73"
+    },
+    "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__RESET.json": {
+      "bytes": 249627,
+      "sha256": "ed6282735b9989409caef6a35333eb4dc90cd68bd23c7994c7e5db792fc8755a"
+    },
+    "全产品输入/QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR.json": {
+      "bytes": 251144,
+      "sha256": "3913c867ed32c180d11c82e72fa1ef1431126a4b77deffc861347c59f5201125"
+    },
+    "全产品输入/QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR.json": {
+      "bytes": 251166,
+      "sha256": "064a549c727da27082196bb84056cc56c5b08e07820f46bf2db12761fa644ca5"
+    },
+    "全产品输入/QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION.json": {
+      "bytes": 251210,
+      "sha256": "f74bb9fb9ff340931b261df1f7eba85bc0620c1a28b0dadc272a10971dc45b2b"
+    },
+    "全产品输入/SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN.json": {
+      "bytes": 251710,
+      "sha256": "7644d697c0c8b240ae02b570e0126ce35ecb16e2b449ed92cac7903f0d41262e"
+    },
+    "全产品输入/STRADDLE__CALL_AND_PUT_SAME_STRIKE.json": {
+      "bytes": 283645,
+      "sha256": "dc9cb1ac91bad9ca71de8b8e4939dfe901880f13b595b2152f54f54ed3a90e0e"
+    },
+    "全产品输入/STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES.json": {
+      "bytes": 284265,
+      "sha256": "a4aa679d03d5106a8699a4d00b0c872c2a10781e640957d9754f27ab09f3289e"
+    },
+    "全产品输入/STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION.json": {
+      "bytes": 283783,
+      "sha256": "7d3db8a975afdebadbd6b9b47520c4399727e609aa86ea04de02a50345cffb89"
+    },
+    "全产品输入/STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION.json": {
+      "bytes": 283771,
+      "sha256": "a750b6f8a4914d8895f87c26401aedfb1cc48e994ad77bba5711adb3e9f19815"
+    },
+    "全产品输入/VANILLA_OPTION__AMERICAN_CALL.json": {
+      "bytes": 261211,
+      "sha256": "6cb2a0fa3ef4cebe9b4e89f3a5bc365572c04e9f45306f4ce1143ae0d1277250"
+    },
+    "全产品输入/VANILLA_OPTION__AMERICAN_PUT.json": {
+      "bytes": 261197,
+      "sha256": "bb1975c30e8e81c39c659b5c58620bec629b058ac3282da9e9a2364816e5cfc3"
+    },
+    "全产品输入/VANILLA_OPTION__BERMUDAN_CALL.json": {
+      "bytes": 249560,
+      "sha256": "2897341946132a31455a688769acbef151b89ed83ec3cf6884118e82b9ca4f4a"
+    },
+    "全产品输入/VANILLA_OPTION__BERMUDAN_PUT.json": {
+      "bytes": 249546,
+      "sha256": "e399633e0f6292a26c5c2c886c9ca5a3610eb6b99b9ff7f12829faf0662620f3"
+    },
+    "全产品输入/VANILLA_OPTION__CAP.json": {
+      "bytes": 249830,
+      "sha256": "a8dd3eaa13f54bfbfc336e4e33e5a7fc412f3b4607edbf02ac21ea3fe218780d"
+    },
+    "全产品输入/VANILLA_OPTION__COLLAR.json": {
+      "bytes": 249940,
+      "sha256": "461a14b1467e45c931f6fd404b1ee7a081d3211cfcd1a9744f1b405fe47bd9b8"
+    },
+    "全产品输入/VANILLA_OPTION__COMMODITY_SWAPTION.json": {
+      "bytes": 250025,
+      "sha256": "c572fc76449726205281d768680172b4378ce81765a8e5e03fca9a6b2f199e48"
+    },
+    "全产品输入/VANILLA_OPTION__EUROPEAN_CALL.json": {
+      "bytes": 248165,
+      "sha256": "e4ddd0efac98a30b7a3faf2d9bbacbb70ce63103cb4c0c813a53d6048da07397"
+    },
+    "全产品输入/VANILLA_OPTION__EUROPEAN_PUT.json": {
+      "bytes": 248151,
+      "sha256": "6cd24ae7018449085a2b24fa963fe006b7b3a403893ceb8717aa039544e3f78f"
+    },
+    "全产品输入/VANILLA_OPTION__FLOOR.json": {
+      "bytes": 249851,
+      "sha256": "6900c5aaa3df7fde933b8f13770a1ecbd8c7c5b93d6b5d4b068ef7c7682ce00b"
+    },
+    "全产品隔离运行账本.json": {
+      "bytes": 178443,
+      "sha256": "aab77a88f436c2ae10a9ebe4af6638343e402fe68d730c535d1ac81992804a6e"
+    },
+    "共享反例输入/VANILLA_OPTION__CAP.json": {
+      "bytes": 719,
+      "sha256": "d299dd0ede1c1df3cc9044492895b4ad173179f7b75b40cd8df1ef70106dec35"
+    },
+    "共享反例输入/VANILLA_OPTION__COLLAR.json": {
+      "bytes": 818,
+      "sha256": "198eba6e316396c7493fe180bbb1f1c24078409685c81c1d2b4011b7f8fcaf99"
+    },
+    "共享反例输入/VANILLA_OPTION__COMMODITY_SWAPTION.json": {
+      "bytes": 827,
+      "sha256": "6c32fbddfb98ac1fed81313376da5ab91994ea09b02bca7f56472e22aedcb39f"
+    },
+    "共享反例输入/VANILLA_OPTION__FLOOR.json": {
+      "bytes": 727,
+      "sha256": "ffef56d27259577f9f59ca58f8cb2d57cd660a505ba6dc7a54ea2992c29d244c"
+    },
+    "共享普通期权逐期数据说明.md": {
+      "bytes": 2705,
+      "sha256": "6938212e89042ca8acd93604955dafcb9e5493c10618639516182c357ce664cc"
+    },
+    "共享补充数据/ASIAN_OPTION__FIXED_STRIKE_AVERAGE.json": {
+      "bytes": 5462,
+      "sha256": "42db4f694604940397183dc0038b31fae77664433683ee86134a83d6470c4970"
+    },
+    "共享补充数据/ASIAN_OPTION__FLOATING_STRIKE_AVERAGE.json": {
+      "bytes": 5443,
+      "sha256": "dc3493d6d32ddb898fbe0b810bad9a43b6bb04f206ee62f1a9662998af55838d"
+    },
+    "共享补充数据/BARRIER_OPTION__DOUBLE_BARRIER.json": {
+      "bytes": 5554,
+      "sha256": "2d95d32d15316f5d702714eb0a749674934f2bdce5668eb0f28116d856c056f3"
+    },
+    "共享补充数据/BARRIER_OPTION__KNOCK_IN.json": {
+      "bytes": 5511,
+      "sha256": "a7ad65db553ad29c2beda273f3b37eff0d1ae1eb06620eadc5643b118b298de1"
+    },
+    "共享补充数据/BARRIER_OPTION__KNOCK_OUT.json": {
+      "bytes": 5510,
+      "sha256": "9e623cb0e394e4bced465ad0caed01570f65743daf717bc1449a559911b053eb"
+    },
+    "共享补充数据/BARRIER_OPTION__SINGLE_BARRIER.json": {
+      "bytes": 5511,
+      "sha256": "95680a1c7d6141a2fc4b7e60811f47443a61818866d3ffd86ebd0ed516a96b18"
+    },
+    "共享补充数据/FORWARD_START_OPTION__FUTURE_STRIKE_FIXING.json": {
+      "bytes": 5402,
+      "sha256": "045bd402d329cb8f618fef7fe353bd87c9e78abe46c3af52e2839618f8427472"
+    },
+    "共享补充数据/LADDER_OPTION__TERM_DEFINED_LADDER.json": {
+      "bytes": 5462,
+      "sha256": "3f1777f0a48d3cc4f75fd24c7c60d21971989cd5f73d703245b0095eeba51dba"
+    },
+    "共享补充数据/LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK.json": {
+      "bytes": 5425,
+      "sha256": "229cac6c8d6b752b855308205c0f3e3bfd48cd66684f697d766983872a7c2ab8"
+    },
+    "共享补充数据/LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK.json": {
+      "bytes": 5406,
+      "sha256": "56cc4fe0b4681722e61a7b93776bd514c40d3b61d231be52905c594bc670d8d3"
+    },
+    "共享补充数据/OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY.json": {
+      "bytes": 8379,
+      "sha256": "d0665c0202bf148ae57fb71b631aed47d2b451ad9b87eb9565daea8d29843e4d"
+    },
+    "共享补充数据/OPERATIONAL_OPTIONALITY__STORAGE.json": {
+      "bytes": 8810,
+      "sha256": "a1d346af4c01a8096674f45c8fc69e55e42e31192cbaf5f381517d6ba2c59d4d"
+    },
+    "共享补充数据/OPERATIONAL_OPTIONALITY__SWING.json": {
+      "bytes": 8398,
+      "sha256": "c469c534a333253ed0d51a1f01e92570de8a96b32c3afdefecfbf3f9297bf9dd"
+    },
+    "共享补充数据/OPERATIONAL_OPTIONALITY__TOLLING.json": {
+      "bytes": 9063,
+      "sha256": "79ebf38cde9c0b68aa7d07da93a9609fb1e73be3e0e5cf8ab86885285de0c195"
+    },
+    "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER.json": {
+      "bytes": 5415,
+      "sha256": "63f87e71c57fea4d47b2769b83cacfbfc2499253f19e8554abca27a356350ea2"
+    },
+    "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND.json": {
+      "bytes": 5522,
+      "sha256": "eb060be37d4acb100985bf34acc9fbf9bef5db2002879a60d3383db6be101b46"
+    },
+    "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR.json": {
+      "bytes": 5499,
+      "sha256": "fe5d54b3e1ee171e455012089a40de9a299ca895cb91a09c20406e0d269b1ae9"
+    },
+    "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL.json": {
+      "bytes": 5432,
+      "sha256": "1033a67f87d41243392431ac94810db5db9ed14c095eb980e525b70716ca8e57"
+    },
+    "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json": {
+      "bytes": 5415,
+      "sha256": "36d6ee836c2a9820dbedc7a4b10188a914f812735a507aa99f08397915ef2bf7"
+    },
+    "共享补充数据/OTHER_SINGLE_UNDERLYING_OPTION__RESET.json": {
+      "bytes": 5428,
+      "sha256": "0fbbdfbd8cd2a69758c1d80a42f1465fc2251ddfd1ea80aba084639cb9a86092"
+    },
+    "共享补充数据/QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR.json": {
+      "bytes": 8873,
+      "sha256": "e9b8e580cc17b7cdbf522045061fc594da7c70862b3bc36ed84b30aa78ad6213"
+    },
+    "共享补充数据/QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR.json": {
+      "bytes": 8822,
+      "sha256": "db8dac296043baab477174d554292f3a44d3f8bb660fcd39a4b74549e039185b"
+    },
+    "共享补充数据/QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION.json": {
+      "bytes": 8837,
+      "sha256": "454b2f43f51d4d0d3a2c63912bc6d75a6cad9ef4b0db6d833824f07b99a05bcc"
+    },
+    "共享补充数据/SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN.json": {
+      "bytes": 5537,
+      "sha256": "40c44c91d0f3b9c777c3e7c4c263fbd40362e137963ea75d28ca2fbb770e0b4f"
+    },
+    "共享补充数据/VANILLA_OPTION__CAP.json": {
+      "bytes": 306221,
+      "sha256": "c5ed7b3b86c7f1f197bcb4a7a8e0b94067c3888ae72ccfe306154231b7069069"
+    },
+    "共享补充数据/VANILLA_OPTION__COLLAR.json": {
+      "bytes": 319681,
+      "sha256": "9246736c8a57b67d69b052573443ba48ff5926388b8a3a477e7aa70af103d42e"
+    },
+    "共享补充数据/VANILLA_OPTION__COMMODITY_SWAPTION.json": {
+      "bytes": 310489,
+      "sha256": "c0b4c3ff225e16f1cf54f7989c4b64031e92508597a207b7b073c9aba74998e9"
+    },
+    "共享补充数据/VANILLA_OPTION__FLOOR.json": {
+      "bytes": 306329,
+      "sha256": "5aded3ced28095e14925cd94707c3f5fa83ec405c0f8de646a2bd943559a003c"
+    },
+    "共享运营结构说明.md": {
+      "bytes": 2500,
+      "sha256": "bcc6ba71d0319131f161209f2dbf7f8b3945ef775292e62797166114762e41d4"
+    },
+    "共享预期答案/ASIAN_OPTION__FIXED_STRIKE_AVERAGE.json": {
+      "bytes": 1746,
+      "sha256": "4907cbee91771290c52cff05e4fde83a19135151bd8ea25afc358f87e4bfb421"
+    },
+    "共享预期答案/ASIAN_OPTION__FLOATING_STRIKE_AVERAGE.json": {
+      "bytes": 1744,
+      "sha256": "9c379d436ce3200e5cd744ba4e70b7700482583f7166475cae571a1b0730fcbb"
+    },
+    "共享预期答案/BARRIER_OPTION__DOUBLE_BARRIER.json": {
+      "bytes": 1743,
+      "sha256": "3c2c723af56aa0589bed271996d294b9d57e81f93efd5c27e0d7a7764d9bd926"
+    },
+    "共享预期答案/BARRIER_OPTION__KNOCK_IN.json": {
+      "bytes": 1748,
+      "sha256": "b5c2abebbca422c2162a80801f56f74f0258f30a86df78c758462c53dfd5b1c1"
+    },
+    "共享预期答案/BARRIER_OPTION__KNOCK_OUT.json": {
+      "bytes": 1737,
+      "sha256": "3ba2e12201d67efe6ba649e2199286c615d851ce5b2d99ae04510eaa3ff34aec"
+    },
+    "共享预期答案/BARRIER_OPTION__SINGLE_BARRIER.json": {
+      "bytes": 1747,
+      "sha256": "694585daa6ebd0dfb8f0bb096d19b6d739bfb916e077d296f33a80a71029091a"
+    },
+    "共享预期答案/FORWARD_START_OPTION__FUTURE_STRIKE_FIXING.json": {
+      "bytes": 1754,
+      "sha256": "47f82cc98f1548ee038eda7d50f36044ab65f3174fd83fba225e5ee93cafca71"
+    },
+    "共享预期答案/LADDER_OPTION__TERM_DEFINED_LADDER.json": {
+      "bytes": 1744,
+      "sha256": "3976a7e33192b5148b01370d32f125cfd2e15c97e0e09f89f6d16dcfbf2e9f4a"
+    },
+    "共享预期答案/LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK.json": {
+      "bytes": 1755,
+      "sha256": "bfaa5d788b3f5b893d529e6930580f64de41014a3b0f77de659e0022c4072b38"
+    },
+    "共享预期答案/LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK.json": {
+      "bytes": 1753,
+      "sha256": "23d868c7b7f42508434cee5c3bb5b1ef5db16f8b22b534f81b4881f4001bdd96"
+    },
+    "共享预期答案/OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY.json": {
+      "bytes": 1443,
+      "sha256": "2adc795cbb86495445dfc06c3a54964510366c15e661f19fb0f9d6f737073f46"
+    },
+    "共享预期答案/OPERATIONAL_OPTIONALITY__STORAGE.json": {
+      "bytes": 1440,
+      "sha256": "ef6a65a9265e1758e3b710ae53c9a44adc83ec4545a2b18b92264936b140b8d2"
+    },
+    "共享预期答案/OPERATIONAL_OPTIONALITY__SWING.json": {
+      "bytes": 1430,
+      "sha256": "057df096cde5852c0a81060c4be07a2628ad99943ec7da633b30ebc5ad34e22d"
+    },
+    "共享预期答案/OPERATIONAL_OPTIONALITY__TOLLING.json": {
+      "bytes": 1556,
+      "sha256": "bc59b72d0b3e5ad811dda130cfb84f15fa34996d40fd1dfe316b4d4d592dc939"
+    },
+    "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER.json": {
+      "bytes": 1753,
+      "sha256": "6b44f3b9b0070869936a79fef28b13e439a9631df813643ff5925ff689939967"
+    },
+    "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND.json": {
+      "bytes": 1763,
+      "sha256": "51708bffb8f7d51ee3f3e0c82f0b5dca87e1df7f49e17ce3c23720ff09ff94c7"
+    },
+    "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR.json": {
+      "bytes": 1765,
+      "sha256": "17fdb679eac140d40b44d408163e52932e7cf044a8cb54b1aab7abdb9239b732"
+    },
+    "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL.json": {
+      "bytes": 1748,
+      "sha256": "aa16835955dea4cec12e46c288655e77f52384a51bce6cfdb861b07fc5d69b16"
+    },
+    "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json": {
+      "bytes": 1740,
+      "sha256": "2f723dba435d14e37d0dede6a560551d30ad7954acc447dd80b4c11b800c57fe"
+    },
+    "共享预期答案/OTHER_SINGLE_UNDERLYING_OPTION__RESET.json": {
+      "bytes": 1745,
+      "sha256": "d0aa7c320ad3c2c446b7800a5159b802dd190a03c7c4437b9347e2d25e511d05"
+    },
+    "共享预期答案/QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR.json": {
+      "bytes": 1577,
+      "sha256": "c7102ff3432049cc8a2c6f63a060ba4dc7d44f95654139cffa9e01162f2fc0c6"
+    },
+    "共享预期答案/QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR.json": {
+      "bytes": 1579,
+      "sha256": "614fdb6a6ba021feb8979cf09595784297df952dcb1fa333ac81733133c68e26"
+    },
+    "共享预期答案/QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION.json": {
+      "bytes": 1598,
+      "sha256": "ec60c3c26919fb3c0ff4af59a485ac7b8cc71591dc42666b2938906c760cc25a"
+    },
+    "共享预期答案/SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN.json": {
+      "bytes": 1771,
+      "sha256": "8add48c0864714b80726a077238be49b59da2ab7f1e7c98f2837b00a46493215"
+    },
+    "共享预期答案/VANILLA_OPTION__CAP.json": {
+      "bytes": 2010,
+      "sha256": "d138af46194413dcc84b21ae3c7634d5ad24aa50a624588d1b39f54ae208c93a"
+    },
+    "共享预期答案/VANILLA_OPTION__COLLAR.json": {
+      "bytes": 2025,
+      "sha256": "94dc09d1cdc2786f1b11b77515d9cfbf360bfc9ef465a9e22aec24d620a057f2"
+    },
+    "共享预期答案/VANILLA_OPTION__COMMODITY_SWAPTION.json": {
+      "bytes": 2025,
+      "sha256": "1bb787b9e7e1f084bbe23838929b8413627f481549594342633e7ed7a761acba"
+    },
+    "共享预期答案/VANILLA_OPTION__FLOOR.json": {
+      "bytes": 2012,
+      "sha256": "ce14ce8fad45355b176e12ba5de30bb68849183b4bd412871eec7c466e12d51b"
+    },
+    "单企业业务基线.json": {
+      "bytes": 245210,
+      "sha256": "9b94b0fd2dcac3b6f5d4c63cb3640831e4409606ae6b7b3fcc915cf9d2385ef8"
+    },
+    "单企业固定浮动互换独立答案.json": {
+      "bytes": 644,
+      "sha256": "d71ca0ab9779650deb8d8deaa83857151765c638b74680380a9bf2ce267dda2c"
+    },
+    "单企业基差互换独立答案.json": {
+      "bytes": 579,
+      "sha256": "500d17018efc0d788a29f3db43b9c813c903c12d8d741ff81020744c512d7db9"
+    },
+    "单企业多标的独立答案.json": {
+      "bytes": 1352,
+      "sha256": "37303609579059570a8cc5406785a185201c9387ec5a7868fe5be366fcc5336a"
+    },
+    "单企业指数互换独立答案.json": {
+      "bytes": 620,
+      "sha256": "cfe76e92522217c77f710109f985028744d4d862bb5ae069b0a09d0d336e36a2"
+    },
+    "单企业普通期权独立答案.json": {
+      "bytes": 705,
+      "sha256": "bdec8a29da6da947144b01b71172bc68e70aa9bd9e4bce765ddf60b98a76a06a"
+    },
+    "单企业期货独立答案.json": {
+      "bytes": 714,
+      "sha256": "af6e45507dfacd7d341e3e3a82a0ea790805ed41e564477eca61f81a2b80e39e"
+    },
+    "单企业组合期权独立答案.json": {
+      "bytes": 3012,
+      "sha256": "fe3cfdf4541d6ad61978f0d77ffd51e2d67acadfc90c1c072fbf26a9744382f2"
+    },
+    "单企业远期独立答案.json": {
+      "bytes": 488,
+      "sha256": "b7584edac565ed19f44362a326e4d82b7494d064a9b2c6d644116a39d8fd217b"
+    }
+  }
+}

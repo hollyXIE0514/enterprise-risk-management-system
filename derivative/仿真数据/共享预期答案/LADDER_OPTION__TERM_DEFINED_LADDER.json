@@ -1,0 +1,62 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "product_code": "LADDER_OPTION",
+  "structure": "TERM_DEFINED_LADDER",
+  "base_input_hash": "6e1a5212e6b0eb22b0fde1f22266cac15ac97fe4814a8eae7525933daafe8e61",
+  "scenario_set_id": "SYN_COMPANY_FUTURES_BASE_UP_DOWN_V1",
+  "artifact_role": "INDEPENDENT_LITERAL_SCENARIO_CASHFLOW_ORACLE",
+  "oracle_source": "share_path_oracle.py manually derived literals",
+  "quantity_tonnes": 40,
+  "scenario_cashflows_cny": {
+    "BASE": [
+      {
+        "payment_date": "2030-04-02",
+        "amount_cny": 0
+      },
+      {
+        "payment_date": "2030-07-02",
+        "amount_cny": 0
+      }
+    ],
+    "UP": [
+      {
+        "payment_date": "2030-04-02",
+        "amount_cny": 0
+      },
+      {
+        "payment_date": "2030-07-02",
+        "amount_cny": 800000
+      }
+    ],
+    "DOWN": [
+      {
+        "payment_date": "2030-04-02",
+        "amount_cny": 0
+      },
+      {
+        "payment_date": "2030-07-02",
+        "amount_cny": 0
+      }
+    ],
+    "EDGE_TRIGGER": [
+      {
+        "payment_date": "2030-04-02",
+        "amount_cny": 0
+      },
+      {
+        "payment_date": "2030-07-02",
+        "amount_cny": 600000
+      }
+    ]
+  },
+  "negative_case_expected_status": {
+    "MISSING_LADDER_LEVEL": "INPUT_REJECTED",
+    "GENERATION_MISMATCH": "INPUT_REJECTED"
+  },
+  "valuation_status": "NOT_PROVIDED",
+  "valuation_benchmark": null,
+  "valuation_reason": "No independently validated model or calibrated market price for this structure.",
+  "cashflow_scope": "undiscounted contract payoff on frozen synthetic paths only"
+}

@@ -1,0 +1,104 @@
+{
+  "rules_version": "0.1.1-draft",
+  "contract_statuses": ["COMPLETE_FOR_REVIEW", "CONTRACT_INCOMPLETE"],
+  "review_statuses": ["PENDING", "APPROVED", "REJECTED"],
+  "not_applicable_rules": [
+    {"rule_id": "LINEAR_NO_EXERCISE", "product_codes": ["COMMODITY_LINEAR"], "field_name": "exercise_rule", "condition": "The referenced term has no EXERCISE event; the deterministic event checker confirms this."}
+  ],
+  "result_validation_requirements": {
+    "ENTERPRISE_PNL": ["CASHFLOW_RECONCILED"],
+    "HISTORICAL_REPLAY": ["SCENARIO_VINTAGE_CHECKED", "CASHFLOW_RECONCILED"],
+    "STRESS": ["SCENARIO_FROZEN", "CASHFLOW_RECONCILED", "TAIL_METRIC_RECONCILED"],
+    "COST_AND_LIQUIDITY": ["COST_CASHFLOW_RECONCILED"]
+  },
+  "global_required_contract_fields": [
+    "signing_entity",
+    "counterparty",
+    "venue_or_master_agreement",
+    "confirmation_template",
+    "governing_law",
+    "dispute_resolution",
+    "contract_language",
+    "effective_and_termination",
+    "notice_rule",
+    "settlement_account",
+    "delivery_arrangement",
+    "tax_and_fees",
+    "collateral_rule",
+    "early_termination",
+    "signing_authority",
+    "internal_approval"
+  ],
+  "global_required_leg_fields": [
+    "underlying",
+    "quantity_schedule",
+    "strike_or_fixed_price",
+    "payoff_definition",
+    "observation_schedule",
+    "exercise_rule",
+    "settlement_rule",
+    "premium_and_fees"
+  ],
+  "completeness_rules": [
+    {
+      "rule_id": "SAME_FROZEN_INPUT",
+      "check": "Draft, each leg, referenced terms, contracting context and source records have the same company, generation and input hash as the DerivativesBundle.",
+      "on_failure": "CONTRACT_INCOMPLETE"
+    },
+    {
+      "rule_id": "TERMS_AND_CONTEXT_RESOLVED",
+      "check": "Every leg references an existing term_id and version; the term references an applicable contracting_context_ref for its venue and counterparty.",
+      "on_failure": "CONTRACT_INCOMPLETE"
+    },
+    {
+      "rule_id": "MANDATORY_FIELDS_KNOWN",
+      "check": "Every globally required and product-specific field is sourced and known, or explicitly NOT_APPLICABLE under a documented venue/product rule; UNKNOWN cannot pass.",
+      "on_failure": "CONTRACT_INCOMPLETE"
+    },
+    {
+      "rule_id": "PAYOFF_EVENTS_EXACT",
+      "check": "Each fixing, trigger, exercise, quantity, payment and termination rule is expressible as typed events without replacing the term sheet with a similar payoff.",
+      "on_failure": "CONTRACT_INCOMPLETE"
+    },
+    {
+      "rule_id": "LEG_AND_COMBINATION_CONSISTENT",
+      "check": "All leg directions, quantities, strikes, expiries, currencies and settlements are explicit; multiple legs have their actual ratios, individual premiums and combined payoff.",
+      "on_failure": "CONTRACT_INCOMPLETE"
+    },
+    {
+      "rule_id": "SELECTED_DOCUMENT_SET_COMPLETE",
+      "check": "Every contract draft selected for one proposal is present, complete, version-locked and linked to the same exposure and proposal; separately signed legs have distinct drafts and the combined strategy remains traceable.",
+      "on_failure": "CONTRACT_INCOMPLETE"
+    },
+    {
+      "rule_id": "SOURCE_RIGHTS_FOR_DRAFT",
+      "check": "Every enterprise, market and contract claim has an applicable RiskCase source and internal-use permission; report display/export are checked separately by DerivReport.",
+      "on_failure": "CONTRACT_INCOMPLETE"
+    },
+    {
+      "rule_id": "NO_UNSOURCED_LEGAL_DEFAULTS",
+      "check": "Counterparty, agreement, governing law, dispute, settlement, collateral, tax, notice and approval terms come from the applicable RiskCase context, not from an LLM default.",
+      "on_failure": "CONTRACT_INCOMPLETE"
+    }
+  ],
+  "venue_conditions": [
+    {
+      "venue_type": "EXCHANGE",
+      "required_context": ["venue_or_master_agreement", "confirmation_template", "settlement_account", "delivery_arrangement", "collateral_rule", "tax_and_fees"],
+      "not_applicable_only_if_sourced": ["otc_master_agreement", "otc_credit_support_annex"]
+    },
+    {
+      "venue_type": "OTC",
+      "required_context": ["counterparty", "venue_or_master_agreement", "confirmation_template", "collateral_rule", "early_termination", "dispute_resolution"],
+      "not_applicable_only_if_sourced": ["exchange_clearing_rule"]
+    }
+  ],
+  "selection_and_report_gates": {
+    "selected_contract_requires": ["COMPLETE_FOR_REVIEW"],
+    "quantified_handoff_requires": ["ALL_SELECTED_CONTRACTS_COMPLETE_FOR_REVIEW", "CHECKED_MODEL_RUNS", "CHECKED_ENTERPRISE_PNL_AND_STRESS_RESULTS", "CURRENT_INPUT_AND_RANK_TRACE"],
+    "derivreport_may": ["read_immutable_contract_draft", "quote_checked_metrics_with_lineage", "organize_narrative_and_layout", "apply_report_display_and_export_rights"],
+    "derivreport_must_reject": ["changed_contract_hash", "stale_generation", "unresolved_contract_terms", "unvalidated_or_llm_generated_numeric_values", "missing_report_rights"],
+    "derivreport_must_not": ["invent_or_fill_contract_terms", "choose_product_or_pricing_model", "recalculate_or_edit_numeric_values", "mark_draft_as_executed"]
+  },
+  "failure_codes": ["CONTRACT_INCOMPLETE", "VALUATION_SUSPENDED", "MODEL_CHOICE_REJECTED", "SOURCE_PERMISSION_GAP", "STALE_GENERATION", "REPORT_HANDOFF_REJECTED"]
+}

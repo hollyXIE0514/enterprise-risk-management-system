@@ -1,0 +1,276 @@
+{
+  "base": "http://127.0.0.1:8896",
+  "relation": "H-2026-051",
+  "log": [
+    {
+      "step": "1 新增主体",
+      "result": "E-003",
+      "detail": "宁波海辰精密制造有限公司"
+    },
+    {
+      "step": "2 预览敞口",
+      "result": "新增 1，错误 0",
+      "detail": ""
+    },
+    {
+      "step": "3 导入敞口",
+      "result": "IMP-20261201144925362546",
+      "detail": "SO-HC-001 / USD 2,000,000"
+    },
+    {
+      "step": "4 新建关系",
+      "result": "H-2026-051",
+      "detail": "pending"
+    },
+    {
+      "step": "5 复核审批",
+      "result": "active",
+      "detail": ""
+    },
+    {
+      "step": "6 导入并采用估值",
+      "result": "工具 120000.0，项目 -100000.0",
+      "detail": ""
+    },
+    {
+      "step": "7 有效性测试",
+      "result": "已记录",
+      "detail": ""
+    },
+    {
+      "step": "8 生成凭证",
+      "result": "draft",
+      "detail": "1 张"
+    },
+    {
+      "step": "9 复核凭证",
+      "result": "reviewed",
+      "detail": ""
+    },
+    {
+      "step": "10 上传签字版备忘录",
+      "result": "ATT-20261201144925448757",
+      "detail": "v1 最终版"
+    },
+    {
+      "step": "11 结转储备 40,000 转损益",
+      "result": "剩余储备 60000.0",
+      "detail": ""
+    },
+    {
+      "step": "12 期末补测试和凭证",
+      "result": 6,
+      "detail": "项"
+    },
+    {
+      "step": "13 批量复核凭证",
+      "result": 5,
+      "detail": "条关系"
+    },
+    {
+      "step": "14 导入总账",
+      "result": 6,
+      "detail": "个科目"
+    },
+    {
+      "step": "15 复核指定备忘录",
+      "result": 2,
+      "detail": "条关系"
+    },
+    {
+      "step": "16 关账检查",
+      "result": "ready",
+      "detail": "7/7 通过"
+    },
+    {
+      "step": "17 执行关账",
+      "result": "closed",
+      "detail": ""
+    },
+    {
+      "step": "18 生成过账包",
+      "result": "GLB-20261201144925681880",
+      "detail": "7 张，exported"
+    },
+    {
+      "step": "19 确认过账",
+      "result": "posted",
+      "detail": ""
+    },
+    {
+      "step": "20 披露",
+      "result": 9,
+      "detail": "项"
+    },
+    {
+      "step": "21 审计链",
+      "result": "链路完整",
+      "detail": ""
+    },
+    {
+      "step": "22 假关系最终状态",
+      "result": "H-2026-051",
+      "detail": "active"
+    },
+    {
+      "step": "23 本期 KPI",
+      "result": {
+        "activeRelations": 6,
+        "reserve": 678000.0,
+        "ineffective": -24000.0,
+        "instrumentFv": 1944000.0
+      },
+      "detail": ""
+    }
+  ],
+  "stats": {
+    "activeRelations": 6,
+    "reserve": 678000.0,
+    "ineffective": -24000.0,
+    "instrumentFv": 1944000.0
+  },
+  "closing": {
+    "period": "2026-12",
+    "status": "closed",
+    "checks": [
+      {
+        "code": "valuation",
+        "label": "估值数据",
+        "level": "block",
+        "passed": true,
+        "detail": "全部关系有本期估值",
+        "relations": []
+      },
+      {
+        "code": "effectiveness",
+        "label": "有效性测试",
+        "level": "block",
+        "passed": true,
+        "detail": "全部关系已测试",
+        "relations": []
+      },
+      {
+        "code": "document",
+        "label": "指定备忘录",
+        "level": "block",
+        "passed": true,
+        "detail": "全部已复核",
+        "relations": []
+      },
+      {
+        "code": "entries",
+        "label": "会计凭证",
+        "level": "block",
+        "passed": true,
+        "detail": "全部凭证已复核",
+        "relations": []
+      },
+      {
+        "code": "reserve",
+        "label": "储备台账",
+        "level": "block",
+        "passed": true,
+        "detail": "现金流量套期的台账齐全",
+        "relations": []
+      },
+      {
+        "code": "gl",
+        "label": "总账对账",
+        "level": "block",
+        "passed": true,
+        "detail": "全部科目一致",
+        "relations": []
+      },
+      {
+        "code": "market",
+        "label": "行情数据",
+        "level": "warn",
+        "passed": true,
+        "detail": "最新行情 2026-12-31",
+        "relations": []
+      }
+    ],
+    "summary": {
+      "passed": 7,
+      "blocked": 0,
+      "warned": 0,
+      "total": 7
+    },
+    "closedBy": "wangmin",
+    "closedAt": "2026-12-01T14:49:25"
+  },
+  "disclosure": [
+    {
+      "item": "套期策略与风险管理目标",
+      "standard": "CAS 37 第七十六条",
+      "type": "text",
+      "value": "集团以锁定现金流和存货价值为目标，使用远期、互换与期货对汇率、利率和商品价格风险进行套期，不进行投机交易。",
+      "source": "关系档案",
+      "check": "ok"
+    },
+    {
+      "item": "套期工具名义金额（外汇）",
+      "standard": "CAS 37 第七十七条",
+      "type": "money",
+      "value": 11780000.0,
+      "source": "H-2026-031、H-2026-007",
+      "check": "ok"
+    },
+    {
+      "item": "套期工具名义金额（利率）",
+      "standard": "CAS 37 第七十七条",
+      "type": "money",
+      "value": 50000000.0,
+      "source": "H-2026-018",
+      "check": "ok"
+    },
+    {
+      "item": "套期工具名义金额（商品）",
+      "standard": "CAS 37 第七十七条",
+      "type": "money",
+      "value": 36000000.0,
+      "source": "H-2026-042",
+      "check": "ok"
+    },
+    {
+      "item": "套期工具期末公允价值（资产）",
+      "standard": "CAS 37 第七十八条",
+      "type": "money",
+      "value": 1944000.0,
+      "source": "估值表 V-2026-12",
+      "check": "ok"
+    },
+    {
+      "item": "现金流量套期储备期末余额",
+      "standard": "CAS 37 第七十九条",
+      "type": "money",
+      "value": 678000.0,
+      "source": "OCI 滚动表",
+      "check": "ok"
+    },
+    {
+      "item": "本期计入损益的套期无效部分（净额）",
+      "standard": "CAS 24 第二十四条",
+      "type": "money",
+      "value": -24000.0,
+      "source": "分录汇总",
+      "check": "ok"
+    },
+    {
+      "item": "本期从储备转入损益的金额",
+      "standard": "CAS 24 第二十五条",
+      "type": "money",
+      "value": 0.0,
+      "source": "结转表",
+      "check": "ok"
+    },
+    {
+      "item": "套期工具信用风险",
+      "standard": "CAS 37 第八十条",
+      "type": "text",
+      "value": "对手方均为 AA 级以上银行或期货公司，未发生违约，信用风险不占主导。",
+      "source": "对手方主数据",
+      "check": "warn"
+    }
+  ]
+}

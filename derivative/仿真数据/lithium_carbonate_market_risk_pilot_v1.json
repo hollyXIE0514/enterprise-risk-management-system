@@ -1,0 +1,28 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "version": "1",
+  "batch_id": "SYN_LC_PROCUREMENT_203006_01",
+  "source": "用于检验 GARCH 递推和基差传导的数学测试参数与冲击，日期为配对样本键。",
+  "enterprise_price_basis": "概率情景中的独立合成企业价格，用于待点价采购与联动销售。已有及新增套保仍按期货结算。",
+  "enterprise_start_cny_per_tonne": 100000,
+  "seed": 20261127,
+  "path_count": 2000,
+  "enterprise_garch": {
+    "omega": 0.00005,
+    "alpha": 0.1,
+    "beta": 0.8,
+    "next_variance": 0.0005
+  },
+  "futures_garch": {
+    "omega": 0.00004,
+    "alpha": 0.1,
+    "beta": 0.8,
+    "next_variance": 0.0004
+  },
+  "aligned_test_shocks": [
+    {"date": "2029-12-24", "enterprise": -1.224744871391589, "futures": -1.224744871391589},
+    {"date": "2029-12-25", "enterprise": -0.7071067811865476, "futures": 0.7071067811865476},
+    {"date": "2029-12-26", "enterprise": 0.7071067811865476, "futures": -0.7071067811865476},
+    {"date": "2029-12-27", "enterprise": 1.224744871391589, "futures": 1.224744871391589}
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/tradingagents/d0/agent-bundles.v1.schema.json",
+  "title": "Enterprise risk management Agent bundles v1 (M1 revision draft)",
+  "description": "M1 revision draft pending four-party confirmation. Changes vs 2026-10-29 draft: stable bundle_id in envelope; outcome discriminator with explicit non-success contract on CaseAnalysisBundle; structured case_records, chapters, claim_mappings, branch_statuses; direction_code on RiskPath; market_as_of on ModelRun. The example.invalid identifier is a non-resolving placeholder, not a hosted schema.",
+  "oneOf": [
+    { "$ref": "#/$defs/CaseAnalysisBundle" },
+    { "$ref": "#/$defs/DerivativesBundle" },
+    { "$ref": "#/$defs/DerivReportResult" }
+  ],
+  "$defs": {
+    "Envelope": {
+      "type": "object",
+      "required": ["schema_version", "bundle_id", "task_id", "company_id", "as_of", "generation_id", "input_version", "input_hash", "producer_node", "reference_ids"],
+      "properties": {
+        "schema_version": { "const": "1.0" },
+        "bundle_id": {
+          "type": "string",
+          "minLength": 8,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "description": "Stable producer-assigned package id. Must be unique per produced package; downstream bundles reference it via case_bundle_id / derivatives_bundle_id. Re-emitting the same bundle content must reuse the same bundle_id."
+        },
+        "task_id": { "type": "string", "minLength": 1 },
+        "company_id": { "type": "string", "minLength": 1 },
+        "as_of": { "type": "string", "format": "date" },
+        "generation_id": { "type": "string", "minLength": 1 },
+        "input_version": { "type": "integer", "minimum": 1 },
+        "input_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "producer_node": { "type": "string", "minLength": 1 },
+        "reference_ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "required": ["source_type", "verification_method", "verification_status", "reference_id", "version"],
+      "properties": {
+        "source_type": { "enum": ["PUBLIC_SOURCE", "USER_PROVIDED", "DEMO_ASSUMPTION", "AI_DRAFT"] },
+        "verification_method": { "type": "string", "minLength": 1 },
+        "verification_status": { "enum": ["PENDING", "CHECKED", "FAILED"] },
+        "reference_id": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      }
+    },
+    "RiskPathStep": {
+      "type": "object",
+      "required": ["support_type", "company_id", "period", "reference_ids", "unknown_conditions", "allowed_wording"],
+      "allOf": [
+        {
+          "if": { "properties": { "support_type": { "enum": ["DIRECT_SOURCE", "USER_PROVIDED"] } } },
+          "then": { "properties": { "reference_ids": { "minItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "support_type": { "const": "CONDITIONAL_INFERENCE" } } },
+          "then": {
+            "required": ["inference_conditions", "unknown_conditions"],
+            "properties": {
+              "inference_conditions": { "minItems": 1 },
+              "unknown_conditions": { "minItems": 1 }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "support_type": { "enum": ["DIRECT_SOURCE", "USER_PROVIDED", "CONDITIONAL_INFERENCE", "UNKNOWN"] },
+        "company_id": { "type": "string", "minLength": 1 },
+        "period": { "type": "string", "minLength": 1 },
+        "reference_ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "inference_conditions": { "type": "array", "items": { "type": "string" } },
+        "unknown_conditions": { "type": "array", "items": { "type": "string" } },
+        "allowed_wording": { "type": "string" }
+      }
+    },
+    "RiskPath": {
+      "type": "object",
+      "required": ["risk_path_id", "commodity", "direction_code", "business_link", "exposure_direction", "transmission", "business_impact"],
+      "properties": {
+        "risk_path_id": { "type": "string", "minLength": 1 },
+        "commodity": { "type": "string", "minLength": 1 },
+        "direction_code": {
+          "enum": ["INPUT_COST", "OUTPUT_REVENUE"],
+          "description": "Machine-checkable exposure side: INPUT_COST = buys/uses the commodity (rises hurt), OUTPUT_REVENUE = sells/produces it (rises help). Cross-checked against Exposure.direction.value by the bundle contract checker."
+        },
+        "business_link": { "$ref": "#/$defs/RiskPathStep" },
+        "exposure_direction": { "$ref": "#/$defs/RiskPathStep" },
+        "transmission": { "$ref": "#/$defs/RiskPathStep" },
+        "business_impact": { "$ref": "#/$defs/RiskPathStep" }
+      }
+    },
+    "VerifiedFactCard": {
+      "type": "object",
+      "required": ["fact_card_id", "company_id", "scope", "period", "risk_direction", "evidence_ids", "license_status", "version", "text_without_raw_numbers"],
+      "properties": {
+        "fact_card_id": { "type": "string", "minLength": 1 },
+        "company_id": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string" },
+        "period": { "type": "string" },
+        "risk_direction": { "type": "string" },
+        "evidence_ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "license_status": { "type": "string" },
+        "version": { "type": "string", "minLength": 1 },
+        "text_without_raw_numbers": { "type": "string" },
+        "typed_placeholders": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "CaseRecord": {
+      "type": "object",
+      "required": ["case_record_id", "company_id", "commodity", "occurred_period", "reference_ids", "summary", "transfer_boundary"],
+      "properties": {
+        "case_record_id": { "type": "string", "minLength": 1 },
+        "company_id": { "type": "string", "minLength": 1, "description": "Legal entity the case is about; must equal the envelope company_id (checked by contract tests)." },
+        "commodity": { "type": "string", "minLength": 1 },
+        "occurred_period": { "type": "string", "minLength": 1, "description": "When the comparable case happened, with source-anchored dates where available." },
+        "reference_ids": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true, "description": "Evidence/user-input references anchoring the original source; a case without an anchored original must not be recorded." },
+        "summary": { "type": "string", "minLength": 1, "description": "Qualitative summary without raw un-anchored numbers." },
+        "transfer_boundary": { "type": "string", "minLength": 1, "description": "Explicit statement of to what extent this case may be transferred to the current subject, and what limits the transfer." }
+      }
+    },
+    "ExposureField": {
+      "type": "object",
+      "required": ["value", "unit", "provenance", "field_status"],
+      "properties": {
+        "value": {},
+        "unit": { "type": ["string", "null"], "description": "Unit is null when the field is UNKNOWN." },
+        "provenance": { "anyOf": [{ "$ref": "#/$defs/Provenance" }, { "type": "null" }] },
+        "field_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED", "UNKNOWN"] }
+      },
+      "if": { "properties": { "field_status": { "const": "UNKNOWN" } } },
+      "then": { "properties": { "value": { "type": "null" }, "provenance": { "type": "null" } } },
+      "else": { "properties": { "provenance": { "$ref": "#/$defs/Provenance" } } }
+    },
+    "Exposure": {
+      "type": "object",
+      "required": ["exposure_id", "commodity_role", "direction", "quantity", "tenor", "price_basis", "exposure_source_status"],
+      "properties": {
+        "exposure_id": { "type": "string", "minLength": 1 },
+        "commodity_role": { "$ref": "#/$defs/ExposureField" },
+        "direction": {
+          "allOf": [
+            { "$ref": "#/$defs/ExposureField" },
+            {
+              "properties": {
+                "value": {
+                  "anyOf": [
+                    { "type": "null" },
+                    { "enum": ["INPUT_COST", "OUTPUT_REVENUE"] }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "quantity": { "$ref": "#/$defs/ExposureField" },
+        "tenor": { "$ref": "#/$defs/ExposureField" },
+        "price_basis": { "$ref": "#/$defs/ExposureField" },
+        "exposure_source_status": { "enum": ["PUBLIC_CORROBORATED", "USER_PROVIDED_UNCORROBORATED", "MIXED", "INCOMPLETE"] }
+      }
+    },
+    "InstrumentProposal": {
+      "type": "object",
+      "required": ["proposal_id", "exposure_id", "product_type", "terms_version", "branch_status", "branch_reason", "model_run_id"],
+      "properties": {
+        "proposal_id": { "type": "string", "minLength": 1 },
+        "exposure_id": { "type": "string", "minLength": 1 },
+        "product_type": { "type": "string", "minLength": 1 },
+        "contract_id": { "type": ["string", "null"] },
+        "terms_version": { "type": ["string", "null"] },
+        "branch_status": { "enum": ["QUANTIFIED", "QUALITATIVE_ONLY", "VALUATION_SUSPENDED"] },
+        "branch_reason": { "type": "string" },
+        "model_run_id": { "type": ["string", "null"] }
+      },
+      "if": { "properties": { "branch_status": { "const": "QUANTIFIED" } } },
+      "then": {
+        "properties": {
+          "terms_version": { "type": "string", "minLength": 1 },
+          "model_run_id": { "type": "string", "minLength": 1 }
+        }
+      },
+      "else": { "properties": { "model_run_id": { "type": "null" } } }
+    },
+    "ModelRun": {
+      "type": "object",
+      "required": ["model_run_id", "input_hash", "market_snapshot_id", "market_as_of", "field_version_refs", "model_version", "code_version", "dependency_version", "validation_status", "results", "limitations"],
+      "properties": {
+        "model_run_id": { "type": "string", "minLength": 1 },
+        "input_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "market_snapshot_id": { "type": "string", "minLength": 1 },
+        "market_as_of": { "type": "string", "format": "date", "description": "Trade date of the market snapshot actually used. Contract checker rejects runs whose market_as_of is later than the bundle as_of (wrong market timing)." },
+        "field_version_refs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "model_version": { "type": "string", "minLength": 1 },
+        "code_version": { "type": "string", "minLength": 1 },
+        "dependency_version": { "type": "string", "minLength": 1 },
+        "parameters": { "type": "object" },
+        "random_seed": { "type": ["integer", "null"] },
+        "validation_status": { "enum": ["PENDING", "CHECKED", "FAILED"] },
+        "results": { "type": "object" },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "GapDetail": {
+      "type": "object",
+      "required": ["description", "needed_inputs", "next_action"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "needed_inputs": { "type": "string", "minLength": 1 },
+        "next_action": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Chapter": {
+      "type": "object",
+      "required": ["chapter_number", "title", "status"],
+      "properties": {
+        "chapter_number": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "title": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["CONTENT", "GAP"] },
+        "content": { "type": "string", "description": "Report-ready chapter body. Any source-originated text must be escaped downstream; raw instructions from sources must never be executed." },
+        "gap": { "$ref": "#/$defs/GapDetail" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "CONTENT" } } },
+          "then": { "required": ["content"], "properties": { "content": { "minLength": 1 } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "GAP" } } },
+          "then": { "required": ["gap"], "not": { "required": ["content"] } }
+        }
+      ]
+    },
+    "ClaimMapping": {
+      "type": "object",
+      "required": ["claim_id", "chapter_number", "anchor_type", "anchor_id"],
+      "properties": {
+        "claim_id": { "type": "string", "minLength": 1 },
+        "chapter_number": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "anchor_type": { "enum": ["EVIDENCE", "CASE_RECORD", "RISK_PATH", "MODEL_RUN"] },
+        "anchor_id": { "type": "string", "minLength": 1, "description": "Id inside the anchor family: evidence id, case_record_id, risk_path_id, or model_run_id." },
+        "model_run_id": { "type": ["string", "null"] },
+        "field_path": { "type": ["string", "null"], "description": "Path into ModelRun.results for deterministic backfill, e.g. results.monthly_cash_flow_delta_per_unit." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "anchor_type": { "const": "MODEL_RUN" } } },
+          "then": {
+            "required": ["model_run_id", "field_path"],
+            "properties": {
+              "model_run_id": { "type": "string", "minLength": 1 },
+              "field_path": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "anchor_type": { "enum": ["EVIDENCE", "CASE_RECORD", "RISK_PATH"] } } },
+          "then": {
+            "properties": {
+              "model_run_id": { "type": "null" },
+              "field_path": { "type": "null" }
+            }
+          }
+        }
+      ]
+    },
+    "BranchStatus": {
+      "type": "object",
+      "required": ["proposal_id", "branch_status", "exposure_id"],
+      "properties": {
+        "proposal_id": { "type": "string", "minLength": 1 },
+        "exposure_id": { "type": "string", "minLength": 1 },
+        "branch_status": { "enum": ["QUANTIFIED", "QUALITATIVE_ONLY", "VALUATION_SUSPENDED"] }
+      }
+    },
+    "CaseAnalysisBundle": {
+      "allOf": [
+        { "$ref": "#/$defs/Envelope" },
+        {
+          "type": "object",
+          "required": ["kind", "outcome", "company_name", "data_gaps"],
+          "properties": {
+            "kind": { "const": "CaseAnalysisBundle" },
+            "outcome": {
+              "enum": ["SUCCESS", "INSUFFICIENT_DATA", "SOURCE_PERMISSION_UNKNOWN", "IDENTITY_AMBIGUOUS"],
+              "description": "Explicit non-success contract: INSUFFICIENT_DATA = qualitative minimum evidence not met; SOURCE_PERMISSION_UNKNOWN = candidate sources exist but required use permissions are UNKNOWN; IDENTITY_AMBIGUOUS = legal entity not resolved. Non-success bundles carry gap_code/gap_detail and must not be consumed by Derivative as a basis for quantification."
+            },
+            "gap_code": { "type": "string", "minLength": 1 },
+            "gap_detail": { "type": "string", "minLength": 1 },
+            "company_name": { "type": "string", "minLength": 1 },
+            "identity_status": { "enum": ["CONFIRMED", "UNCONFIRMED", "AMBIGUOUS"] },
+            "risk_paths": { "type": "array", "items": { "$ref": "#/$defs/RiskPath" } },
+            "fact_cards": { "type": "array", "items": { "$ref": "#/$defs/VerifiedFactCard" } },
+            "case_records": { "type": "array", "items": { "$ref": "#/$defs/CaseRecord" } },
+            "data_gaps": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        {
+          "if": { "properties": { "outcome": { "const": "SUCCESS" } } },
+          "then": {
+            "required": ["identity_status", "risk_paths", "fact_cards", "case_records"],
+            "properties": {
+              "identity_status": { "const": "CONFIRMED" },
+              "risk_paths": { "minItems": 1 },
+              "data_gaps": { "minItems": 1, "description": "A SUCCESS bundle still lists remaining data gaps explicitly; an empty gap list is not allowed." }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outcome": { "enum": ["INSUFFICIENT_DATA", "SOURCE_PERMISSION_UNKNOWN", "IDENTITY_AMBIGUOUS"] } }
+          },
+          "then": {
+            "required": ["gap_code", "gap_detail", "data_gaps"],
+            "properties": {
+              "data_gaps": { "minItems": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "DerivativesBundle": {
+      "allOf": [
+        { "$ref": "#/$defs/Envelope" },
+        {
+          "type": "object",
+          "required": ["kind", "case_bundle_id", "exposures", "proposals", "model_runs", "data_gaps"],
+          "properties": {
+            "kind": { "const": "DerivativesBundle" },
+            "case_bundle_id": { "type": "string", "minLength": 8, "description": "bundle_id of the CaseAnalysisBundle this bundle was computed from; must be a SUCCESS outcome bundle of the same task/generation/company/input-hash." },
+            "exposures": { "type": "array", "items": { "$ref": "#/$defs/Exposure" } },
+            "proposals": { "type": "array", "items": { "$ref": "#/$defs/InstrumentProposal" } },
+            "model_runs": { "type": "array", "items": { "$ref": "#/$defs/ModelRun" } },
+            "data_gaps": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      ]
+    },
+    "DerivReportResult": {
+      "allOf": [
+        { "$ref": "#/$defs/Envelope" },
+        {
+          "type": "object",
+          "required": ["kind", "case_bundle_id", "derivatives_bundle_id", "report_type", "report_status", "chapters", "audit_appendix", "claim_mappings", "branch_statuses", "validation_results"],
+          "properties": {
+            "kind": { "const": "DerivReportResult" },
+            "case_bundle_id": { "type": "string", "minLength": 8 },
+            "derivatives_bundle_id": { "type": "string", "minLength": 8 },
+            "report_type": { "enum": ["QUALITATIVE_RESEARCH", "QUANTITATIVE_RESEARCH"] },
+            "report_status": { "enum": ["NOT_GENERATED", "DRAFT", "VERIFYING", "REPORT_BLOCKED", "REPORT_READY", "SUPERSEDED"] },
+            "chapters": { "type": "array", "items": { "$ref": "#/$defs/Chapter" }, "minItems": 12, "maxItems": 12 },
+            "audit_appendix": { "type": "object", "minProperties": 1 },
+            "claim_mappings": { "type": "array", "items": { "$ref": "#/$defs/ClaimMapping" } },
+            "branch_statuses": { "type": "array", "items": { "$ref": "#/$defs/BranchStatus" } },
+            "validation_results": { "type": "array", "items": { "enum": ["PASS", "BLOCKING", "BRANCH_INVALID", "REMOVABLE", "GAP"] } }
+          }
+        }
+      ]
+    }
+  }
+}

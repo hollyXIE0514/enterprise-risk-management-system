@@ -1,0 +1,33 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python and local tooling
+backend/.venv/
+.venv/
+.uv-cache/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# JavaScript and build output
+node_modules/
+frontend/.npm-cache/
+dist/
+build/
+coverage/
+
+# Runtime and local OS files
+runtime/
+*.log
+*.sqlite3
+*.db
+.DS_Store
+Thumbs.db

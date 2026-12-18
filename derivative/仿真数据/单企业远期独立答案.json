@@ -1,0 +1,11 @@
+{
+  "classification": "SYNTHETIC_TEST_ORACLE",
+  "basis": "40-tonne synthetic long forward fixed at 100000 CNY/tonne, 100 CNY/tonne explicit credit charge and 5 CNY/lot fee; baseline business sensitivity is minus 40 tonnes.",
+  "credit_charge_cny": 4000,
+  "fee_cny": 200,
+  "scenarios": {
+    "BASE": {"baseline_cny": -4000000, "adopted_cny": -4004200},
+    "UP": {"baseline_cny": -4800000, "adopted_cny": -4004200},
+    "DOWN": {"baseline_cny": -3200000, "adopted_cny": -4004200}
+  }
+}

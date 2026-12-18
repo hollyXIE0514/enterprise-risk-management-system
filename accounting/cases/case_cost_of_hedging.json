@@ -1,0 +1,53 @@
+{
+  "title": "拆分远期要素作为套期成本",
+  "relation": {
+    "id": "H-2026-031B",
+    "name": "出口收汇远期结汇（拆分远期要素）",
+    "entity": "华东制造有限公司",
+    "type": "cash_flow",
+    "hedged": {
+      "ref": "SO-8821",
+      "description": "订单项下预计美元销售收款",
+      "kind": "forecast",
+      "notional": 1000000,
+      "currency": "USD",
+      "maturity": "2027-01-31",
+      "risk": "fx",
+      "is_probable": true
+    },
+    "instrument": {
+      "ref": "FX-2026-117",
+      "description": "远期结汇合约",
+      "kind": "forward",
+      "notional": 1000000,
+      "currency": "USD",
+      "start": "2026-11-02",
+      "end": "2027-01-31",
+      "counterparty": "中国银行宁波分行",
+      "credit_rating": "AA+",
+      "terms": {
+        "direction": "sell",
+        "contract_rate": "7.1000",
+        "inception_spot": "7.0800",
+        "hedged_direction": "inflow"
+      }
+    },
+    "ratio": 1.0,
+    "designated_on": "2026-11-02",
+    "method": "即期要素指定 + 远期要素单独处理",
+    "correlation": 0.982,
+    "cost_of_hedging": true
+  },
+  "valuation": {
+    "as_of": "2026-12-31",
+    "instrument_fv": 31000,
+    "hedged_pv": -30000,
+    "spot_component": 30000
+  },
+  "expected": {
+    "deferred_oci": "30000.00",
+    "cost_of_hedging_oci": "1000.00",
+    "ineffective_pnl": "0.00",
+    "offset": "1.0000"
+  }
+}

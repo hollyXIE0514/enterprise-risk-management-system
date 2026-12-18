@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>README</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@charset "UTF-8";
+:root{color-scheme:light;--ink:#182b39;--muted:#526879;--line:#d6e2e8;--accent:#146b79;--pale:#f1f7f8}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:2.2rem 2rem 4rem;max-width:1100px;color:var(--ink);font:16px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#fff}
+h1,h2,h3{line-height:1.3;color:#123d4c}
+h1{font-size:2rem;border-bottom:3px solid var(--accent);padding-bottom:.6rem}
+h2{font-size:1.42rem;margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:#075c70;text-underline-offset:3px}
+p,li{max-width:85ch}
+table{border-collapse:collapse;display:block;overflow-x:auto;width:100%;margin:1.2rem 0}
+th,td{border:1px solid var(--line);padding:.6rem .7rem;vertical-align:top;min-width:7rem}
+th{background:var(--pale);text-align:left;white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:650;color:var(--accent)}
+code{background:#edf3f5;padding:.1em .3em;border-radius:3px}
+blockquote{border-left:4px solid var(--accent);padding:.3rem 1rem;color:var(--muted);background:var(--pale)}
+@media(max-width:640px){body{padding:1rem;font-size:15px}h1{font-size:1.6rem}table{font-size:14px}}
+@media print{body{max-width:none;padding:0;font-size:10.5pt}a{color:#000;text-decoration:none}table{display:table;overflow:visible}tr{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<h1 id="ariskcase-与数据任务书">A｜RiskCase 与数据：任务书</h1>
+<p>交接版：2026-11-05。精确代码基线见交接包
+MANIFEST.json。你负责把可用资料变成带来源、主体和期间的风险分析；资料不够时明确停下并说明缺口。先读
+<a href="PROGRESS.md">本角色进展快照</a>、<a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md">总体方案第
+4.3 和 5 节</a>、<a href="../../../d0/contracts.md">契约</a>、<a href="../../../d0/agent-bundles.v1.schema.json">Schema</a>、<a href="../../../d0/gold-standard-cases.md">金标准样例</a>及项目根目录
+AGENTS.md。</p>
+<p>环境准备和跨机器运行命令见<a href="../../portable-setup.md">新电脑复现说明</a>。个人 ZIP
+是阅读副本，开发使用共用 Git 基线。</p>
+<h2 id="你接手时的状态">你接手时的状态</h2>
+<p>基座能创建任务、确认试点主体、接收用户四环节资料并给出待核候选；公告只是人工定位线索，权限未知。正式来源与证据、可信业务复核、CaseAnalysisBundle
+尚未接通。演示夹具不能作为企业事实。</p>
+<h2 id="按表推进">按表推进</h2>
+<p>在状态栏把 ☐ 改为 ☑
+并写下对应交付的提交号或文件路径。每步未通过时保留失败记录，不跳到需要该结果的步骤。</p>
+<table>
+<thead>
+<tr>
+<th>状态与顺序</th>
+<th>前置条件</th>
+<th>具体工作</th>
+<th>本步交付物</th>
+<th>验收证据</th>
+<th>下一步接收人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>☐ A0</td>
+<td>获得共同基线</td>
+<td>运行现有测试并阅读
+riskcase_gate、riskcase_candidate、source_leads、source_rights；列出现有能力和缺口</td>
+<td>现状核对记录、测试命令与输出</td>
+<td>能指出候选与正式结论的差别，基线文件哈希一致</td>
+<td>D</td>
+</tr>
+<tr>
+<td>☐ A1</td>
+<td>A0；与 D 对齐主体/来源字段</td>
+<td>为试点主体建立来源台账，逐条记录法定主体、标题、原始链接、发布期、定位位置、版本和四项用途权限及依据</td>
+<td>来源台账、权限证据或 UNKNOWN 清单</td>
+<td>I1 错主体不通过；S1 许可未知不被自动使用；无密钥/受限原文入库</td>
+<td>D、C</td>
+</tr>
+<tr>
+<td>☐ A2</td>
+<td>A1；M1 契约确认</td>
+<td>构建版本化 Source/Evidence
+引用及可用性检查；来源失败、许可不明、快照缺失返回明确缺口</td>
+<td>来源/证据对象、定位样例、失败结果</td>
+<td>引用可反查主体和期间；R1 行业标签与无授权线索不能冒充直接证据</td>
+<td>D</td>
+</tr>
+<tr>
+<td>☐ A3</td>
+<td>A2</td>
+<td>生成四环节
+RiskPath，区分直接来源、用户资料、条件推断和未知；只把核实的定性事实放进
+VerifiedFactCard</td>
+<td>路径与事实卡样例、推断前提及未知条件</td>
+<td>R1 被阻断；R2 只能有条件性影响；R3 只在证据覆盖范围内陈述事实</td>
+<td>C、B</td>
+</tr>
+<tr>
+<td>☐ A4</td>
+<td>A3；D 已定包 ID/失败结果契约</td>
+<td>产出符合 Schema 的 CaseAnalysisBundle
+或显式非成功结果，绑定任务、代次、输入哈希和证据引用</td>
+<td>正反 JSON 样例、生成代码、测试</td>
+<td>结构与语义测试通过；错主体/旧代次/无锚事实拒绝；无数据返回缺口</td>
+<td>D、C、B</td>
+</tr>
+<tr>
+<td>☐ A5</td>
+<td>A4</td>
+<td>与 D 做合成链路联调，提交真实材料的已核范围与剩余外部条件</td>
+<td>DELIVERY.md、测试记录、来源台账、未关闭项</td>
+<td>R1/R2/R3/I1/S1
+预期可重放；真实企业发布能力只在许可和可信复核关闭后签收</td>
+<td>D、项目负责人</td>
+</tr>
+</tbody>
+</table>
+<h2 id="完成标准">完成标准</h2>
+<p>交付代码、固定正反样例、可运行测试、来源与权利依据、每个事实的主体/期间/位置、数据缺口、DELIVERY.md。CaseAnalysisBundle
+能被 C 和 B 消费；跨包 ID 与代次由 D 验证。具体测试对照 <a href="../../../d0/acceptance-traceability.md">验收矩阵</a>。</p>
+<p>若自动获取、留存、模型传输或导出权限未知，只交付获准元数据、明确的权限状态、合成测试和阻断行为。没有可信业务复核时不得声称真实企业路径已可发布。请勿提交
+Token、个人资料、受限全文或旧 MVP 的演示量作为公开事实。</p>
+<h2 id="交给下游">交给下游</h2>
+<p>给 C：同一主体和期间的商品、方向、RiskPath
+ID、缺口及可用于产品判断的范围。给
+B：VerifiedFactCard、条件性措辞、证据/案例引用及报告用途限制。给
+D：包样例、状态、错误码、代次与测试结果。任何字段变更先由 D
+更新共同契约。</p>
+<h1 id="riskcase-交接进展快照">RiskCase 交接进展快照</h1>
+<p>快照日期：2026-11-05。本文只提炼本角色的现状；完整历史以 <a href="../../../d0/progress.md">项目进度</a> 和 <a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md">总体方案</a>
+为准。基线提交以交接包 MANIFEST.json 为准。</p>
+<h2 id="已有能力">已有能力</h2>
+<ul>
+<li>已有企业名称创建任务、主体候选和确认机制。当前目录只覆盖湖南裕能的唯一候选；合成双候选可进入身份歧义状态。来源：<a href="../../../d0/progress.md#2026-10-31-d1-工程验收收口">项目进度：D1
+工程验收收口</a>。</li>
+<li>已有用户商品风险路径输入、四环节结构检查、待核 RiskCase
+候选和本机复核意见。用户记录仍是未独立核实；本机复核身份没有认证。来源：<a href="../../../d0/progress.md#2026-10-31-d2-用户资料入口">D2
+用户资料入口</a>、<a href="../../../d0/progress.md#2026-11-02-d2-riskcase-候选与本机复核">D2
+RiskCase 候选与本机复核</a>。</li>
+<li>已有官方公告的人工定位线索和当前代次审计摘要。线索没有被自动抓取或保存为已核实证据，四项用途权限仍为未知。来源：<a href="../../../d0/progress.md#2026-11-02-d2-来源线索与当前代次审计">D2
+来源线索与当前代次审计</a>、<a href="../../../d0/source-matrix.md">来源矩阵</a>。</li>
+<li>已有风险路径结构门槛和 JSON Schema
+局部约束测试；合成样例不能证明真实企业资料可用。来源：<a href="../../../d0/progress.md#riskcase-前置门槛衍生品工作之前">RiskCase
+前置门槛</a>、<a href="../../../d0/progress.md#2026-11-02-d0-风险路径契约结构校验">D0
+风险路径契约结构校验</a>。</li>
+</ul>
+<h2 id="尚未完成">尚未完成</h2>
+<ul>
+<li>正式来源适配器、来源与证据对象、真实资料的用途许可闭环、可信业务复核、正式
+CaseAnalysisBundle 均未形成。</li>
+<li>旧 MVP
+的演示字段存在来源混杂，不能直接转成公开事实或企业敞口。来源：<a href="../../../d0/progress.md#2026-10-31-正式来源与旧种子核查">正式来源与旧种子核查</a>、<a href="../../../d0/legacy-mvp-fixture-audit.md">旧 MVP 核查</a>。</li>
+<li>湖南裕能公告可人工定位具体碳酸锂采购关联，但不能从公开材料推出未来净采购量、合同定价或已发生净损失。来源：<a href="../../../d0/hunan-yuneng-official-source-review.md">公告来源核对</a>。</li>
+</ul>
+<h2 id="接手入口">接手入口</h2>
+<p>先看 <a href="README.md">RiskCase 任务书</a>、<a href="../../../d0/contracts.md">契约</a>、<a href="../../../d0/gold-standard-cases.md">金标准样例</a>；代码从
+backend/app/source_leads.py、source_rights.py、riskcase_gate.py、riskcase_candidate.py、user_risk_evidence.py
+阅读。不要把演示路径组件当正式企业证据。</p>
+</body>
+</html>

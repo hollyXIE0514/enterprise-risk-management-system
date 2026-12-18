@@ -1,0 +1,189 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "product_code": "OTHER_SINGLE_UNDERLYING_OPTION",
+  "structure": "RANGE",
+  "base_input_hash": "6260024cc5b775720405f80e523dccd69d9ce7c30f0602fd7785e6cebfddfc28",
+  "scenario_set_id": "SYN_COMPANY_FUTURES_BASE_UP_DOWN_V1",
+  "artifact_role": "STRUCTURE_SPECIFIC_SUPPLEMENT_TO_ALL_PRODUCTS_SCENARIO",
+  "base_scenario_ref": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json",
+  "base_generator": "all_products.build_scenario",
+  "base_fixture_ref": "单企业业务基线.json",
+  "composition_rule": "Use base scenario for identity and business context; this sidecar supplies structure-specific path terms and branch vectors. No production runtime term mapping is asserted.",
+  "route_status": "PLANNED",
+  "real_company_or_market_data_used": false,
+  "source_and_permission": {
+    "source_class": "SYNTHETIC_CONTRACT_AND_SCENARIO",
+    "source_version": "share-path-data-v1",
+    "internal_calculation": "TEST_ONLY",
+    "external_quote_or_enterprise_fact": false
+  },
+  "term_definition": {
+    "quantity_tonnes": 40,
+    "currency": "CNY",
+    "price_unit": "CNY/tonne",
+    "underlying_ref": "SYN_FUTURE_PRICE",
+    "right_and_state_terms": {
+      "lower": 100000,
+      "upper": 115000,
+      "cash_payout": 10000,
+      "inclusive": true,
+      "observation_index": 1
+    },
+    "fixing_dates": [
+      "2030-04-01",
+      "2030-07-01"
+    ],
+    "payment_dates": [
+      "2030-04-02",
+      "2030-07-02"
+    ],
+    "missing_fixing_rule": "SUSPEND_VALUATION",
+    "event_order": [
+      "FIXING",
+      "STATE_UPDATE",
+      "PAYOFF",
+      "SETTLEMENT"
+    ]
+  },
+  "events": [
+    {
+      "event_id": "EVENT_FIXING",
+      "at": "2030-04-01T16:00:00+08:00",
+      "depends_on": [],
+      "source_ref": "SYN_FUTURE_PRICE"
+    },
+    {
+      "event_id": "STATE_UPDATE",
+      "at": "2030-04-01T16:00:00+08:00",
+      "depends_on": [
+        "EVENT_FIXING"
+      ],
+      "rule_ref": "term_definition.right_and_state_terms"
+    },
+    {
+      "event_id": "EVENT_PAYMENT",
+      "at": "2030-04-02",
+      "depends_on": [
+        "STATE_UPDATE"
+      ],
+      "rule": "NO_INTERIM_PAYMENT"
+    },
+    {
+      "event_id": "EXPIRY_FIXING",
+      "at": "2030-07-01T16:00:00+08:00",
+      "depends_on": [
+        "STATE_UPDATE"
+      ],
+      "source_ref": "SYN_FUTURE_PRICE"
+    },
+    {
+      "event_id": "EXPIRY_PAYOFF",
+      "at": "2030-07-01T16:00:00+08:00",
+      "depends_on": [
+        "EXPIRY_FIXING",
+        "STATE_UPDATE"
+      ],
+      "rule_ref": "term_definition.right_and_state_terms"
+    },
+    {
+      "event_id": "EXPIRY_PAYMENT",
+      "at": "2030-07-02",
+      "depends_on": [
+        "EXPIRY_PAYOFF"
+      ]
+    }
+  ],
+  "model_inputs": {
+    "scenario_method": "DETERMINISTIC_FROZEN_PATH_CASHFLOW",
+    "volatility_assumption": "NOT_USED_FOR_SCENARIO_CASHFLOW",
+    "calibrated_model_parameters": null,
+    "valuation_benchmark": "NOT_PROVIDED"
+  },
+  "frozen_paths": {
+    "BASE": {
+      "path_cny_per_tonne": [
+        100000,
+        100000,
+        100000
+      ],
+      "scenario_kind": "BASE",
+      "source": "enterprise_case.build_enterprise_case frozen scenario_set"
+    },
+    "UP": {
+      "path_cny_per_tonne": [
+        100000,
+        110000,
+        120000
+      ],
+      "scenario_kind": "STRESS",
+      "source": "enterprise_case.build_enterprise_case frozen scenario_set"
+    },
+    "DOWN": {
+      "path_cny_per_tonne": [
+        100000,
+        90000,
+        80000
+      ],
+      "scenario_kind": "STRESS",
+      "source": "enterprise_case.build_enterprise_case frozen scenario_set"
+    }
+  },
+  "additional_test_paths": {
+    "EDGE_TRIGGER": {
+      "path_cny_per_tonne": [
+        100000,
+        120000,
+        110000
+      ],
+      "scenario_kind": "ADDITIONAL_SYNTHETIC_EVENT_BRANCH",
+      "source": "share_path_data.py explicit boundary test vector"
+    }
+  },
+  "positive_cases": [
+    {
+      "case_id": "BASE",
+      "path_ref": "BASE",
+      "expected_status": "SCENARIO_CASHFLOW_ONLY"
+    },
+    {
+      "case_id": "UP",
+      "path_ref": "UP",
+      "expected_status": "SCENARIO_CASHFLOW_ONLY"
+    },
+    {
+      "case_id": "DOWN",
+      "path_ref": "DOWN",
+      "expected_status": "SCENARIO_CASHFLOW_ONLY"
+    },
+    {
+      "case_id": "EDGE_TRIGGER",
+      "path_ref": "EDGE_TRIGGER",
+      "expected_status": "SCENARIO_CASHFLOW_ONLY"
+    }
+  ],
+  "negative_cases": [
+    {
+      "case_id": "MISSING_LOWER",
+      "mutation": {
+        "term_definition.right_and_state_terms.lower": null
+      },
+      "expected_status": "INPUT_REJECTED",
+      "expected_stop": "STRUCTURE_TERM_INCOMPLETE"
+    },
+    {
+      "case_id": "GENERATION_MISMATCH",
+      "mutation": {
+        "generation_id": "SYN_STALE_GENERATION"
+      },
+      "expected_status": "INPUT_REJECTED",
+      "expected_stop": "GENERATION_MISMATCH"
+    }
+  ],
+  "limitations": [
+    "Sidecar data are synthetic, not an accepted RiskCase input or enterprise trade.",
+    "Path cashflows do not include premium, fees, funding, hedge effect, or enterprise P&L.",
+    "No calibrated option valuation or independent market price is supplied."
+  ]
+}

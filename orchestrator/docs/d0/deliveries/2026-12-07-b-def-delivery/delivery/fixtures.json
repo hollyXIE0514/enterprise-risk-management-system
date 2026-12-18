@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "case_canonical_sha256": "d1f58bc34ae0b0fb05427620aa2934eaba41f60dad0e3929106ea0b31fe5b709",
+  "risk_path_id": "RP-301358-LC-INPUT-001",
+  "quantity_source": {
+    "path": "仿真数据/单企业业务基线.json",
+    "canonical_sha256": "7b6b40250bc36b709e35de02ec149f9d3576f46bd697523e463613c272611b61",
+    "original_generation_id": "SYN_COMPLETE_GENERATION_001",
+    "original_as_of": "2030-01-01T09:00:00+08:00",
+    "purpose": "Reuse the frozen synthetic quantity pattern for this test only."
+  },
+  "quantities": {"total": 90, "locked": 20, "open": 70, "existing_protection": 10},
+  "product_audit_sha256": "9cbc7593ef8d8ff26f14f27e3bfdf7419a8a6dbce6e1a913f9d55e9f00294bfd",
+  "contract": {
+    "notional": 40,
+    "notional_unit": "tonne",
+    "currency": "CNY",
+    "start": "2025-12-30",
+    "end": "2026-01-31",
+    "counterparty": "合成联调对手",
+    "credit_rating": "AA",
+    "classification": "SYNTHETIC_TEST_ONLY"
+  },
+  "marks": {
+    "start": "2025-12-30",
+    "end": "2025-12-31",
+    "prices": [100000, 110000],
+    "price_unit": "CNY/tonne",
+    "discount_factor": 1,
+    "expected_variation_cny": 400000,
+    "classification": "SYNTHETIC_TEST_ONLY"
+  }
+}

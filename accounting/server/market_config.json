@@ -1,0 +1,16 @@
+{
+  "provider_order": ["cfets", "erapi"],
+  "pairs": ["USD/CNY", "EUR/CNY"],
+  "timeout": 8,
+  "swap_points": {
+    "USD/CNY": "0.0190",
+    "EUR/CNY": "0.0260"
+  },
+  "commodity": {
+    "电解铜": "69500",
+    "电解铜期货": "69640"
+  },
+  "rates": {
+    "CNY-3Y": "0.0360"
+  }
+}

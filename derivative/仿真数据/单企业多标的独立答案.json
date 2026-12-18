@@ -1,0 +1,34 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "oracle_method": "hand arithmetic: terminal option payoff times 40 tonnes; enterprise baseline plus payoff less quoted upfront premium and fee",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "residual_tonnes": 40,
+  "premium_cny": 224000,
+  "fee_cny": 200,
+  "baseline_cny": {"BASE": -4000000, "UP": -4800000, "DOWN": -3200000},
+  "COMMODITY_SPREAD": {
+    "strike_cny_per_tonne": 2000,
+    "option_payoff_cny": {"BASE": 0, "UP": 640000, "DOWN": 0},
+    "adopted_cny": {"BASE": -4224200, "UP": -4384200, "DOWN": -3424200}
+  },
+  "CALENDAR_SPREAD": {
+    "strike_cny_per_tonne": 2000,
+    "option_payoff_cny": {"BASE": 0, "UP": 240000, "DOWN": 0},
+    "adopted_cny": {"BASE": -4224200, "UP": -4784200, "DOWN": -3424200}
+  },
+  "BASKET": {
+    "strike_cny_per_tonne": 100000,
+    "option_payoff_cny": {"BASE": 0, "UP": 512000, "DOWN": 0},
+    "adopted_cny": {"BASE": -4224200, "UP": -4512200, "DOWN": -3424200}
+  },
+  "BEST_OF": {
+    "strike_cny_per_tonne": 100000,
+    "option_payoff_cny": {"BASE": 0, "UP": 800000, "DOWN": 0},
+    "adopted_cny": {"BASE": -4224200, "UP": -4224200, "DOWN": -3424200}
+  },
+  "WORST_OF": {
+    "strike_cny_per_tonne": 100000,
+    "option_payoff_cny": {"BASE": 0, "UP": 80000, "DOWN": 0},
+    "adopted_cny": {"BASE": -4224200, "UP": -4944200, "DOWN": -3424200}
+  }
+}

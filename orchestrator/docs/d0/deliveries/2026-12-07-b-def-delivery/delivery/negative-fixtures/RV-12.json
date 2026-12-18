@@ -1,0 +1,10 @@
+{
+  "case_id": "RV-12",
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "case_bundle_path": "../../A-bundle-reference.json",
+  "derivatives_bundle_path": "RV-12-direction-conflict.DerivativesBundle.json",
+  "report_test_setup": {"preexisting_outcome": "SUCCESS"},
+  "expected_bundle_contract_rule": "direction:mismatch",
+  "expected_report_outcome": "CONTRACT_VIOLATION",
+  "expected_report_gap_codes": ["DIRECTION_CONFLICT"]
+}

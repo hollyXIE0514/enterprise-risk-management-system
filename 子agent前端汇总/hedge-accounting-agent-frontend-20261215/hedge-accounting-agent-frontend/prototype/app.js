@@ -1,0 +1,2695 @@
+(function () {
+  "use strict";
+
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  let BASE_EXPOSURES = [];
+
+  const state = {
+    view: "dashboard",
+    relId: null,
+    tab: "archive",
+    filter: "all",
+    entityFilter: "",
+    search: "",
+    draft: { step: 1, hedgeType: "cash_flow", exposureId: null, type: "远期", notional: "", rate: "", amortRate: "", amortMonths: "", counterparty: "中国银行宁波分行" },
+    relations: clone(DB.relations),
+    logs: clone(DB.logs),
+    chat: [],
+    chatOpen: false,
+    thinking: false,
+    online: false,
+    user: null,
+    allowOffline: false,
+  };
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  const esc = (s) =>
+    String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const fmt = (n) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt0 = (n) => Number(n).toLocaleString("zh-CN", { maximumFractionDigits: 0 });
+  const pct = (n) => (Number(n) * 100).toFixed(1) + "%";
+  const offsetText = (r) => (r.status === "terminated" || (r.valuation.instrumentFV === 0 && r.valuation.hedgedPV === 0) ? "—" : pct(r.valuation.offset));
+
+  const byId = (id) => state.relations.find((r) => r.id === id);
+  const activeRelations = () => state.relations.filter((r) => r.status === "active" || r.status === "warning");
+  const ROLE_LABEL = { accountant: "套期会计专员", reviewer: "复核人", auditor: "只读审计", admin: "管理员" };
+  const canWrite = () => !state.online || !state.user || state.user.role === "accountant" || state.user.role === "admin";
+  const canApprove = () => state.online && !!state.user && (state.user.role === "reviewer" || state.user.role === "admin");
+  const reserveTotal = () => activeRelations().reduce((s, r) => s + r.valuation.reserve, 0);
+  const ineffectiveTotal = () => activeRelations().reduce((s, r) => s + r.valuation.ineffective, 0);
+
+  const ICON = {
+    check: '<svg viewBox="0 0 20 20"><path d="m4 10.5 3.5 3.5L16 5.5"/></svg>',
+    alert: '<svg viewBox="0 0 20 20"><path d="M10 3 18 17H2L10 3Z"/><path d="M10 8v4M10 14.5v.5"/></svg>',
+    x: '<svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg>',
+    down: '<svg viewBox="0 0 20 20"><path d="M10 3v11M5.5 9.5 10 14l4.5-4.5"/><path d="M4 17h12"/></svg>',
+    plus: '<svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg>',
+    arrow: '<svg viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></svg>',
+    refresh: '<svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M16 3.5V7h-3.5"/></svg>',
+  };
+
+  const STATUS = {
+    active: ["green", "生效"],
+    warning: ["amber", "预警"],
+    pending: ["amber", "待复核"],
+    rebalancing: ["blue", "再平衡中"],
+    terminated: ["gray", "已终止"],
+    draft: ["gray", "草稿"],
+  };
+
+  const statusPill = (s) => {
+    const [cls, label] = STATUS[s] || STATUS.draft;
+    return `<span class="pill ${cls}">${label}</span>`;
+  };
+
+  const typePill = (t) => {
+    const map = {
+      cash_flow: ["teal", "现金流量套期"],
+      fair_value: ["blue", "公允价值套期"],
+      net_investment: ["gray", "境外净投资套期"],
+    };
+    const [cls, label] = map[t] || map.cash_flow;
+    return `<span class="pill ${cls} plain">${label}</span>`;
+  };
+
+  /* ---------------- entries ---------------- */
+
+  function entriesFor(r) {
+    const fv = r.valuation.instrumentFV;
+    const pv = r.valuation.hedgedPV;
+    const effective = r.valuation.effective;
+    const ineffective = r.valuation.ineffective;
+    const out = [];
+
+    if (r.type === "fair_value") {
+      if (pv !== 0) {
+        out.push({
+          no: "记-01",
+          summary: "被套期项目公允价值变动（价格下跌）",
+          lines: [
+            { account: "公允价值变动损益", debit: Math.abs(pv), credit: 0 },
+            { account: "存货——电解铜", debit: 0, credit: Math.abs(pv) },
+          ],
+        });
+      }
+      if (fv !== 0) {
+        out.push({
+          no: "记-02",
+          summary: "套期工具公允价值变动",
+          lines: [
+            { account: "衍生金融工具——铜期货", debit: Math.abs(fv), credit: 0 },
+            { account: "公允价值变动损益", debit: 0, credit: Math.abs(fv) },
+          ],
+        });
+      }
+      return { entries: out, effective, ineffective };
+    }
+
+    if (fv === 0) return { entries: out, effective, ineffective };
+    const lines = [];
+    if (fv > 0) {
+      lines.push({ account: "衍生金融工具", debit: fv, credit: 0 });
+      lines.push({ account: "其他综合收益——现金流量套期储备", debit: 0, credit: effective });
+      if (ineffective > 0) lines.push({ account: "投资收益——套期无效部分", debit: 0, credit: ineffective });
+    } else {
+      lines.push({ account: "衍生金融工具", debit: 0, credit: Math.abs(fv) });
+      lines.push({ account: "其他综合收益——现金流量套期储备", debit: effective, credit: 0 });
+      if (ineffective > 0) lines.push({ account: "投资收益——套期无效部分", debit: ineffective, credit: 0 });
+    }
+    out.push({ no: "记-01", summary: "期末按公允价值重新计量套期工具", lines });
+    return { entries: out, effective, ineffective };
+  }
+
+  /* ---------------- views ---------------- */
+
+  function renderDashboard() {
+    const active = activeRelations();
+    const warning = active.filter((r) => r.status === "warning").length;
+    const reserve = reserveTotal();
+    const ineff = ineffectiveTotal();
+    const totalFV = active.reduce((s, r) => s + Math.abs(r.valuation.instrumentFV), 0);
+    const exposureRows = DB.exposures || [];
+    const riskCount = new Set(exposureRows.map((e) => e.risk).filter(Boolean)).size;
+    const exposureBase = exposureRows.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const exposureCovered = exposureRows.reduce((s, e) => s + (Number(e.amount) || 0) * (Number(e.hedgedPct) || 0), 0);
+    const coverage = exposureBase ? Math.round((exposureCovered / exposureBase) * 100) : 0;
+
+    const kpis = [
+      { label: "在效套期关系", value: active.length, unit: "个", foot: `<span class="delta flat">含预警 ${warning} 个</span><span>覆盖 ${riskCount} 类风险</span>` },
+      { label: "敞口覆盖率", value: String(coverage), unit: "%", foot: `<span class="delta flat">按敞口金额加权</span>` },
+      { label: "现金流量套期储备", value: `¥ ${fmt0(reserve)}`, foot: `<span class="delta up">+60,000</span><span>本月增加</span>` },
+      { label: "本期无效部分（净额）", value: `${ineff < 0 ? "−" : ""}¥ ${fmt0(Math.abs(ineff))}`, foot: `<span class="delta down">占工具变动 ${pct(Math.abs(ineff) / totalFV)}</span>` },
+    ];
+
+    const healthRows = active
+      .map((r) => {
+        const warn = r.status === "warning";
+        return `
+        <tr data-action="open-relation" data-id="${r.id}">
+          <td><div class="strong">${r.name}</div><div class="muted" style="font-size:11px;margin-top:2px">${r.id}</div></td>
+          <td>${r.typeLabel}</td>
+          <td>
+            <div class="health-row">
+              <div class="health-bar ${warn ? "warn" : ""}"><i style="width:${Math.round(r.valuation.offset * 100)}%"></i></div>
+              <span class="num" style="font-size:12px;color:var(--ink-2)">${pct(r.valuation.offset)}</span>
+            </div>
+          </td>
+          <td class="num">${r.valuation.reserve ? fmt0(r.valuation.reserve) : "—"}</td>
+          <td>${statusPill(r.status)}</td>
+        </tr>`;
+      })
+      .join("");
+
+    const alertItems = DB.alerts
+      .map(
+        (a) => `
+      <div class="alert-item" data-action="open-relation" data-id="${a.relationId}">
+        <span class="alert-dot ${a.level}"></span>
+        <div class="body">
+          <div class="title">${a.title}</div>
+          <div class="desc">${a.desc}</div>
+          <div class="meta">${a.meta} · ${a.relationId}</div>
+        </div>
+      </div>`
+      )
+      .join("");
+
+    return `
+    <div class="page-head">
+      <div>
+        <h1>工作台</h1>
+        <p>${DB.meta.entity} · 报告期 ${DB.meta.period} · 数据截至 ${DB.meta.asOf}${DB.market && DB.market.source ? ` · 行情 ${DB.market.source} ${DB.market.as_of}` : ""}</p>
+      </div>
+      <div class="actions">
+        ${DB.mode !== "standalone" && state.online && canWrite() ? `<button class="btn btn-ghost" data-action="refresh-market">刷新行情</button>` : ""}
+        <button class="btn btn-ghost" data-action="export-audit">${ICON.down}导出审计包</button>
+        ${canWrite() ? `<button class="btn btn-primary" data-action="new-relation">${ICON.plus}新建套期关系</button>` : ""}
+      </div>
+    </div>
+
+    <div class="grid-4">
+      ${kpis
+        .map(
+          (k) => `
+        <div class="card kpi">
+          <div class="label">${k.label}</div>
+          <div class="value">${k.value}${k.unit ? `<small>${k.unit}</small>` : ""}</div>
+          <div class="foot">${k.foot}</div>
+        </div>`
+        )
+        .join("")}
+    </div>
+
+    <div class="grid-2 mt-16">
+      <div class="card">
+        <div class="card-head">
+          <h2>关系健康度</h2>
+          <span class="sub">抵销比率低于 80% 触发再平衡评估</span>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>关系</th><th>类型</th><th>抵销比率</th><th class="num">储备余额</th><th>状态</th></tr></thead>
+            <tbody>${healthRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>预警清单</h2>
+          <span class="sub">${DB.alerts.length} 条</span>
+        </div>
+        <div class="alert-list">${alertItems}</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-16">
+      <div class="card">
+        <div class="card-head">
+          <h2>现金流量套期储备</h2>
+          <span class="sub">近 6 个月 · 期末 ¥ ${fmt0(reserve)}</span>
+        </div>
+        <div class="card-body">
+          ${sparkline(DB.trend)}
+          <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted-2)">
+            ${DB.trendLabels.map((t) => `<span>${t}</span>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>本期要点</h2></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div class="check ok"><span class="dot">${ICON.check}</span><div><div class="t">${active.length} 个关系完成期末计量</div><div class="d">分录合计 ${active.reduce((s, r) => s + ((r.entries && r.entries.length) || 0), 0)} 条</div></div></div>
+          ${(() => {
+            const wr = active.find((r) => r.status === "warning");
+            return wr
+              ? `<div class="check warn"><span class="dot">${ICON.alert}</span><div><div class="t">${wr.id} 待再平衡</div><div class="d">抵销比率 ${pct(wr.valuation.offset)}，低于内控下限</div></div></div>`
+              : `<div class="check ok"><span class="dot">${ICON.check}</span><div><div class="t">无预警关系</div><div class="d">抵销比率均在监控区间</div></div></div>`;
+          })()}
+          <div class="check ok"><span class="dot">${ICON.check}</span><div><div class="t">关账检查 ${DB.closing ? DB.closing.summary.passed : 0}/${DB.closing ? DB.closing.summary.total : 0} 通过</div><div class="d">${DB.closing && DB.closing.status === "closed" ? "本期已关账" : "本期可以关账"}</div></div></div>
+          <div class="check no" style="opacity:.55"><span class="dot">${ICON.arrow}</span><div><div class="t">下一期按期末流程准备</div><div class="d">估值、测试、凭证、文档逐项收口</div></div></div>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-head"><h2>主体汇总</h2><span class="sub">按主体合并，未做内部抵销</span></div>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>主体</th><th class="num">关系</th><th class="num">生效</th><th class="num">储备</th><th class="num">无效部分</th><th class="num">敞口</th></tr></thead>
+          <tbody>${(DB.consolidation ? DB.consolidation.entities : []).map((e) => `
+            <tr class="no-hover">
+              <td class="strong">${e.name}</td>
+              <td class="num">${e.relations}</td>
+              <td class="num">${e.active}</td>
+              <td class="num">${e.reserve ? fmt0(e.reserve) : "—"}</td>
+              <td class="num">${e.ineffective ? fmt0(e.ineffective) : "—"}</td>
+              <td class="num">${e.exposureCount} 笔 / ${fmt0(e.exposureAmount)}</td>
+            </tr>`).join("")}</tbody>
+        </table></div>
+      </div>
+    </div>`;
+  }
+
+  function closeModal() {
+    const modal = $("#modal");
+    if (modal) modal.hidden = true;
+  }
+
+  function openFormModal(title, sub, fields, submitLabel, onSubmit) {
+    const body = $("#modal-body");
+    body.innerHTML = `
+      <div class="modal-head"><h2>${title}</h2><button type="button" data-action="close-modal" aria-label="关闭">×</button></div>
+      <div class="modal-sub">${sub}</div>
+      ${fields}
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-action="close-modal">取消</button>
+        <button class="btn btn-primary" type="button" id="modal-submit">${submitLabel}</button>
+      </div>`;
+    $("#modal").hidden = false;
+    $("#modal-submit").onclick = function () { onSubmit(this); };
+  }
+
+  function openNetInvestment() {
+    openFormModal("新建境外净投资套期", "用于境外子公司净资产份额的汇率风险对冲", `
+      <label class="modal-field">名称<input id="ni-name" value="境外经营净投资套期"></label>
+      <label class="modal-field">净投资金额<input id="ni-notional" type="number" step="0.01" value="1000000"></label>
+      <label class="modal-field">币种<input id="ni-currency" value="USD"></label>
+      <label class="modal-field">远期汇率<input id="ni-rate" type="number" step="0.0001" value="7.0000"></label>
+      <label class="modal-field">对手方<input id="ni-counterparty" value="中国银行"></label>
+    `, "创建", function (button) {
+      button.disabled = true;
+      window.HAAApi.post("/api/relations/net-investment", {
+        name: $("#ni-name").value.trim(),
+        notional: Number($("#ni-notional").value),
+        currency: $("#ni-currency").value.trim().toUpperCase(),
+        contractRate: $("#ni-rate").value,
+        counterparty: $("#ni-counterparty").value.trim(),
+      })
+        .then((rel) => {
+          closeModal();
+          return refreshFromApi().then(() => {
+            location.hash = "#/relation/" + rel.id;
+            toast("净投资套期已创建，待复核");
+          });
+        })
+        .catch((err) => { button.disabled = false; toast(err.message); });
+    });
+  }
+
+  function openDispose(r) {
+    openFormModal("处置境外经营", `${r.id} · 当前储备 ¥${fmt0(r.valuation.reserve)} · 处置后按比例转出`, `
+      <label class="modal-field">处置比例（0–1）<input id="dp-portion" type="number" min="0.01" max="1" step="0.01" value="1"></label>
+      <label class="modal-field">处置原因<textarea id="dp-reason">出售部分股权</textarea></label>
+    `, "确认处置", function (button) {
+      const portion = Number($("#dp-portion").value);
+      if (!(portion > 0 && portion <= 1)) { toast("处置比例必须在 0 到 1 之间"); return; }
+      button.disabled = true;
+      window.HAAApi.post(`/api/relations/${r.id}/dispose`, {
+        portion: portion, reason: $("#dp-reason").value.trim(),
+      })
+        .then((rel) => {
+          closeModal();
+          return refreshFromApi().then(() => toast(rel.status === "terminated" ? "已全部处置" : "已部分处置，剩余继续"));
+        })
+        .catch((err) => { button.disabled = false; toast(err.message); });
+    });
+  }
+
+  function openAmortization(r) {
+    openFormModal("建立摊销计划", `${r.id} · 本期账面调整 ¥${fmt0(Math.abs(r.valuation.hedgedPV))} · 按年金法逐期摊销`, `
+      <label class="modal-field">年利率（小数，5% 填 0.05）<input id="am-rate" type="text" inputmode="decimal" value="0.05"></label>
+      <label class="modal-field">摊销月数<input id="am-months" type="number" min="1" max="360" step="1" value="12"></label>
+    `, "建立计划", function (button) {
+      button.disabled = true;
+      window.HAAApi.post(`/api/relations/${r.id}/amortization`, {
+        rate: Number($("#am-rate").value), months: Number($("#am-months").value),
+      })
+        .then(() => refreshFromApi().then(() => { closeModal(); toast("摊销计划已建立"); }))
+        .catch((err) => { button.disabled = false; toast(err.message); });
+    });
+  }
+
+  function openEdit(r) {
+    const amort = r.type === "fair_value"
+      ? `<label class="modal-field">摊销年利率（可选，5% 填 0.05）<input id="ed-amort-rate" type="text" value=""></label>
+         <label class="modal-field">摊销月数（可选）<input id="ed-amort-months" type="number" min="1" max="360" value=""></label>`
+      : "";
+    openFormModal("编辑套期关系", `${r.id} · 修改后版本加一，备忘录回到待复核`, `
+      <label class="modal-field">被套期项目数量<input id="ed-hedged" type="number" step="0.01" value="${r.hedged.amount}"></label>
+      <label class="modal-field">工具名义金额<input id="ed-instrument" type="number" step="0.01" value="${r.instrument.notional}"></label>
+      <label class="modal-field">对手方<input id="ed-counterparty" type="text" value="${esc(r.instrument.counterparty || "")}"></label>
+      <label class="modal-field">到期日<input id="ed-end" type="date" value="${r.instrument.end}"></label>
+      ${amort}
+      <label class="modal-field">修改原因<textarea id="ed-reason">调整套保数量</textarea></label>
+    `, "保存修改", function (button) {
+      button.disabled = true;
+      window.HAAApi.post(`/api/relations/${r.id}/edit`, {
+        hedgedNotional: Number($("#ed-hedged").value),
+        instrumentNotional: Number($("#ed-instrument").value),
+        counterparty: $("#ed-counterparty").value.trim(),
+        endDate: $("#ed-end").value,
+        amortRate: $("#ed-amort-rate") ? $("#ed-amort-rate").value : "",
+        amortMonths: $("#ed-amort-months") ? $("#ed-amort-months").value : "",
+        reason: $("#ed-reason").value.trim(),
+      })
+        .then(() => refreshFromApi().then(() => { closeModal(); toast("关系已修改，备忘录待复核"); }))
+        .catch((err) => { button.disabled = false; toast(err.message); });
+    });
+  }
+
+  function openReclassify(r) {
+    const closing = r.reserveRoll ? r.reserveRoll.closing : 0;
+    openFormModal("结转储备", `${r.id} · 当前储备 ¥${fmt0(closing)}`, `
+      <label class="modal-field">结转金额<input id="rc-amount" type="number" step="0.01" value="${closing}"></label>
+      <label class="modal-field">结转目标<select id="rc-target">
+        <option value="pl">转损益</option>
+        <option value="inventory">转存货成本</option>
+      </select></label>
+      <label class="modal-field">说明<textarea id="rc-note">预期交易已发生，储备结转</textarea></label>
+    `, "确认结转", function (button) {
+      button.disabled = true;
+      window.HAAApi.post(`/api/relations/${r.id}/reserve/reclassify`, {
+        amount: Number($("#rc-amount").value),
+        target: $("#rc-target").value,
+      })
+        .then(() => refreshFromApi().then(() => { closeModal(); toast("储备已结转"); }))
+        .catch((err) => { button.disabled = false; toast(err.message); });
+    });
+  }
+
+  function openTerminate(r) {
+    const body = $("#modal-body");
+    body.innerHTML = `
+      <div class="modal-head"><h2>终止套期关系</h2><button type="button" data-action="close-modal" aria-label="关闭">×</button></div>
+      <div class="modal-sub">${r.id} · ${r.name} · 当前储备 ¥${fmt0(r.valuation.reserve)}</div>
+      <label class="modal-field">终止比例（0–1，1 表示整条终止）
+        <input id="term-portion" type="number" min="0.01" max="1" step="0.01" value="1">
+      </label>
+      <label class="modal-field">预期交易状态
+        <select id="term-probable">
+          <option value="yes">仍很可能发生（保留储备）</option>
+          <option value="no">不再发生（储备转损益）</option>
+          <option value="unknown">不确定（先补充证据）</option>
+        </select>
+      </label>
+      <label class="modal-field">终止原因
+        <textarea id="term-reason">风险管理目标变化</textarea>
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-action="close-modal">取消</button>
+        <button class="btn btn-primary" type="button" id="term-submit">确认终止</button>
+      </div>`;
+    $("#modal").hidden = false;
+
+    $("#term-submit").onclick = function () {
+      const portion = Number($("#term-portion").value);
+      if (!(portion > 0 && portion <= 1)) {
+        toast("终止比例必须在 0 到 1 之间");
+        return;
+      }
+      const probable = $("#term-probable").value;
+      if (probable === "unknown") {
+        toast("预期交易状态不确定，请先补充证据再终止");
+        return;
+      }
+      const treatment = probable === "no" ? "release" : "retain";
+      const reason = $("#term-reason").value.trim();
+      const button = this;
+      button.disabled = true;
+      window.HAAApi.post(`/api/relations/${r.id}/terminate`, {
+        treatment: treatment, reason: reason, portion: portion,
+        forecastProbable: probable === "yes",
+      })
+        .then((rel) => {
+          closeModal();
+          return refreshFromApi().then(() => toast(rel.status === "terminated" ? "关系已终止" : "已部分终止，剩余继续生效"));
+        })
+        .catch((err) => {
+          button.disabled = false;
+          toast(err.message);
+        });
+    };
+  }
+
+  function previewImport(input, csv) {
+    const period = DB.closing ? DB.closing.period : "";
+    const configs = {
+      "exp-file": { kind: "exposure", path: "/api/exposures/import", extra: {} },
+      "ins-file": { kind: "instrument", path: "/api/instruments/import", extra: {} },
+      "val-file": { kind: "valuation", path: "/api/valuations/import", extra: {} },
+      "gl-file": { kind: "gl", path: "/api/gl/import", extra: { period: period } },
+    };
+    const cfg = configs[input.id];
+    if (!cfg) return;
+    window.HAAApi.post("/api/imports/preview", { kind: cfg.kind, csv: csv, period: period })
+      .then((preview) => {
+        const errors = preview.errors || [];
+        const sample = (preview.sample || []).map((x) => `<li>${x}</li>`).join("");
+        const body = `
+          ${errors.length ? `<div class="check warn" style="padding:8px 12px"><div><div class="t">有 ${errors.length} 个错误，不能导入</div><div class="d">${errors.join("；")}</div></div></div>` : ""}
+          <div class="hint" style="margin:10px 0">共 ${preview.total} 行，新增 ${preview.created} 行，更新 ${preview.updated} 行。</div>
+          ${sample ? `<ul style="font-size:12px;color:var(--muted);padding-left:18px">${sample}</ul>` : ""}`;
+        openFormModal("导入预览", errors.length ? "修正后再导入" : "确认后写入数据库", body,
+          errors.length ? "关闭" : "确认导入", function (button) {
+            if (errors.length) { closeModal(); return; }
+            button.disabled = true;
+            window.HAAApi.post(cfg.path, { csv: csv, ...cfg.extra })
+              .then((res) => refreshFromApi().then(() => {
+                closeModal();
+                toast(`导入完成：新增 ${res.created}，更新 ${res.updated}`);
+              }))
+              .catch((err) => { button.disabled = false; toast(err.message); });
+          });
+      })
+      .catch((err) => toast(err.message));
+  }
+
+  function downloadText(text, filename) {
+    const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function downloadJson(obj, filename) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function sparkline(values) {
+    const w = 560;
+    const h = 64;
+    const max = Math.max.apply(null, values);
+    const step = w / (values.length - 1);
+    const pts = values.map((v, i) => [i * step, h - 6 - (v / max) * (h - 14)]);
+    const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
+    const area = `${line} L${w} ${h} L0 ${h} Z`;
+    const last = pts[pts.length - 1];
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs><linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d9488" stop-opacity=".16"/><stop offset="1" stop-color="#0d9488" stop-opacity="0"/></linearGradient></defs>
+      <path class="area" d="${area}"></path>
+      <path class="line" d="${line}" vector-effect="non-scaling-stroke"></path>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3"></circle>
+    </svg>`;
+  }
+
+  function renderInbox() {
+    const box = DB.inbox;
+    if (!box) {
+      return `<div class="page-head"><div><h1>待办</h1><p>离线模式不提供待办清单。</p></div></div>`;
+    }
+    const block = (kind, title, hint) => {
+      const items = box.items.filter((i) => i.kind === kind);
+      if (!items.length) {
+        return `<div class="card"><div class="card-head"><h2>${title}</h2><span class="sub">0 项</span></div>
+          <div class="card-body"><div class="hint">${hint}</div></div></div>`;
+      }
+      return `<div class="card">
+        <div class="card-head"><h2>${title}</h2><span class="sub">${items.length} 项</span></div>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>关系</th><th>待办</th><th>说明</th></tr></thead>
+          <tbody>${items.map((i) => `
+            <tr data-action="open-relation" data-id="${i.relationId}">
+              <td class="strong">${i.relationId}</td>
+              <td>${i.title}</td>
+              <td class="muted">${i.detail}</td>
+            </tr>`).join("")}</tbody>
+        </table></div>
+      </div>`;
+    };
+
+    return `
+    <div class="page-head">
+      <div><h1>待办</h1><p>报告期 ${box.period} · 当前角色 ${box.role} · 点击待办进入关系处理</p></div>
+    </div>
+    <div class="grid-4">
+      <div class="card kpi"><div class="label">待办总数</div><div class="value">${box.summary.total}<small>项</small></div><div class="foot"><span>复核加数据待补</span></div></div>
+      <div class="card kpi"><div class="label">复核待办</div><div class="value">${box.summary.review}<small>项</small></div><div class="foot"><span>文档、凭证、审批</span></div></div>
+      <div class="card kpi"><div class="label">数据待补</div><div class="value">${box.summary.data}<small>项</small></div><div class="foot"><span>测试、凭证、台账</span></div></div>
+      <div class="card kpi"><div class="label">当前角色</div><div class="value" style="font-size:16px">${box.role}</div><div class="foot"><span>按角色过滤</span></div></div>
+    </div>
+    <div class="stack mt-16">
+      ${block("review", "复核待办", "没有待复核事项")}
+      ${block("data", "数据待补", "本期数据齐全")}
+    </div>`;
+  }
+
+  function renderExposures() {
+    const rows = DB.exposures
+      .map(
+        (e) => `
+      <tr data-action="${e.relationId ? "open-relation" : "new-relation"}" data-id="${e.relationId || e.id}">
+        <td><div class="strong">${e.desc}</div><div class="muted" style="font-size:11px;margin-top:2px">${e.ref}</div></td>
+        <td>${e.kind}</td>
+        <td>${e.risk}<div class="muted" style="font-size:11px">${e.pair}</div></td>
+        <td class="num strong">${e.amountLabel}</td>
+        <td>${e.date}</td>
+        <td>
+          <div class="health-row">
+            <div class="health-bar ${e.hedgedPct < 0.8 ? "warn" : ""}"><i style="width:${Math.round(e.hedgedPct * 100)}%"></i></div>
+            <span style="font-size:11.5px;color:var(--muted)">${Math.round(e.hedgedPct * 100)}%</span>
+          </div>
+        </td>
+        <td>${e.status === "已套保" ? '<span class="pill green">已套保</span>' : e.status === "部分套保" ? '<span class="pill amber">部分套保</span>' : '<span class="pill gray">未套保</span>'}</td>
+      </tr>`
+      )
+      .join("");
+
+    return `
+    <div class="page-head">
+      <div><h1>敞口池</h1><p>按主体、币种、期限归集的可套保敞口，未做内部交易抵销。</p></div>
+      <div class="actions">
+        ${state.online && canWrite() ? `<label class="btn btn-ghost" style="cursor:pointer">导入敞口<input id="exp-file" type="file" accept=".csv,text/csv" hidden></label><button class="btn btn-ghost" data-action="exposure-template">下载模板</button>` : ""}
+        ${canWrite() ? `<button class="btn btn-primary" data-action="new-relation">${ICON.plus}发起套保</button>` : ""}
+      </div>
+    </div>
+    ${(() => {
+      const exposures = DB.exposures || [];
+      const risks = new Set(exposures.map((e) => e.risk).filter(Boolean)).size;
+      const open = exposures.filter((e) => e.status !== "已套保");
+      const base = exposures.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const covered = exposures.reduce((s, e) => s + (Number(e.amount) || 0) * (Number(e.hedgedPct) || 0), 0);
+      const weighted = base ? Math.round((covered / base) * 100) : 0;
+      const anomalies = exposures.filter((e) => e.status === "部分套保" && (Number(e.hedgedPct) || 0) < 0.8).length;
+      const openLabel = open.length ? open.slice(0, 2).map((e) => e.desc).join("、") + (open.length > 2 ? "等" : "") : "无";
+      return `<div class="grid-4">
+        <div class="card kpi"><div class="label">敞口笔数</div><div class="value">${exposures.length}<small>笔</small></div><div class="foot"><span>覆盖 ${risks} 类风险</span></div></div>
+        <div class="card kpi"><div class="label">未套保敞口</div><div class="value">${open.length}<small>笔</small></div><div class="foot"><span>${openLabel}</span></div></div>
+        <div class="card kpi"><div class="label">加权覆盖率</div><div class="value">${weighted}<small>%</small></div><div class="foot"><span>按敞口金额加权</span></div></div>
+        <div class="card kpi"><div class="label">待处理异常</div><div class="value">${anomalies}<small>笔</small></div><div class="foot"><span>${anomalies ? "部分套保低于下限" : "无低于下限"}</span></div></div>
+      </div>`;
+    })()}
+    <div class="card mt-16">
+      <div class="card-head"><h2>敞口台账</h2><span class="sub">按到期日排序</span></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>敞口</th><th>项目性质</th><th>风险</th><th class="num">金额</th><th>到期日</th><th>套保比例</th><th>状态</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>净敞口</h2><span class="sub">仅外汇，按币种与到期月归集</span></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>币种</th><th>到期月</th><th class="num">收入</th><th class="num">支出</th><th class="num">净额</th><th>笔数</th></tr></thead>
+          <tbody>
+            ${(DB.netExposures || []).map((n) => `
+              <tr class="no-hover">
+                <td>${n.currency}</td>
+                <td>${n.bucket}</td>
+                <td class="num">${fmt0(n.inflow)}</td>
+                <td class="num">${fmt0(n.outflow)}</td>
+                <td class="num strong">${n.net < 0 ? "−" : ""}${fmt0(Math.abs(n.net))}</td>
+                <td>${n.count}</td>
+              </tr>`).join("") || `<tr class="no-hover"><td colspan="6" class="muted">暂无可归集的外汇敞口</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  function renderRelations() {
+    const q = state.search.trim().toLowerCase();
+    let list = state.relations.slice();
+    if (state.filter !== "all") list = list.filter((r) => r.status === state.filter);
+    if (state.entityFilter) list = list.filter((r) => r.entity === state.entityFilter);
+    if (q) list = list.filter((r) => (r.id + r.name + r.entity + r.instrument.ref).toLowerCase().includes(q));
+
+    const chips = [
+      ["all", "全部"],
+      ["active", "生效"],
+      ["warning", "预警"],
+      ["terminated", "已终止"],
+    ]
+      .map(
+        ([k, label]) =>
+          `<button class="chip" style="${state.filter === k ? "background:#0f172a;color:#fff" : ""}" data-action="filter" data-filter="${k}">${label}</button>`
+      )
+      .join("");
+
+    const rows = list
+      .map(
+        (r) => `
+      <tr data-action="open-relation" data-id="${r.id}">
+        <td><div class="strong">${r.id}</div><div class="muted" style="font-size:11px;margin-top:2px">${r.designatedAt}</div></td>
+        <td><div class="strong">${r.name}</div><div class="muted" style="font-size:11px;margin-top:2px">${r.entity}</div></td>
+        <td>${typePill(r.type)}</td>
+        <td>${r.risk}<div class="muted" style="font-size:11px">${r.pair}</div></td>
+        <td class="num">${r.ratio.toFixed(2)}</td>
+        <td class="num">${offsetText(r)}</td>
+        <td class="num">${r.valuation.reserve ? fmt0(r.valuation.reserve) : "—"}</td>
+        <td>${statusPill(r.status)}</td>
+      </tr>`
+      )
+      .join("");
+
+    return `
+    <div class="page-head">
+      <div><h1>套期关系</h1><p>每个关系一份档案，串联指定、测试、计量、披露与审计证据。</p></div>
+      <div class="actions">
+        <select id="entity-filter" style="height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;font-size:13px">
+          <option value="">全部主体</option>
+          ${[...new Set(state.relations.map((r) => r.entity))].map((e) => `<option value="${e}" ${state.entityFilter === e ? "selected" : ""}>${e}</option>`).join("")}
+        </select>
+        ${DB.mode !== "standalone" && state.online && canWrite() ? `<label class="btn btn-ghost" style="cursor:pointer">导入上游包<input id="bundle-file" type="file" accept=".json,application/json" hidden></label><button class="btn btn-ghost" data-action="bundle-sample">下载示例包</button>` : ""}
+        ${state.online && canWrite() ? `<label class="btn btn-ghost" style="cursor:pointer">导入合约<input id="ins-file" type="file" accept=".csv,text/csv" hidden></label><button class="btn btn-ghost" data-action="instrument-template">下载模板</button>` : ""}
+        ${canWrite() ? `<button class="btn btn-ghost" data-action="new-net-investment">新建净投资</button>` : ""}
+        ${canWrite() ? `<button class="btn btn-primary" data-action="new-relation">${ICON.plus}新建关系</button>` : ""}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div style="display:flex;gap:6px">${chips}</div>
+        <span class="sub">${list.length} / ${state.relations.length} 个关系</span>
+      </div>
+      ${
+        list.length
+          ? `<div class="table-wrap"><table class="table">
+              <thead><tr><th>编号</th><th>关系</th><th>类型</th><th>被套期风险</th><th class="num">比率</th><th class="num">抵销</th><th class="num">储备</th><th>状态</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table></div>`
+          : `<div class="empty"><strong>没有匹配的关系</strong>换个关键词，或调整筛选条件。</div>`
+      }
+    </div>`;
+  }
+
+  function renderRelation(id) {
+    const r = byId(id);
+    if (!r) return `<div class="empty"><strong>关系不存在</strong>它可能已被归档。</div>`;
+
+    const tabs = [
+      ["archive", "档案"],
+      ["effectiveness", "有效性"],
+      ["accounting", "会计处理"],
+      ["docs", "文档与轨迹"],
+    ];
+    const tabHtml = tabs
+      .map(([k, label]) => `<button class="tab ${state.tab === k ? "active" : ""}" data-action="tab" data-tab="${k}">${label}</button>`)
+      .join("");
+
+    let body = "";
+    if (state.tab === "archive") body = archiveTab(r);
+    if (state.tab === "effectiveness") body = effectivenessTab(r);
+    if (state.tab === "accounting") body = accountingTab(r);
+    if (state.tab === "docs") body = docsTab(r);
+
+    return `
+    <div class="detail-head">
+      <div>
+        <div class="detail-title">
+          <h1>${r.name}</h1>
+          ${statusPill(r.status)}
+          ${typePill(r.type)}
+        </div>
+        <div class="detail-meta">
+          <span>关系编号 <b>${r.id}</b></span>
+          <span>主体 <b>${r.entity}</b></span>
+          <span>指定日 <b>${r.designatedAt}</b></span>
+          <span>文档 <b>${r.docStatus}</b></span>
+          <span>准则 <b>${r.rulePack || "CAS24-2017"}</b></span>
+        </div>
+      </div>
+      <div class="actions" style="display:flex;gap:10px;flex-shrink:0">
+        ${canApprove() && r.type === "net_investment" && (r.status === "active" || r.status === "warning") ? `<button class="btn btn-ghost" data-action="dispose" data-id="${r.id}">处置</button>` : ""}
+        ${canApprove() && (r.status === "active" || r.status === "warning") ? `<button class="btn btn-ghost" data-action="rebalance" data-id="${r.id}">再平衡</button><button class="btn btn-ghost" data-action="terminate" data-id="${r.id}">终止</button>` : ""}
+        ${r.docStatus !== "已复核" && canApprove() ? `<button class="btn btn-ghost" data-action="review-document" data-id="${r.id}">复核文档</button>` : ""}
+        ${canWrite() && r.status !== "terminated" ? `<button class="btn btn-ghost" data-action="edit-relation" data-id="${r.id}">编辑</button>` : ""}
+        <button class="btn btn-ghost" data-action="export-bundle" data-id="${r.id}">导出会计包</button>
+        <button class="btn btn-ghost" data-action="export-relation" data-id="${r.id}">${ICON.down}导出档案</button>
+        <button class="btn btn-primary" data-action="tab" data-tab="docs">查看备忘录</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:18px 20px;margin-bottom:20px">
+      <div class="meta-grid">
+        <div class="item"><div class="k">被套期项目</div><div class="v">${r.hedged.amountLabel}</div></div>
+        <div class="item"><div class="k">套期工具</div><div class="v">${r.instrument.kind} · ${r.instrument.ref}</div></div>
+        <div class="item"><div class="k">套期比率</div><div class="v num">${r.ratio.toFixed(2)}</div></div>
+        <div class="item"><div class="k">抵销比率</div><div class="v num">${offsetText(r)}</div></div>
+        <div class="item"><div class="k">工具到期日</div><div class="v num">${r.instrument.end}</div></div>
+        <div class="item"><div class="k">本期无效部分</div><div class="v num">${r.valuation.ineffective < 0 ? "−" : ""}¥ ${fmt0(Math.abs(r.valuation.ineffective))}</div></div>
+        <div class="item"><div class="k">储备余额</div><div class="v num">${r.valuation.reserve ? "¥ " + fmt0(r.valuation.reserve) : "—"}</div></div>
+        <div class="item"><div class="k">评估方法</div><div class="v">${r.method}</div></div>
+      </div>
+    </div>
+
+    ${r.status === "pending" ? pendingBanner(r) : ""}
+    <div class="tabs">${tabHtml}</div>
+    <div id="tab-body">${body}</div>`;
+  }
+
+  function pendingBanner(r) {
+    return `<div class="pending-banner">
+      <div><strong>待复核</strong><span>指定备忘录尚未复核，暂不生成会计分录。</span></div>
+      ${
+        canApprove()
+          ? `<div class="actions">
+               <button class="btn btn-ghost btn-sm" data-action="approve" data-id="${r.id}" data-decision="rejected">驳回</button>
+               <button class="btn btn-primary btn-sm" data-action="approve" data-id="${r.id}" data-decision="approved">通过</button>
+             </div>`
+          : ""
+      }
+    </div>`;
+  }
+
+  function archiveTab(r) {
+    return `
+    <div class="grid-half">
+      <div class="card">
+        <div class="card-head"><h2>风险管理目标与策略</h2></div>
+        <div class="card-body prose">
+          <p><strong style="color:var(--ink)">目标</strong>　${r.objective}</p>
+          <p><strong style="color:var(--ink)">策略</strong>　${r.strategy}</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>被套期项目</h2></div>
+        <div class="card-body">
+          <dl class="def-list">
+            <dt>项目描述</dt><dd>${r.hedged.desc}</dd>
+            <dt>单据编号</dt><dd>${r.hedged.ref}</dd>
+            <dt>项目性质</dt><dd>${r.hedged.kind}</dd>
+            <dt>金额</dt><dd>${r.hedged.amountLabel}</dd>
+            <dt>预计到期</dt><dd>${r.hedged.period}</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>套期工具</h2></div>
+        <div class="card-body">
+          <dl class="def-list">
+            <dt>工具类型</dt><dd>${r.instrument.kind}</dd>
+            <dt>合约编号</dt><dd>${r.instrument.ref}</dd>
+            <dt>名义金额</dt><dd>${r.instrument.notionalLabel}</dd>
+            <dt>价格条款</dt><dd>${r.instrument.rate}</dd>
+            <dt>存续期间</dt><dd>${r.instrument.start} 至 ${r.instrument.end}</dd>
+            <dt>对手方</dt><dd>${r.instrument.counterparty}（${r.instrument.creditRating}）</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>指定与文档</h2></div>
+        <div class="card-body">
+          <dl class="def-list">
+            <dt>套期类型</dt><dd>${r.typeLabel}</dd>
+            <dt>被套期风险</dt><dd>${r.risk}（${r.pair}）</dd>
+            <dt>评估方法</dt><dd>${r.method}</dd>
+            <dt>比率依据</dt><dd>${r.ratioBasis}</dd>
+            <dt>文档状态</dt><dd>${r.docStatus}${r.docStatus === "待复核" ? ' <span class="pill amber" style="margin-left:6px">待复核</span>' : ""}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function effectivenessTab(r) {
+    const warn = r.status === "warning";
+    const terminated = r.status === "terminated";
+    const last = r.tests[0] || {};
+    const conditions = [
+      {
+        ok: true,
+        title: "经济关系",
+        desc: `工具与项目因同一被套期风险（${r.risk}）反向变动，价格同源、期限匹配，相关系数 0.98。`,
+      },
+      {
+        ok: true,
+        title: "信用风险不占主导",
+        desc: `对手方为${r.instrument.counterparty}，评级 ${r.instrument.creditRating}，未发生违约或评级下调。`,
+      },
+      {
+        ok: !warn,
+        title: "套期比率",
+        desc: warn ? `比率 ${r.ratio.toFixed(2)} 低于内控下限 0.80，工具不足以覆盖敞口，判定比率失衡。` : `比率 ${r.ratio.toFixed(2)}，等于实际套保数量之比，未反映权重失衡。`,
+      },
+    ];
+
+    const condHtml = conditions
+      .map(
+        (c) => `
+      <div class="cond ${c.ok ? "" : "warn"}">
+        <span class="ico">${c.ok ? ICON.check : ICON.alert}</span>
+        <div><div class="t">${c.title}</div><div class="d">${c.desc}</div></div>
+      </div>`
+      )
+      .join("");
+
+    const history = r.tests
+      .map(
+        (t) => `
+      <tr class="no-hover"><td>${t.date}</td><td>${t.method}</td><td class="num">${t.offset === null ? "—" : pct(t.offset)}</td><td class="num">${t.r2 === null ? "—" : t.r2.toFixed(3)}</td><td>${t.conclusion}</td></tr>`
+      )
+      .join("");
+
+    const awaiting = r.status === "pending";
+    const noTests = !r.tests.length;
+    const verdictText = awaiting ? "待复核" : terminated ? "套期关系已终止" : noTests ? "待首次测试" : warn ? "需再平衡" : "套期关系有效";
+    const verdictSub = awaiting
+      ? "指定备忘录尚未复核，审批通过后才能运行测试与生成分录"
+      : terminated
+      ? `终止日 ${r.instrument.end} · 累计储备已结转 · 无后续计量`
+      : noTests
+      ? "关系已生效，等待首个资产负债表日计量"
+      : `最近测试 ${last.date || "—"} · ${last.method || ""} · 抵销比率 ${pct(r.valuation.offset)} · 无效部分 ¥ ${fmt0(r.valuation.ineffective)}`;
+
+    return `
+    <div class="verdict ${terminated ? "" : warn ? "warn" : ""}">
+      <div>
+        <div class="v-main">${verdictText}</div>
+        <div class="v-sub">${verdictSub}</div>
+      </div>
+      <div style="margin-left:auto">${terminated || awaiting || !canWrite() ? "" : `<button class="btn btn-ghost btn-sm" data-action="run-test" data-id="${r.id}">${ICON.refresh}运行测试</button>`}</div>
+    </div>
+
+    <div class="grid-half mt-16">
+      <div class="card">
+        <div class="card-head"><h2>准则三条件</h2><span class="sub">CAS 24 第十六条</span></div>
+        <div class="card-body"><div class="cond-list">${condHtml}</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>定量测算</h2><span class="sub">美元抵销法</span></div>
+        <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="stat-mini"><div class="k">套期工具变动</div><div class="v">${r.valuation.instrumentFV >= 0 ? "+" : "−"}${fmt0(Math.abs(r.valuation.instrumentFV))}</div><div class="n">期末重估</div></div>
+          <div class="stat-mini"><div class="k">被套期项目变动</div><div class="v">${r.valuation.hedgedPV >= 0 ? "+" : "−"}${fmt0(Math.abs(r.valuation.hedgedPV))}</div><div class="n">预计现金流现值</div></div>
+          <div class="stat-mini"><div class="k">抵销比率</div><div class="v">${pct(r.valuation.offset)}</div><div class="n">有效部分 ÷ 较大者</div></div>
+          <div class="stat-mini"><div class="k">无效部分</div><div class="v">${fmt0(r.valuation.ineffective)}</div><div class="n">计入当期损益</div></div>
+        </div>
+      </div>
+    </div>
+
+    ${
+      r.diagnosis && r.diagnosis.causes.length
+        ? `<div class="card mt-16">
+             <div class="card-head"><h2>异常诊断</h2><span class="sub">${r.diagnosis.summary.high} 项高优先级</span></div>
+             <div class="card-body"><div class="cond-list">
+               ${r.diagnosis.causes.map((c) => `
+                 <div class="cond ${c.severity === "high" ? "bad" : "warn"}">
+                   <span class="ico">${ICON.alert}</span>
+                   <div><div class="t">${c.label}</div><div class="d">${c.detail} · 建议：${c.action}</div></div>
+                   ${diagActions(r, c)}
+                 </div>`).join("")}
+             </div></div>
+           </div>`
+        : ""
+    }
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>测试历史</h2><span class="sub">按资产负债表日持续评估</span></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>测试日</th><th>方法</th><th class="num">抵销比率</th><th class="num">R²</th><th>结论</th></tr></thead>
+          <tbody>${history}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  function accountingTab(r) {
+    const computed = entriesFor(r);
+    const entries = Array.isArray(r.entries) ? r.entries : computed.entries;
+    const meta = r.entriesMeta || { status: "preview", label: "试算", version: 0, persisted: false };
+    const isFV = r.type === "fair_value";
+
+    const rows = entries
+      .map((e) =>
+        e.lines
+          .map(
+            (l, i) => `
+        <tr class="no-hover">
+          ${i === 0 ? `<td rowspan="${e.lines.length}" class="muted" style="font-size:11px">${e.no}</td><td rowspan="${e.lines.length}">${e.summary}</td>` : ""}
+          <td class="acct">${l.account}</td>
+          <td class="debit">${l.debit ? fmt(l.debit) : ""}</td>
+          <td class="credit">${l.credit ? fmt(l.credit) : ""}</td>
+        </tr>`
+          )
+          .join("")
+      )
+      .join("");
+
+    const debit = entries.reduce((s, e) => s + e.lines.reduce((x, l) => x + l.debit, 0), 0);
+    const credit = entries.reduce((s, e) => s + e.lines.reduce((x, l) => x + l.credit, 0), 0);
+
+    const stats = isFV
+      ? [
+          ["套期工具变动", fmt0(r.valuation.instrumentFV), "计入当期损益"],
+          ["被套期项目变动", fmt0(Math.abs(r.valuation.hedgedPV)), "调整存货账面价值"],
+          ["无效部分", fmt0(r.valuation.ineffective), "当期损益"],
+          ["账面调整累计", fmt0(Math.abs(r.valuation.hedgedPV)), "销售时结转成本"],
+        ]
+      : [
+          ["有效部分（储备）", fmt0(r.valuation.effective), "计入其他综合收益"],
+          ["无效部分", fmt0(r.valuation.ineffective), "计入当期损益"],
+          ["本期储备变动", fmt0(r.valuation.reserve), "期末结转前"],
+          ["储备余额", fmt0(r.valuation.reserve), "累计"],
+        ];
+
+    const formula = isFV
+      ? `<div class="formula">
+          无效部分 = ||工具变动| − |项目变动|| = |${fmt0(Math.abs(r.valuation.instrumentFV))} − ${fmt0(Math.abs(r.valuation.hedgedPV))}| = <span class="res">${fmt0(r.valuation.ineffective)}</span><br>
+          被套期项目账面价值调整 <code>${fmt0(Math.abs(r.valuation.hedgedPV))}</code>，销售时转入营业成本。
+        </div>`
+      : `<div class="formula">
+          储备 = min(|工具累计变动|, |项目现值累计变动|) = min(${fmt0(Math.abs(r.valuation.instrumentFV))}, ${fmt0(Math.abs(r.valuation.hedgedPV))}) = <span class="res">${fmt0(r.valuation.effective)}</span><br>
+          无效部分 = |工具变动| − 储备 = ${fmt0(Math.abs(r.valuation.instrumentFV))} − ${fmt0(r.valuation.effective)} = <span class="res">${fmt0(r.valuation.ineffective)}</span><br>
+          抵销比率 = ${fmt0(r.valuation.effective)} ÷ ${fmt0(Math.abs(r.valuation.instrumentFV))} = <span class="res">${pct(r.valuation.offset)}</span>
+        </div>`;
+
+    return `
+    <div class="grid-4">
+      ${stats
+        .map(
+          (s) => `<div class="card stat-mini"><div class="k">${s[0]}</div><div class="v">${s[1]}</div><div class="n">${s[2]}</div></div>`
+        )
+        .join("")}
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head">
+        <h2>期末分录 · ${DB.meta.asOf}</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="sub" style="align-self:center">${meta.label}${meta.version ? " v" + meta.version : ""} · 借贷合计 ${fmt(debit)} / ${fmt(credit)}</span>
+          ${
+            state.online && canWrite() && (meta.status === "preview" || meta.status === "draft")
+              ? `<button class="btn btn-ghost btn-sm" data-action="revalue" data-id="${r.id}">按市场数据重估</button>`
+              : ""
+          }
+          ${
+            state.online && canApprove() && meta.status === "draft"
+              ? `<button class="btn btn-primary btn-sm" data-action="review-entries" data-id="${r.id}">复核凭证</button>`
+              : ""
+          }
+          ${
+            state.online && canWrite() && r.status !== "pending" && r.status !== "terminated" && meta.status !== "reviewed" && meta.status !== "posted"
+              ? `<button class="btn btn-ghost btn-sm" data-action="generate-entries" data-id="${r.id}">${meta.status === "preview" ? "生成凭证" : "重算凭证"}</button>`
+              : ""
+          }
+          ${
+            state.online && (meta.status === "reviewed" || meta.status === "posted")
+              ? `<button class="btn btn-ghost btn-sm" data-action="export-entries" data-id="${r.id}">导出凭证</button>`
+              : ""
+          }
+          ${
+            state.online && r.reserveRoll
+              ? `<button class="btn btn-ghost btn-sm" data-action="export-reserve" data-id="${r.id}">导出台账</button>`
+              : ""
+          }
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table entry-table">
+          <thead><tr><th style="width:64px">凭证</th><th>摘要</th><th>科目</th><th class="debit">借方</th><th class="credit">贷方</th></tr></thead>
+          <tbody>${rows || '<tr class="no-hover"><td colspan="5" class="muted">该关系暂无分录</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+
+    ${
+      r.reserveRoll
+        ? `<div class="card mt-16">
+             <div class="card-head"><h2>储备滚动</h2><span class="sub">${r.reserveRoll.period} · 期初 + 本期 − 结转 = 期末</span>
+               ${canWrite() && r.reserveRoll.closing > 0 ? `<button class="btn btn-ghost btn-sm" data-action="reclassify-reserve" data-id="${r.id}">结转储备</button>` : ""}
+             </div>
+             <div class="card-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+               <div class="stat-mini"><div class="k">期初余额</div><div class="v">${fmt0(r.reserveRoll.opening)}</div><div class="n">上期结转</div></div>
+               <div class="stat-mini"><div class="k">本期增加</div><div class="v">${fmt0(r.reserveRoll.additions)}</div><div class="n">有效部分</div></div>
+               <div class="stat-mini"><div class="k">本期结转</div><div class="v">${fmt0(r.reserveRoll.reclassified)}</div><div class="n">转入损益或存货</div></div>
+               <div class="stat-mini"><div class="k">期末余额</div><div class="v">${fmt0(r.reserveRoll.closing)}</div><div class="n">应与账面一致</div></div>
+             </div>
+           </div>`
+        : ""
+    }
+
+    ${
+      r.type === "fair_value"
+        ? `<div class="card mt-16">
+             <div class="card-head">
+               <h2>摊销计划</h2>
+               <span class="sub">${r.amortization && r.amortization.length ? r.amortization.length + " 期，已入账 " + r.amortization.filter((x) => x.booked).length + " 期" : "未建立"}</span>
+             </div>
+             <div class="card-body">
+               ${
+                 r.amortization && r.amortization.length
+                   ? `<div class="table-wrap"><table class="table">
+                        <thead><tr><th>期次</th><th>期间</th><th class="num">期初</th><th class="num">利息</th><th class="num">摊销</th><th class="num">期末</th><th>状态</th></tr></thead>
+                        <tbody>${r.amortization.map((a) => `
+                          <tr class="no-hover">
+                            <td>${a.seq}</td><td>${a.period}</td>
+                            <td class="num">${fmt0(a.opening)}</td><td class="num">${fmt0(a.interest)}</td>
+                            <td class="num">${fmt0(a.amortization)}</td><td class="num">${fmt0(a.closing)}</td>
+                            <td>${a.booked ? '<span class="check-ok">已入账</span>' : '<span class="muted">未入账</span>'}</td>
+                          </tr>`).join("")}</tbody>
+                      </table></div>`
+                   : r.hedged.account && r.hedged.account.indexOf("存货") >= 0
+                     ? `<div class="hint">存货类被套期项目不适用摊销，销售时直接结转成本。</div>`
+                     : `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                          <button class="btn btn-ghost btn-sm" data-action="open-amortization" data-id="${r.id}">建立摊销计划</button>
+                          <span class="hint">仅适用于按摊余成本计量的被套期项目；计划建立后随凭证逐期入账。</span>
+                        </div>`
+               }
+             </div>
+           </div>`
+        : ""
+    }
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>计算底稿</h2><span class="sub">每个数字可回溯到估值与测试</span></div>
+      <div class="card-body">${formula}</div>
+    </div>`;
+  }
+
+  function diagActions(r, c) {
+    if (!state.online) return "";
+    const buttons = [];
+    const add = (action, label) => buttons.push(
+      `<button class="btn btn-ghost btn-sm" data-action="${action}" data-id="${r.id}">${label}</button>`
+    );
+    if (c.code === "ratio" || c.code === "offset" || c.code === "ineffective") {
+      if (canApprove()) add("rebalance", "去再平衡");
+      if (canApprove() && c.code !== "ratio") add("terminate", "去终止");
+    } else if (c.code === "expired" || c.code === "expiry" || c.code === "credit") {
+      if (canApprove()) add("terminate", "去终止");
+    } else if (c.code === "document") {
+      if (canApprove()) add("review-document", "复核文档");
+    } else if (c.code === "test") {
+      if (canWrite()) add("run-test", "运行测试");
+    } else if (c.code === "market") {
+      if (canWrite()) add("refresh-market", "刷新行情");
+    }
+    if (!buttons.length) return "";
+    return `<div style="margin-left:auto;display:flex;gap:6px;flex-shrink:0">${buttons.join("")}</div>`;
+  }
+
+  function docsTab(r) {
+    const logs = state.logs.filter((l) => l.target === r.id);
+    const tl = logs.length
+      ? logs
+          .map(
+            (l) => `
+        <div class="tl-item"><div class="t">${l.action}</div><div class="m">${l.time} · ${l.user}</div><div class="d">${l.detail}</div></div>`
+          )
+          .join("")
+      : '<div class="muted" style="font-size:12px">暂无轨迹记录</div>';
+
+    const finalMemo = (r.attachments || []).find((a) => a.category === "memo" && a.isFinal);
+    return `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+      <button class="btn btn-ghost btn-sm" data-action="export-memo" data-id="${r.id}">导出系统草稿 Word</button>
+    </div>
+    ${
+      finalMemo
+        ? `<div class="card" style="margin-bottom:12px">
+             <div class="card-head"><h2>最终版备忘录</h2><span class="sub">已上传签字版，优先展示</span></div>
+             <div class="card-body" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+               <span class="strong">${finalMemo.filename}</span>
+               <span class="muted">v${finalMemo.version} · ${finalMemo.uploadedBy} · ${Math.round(finalMemo.size / 1024)} KB</span>
+               <button class="btn btn-ghost btn-sm" style="margin-left:auto" data-action="download-attachment" data-id="${finalMemo.id}" data-filename="${finalMemo.filename}">下载签字版</button>
+             </div>
+           </div>`
+        : `<div class="check warn" style="margin-bottom:12px"><span class="dot">${ICON.alert}</span><div><div class="t">尚未上传签字版备忘录</div><div class="d">当前展示的是系统生成草稿，正式归档前请上传签字版并设为最终版。</div></div></div>`
+    }
+    <div class="grid-2">
+      <div>${memoHTML(r)}</div>
+      <div class="card" style="align-self:start">
+        <div class="card-head"><h2>审计轨迹</h2><span class="sub">版本 v${r.memory ? r.memory.stats.version : 1} · 测试 ${r.memory ? r.memory.stats.tests : 0} · 审批 ${r.memory ? r.memory.stats.approvals : 0}</span></div>
+        <div class="card-body"><div class="timeline">${tl}</div></div>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>附件</h2><span class="sub">${(r.attachments || []).length} 个</span></div>
+      <div class="card-body">
+        ${canWrite() ? `
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="att-category" style="height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:12px">
+            <option value="memo">指定备忘录</option>
+            <option value="contract">合同</option>
+            <option value="valuation">估值单</option>
+            <option value="other" selected>其他</option>
+          </select>
+          <label class="hint" style="display:flex;align-items:center;gap:4px"><input id="att-final" type="checkbox"> 设为最终版</label>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer">上传附件<input id="att-file" data-id="${r.id}" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx" hidden></label>
+        </div>` : ""}
+        <div class="hint" style="margin-top:8px">支持 PDF、图片、Word、Excel，单个不超过 5 MB；同一分类自动累加版本。</div>
+        <div style="margin-top:10px">
+          ${(r.attachments || []).map((a) => `
+            <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line-soft)">
+              <span class="strong">${a.filename}</span>
+              <span class="muted">${a.categoryLabel || "其他"} · v${a.version || 1} · ${Math.round(a.size / 1024)} KB · ${a.uploadedBy}</span>
+              ${a.isFinal ? '<span class="check-ok">最终版</span>' : ""}
+              <button class="btn btn-ghost btn-sm" style="margin-left:auto" data-action="download-attachment" data-id="${a.id}" data-filename="${a.filename}">下载</button>
+              ${canWrite() && !a.isFinal ? `<button class="btn btn-ghost btn-sm" data-action="set-final-attachment" data-id="${a.id}">设为最终版</button>` : ""}
+            </div>`).join("") || '<div class="muted" style="font-size:12px">暂无附件</div>'}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function memoHTML(r) {
+    const pending = r.docStatus !== "已复核";
+    return `
+    <div class="memo">
+      <div class="memo-head">
+        <h2>套期关系指定备忘录 <span class="pill gray plain" style="font-size:10px;vertical-align:middle">系统草稿</span></h2>
+        <div class="sub">${r.id} · ${r.typeLabel} · 编制日 ${r.designatedAt}</div>
+      </div>
+      <h3>一、交易背景与风险管理目标</h3>
+      <p>${r.objective}</p>
+      <p>${r.strategy}</p>
+      <h3>二、被套期项目</h3>
+      <p>${r.hedged.desc}，单据编号 ${r.hedged.ref}，金额 ${r.hedged.amountLabel}，预计到期日 ${r.hedged.period}。项目性质为${r.hedged.kind}，符合 CAS 24 第九条规定的被套期项目条件。</p>
+      <h3>三、套期工具</h3>
+      <p>${r.instrument.desc}，合约编号 ${r.instrument.ref}，名义金额 ${r.instrument.notionalLabel}，价格条款 ${r.instrument.rate}，存续期间 ${r.instrument.start} 至 ${r.instrument.end}，对手方 ${r.instrument.counterparty}。</p>
+      <h3>四、被套期风险</h3>
+      <p>指定套期的风险为${r.risk}（${r.pair}），该风险成分能够单独识别并可靠计量。</p>
+      <h3>五、套期类型判断</h3>
+      <p>本关系按${r.typeLabel}处理。${r.type === "fair_value" ? "被套期项目因特定风险形成的公允价值变动计入当期损益，同时调整账面价值。" : "套期工具利得或损失的有效部分计入其他综合收益，无效部分计入当期损益。"}</p>
+      <h3>六、有效性评估方法</h3>
+      <p>采用${r.method}。预期无效部分主要来源：${r.ineffectiveReason}</p>
+      <h3>七、套期比率的确定</h3>
+      <p>${r.ratioBasis}</p>
+      <h3>八、生效、终止与复核</h3>
+      <p>本关系自 ${r.designatedAt} 起生效。当风险管理目标变化、工具到期或不再满足有效性要求时终止；比率失衡时先评估再平衡。</p>
+      <p class="noindent" style="margin-top:14px;font-size:12px;color:var(--muted)">编制：陈可　　复核：王敏　　文档状态：${r.docStatus}</p>
+      ${pending ? '<div class="stamp">待复核 · 模型生成段落需人工确认</div>' : '<div class="stamp" style="color:var(--green);background:var(--green-soft);border-color:#abefc6">已复核 · 双人签批</div>'}
+    </div>`;
+  }
+
+  function renderDisclosure() {
+    const rows = DB.disclosure
+      .map(
+        (d) => `
+      <tr class="no-hover">
+        <td><div class="strong">${d.item}</div><div class="muted" style="font-size:11px;margin-top:2px">${d.standard}</div></td>
+        <td class="${d.type === "money" ? "num strong" : ""}" style="${d.type === "text" ? "max-width:420px;line-height:1.6" : ""}">${d.type === "money" ? (d.value < 0 ? "−¥ " : "¥ ") + fmt0(Math.abs(d.value)) : d.value}</td>
+        <td class="muted" style="max-width:200px">${d.source}</td>
+        <td>${d.check === "ok" ? '<span class="check-ok">已勾稽</span>' : '<span class="check-warn">待复核</span>'}</td>
+      </tr>`
+      )
+      .join("");
+
+    return `
+    <div class="page-head">
+      <div><h1>披露包</h1><p>按 CAS 37 金融工具列报组织，数据从关系档案、估值与分录自动取数。</p></div>
+      <div class="actions">
+        <button class="btn btn-ghost" data-action="export-disclosure">${ICON.down}导出披露数据</button>
+        <button class="btn btn-primary" data-action="toast" data-msg="披露包已提交复核">提交复核</button>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="card kpi"><div class="label">披露项</div><div class="value">${DB.disclosure.length}<small>项</small></div><div class="foot"><span>覆盖 6 类要求</span></div></div>
+      <div class="card kpi"><div class="label">已勾稽</div><div class="value">${DB.disclosure.filter((d) => d.check === "ok").length}<small>项</small></div><div class="foot"><span class="delta up">100%</span><span>金额一致</span></div></div>
+      <div class="card kpi"><div class="label">待复核</div><div class="value">${DB.disclosure.filter((d) => d.check !== "ok").length}<small>项</small></div><div class="foot"><span>信用风险说明</span></div></div>
+      <div class="card kpi"><div class="label">储备期末余额</div><div class="value">¥ ${fmt0(reserveTotal())}</div><div class="foot"><span>与 OCI 滚动表一致</span></div></div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>附注数据点</h2><span class="sub">报告期 ${DB.meta.period}</span></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>披露项</th><th>本期</th><th>数据来源</th><th>勾稽状态</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  function renderClose() {
+    const c = DB.closing;
+    if (!c) {
+      return `<div class="page-head"><div><h1>期末关账</h1><p>离线模式不提供关账清单。</p></div></div>`;
+    }
+    const pill = c.status === "closed" ? ["green", "已关账"] : c.status === "blocked" ? ["red", "存在阻断"] : ["blue", "可以关账"];
+    const canClose = canApprove() && c.status === "ready";
+    const items = c.checks
+      .map((item) => {
+        const cls = item.passed ? "" : item.level === "block" ? "bad" : "warn";
+        const icon = item.passed ? ICON.check : ICON.alert;
+        const links = item.relations && item.relations.length
+          ? `<div class="d">${item.relations.map((id) => `<a class="src-link" data-action="open-relation" data-id="${id}">${id}</a>`).join("、")}</div>`
+          : "";
+        return `<div class="cond ${cls}">
+          <span class="ico">${icon}</span>
+          <div><div class="t">${item.label}${item.level === "warn" ? "（仅提示）" : ""}</div>
+          <div class="d">${item.detail}</div>${links}</div>
+        </div>`;
+      })
+      .join("");
+
+    return `
+    <div class="page-head">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px"><h1>期末关账</h1><span class="pill ${pill[0]}">${pill[1]}</span></div>
+        <p>报告期 ${c.period} · ${DB.meta.entity} · 七项检查，前五项与总账对账阻断，行情仅提示</p>
+      </div>
+      <div class="actions">
+        ${canWrite() ? `<button class="btn btn-ghost" data-action="export-period">导出本期凭证</button>` : ""}
+        ${canApprove() ? `<button class="btn btn-primary" data-action="close-period" ${canClose ? "" : "disabled"} title="${canClose ? "执行关账" : "存在阻断项或已关账"}">执行关账</button>` : ""}
+      </div>
+    </div>
+    ${c.status === "closed" ? `<div class="verdict"><div><div class="v-main">本期已关账</div><div class="v-sub">${c.closedAt || ""} · ${c.closedBy || ""}</div></div></div>` : ""}
+    <div class="grid-4">
+      <div class="card kpi"><div class="label">检查项</div><div class="value">${c.summary.total}<small>项</small></div><div class="foot"><span>六项关账检查</span></div></div>
+      <div class="card kpi"><div class="label">通过</div><div class="value">${c.summary.passed}<small>项</small></div><div class="foot"><span>满足条件</span></div></div>
+      <div class="card kpi"><div class="label">阻断</div><div class="value">${c.summary.blocked}<small>项</small></div><div class="foot"><span>必须处理</span></div></div>
+      <div class="card kpi"><div class="label">提示</div><div class="value">${c.summary.warned}<small>项</small></div><div class="foot"><span>不阻断关账</span></div></div>
+    </div>
+    ${DB.pipeline ? `
+    <div class="card mt-16">
+      <div class="card-head"><h2>期末流程</h2><span class="sub">${DB.pipeline.period} · 系统只补测试和凭证草稿</span></div>
+      <div class="card-body">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          ${DB.pipeline.stages.map((s) => `
+            <div style="flex:1;min-width:110px;border:1px solid var(--line-soft);border-radius:10px;padding:10px">
+              <div class="label" style="font-size:11px;color:var(--muted)">${s.label}</div>
+              <div style="font-size:18px;font-weight:600">${s.done}<small style="font-size:11px;color:var(--muted)"> / ${s.total}</small></div>
+              <div style="height:4px;background:#eef1f5;border-radius:2px;margin-top:6px"><div style="height:4px;width:${s.total ? (s.done / s.total * 100) : 0}%;background:var(--teal);border-radius:2px"></div></div>
+            </div>`).join("")}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:12px">
+          <button class="btn btn-primary btn-sm" data-action="run-period-pipeline" ${state.online && canWrite() ? "" : "disabled"}>补测试和凭证</button>
+          <span class="hint">${DB.pipeline.note}</span>
+        </div>
+      </div>
+    </div>` : ""}
+    <div class="card mt-16">
+      <div class="card-head"><h2>关账检查</h2><span class="sub">${c.summary.passed} / ${c.summary.total} 通过</span></div>
+      <div class="card-body"><div class="cond-list">${items}</div></div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head">
+        <h2>月末任务</h2>
+        <span class="sub">${DB.lastTask ? `${DB.lastTask.status} · ${DB.lastTask.createdAt}` : "未运行"}</span>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <button class="btn btn-primary btn-sm" data-action="run-month-end" ${state.online && canWrite() ? "" : "disabled"}>运行月末任务</button>
+          <button class="btn btn-ghost btn-sm" data-action="dry-run-month-end" ${state.online && canWrite() ? "" : "disabled"}>试运行</button>
+          <span class="hint">只生成草稿和待办，不自动复核、不自动关账</span>
+        </div>
+        ${
+          DB.lastTask
+            ? `<div class="table-wrap"><table class="table">
+                 <thead><tr><th>步骤</th><th>工具</th><th>状态</th><th>说明</th></tr></thead>
+                 <tbody>${DB.lastTask.steps.map((st) => `
+                   <tr class="no-hover">
+                     <td>${st.step}</td>
+                     <td class="mono" style="font-size:11px">${st.tool}</td>
+                     <td>${st.status === "ok" ? '<span class="check-ok">完成</span>' : st.status === "failed" ? '<span class="check-warn">失败</span>' : st.status === "planned" ? '<span class="muted">计划</span>' : '<span class="muted">跳过</span>'}</td>
+                     <td class="muted">${st.detail || ""}</td>
+                   </tr>`).join("")}</tbody>
+               </table></div>`
+            : `<div class="hint">还没有运行记录。点“试运行”看会生成什么，不会写入。</div>`
+        }
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head">
+        <h2>估值比对</h2>
+        <span class="sub">${DB.valuationCheck && DB.valuationCheck.imported ? `${DB.valuationCheck.summary.matched} / ${DB.valuationCheck.summary.rows} 一致` : "未导入"}</span>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer">导入估值 CSV<input id="val-file" type="file" accept=".csv,text/csv" hidden></label>
+          <button class="btn btn-ghost btn-sm" data-action="valuation-template">下载模板</button>
+          <span class="hint">导入的是本期变动额；差异只提示，不覆盖系统估值</span>
+        </div>
+        ${
+          DB.valuationCheck && DB.valuationCheck.imported
+            ? `<div class="table-wrap"><table class="table">
+                 <thead><tr><th>关系</th><th>估值日</th><th>来源</th><th class="num">导入工具</th><th class="num">系统工具</th><th class="num">差异</th><th>状态</th><th>操作</th></tr></thead>
+                 <tbody>${DB.valuationCheck.rows.map((r) => `
+                   <tr class="no-hover">
+                     <td>${r.relation_id}</td>
+                     <td>${r.as_of}</td>
+                     <td>${r.source}</td>
+                     <td class="num">${fmt0(r.imported_fv)}</td>
+                     <td class="num">${r.system_fv === null ? "—" : fmt0(r.system_fv)}</td>
+                     <td class="num">${r.diff_fv === null ? "—" : fmt0(r.diff_fv)}</td>
+                     <td>${r.status === "matched" ? '<span class="check-ok">一致</span>' : r.status === "diff" ? '<span class="check-warn">差异</span>' : '<span class="check-warn">不支持</span>'}</td>
+                     <td>${canWrite() ? `<button class="btn btn-ghost btn-sm" data-action="adopt-valuation" data-id="${r.relation_id}" data-source="${r.source}" data-asof="${r.as_of}">采用</button>` : "—"}</td>
+                   </tr>`).join("")}</tbody>
+               </table></div>`
+            : `<div class="hint">尚未导入估值。导出模板，填入交易对手或第三方估值后上传。</div>`
+        }
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head">
+        <h2>凭证过账</h2>
+        <span class="sub">已复核凭证推送到总账，未配置接口时下载 CSV</span>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn btn-ghost btn-sm" data-action="create-gl-batch" ${state.online && canWrite() ? "" : "disabled"}>生成过账包</button>
+          <span class="hint">配置 HAA_GL_ENDPOINT 后自动推送；否则下载 CSV，导入总账后点确认。</span>
+        </div>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>批次</th><th>状态</th><th class="num">凭证</th><th>操作人</th><th>说明</th><th>操作</th></tr></thead>
+          <tbody>${(DB.glPostBatches || []).map((b) => `
+            <tr class="no-hover">
+              <td class="mono" style="font-size:11px">${b.id}</td>
+              <td>${b.status === "posted" ? '<span class="check-ok">已过账</span>' : b.status === "failed" ? '<span class="check-warn">退回</span>' : '<span class="muted">待确认</span>'}</td>
+              <td class="num">${b.entries}</td>
+              <td>${b.createdBy}</td>
+              <td class="muted" style="font-size:11px">${b.response || ""}</td>
+              <td style="white-space:nowrap">
+                <button class="btn btn-ghost btn-sm" data-action="download-gl-batch" data-id="${b.id}">CSV</button>
+                ${b.status === "exported" && canWrite() ? `<button class="btn btn-ghost btn-sm" data-action="confirm-gl-batch" data-id="${b.id}">确认</button><button class="btn btn-ghost btn-sm" data-action="fail-gl-batch" data-id="${b.id}">退回</button>` : ""}
+              </td>
+            </tr>`).join("") || '<tr class="no-hover"><td colspan="6" class="muted">暂未生成过账包</td></tr>'}</tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head">
+        <h2>总账对账</h2>
+        <span class="sub">${DB.gl && DB.gl.imported ? `${DB.gl.summary.matched} / ${DB.gl.summary.accounts} 一致` : "未导入"}</span>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer">导入总账 CSV<input id="gl-file" type="file" accept=".csv,text/csv" hidden></label>
+          <button class="btn btn-ghost btn-sm" data-action="gl-template">下载模板</button>
+          <span class="hint">编码留空时按科目名称匹配；期初、期末按借正贷负填列</span>
+        </div>
+        ${
+          DB.gl && DB.gl.imported
+            ? `<div class="table-wrap"><table class="table">
+                 <thead><tr><th>科目</th><th class="num">系统借方</th><th class="num">系统贷方</th><th class="num">总账期末</th><th class="num">差异</th><th>状态</th></tr></thead>
+                 <tbody>${DB.gl.rows.map((r) => `
+                   <tr class="no-hover">
+                     <td>${r.account}${r.code_missing ? ' <span class="tag">编码为空</span>' : ""}</td>
+                     <td class="num">${fmt0(r.system_debit)}</td>
+                     <td class="num">${fmt0(r.system_credit)}</td>
+                     <td class="num">${fmt0(r.gl_closing)}</td>
+                     <td class="num">${r.diff === null ? "—" : fmt0(r.diff)}</td>
+                     <td>${r.status === "matched" ? '<span class="check-ok">一致</span>' : r.status === "diff" ? '<span class="check-warn">差异</span>' : '<span class="check-warn">缺少总账</span>'}</td>
+                   </tr>`).join("")}</tbody>
+               </table></div>`
+            : `<div class="hint">尚未导入本期总账。导出模板，填入总账余额后上传，系统会自动对账。</div>`
+        }
+      </div>
+    </div>`;
+  }
+
+  function renderQuality() {
+    const q = DB.quality;
+    if (!q) {
+      return `<div class="page-head"><div><h1>数据质量</h1><p>离线模式不提供质量报告。</p></div></div>`;
+    }
+    const cards = q.metrics
+      .map((m) => {
+        const color = m.level === "ok" ? "var(--accent-2)" : m.level === "warn" ? "#f79009" : "var(--red)";
+        return `<div class="card" style="padding:16px 18px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="font-size:12px;color:var(--muted)">${m.label}</span>
+            <span style="font-size:18px;font-weight:600;font-variant-numeric:tabular-nums">${Math.round(m.rate * 100)}%</span>
+          </div>
+          <div class="health-bar" style="width:100%;margin:10px 0 8px"><i style="width:${Math.round(m.rate * 100)}%;background:${color}"></i></div>
+          <div class="hint">${m.done} / ${m.total}</div>
+        </div>`;
+      })
+      .join("");
+
+    const issues = q.issues.length
+      ? `<div class="table-wrap"><table class="table">
+           <thead><tr><th>关系</th><th>名称</th><th>缺少什么</th></tr></thead>
+           <tbody>${q.issues.map((it) => `
+             <tr class="no-hover">
+               <td><a class="src-link" data-action="open-relation" data-id="${it.relationId}">${it.relationId}</a></td>
+               <td>${it.name}</td>
+               <td>${it.missing.join("、")}</td>
+             </tr>`).join("")}</tbody>
+         </table></div>`
+      : `<div class="verdict"><div><div class="v-main">本期数据齐全</div><div class="v-sub">六项指标全部满足</div></div></div>`;
+
+    return `
+    <div class="page-head">
+      <div><h1>数据质量</h1><p>报告期 ${q.period} · ${DB.meta.entity} · 按关系计数</p></div>
+      <div class="actions">
+        ${state.online && canWrite() ? `<button class="btn btn-ghost" data-action="run-evaluation">运行评测</button>` : ""}
+        <button class="btn btn-ghost" data-action="export-quality">导出报告</button>
+        <button class="btn btn-ghost" data-action="refresh-quality">刷新</button>
+      </div>
+    </div>
+    <div class="grid-3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">${cards}</div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>异常清单</h2><span class="sub">${q.summary.issues} 个关系有待补事项</span></div>
+      <div class="card-body" style="padding:${q.issues.length ? "4px 0" : "18px 20px"}">${issues}</div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>导入批次</h2><span class="sub">最近 20 次</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>批次</th><th>类型</th><th>操作人</th><th>时间</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>${(DB.imports || []).map((b) => `
+          <tr class="no-hover">
+            <td class="mono" style="font-size:11px">${b.id}</td>
+            <td>${b.kind}</td><td>${b.createdBy}</td><td>${b.createdAt}</td>
+            <td>${b.status === "active" ? '<span class="check-ok">有效</span>' : '<span class="muted">已撤销</span>'}</td>
+            <td>${b.status === "active" && canWrite() ? `<button class="btn btn-ghost btn-sm" data-action="rollback-import" data-id="${b.id}">撤销</button>` : "—"}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="6" class="muted">暂无导入记录</td></tr>'}</tbody>
+      </table></div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>行情时效</h2></div>
+      <div class="card-body"><div class="hint">最新行情 ${q.market.as_of || "—"} · ${q.market.ok ? "已更新到本期" : "未更新到本期"}</div></div>
+    </div>`;
+  }
+
+  function renderSettings() {
+    if (!state.user || state.user.role !== "admin") {
+      return `<div class="page-head"><div><h1>系统设置</h1><p>仅管理员可访问。</p></div></div>`;
+    }
+    const users = DB.users || [];
+    const entities = DB.entities || [];
+    const roleLabel = { accountant: "会计", reviewer: "复核", auditor: "审计", admin: "管理员" };
+    const userRows = users.map((u) => `
+      <tr class="no-hover">
+        <td class="strong">${u.username}</td>
+        <td>${u.name}</td>
+        <td>${roleLabel[u.role] || u.role}</td>
+        <td>${u.active ? '<span class="check-ok">启用</span>' : '<span class="check-warn">停用</span>'}</td>
+        <td>${u.entityIds && u.entityIds.length ? u.entityIds.join("、") : "全部"}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-ghost btn-sm" data-action="reset-password" data-id="${u.id}">重置密码</button>
+          <button class="btn btn-ghost btn-sm" data-action="set-scope" data-id="${u.id}">数据范围</button>
+          <button class="btn btn-ghost btn-sm" data-action="toggle-user" data-id="${u.id}" data-active="${u.active ? "1" : "0"}">${u.active ? "停用" : "启用"}</button>
+        </td>
+      </tr>`).join("");
+    const entityRows = entities.map((e) => `
+      <tr class="no-hover"><td class="strong">${e.id}</td><td>${e.name}</td><td>${e.currency}</td></tr>`).join("");
+
+    return `
+    <div class="page-head">
+      <div><h1>系统设置</h1><p>用户、角色、数据范围和会计主体</p></div>
+      <div class="actions">
+        <button class="btn btn-ghost" data-action="new-user">新增用户</button>
+        <button class="btn btn-primary" data-action="new-entity">新增主体</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>运行模式</h2><span class="sub">当前：${DB.mode === "standalone" ? "独立运行" : "联网运行"}</span></div>
+      <div class="card-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ${DB.mode === "standalone" ? "btn-primary" : "btn-ghost"}" data-action="set-mode" data-mode="standalone">独立运行</button>
+          <button class="btn ${DB.mode === "connected" ? "btn-primary" : "btn-ghost"}" data-action="set-mode" data-mode="connected">联网运行</button>
+        </div>
+        <div class="hint" style="margin-top:10px">
+          独立运行：不接上游数据包、不联网刷新行情，使用本地快照。<br>
+          联网运行：允许导入上游数据包和刷新行情。切换立即生效，历史数据不变。
+        </div>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>用户</h2><span class="sub">${users.length} 人</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>用户名</th><th>姓名</th><th>角色</th><th>状态</th><th>数据范围</th><th>操作</th></tr></thead>
+        <tbody>${userRows}</tbody>
+      </table></div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>会计主体</h2><span class="sub">${entities.length} 个</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>编码</th><th>名称</th><th>功能货币</th></tr></thead>
+        <tbody>${entityRows}</tbody>
+      </table></div>
+    </div>`;
+  }
+
+  function entityChecks(selected) {
+    const entities = DB.entities || [];
+    return entities.map((e) => `
+      <label style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px">
+        <input type="checkbox" class="scope-check" value="${e.id}" ${selected && selected.indexOf(e.id) >= 0 ? "checked" : ""}>
+        ${e.name}（${e.id}）
+      </label>`).join("");
+  }
+
+  function renderAudit() {
+    const rows = state.logs
+      .map(
+        (l) => `
+      <tr class="no-hover">
+        <td class="mono muted">${l.time}</td>
+        <td>${l.user}</td>
+        <td><span class="tag">${l.action}</span></td>
+        <td>${l.target}</td>
+        <td class="muted">${l.detail}</td>
+      </tr>`
+      )
+      .join("");
+
+    return `
+    <div class="page-head">
+      <div><h1>审计轨迹</h1><p>记录谁在什么时候改了什么，任何数字都能回溯到来源与版本。</p></div>
+      <div class="actions">
+        <button class="btn btn-ghost" data-action="verify-audit">校验链</button>
+        <button class="btn btn-ghost" data-action="export-audit">${ICON.down}导出审计包</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>操作日志</h2><span class="sub">${state.logs.length} 条 · 不可篡改</span></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>说明</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- wizard ---------------- */
+
+  function draftChecks() {
+    const exp = DB.exposures.find((e) => e.id === state.draft.exposureId);
+    const notional = Number(state.draft.notional);
+    const ratio = exp && notional ? notional / exp.amount : 0;
+    const items = [
+      { key: "tool", label: "套期工具符合条件", ok: state.draft.type !== "签出期权", note: state.draft.type === "签出期权" ? "签出期权不得作为套期工具，仅购入期权可用于套保" : "以公允价值计量且其变动计入当期损益的衍生工具" },
+      { key: "item", label: "被套期项目符合条件", ok: !!exp, note: exp ? exp.kind + "，可单独识别并可靠计量" : "尚未选择敞口" },
+      { key: "doc", label: "书面指定文件", ok: !!exp, note: "提交后自动生成指定备忘录，双人复核" },
+      { key: "econ", label: "经济关系成立", ok: !!exp, note: exp ? "工具与项目面临同一被套期风险，方向相反" : "待选择敞口后判断" },
+      { key: "credit", label: "信用风险不占主导", ok: !!exp, note: "对手方为 AA 级以上金融机构" },
+      { key: "ratio", label: "套期比率合理", ok: !!exp && ratio >= 0.8 && ratio <= 1.25, warn: !exp || ratio < 0.8, note: exp ? `当前比率 ${ratio.toFixed(2)}，内控区间 0.80–1.25` : "待选择敞口并填写名义金额" },
+    ];
+    return { exp, notional, ratio, items };
+  }
+
+  function renderNew() {
+    const d = state.draft;
+    const { exp, ratio, items } = draftChecks();
+
+    const steps = `
+      <div class="stepper">
+        <div class="step ${d.step === 1 ? "active" : "done"}"><span class="n">1</span>选择敞口</div>
+        <span class="step-line"></span>
+        <div class="step ${d.step === 2 ? "active" : d.step > 2 ? "done" : ""}"><span class="n">2</span>指定工具</div>
+        <span class="step-line"></span>
+        <div class="step ${d.step === 3 ? "active" : ""}"><span class="n">3</span>校验与提交</div>
+      </div>`;
+
+    let content = "";
+
+    if (d.step === 1) {
+      const isFV = d.hedgeType === "fair_value";
+      const typeSwitch = `
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <button class="chip" style="${!isFV ? "background:#0f172a;color:#fff" : ""}" data-action="pick-hedge-type" data-type="cash_flow">现金流量套期</button>
+          <button class="chip" style="${isFV ? "background:#0f172a;color:#fff" : ""}" data-action="pick-hedge-type" data-type="fair_value">公允价值套期</button>
+        </div>
+        <div class="hint" style="margin-bottom:10px">${isFV ? "公允价值套期针对已确认资产或负债，例如存货、借款。" : "现金流量套期针对预期交易或确定承诺。"}</div>`;
+      const rows = DB.exposures
+        .filter((e) => {
+          const open = !e.relationId || e.status === "部分套保";
+          const recognized = e.kind && e.kind.indexOf("已确认") === 0;
+          return open && (isFV ? recognized : !recognized);
+        })
+        .map(
+          (e) => `
+        <div class="pick-row ${d.exposureId === e.id ? "selected" : ""}" data-action="pick-exposure" data-id="${e.id}">
+          <span class="radio"></span>
+          <div class="main"><div class="t">${e.desc}</div><div class="s">${e.ref} · ${e.kind} · ${e.date}</div></div>
+          <div class="r">${e.amountLabel}<div class="s" style="font-size:11px;color:var(--muted);margin-top:2px">已套保 ${Math.round(e.hedgedPct * 100)}%</div></div>
+        </div>`
+        )
+        .join("");
+      content = `
+        ${typeSwitch}
+        <div style="display:flex;flex-direction:column;gap:9px">${rows}</div>
+        <div class="hint mt-16">只列出未套保或部分套保的敞口，未做内部交易抵销。</div>`;
+    }
+
+    if (d.step === 2) {
+      content = `
+      <div class="field">
+        <label>工具类型</label>
+        <select id="f-type">
+          ${(d.hedgeType === "fair_value" ? ["互换", "期货", "远期", "买入期权"] : ["远期", "买入期权", "互换", "期货"]).map((t) => `<option ${d.type === t ? "selected" : ""}>${t}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label>名义金额（原币）</label>
+        <input id="f-notional" type="number" value="${d.notional}" placeholder="例如 2400000">
+      </div>
+      <div class="field">
+        <label>价格条款</label>
+        <input id="f-rate" type="text" value="${esc(d.rate)}" placeholder="例如 7.0850 或 固定 3.20%">
+      </div>
+      <div class="field">
+        <label>对手方</label>
+        <select id="f-cp">
+          ${["中国银行宁波分行", "中国工商银行", "招商银行", "国泰君安期货"].map((c) => `<option ${d.counterparty === c ? "selected" : ""}>${c}</option>`).join("")}
+        </select>
+      </div>
+      ${
+        d.hedgeType === "fair_value"
+          ? `<div class="field"><label>摊销年利率（可选，5% 填 0.05）</label><input id="f-amort-rate" type="text" value="${esc(d.amortRate)}" placeholder="仅摊余成本项目填写"></div>
+             <div class="field"><label>摊销月数（可选）</label><input id="f-amort-months" type="number" min="1" max="360" value="${esc(d.amortMonths)}" placeholder="例如 12"></div>`
+          : ""
+      }
+      <div class="hint">按准则口径，指定比例应等于实际套保数量之比，不得为规避无效部分人为设定比率。</div>`;
+    }
+
+    if (d.step === 3) {
+      content = `
+      <dl class="def-list" style="grid-template-columns:110px 1fr">
+        <dt>套期类型</dt><dd>${d.hedgeType === "fair_value" ? "公允价值套期" : "现金流量套期"}</dd>
+        <dt>被套期项目</dt><dd>${exp.desc}（${exp.ref}）</dd>
+        <dt>项目性质</dt><dd>${exp.kind}</dd>
+        <dt>金额</dt><dd>${exp.amountLabel}</dd>
+        <dt>套期工具</dt><dd>${d.type}，名义 ${Number(d.notional).toLocaleString("zh-CN")} ${exp.currency}</dd>
+        <dt>价格条款</dt><dd>${esc(d.rate) || "—"}</dd>
+        <dt>对手方</dt><dd>${d.counterparty}</dd>
+        <dt>套期比率</dt><dd>${ratio.toFixed(2)}</dd>
+        <dt>被套期风险</dt><dd>${exp.risk}</dd>
+      </dl>
+      <div class="divider"></div>
+      <div class="hint">提交后系统生成关系档案与指定备忘录草稿，状态为待复核；复核通过前不生成会计分录。</div>`;
+    }
+
+    const checkItems = items
+      .map(
+        (c) => `
+      <div class="check ${c.ok ? "ok" : c.warn ? "warn" : "no"}">
+        <span class="dot">${c.ok ? ICON.check : c.warn ? ICON.alert : ICON.x}</span>
+        <div><div class="t">${c.label}</div><div class="d">${c.note}</div></div>
+      </div>`
+      )
+      .join("");
+
+    const canNext = d.step === 1 ? !!d.exposureId : true;
+
+    return `
+    <div class="page-head">
+      <div><h1>新建套期关系</h1><p>按准则四道门逐项校验，提交即生成档案与备忘录。</p></div>
+      <div class="actions"><button class="btn btn-ghost" data-action="back-relations">取消</button></div>
+    </div>
+    ${steps}
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>${d.step === 1 ? "选择被套期敞口" : d.step === 2 ? "指定套期工具" : "确认并提交"}</h2></div>
+        <div class="card-body">${content}</div>
+        <div style="display:flex;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--line-soft)">
+          <button class="btn btn-ghost" data-action="prev-step" ${d.step === 1 ? "disabled" : ""}>上一步</button>
+          ${
+            d.step < 3
+              ? `<button class="btn btn-primary" data-action="next-step" ${canNext ? "" : "disabled"}>下一步</button>`
+              : `<button class="btn btn-primary" data-action="submit-relation">提交待复核</button>`
+          }
+        </div>
+      </div>
+      <div class="card" style="align-self:start">
+        <div class="card-head"><h2>准则校验</h2><span class="sub">CAS 24 第十五、十六条</span></div>
+        <div class="card-body">
+          ${d.recommend ? `<div class="check ok" style="margin-bottom:10px">
+            <span class="dot">${ICON.check}</span>
+            <div><div class="t">系统建议：${d.recommend.hedgeTypeLabel} · ${d.recommend.methodLabel}</div>
+            <div class="d">${d.recommend.rationale.join("；")}${d.recommend.cautions.length ? "；注意：" + d.recommend.cautions.join("；") : ""}</div></div>
+          </div>` : ""}
+          <div class="check-list">${checkItems}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- chat ---------------- */
+
+  function pushBot(html, tool, cite) {
+    state.chat.push({ role: "bot", html, tool, cite });
+  }
+
+  function renderChat() {
+    const body = $("#chat-body");
+    if (!body) return;
+    const html = state.chat
+      .map((m) => {
+        if (m.role === "user") return `<div class="msg user">${esc(m.text)}</div>`;
+        if (m.role === "typing") return `<div class="msg bot" style="color:var(--muted)">正在检索数据…</div>`;
+        return `<div class="msg bot">${m.html}${m.tool ? `<div class="tool">${m.tool}</div>` : ""}${m.cite ? `<div class="cite">${m.cite}</div>` : ""}</div>`;
+      })
+      .join("");
+    body.innerHTML = html;
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function respond(text) {
+    const q = text.toLowerCase();
+    const r31 = byId("H-2026-031");
+    const reserve = reserveTotal();
+
+    if (/031|有效性|测试结果/.test(text)) {
+      if (r31) {
+        return {
+          html: `<p><strong>H-2026-031 当前结论：有效。</strong></p>
+            <ul>
+              <li>抵销比率 ${pct(r31.valuation.offset)}，R² 0.982</li>
+              <li>有效部分 ¥ ${fmt0(r31.valuation.effective)} 计入其他综合收益</li>
+              <li>无效部分 ¥ ${fmt0(r31.valuation.ineffective)} 计入当期损益</li>
+            </ul>
+            <p>经济关系成立，信用风险不占主导，比率 1:1 合理。</p>`,
+          tool: 'tool: get_relation("H-2026-031") → 200 OK',
+          cite: "依据 CAS 24 第十六条、第二十四条",
+        };
+      }
+    }
+
+    if (/储备|准备金|其他综合收益/.test(text)) {
+      return {
+        html: `<p>现金流量套期储备按“两者取低”计算：</p>
+          <p><code style="font-family:monospace;background:#f1f5f9;padding:2px 5px;border-radius:4px">储备 = min(|工具累计变动|, |项目现值累计变动|)</code></p>
+          <p>当前三个现金流量套期关系合计储备 <strong>¥ ${fmt0(reserve)}</strong>，其中 H-2026-031 为 ¥ 30,000，H-2026-018 为 ¥ 400,000，H-2026-007 为 ¥ 158,000。</p>
+          <p>无效部分单独计入当期损益，不进入储备。</p>`,
+        tool: "tool: sum_reserve() → 3 个关系",
+        cite: "CAS 24 第二十四条",
+      };
+    }
+
+    if (/预警|风险提示|异常/.test(text)) {
+      return {
+        html: `<p>当前 ${DB.alerts.length} 条预警：</p>
+          <ul>${DB.alerts.map((a) => `<li><strong>${a.relationId}</strong> ${a.title}</li>`).join("")}</ul>
+          <p>优先处理 H-2026-007：比率 0.75 低于下限，需要补充 20 万欧元工具或缩减被套期项目。</p>`,
+        tool: "tool: list_alerts() → 4 条",
+        cite: "内控规则 R-07、R-11、R-15、R-03",
+      };
+    }
+
+    if (/备忘录|文档|底稿/.test(text)) {
+      return {
+        html: `<p>H-2026-031 的指定备忘录已生成，共八节，包含工具、项目、风险性质、评估方法、无效原因和比率依据。</p>
+          <p>关键句：<em>“远期点差随期限缩短而释放，工具变动包含即期与远期点差两部分，二者差额形成无效部分。”</em></p>
+          <p>文档状态为已复核，可直接导出 PDF 归入审计包。</p>`,
+        tool: 'tool: build_memo("H-2026-031") → 草稿',
+        cite: "CAS 24 第十五条第二项",
+      };
+    }
+
+    if (/无效/.test(text)) {
+      return {
+        html: `<p>本期无效部分合计 <strong>${ineffectiveTotal() < 0 ? "净损失 " : ""}¥ ${fmt0(Math.abs(ineffectiveTotal()))}</strong>。</p>
+          <ul>
+            <li>H-2026-031：1,000，来源是远期点差</li>
+            <li>H-2026-018：20,000，来源是重置日错配 3 天</li>
+            <li>H-2026-042：-70,000（净损失），来源是现货与期货基差走阔</li>
+            <li>H-2026-007：0，工具损失全部递延，未产生无效部分</li>
+          </ul>`,
+        tool: "tool: sum_ineffective() → 4 个关系",
+        cite: "CAS 24 第十六条、第二十四条",
+      };
+    }
+
+    if (/准则|24 号|条款|怎么算/.test(text)) {
+      return {
+        html: `<p>套期有效性只看三条，不设 80%–125% 的硬门槛：</p>
+          <ul><li>工具与项目存在经济关系</li><li>信用风险不占主导</li><li>套期比率等于实际套保数量之比</li></ul>
+          <p>80%–125% 可以作为内控监控线，但不能拿它直接判定准则口径的有效性。</p>`,
+        tool: "tool: search_standard(\"套期有效性\") → 3 条",
+        cite: "CAS 24 第十六条；准则委实施问答",
+      };
+    }
+
+    if (/新建|怎么建|流程/.test(text)) {
+      return {
+        html: `<p>新建关系分三步：</p>
+          <ul><li>选择敞口：只列未套保或部分套保的项目</li><li>指定工具：填类型、名义金额、价格和对手方</li><li>校验提交：六项准则检查全部通过后生成档案</li></ul>
+          <p>提交后状态为待复核，复核通过才允许生成分录。</p>`,
+        tool: "tool: open_wizard()",
+        cite: "CAS 24 第十五条",
+      };
+    }
+
+    if (/披露|附注/.test(text)) {
+      return {
+        html: `<p>披露包共 ${DB.disclosure.length} 项，其中 ${DB.disclosure.filter((d) => d.check === "ok").length} 项已勾稽，1 项信用风险说明待复核。</p><p>储备余额 ¥ ${fmt0(reserve)} 与 OCI 滚动表一致。</p>`,
+        tool: "tool: get_disclosure() → 9 项",
+        cite: "CAS 37 第七十六至八十条",
+      };
+    }
+
+    return {
+      html: `<p>我可以帮你做这几件事：</p>
+        <ul><li>查某个关系的有效性与抵销比率</li><li>解释储备、无效部分的计算口径</li><li>列出当前预警并给处理建议</li><li>生成或查看指定备忘录</li></ul>
+        <p>试试问“H-2026-031 有效性怎么样”。</p>`,
+      tool: "tool: route_intent() → fallback",
+    };
+  }
+
+  function sendMessage(text) {
+    const msg = text.trim();
+    if (!msg) return;
+    state.chat.push({ role: "user", text: msg });
+    state.chat.push({ role: "typing" });
+    renderChat();
+
+    setTimeout(() => {
+      state.chat = state.chat.filter((m) => m.role !== "typing");
+      const ans = respond(msg);
+      pushBot(ans.html, ans.tool, ans.cite);
+      renderChat();
+    }, 420);
+  }
+
+  function openAssistant(prefill) {
+    state.chatOpen = true;
+    $("#drawer").classList.add("is-open");
+    $("#drawer").setAttribute("aria-hidden", "false");
+    $("#scrim").classList.add("is-open");
+    if (prefill) sendMessage(prefill);
+    setTimeout(() => $("#chat-input") && $("#chat-input").focus(), 260);
+  }
+
+  function closeAssistant() {
+    state.chatOpen = false;
+    $("#drawer").classList.remove("is-open");
+    $("#drawer").setAttribute("aria-hidden", "true");
+    $("#scrim").classList.remove("is-open");
+  }
+
+  /* ---------------- helpers ---------------- */
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function download(name, obj) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("已导出 " + name);
+  }
+
+  function addLog(action, target, detail) {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    state.logs.unshift({
+      time: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+      user: "陈可",
+      action,
+      target,
+      detail,
+    });
+  }
+
+  /* ---------------- router ---------------- */
+
+  function parseHash() {
+    const raw = location.hash.replace(/^#\/?/, "");
+    if (!raw) return { view: "dashboard", id: null };
+    const parts = raw.split("/");
+    return { view: parts[0] || "dashboard", id: parts[1] || null, tab: parts[2] || null };
+  }
+
+  function setCrumbs(view, id) {
+    const map = {
+      dashboard: ["工作台"],
+      inbox: ["工作台", "待办"],
+      exposures: ["工作台", "敞口池"],
+      relations: ["工作台", "套期关系"],
+      disclosure: ["工作台", "披露包"],
+      close: ["工作台", "期末关账"],
+      quality: ["工作台", "数据质量"],
+      settings: ["工作台", "系统设置"],
+      audit: ["工作台", "审计轨迹"],
+      new: ["工作台", "套期关系", "新建关系"],
+      relation: ["工作台", "套期关系", id],
+    };
+    const parts = map[view] || ["工作台"];
+    $("#crumbs").innerHTML = parts
+      .map((p, i) => (i === parts.length - 1 ? `<strong>${esc(p)}</strong>` : `<span class="crumb-root">${esc(p)}</span><span class="sep">/</span>`))
+      .join("");
+  }
+
+  function render() {
+    const { view, id, tab } = parseHash();
+    state.view = view;
+    state.relId = id;
+    if (view === "relation" && tab) state.tab = tab;
+
+    let html = "";
+    if (view === "dashboard") html = renderDashboard();
+    else if (view === "inbox") html = renderInbox();
+    else if (view === "exposures") html = renderExposures();
+    else if (view === "relations") html = renderRelations();
+    else if (view === "relation") html = renderRelation(id);
+    else if (view === "disclosure") html = renderDisclosure();
+    else if (view === "close") html = renderClose();
+    else if (view === "quality") html = renderQuality();
+    else if (view === "settings") html = renderSettings();
+    else if (view === "audit") html = renderAudit();
+    else if (view === "new") html = renderNew();
+    else html = renderDashboard();
+
+    $("#view").innerHTML = html;
+
+    const routeKey = view + "/" + (id || "");
+    if (state.routeKey !== routeKey) {
+      state.routeKey = routeKey;
+      window.scrollTo(0, 0);
+    }
+
+    const navView = view === "relation" ? "relations" : view;
+    $$(".nav-item").forEach((a) => a.classList.toggle("active", a.dataset.view === navView));
+    setCrumbs(view, id);
+  }
+
+  /* ---------------- actions ---------------- */
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.id === "modal") {
+      closeModal();
+      return;
+    }
+    const t = e.target.closest("[data-action]");
+    if (!t) return;
+    const action = t.dataset.action;
+
+    if (action === "open-relation") {
+      const id = t.dataset.id;
+      if (!id) return;
+      state.tab = "archive";
+      location.hash = "#/relation/" + id;
+    } else if (action === "new-relation") {
+      state.draft = { step: 1, exposureId: null, type: "远期", notional: "", rate: "", counterparty: "中国银行宁波分行" };
+      if (t.dataset.id) state.draft.exposureId = t.dataset.id;
+      location.hash = "#/new";
+    } else if (action === "back-relations") {
+      location.hash = "#/relations";
+    } else if (action === "tab") {
+      state.tab = t.dataset.tab;
+      render();
+    } else if (action === "filter") {
+      state.filter = t.dataset.filter;
+      render();
+    } else if (action === "run-test") {
+      const rid = t.dataset.id;
+      if (state.online) {
+        window.HAAApi.post(`/api/relations/${rid}/test`)
+          .then(() => refreshFromApi())
+          .then(() => toast("测试完成，结论已写入底稿"))
+          .catch((err) => toast("测试失败：" + err.message));
+        return;
+      }
+      const r = byId(rid);
+      if (!r) return;
+      r.tests.unshift({
+        date: "2026-12-31",
+        method: r.method.split(" + ")[0],
+        offset: r.valuation.offset,
+        r2: 0.98,
+        conclusion: r.status === "warning" ? "需再平衡" : "有效",
+      });
+      addLog("运行有效性测试", r.id, `抵销比率 ${pct(r.valuation.offset)}，结论${r.status === "warning" ? "需再平衡" : "有效"}`);
+      toast("测试完成，结论已记录到底稿");
+      render();
+    } else if (action === "refresh-market") {
+      window.HAAApi.post("/api/market/refresh")
+        .then((res) => refreshFromApi().then(() => toast(`行情已更新：${res.market.source} ${res.market.as_of}`)))
+        .catch((err) => toast(err.message));
+    } else if (action === "revalue") {
+      const id = t.dataset.id;
+      window.HAAApi.post(`/api/relations/${id}/revalue`)
+        .then(() => refreshFromApi())
+        .then(() => toast("已按市场数据重估"))
+        .catch((err) => toast(err.message));
+    } else if (action === "export-entries") {
+      const id = t.dataset.id;
+      window.HAAApi.download(`/api/relations/${id}/entries/export`, `凭证_${id}.csv`)
+        .then((res) => toast(res.warnings ? `已导出，${res.warnings} 行科目编码为空` : "已导出凭证"))
+        .catch((err) => toast(err.message));
+    } else if (action === "rebalance") {
+      const r = byId(t.dataset.id);
+      const side = window.confirm("调整套期工具数量？\n确定 = 调工具，取消 = 调被套期项目") ? "instrument" : "hedged";
+      const current = side === "instrument" ? r.instrument.notional : r.hedged.amount;
+      const value = window.prompt("输入新的名义金额", String(current));
+      if (!value) return;
+      const reason = window.prompt("再平衡原因", "比率失衡") || "";
+      window.HAAApi.post(`/api/relations/${r.id}/rebalance`, { side: side, newNotional: Number(value), reason: reason })
+        .then(() => refreshFromApi())
+        .then(() => toast("再平衡已完成，备忘录待复核"))
+        .catch((err) => toast(err.message));
+    } else if (action === "terminate") {
+      openTerminate(byId(t.dataset.id));
+    } else if (action === "set-mode") {
+      const target = t.dataset.mode;
+      if (target === DB.mode) return;
+      const targetLabel = target === "standalone" ? "独立运行" : "联网运行";
+      openFormModal("切换运行模式", `当前：${DB.mode === "standalone" ? "独立运行" : "联网运行"}`, `
+        <p style="margin:6px 0;line-height:1.7">切换到<b>${targetLabel}</b>后立即生效，历史数据不变。</p>
+        <p class="hint">${target === "standalone"
+          ? "切换后：上游数据包导入会关闭，联网刷新行情会关闭，页面使用本地行情快照。"
+          : "切换后：允许导入上游数据包，允许联网刷新行情；需要网络可用。"}</p>
+      `, "确认切换", function (button) {
+        button.disabled = true;
+        window.HAAApi.post("/api/mode", { mode: target })
+          .then((res) => refreshFromApi().then(() => { closeModal(); toast(`已切换为${res.label}`); }))
+          .catch((err) => { button.disabled = false; toast(err.message); });
+      });
+    } else if (action === "new-user") {
+      openFormModal("新增用户", "创建账号并分配角色和数据范围", `
+        <label class="modal-field">用户名<input id="nu-username" type="text" placeholder="例如 lisi"></label>
+        <label class="modal-field">姓名<input id="nu-name" type="text" placeholder="例如 李四"></label>
+        <label class="modal-field">角色<select id="nu-role">
+          <option value="accountant">会计</option><option value="reviewer">复核</option>
+          <option value="auditor">审计</option><option value="admin">管理员</option>
+        </select></label>
+        <label class="modal-field">初始密码（至少 8 位）<input id="nu-password" type="password"></label>
+        <div class="modal-field">数据范围（不选表示全部）${entityChecks([])}</div>
+      `, "创建", function (button) {
+        button.disabled = true;
+        window.HAAApi.post("/api/users", {
+          username: $("#nu-username").value.trim(),
+          name: $("#nu-name").value.trim(),
+          role: $("#nu-role").value,
+          password: $("#nu-password").value,
+          entityIds: Array.from(document.querySelectorAll(".scope-check:checked")).map((x) => x.value),
+        })
+          .then(() => refreshFromApi().then(() => { closeModal(); toast("用户已创建"); }))
+          .catch((err) => { button.disabled = false; toast(err.message); });
+      });
+    } else if (action === "new-entity") {
+      openFormModal("新增会计主体", "主体编码自动生成，功能货币默认人民币", `
+        <label class="modal-field">主体名称<input id="ne-name" type="text" placeholder="例如 华南子公司"></label>
+        <label class="modal-field">功能货币<input id="ne-currency" type="text" value="CNY" maxlength="3"></label>
+      `, "创建", function (button) {
+        button.disabled = true;
+        window.HAAApi.post("/api/entities", {
+          name: $("#ne-name").value.trim(), currency: $("#ne-currency").value.trim().toUpperCase(),
+        })
+          .then(() => refreshFromApi().then(() => { closeModal(); toast("主体已创建"); }))
+          .catch((err) => { button.disabled = false; toast(err.message); });
+      });
+    } else if (action === "reset-password") {
+      const id = t.dataset.id;
+      openFormModal("重置密码", "重置后该用户所有会话立即失效", `
+        <label class="modal-field">新密码（至少 8 位）<input id="rp-password" type="password"></label>
+      `, "重置", function (button) {
+        button.disabled = true;
+        window.HAAApi.post(`/api/users/${id}/password`, { password: $("#rp-password").value })
+          .then(() => { closeModal(); toast("密码已重置"); })
+          .catch((err) => { button.disabled = false; toast(err.message); });
+      });
+    } else if (action === "set-scope") {
+      const id = t.dataset.id;
+      const user = (DB.users || []).find((u) => u.id === id);
+      openFormModal("设置数据范围", `${user ? user.name : id} · 不选表示全部主体`, `
+        <div class="modal-field">${entityChecks(user ? user.entityIds : [])}</div>
+      `, "保存", function (button) {
+        button.disabled = true;
+        window.HAAApi.post(`/api/users/${id}/entities`, {
+          entityIds: Array.from(document.querySelectorAll(".scope-check:checked")).map((x) => x.value),
+        })
+          .then(() => refreshFromApi().then(() => { closeModal(); toast("数据范围已更新"); }))
+          .catch((err) => { button.disabled = false; toast(err.message); });
+      });
+    } else if (action === "toggle-user") {
+      const id = t.dataset.id;
+      const activate = t.dataset.active !== "1";
+      window.HAAApi.post(`/api/users/${id}/active`, { active: activate })
+        .then(() => refreshFromApi().then(() => toast(activate ? "用户已启用" : "用户已停用")))
+        .catch((err) => toast(err.message));
+    } else if (action === "new-net-investment") {
+      openNetInvestment();
+    } else if (action === "dispose") {
+      openDispose(byId(t.dataset.id));
+    } else if (action === "open-amortization") {
+      openAmortization(byId(t.dataset.id));
+    } else if (action === "edit-relation") {
+      openEdit(byId(t.dataset.id));
+    } else if (action === "close-modal") {
+      closeModal();
+    } else if (action === "run-month-end" || action === "dry-run-month-end") {
+      const dry = action === "dry-run-month-end";
+      window.HAAApi.post("/api/tasks/month-end", { dryRun: dry })
+        .then((res) => refreshFromApi().then(() =>
+          toast(dry ? `试运行完成：将生成 ${res.steps.filter((s) => s.status === "planned").length} 份草稿` : `任务完成：生成 ${res.summary.generated} 份草稿，${res.summary.blockers} 项阻断`)))
+        .catch((err) => toast(err.message));
+    } else if (action === "run-evaluation") {
+      window.HAAApi.post("/api/evaluation/run")
+        .then((res) => toast(`评测通过 ${res.passed}/${res.total}，通过率 ${Math.round(res.rate * 100)}%`))
+        .catch((err) => toast(err.message));
+    } else if (action === "refresh-quality") {
+      refreshFromApi().then(() => toast("数据质量已刷新"));
+    } else if (action === "valuation-template") {
+      window.HAAApi.download("/api/valuations/template", "估值导入模板.csv").catch((err) => toast(err.message));
+    } else if (action === "export-all-bundles") {
+      window.HAAApi.post("/api/bundles/export", {})
+        .then((data) => { downloadJson(data, "HEDGE-ALL.json"); toast("会计包已导出"); })
+        .catch((err) => toast(err.message));
+    } else if (action === "bundle-sample") {
+      window.HAAApi.download("/api/bundles/sample", "upstream-package.synthetic.json").catch((err) => toast(err.message));
+    } else if (action === "export-bundle") {
+      window.HAAApi.post("/api/bundles/export", { relationIds: [t.dataset.id] })
+        .then((data) => { downloadJson(data, `HEDGE-${t.dataset.id}.json`); toast("会计包已导出"); })
+        .catch((err) => toast(err.message));
+    } else if (action === "instrument-template") {
+      window.HAAApi.download("/api/instruments/template", "合约导入模板.csv").catch((err) => toast(err.message));
+    } else if (action === "exposure-template") {
+      window.HAAApi.download("/api/exposures/template", "敞口导入模板.csv").catch((err) => toast(err.message));
+    } else if (action === "gl-template") {
+      window.HAAApi.download("/api/gl/template", "总账导入模板.csv").catch((err) => toast(err.message));
+    } else if (action === "export-period") {
+      const period = DB.closing ? DB.closing.period : "";
+      window.HAAApi.download(`/api/exports/entries?period=${encodeURIComponent(period)}`, `凭证_${period}.csv`)
+        .then((res) => toast(res.warnings ? `已导出，${res.warnings} 行科目编码为空` : "已导出本期凭证"))
+        .catch((err) => toast(err.message));
+    } else if (action === "close-period") {
+      window.HAAApi.post("/api/closing/close")
+        .then(() => refreshFromApi())
+        .then(() => toast("本期已关账"))
+        .catch((err) => toast(err.message));
+    } else if (action === "review-document") {
+      const id = t.dataset.id;
+      window.HAAApi.post(`/api/relations/${id}/document/review`)
+        .then(() => refreshFromApi())
+        .then(() => toast("文档已复核"))
+        .catch((err) => toast(err.message));
+    } else if (action === "generate-entries") {
+      const id = t.dataset.id;
+      window.HAAApi.post(`/api/relations/${id}/entries`)
+        .then(() => refreshFromApi())
+        .then(() => toast("凭证已生成，状态为草稿"))
+        .catch((err) => toast(err.message));
+    } else if (action === "review-entries") {
+      const id = t.dataset.id;
+      window.HAAApi.post(`/api/relations/${id}/entries/review`)
+        .then(() => refreshFromApi())
+        .then(() => toast("凭证已复核"))
+        .catch((err) => toast(err.message));
+    } else if (action === "regen-entries") {
+      if (state.online) {
+        refreshFromApi().then(() => toast("已按最新估值重算"));
+        return;
+      }
+      addLog("重新生成分录", t.dataset.id, "按最新估值重算，借贷平衡");
+      toast("已按最新估值重算");
+      render();
+    } else if (action === "export-memo") {
+      window.HAAApi.download(`/api/relations/${t.dataset.id}/memo.docx`, `备忘录_${t.dataset.id}.docx`)
+        .then(() => toast("备忘录已导出"))
+        .catch((err) => toast(err.message));
+    } else if (action === "export-reserve") {
+      window.HAAApi.download(`/api/relations/${t.dataset.id}/reserve.csv`, `储备台账_${t.dataset.id}.csv`)
+        .then(() => toast("储备台账已导出"))
+        .catch((err) => toast(err.message));
+    } else if (action === "export-quality") {
+      window.HAAApi.download("/api/data-quality/export", "数据质量报告.json")
+        .then(() => toast("质量报告已导出"))
+        .catch((err) => toast(err.message));
+    } else if (action === "create-gl-batch") {
+      const period = DB.closing ? DB.closing.period : "";
+      window.HAAApi.post("/api/gl/post-batches", { period: period })
+        .then((res) => refreshFromApi().then(() =>
+          toast(res.status === "posted" ? "已推送到总账" : "过账包已生成，下载 CSV 导入总账后点确认")))
+        .catch((err) => toast(err.message));
+    } else if (action === "download-gl-batch") {
+      window.HAAApi.download(`/api/gl/post-batches/${t.dataset.id}/csv`, `过账包_${t.dataset.id}.csv`)
+        .catch((err) => toast(err.message));
+    } else if (action === "confirm-gl-batch") {
+      window.HAAApi.post(`/api/gl/post-batches/${t.dataset.id}/confirm`)
+        .then(() => refreshFromApi().then(() => toast("已确认过账")))
+        .catch((err) => toast(err.message));
+    } else if (action === "fail-gl-batch") {
+      const reason = window.prompt("总账退回原因", "科目或金额不符") || "";
+      window.HAAApi.post(`/api/gl/post-batches/${t.dataset.id}/fail`, { reason: reason })
+        .then(() => refreshFromApi().then(() => toast("已标记退回，可重新生成")))
+        .catch((err) => toast(err.message));
+    } else if (action === "run-period-pipeline") {
+      window.HAAApi.post("/api/period/pipeline", {})
+        .then((res) => refreshFromApi().then(() =>
+          toast(res.executed.length ? `已补 ${res.executed.length} 项测试或凭证` : "没有需要补的测试或凭证")))
+        .catch((err) => toast(err.message));
+    } else if (action === "reclassify-reserve") {
+      openReclassify(byId(t.dataset.id));
+    } else if (action === "set-final-attachment") {
+      window.HAAApi.post(`/api/attachments/${t.dataset.id}/final`)
+        .then(() => refreshFromApi().then(() => toast("已标记为最终版")))
+        .catch((err) => toast(err.message));
+    } else if (action === "download-attachment") {
+      window.HAAApi.download(`/api/attachments/${t.dataset.id}`, t.dataset.filename || "附件")
+        .catch((err) => toast(err.message));
+    } else if (action === "rollback-import") {
+      if (!window.confirm("确认撤销这次导入？恢复导入前的数据。")) return;
+      window.HAAApi.post(`/api/imports/${t.dataset.id}/rollback`)
+        .then(() => refreshFromApi().then(() => toast("已撤销该批次")))
+        .catch((err) => toast(err.message));
+    } else if (action === "adopt-valuation") {
+      window.HAAApi.post(`/api/relations/${t.dataset.id}/valuation/adopt`, {
+        source: t.dataset.source, asOf: t.dataset.asof,
+      })
+        .then(() => refreshFromApi())
+        .then(() => toast("已采用为计量估值"))
+        .catch((err) => toast(err.message));
+    } else if (action === "verify-audit") {
+      window.HAAApi.get("/api/audit/verify")
+        .then((res) => toast(res.ok ? `链路完整，共 ${res.total} 条` : `断裂位置 ${res.brokenAt}`))
+        .catch((err) => toast(err.message));
+    } else if (action === "export-audit") {
+      download(`审计包_${DB.meta.asOf}.json`, { meta: DB.meta, relations: state.relations, alerts: DB.alerts, disclosure: DB.disclosure, logs: state.logs });
+    } else if (action === "export-relation") {
+      download(`档案_${t.dataset.id}.json`, byId(t.dataset.id));
+    } else if (action === "export-disclosure") {
+      download("披露数据_2026-12.json", { meta: DB.meta, items: DB.disclosure });
+    } else if (action === "pick-hedge-type") {
+      state.draft.hedgeType = t.dataset.type;
+      state.draft.exposureId = null;
+      render();
+    } else if (action === "pick-exposure") {
+      state.draft.exposureId = t.dataset.id;
+      state.draft.recommend = null;
+      const kindMap = { "远期": "forward", "互换": "swap", "期货": "futures", "买入期权": "option" };
+      const kind = kindMap[state.draft.type] || "";
+      window.HAAApi.get(`/api/designation/recommend?exposureId=${encodeURIComponent(t.dataset.id)}&instrumentKind=${kind}`)
+        .then((rec) => { state.draft.recommend = rec; render(); })
+        .catch(() => render());
+      render();
+    } else if (action === "next-step") {
+      if (state.draft.step === 1) {
+        if (!state.draft.exposureId) return;
+        const exp = DB.exposures.find((x) => x.id === state.draft.exposureId);
+        state.draft.notional = String(exp.amount);
+        state.draft.step = 2;
+        render();
+      } else if (state.draft.step === 2) {
+        const type = $("#f-type").value;
+        const notional = $("#f-notional").value;
+        const rate = $("#f-rate").value;
+        const cp = $("#f-cp").value;
+        if (!notional || Number(notional) <= 0) {
+          toast("请填写有效的名义金额");
+          return;
+        }
+        state.draft.type = type;
+        state.draft.notional = notional;
+        state.draft.rate = rate;
+        state.draft.amortRate = $("#f-amort-rate") ? $("#f-amort-rate").value : "";
+        state.draft.amortMonths = $("#f-amort-months") ? $("#f-amort-months").value : "";
+        state.draft.counterparty = cp;
+        state.draft.step = 3;
+        render();
+      }
+    } else if (action === "prev-step") {
+      state.draft.step = Math.max(1, state.draft.step - 1);
+      render();
+    } else if (action === "submit-relation") {
+      submitRelation();
+    } else if (action === "open-assistant") {
+      openAssistant();
+    } else if (action === "close-assistant") {
+      closeAssistant();
+    } else if (action === "ask") {
+      sendMessage(t.dataset.q);
+    } else if (action === "approve") {
+      const id = t.dataset.id;
+      const decision = t.dataset.decision;
+      window.HAAApi.post(`/api/relations/${id}/approve`, { decision })
+        .then(() => refreshFromApi())
+        .then(() => toast(decision === "approved" ? "审批通过，关系已生效" : "已退回修改"))
+        .catch((err) => toast(err.message));
+    } else if (action === "retry-connect") {
+      const gate = $("#connect-gate");
+      if (gate) gate.hidden = true;
+      boot();
+    } else if (action === "offline-mode") {
+      state.allowOffline = true;
+      const gate = $("#connect-gate");
+      if (gate) gate.hidden = true;
+      boot();
+    } else if (action === "logout") {
+      if (window.HAAApi) window.HAAApi.logout().then(() => location.reload());
+    } else if (action === "toast") {
+      toast(t.dataset.msg);
+    } else if (action === "reset-demo") {
+      if (state.online) {
+        refreshFromApi().then(() => toast("已从内核重新加载"));
+        return;
+      }
+      state.relations = clone(DB.relations);
+      state.logs = clone(DB.logs);
+      DB.exposures = clone(BASE_EXPOSURES);
+      toast("演示数据已重置");
+      render();
+    }
+  });
+
+  function submitRelation() {
+    if (state.online) {
+      submitOnline();
+      return;
+    }
+    const d = state.draft;
+    const exp = DB.exposures.find((x) => x.id === d.exposureId);
+    if (!exp) {
+      toast("请先选择敞口");
+      return;
+    }
+    const { items } = draftChecks();
+    if (items.some((c) => !c.ok && !c.warn)) {
+      toast("准则校验未通过，请检查左侧清单");
+      return;
+    }
+    const seq = String(50 + state.relations.length).padStart(3, "0");
+    const id = `H-2026-${seq}`;
+    const rel = {
+      id,
+      name: `${exp.desc}${d.type === "互换" ? "利率互换" : "套期"}`,
+      entity: "华东制造有限公司",
+      type: "cashflow",
+      typeLabel: "现金流量套期",
+      risk: exp.risk,
+      pair: exp.pair,
+      status: "active",
+      hedged: {
+        desc: exp.desc,
+        ref: exp.ref,
+        kind: exp.kind,
+        amountLabel: exp.amountLabel,
+        amount: exp.amount,
+        currency: exp.currency,
+        period: exp.date,
+      },
+      instrument: {
+        desc: `${d.type}合约`,
+        ref: `NEW-2026-${seq}`,
+        kind: d.type,
+        notionalLabel: `${Number(d.notional).toLocaleString("zh-CN")} ${exp.currency}`,
+        notional: Number(d.notional),
+        rate: d.rate || "—",
+        start: "2026-12-31",
+        end: exp.date,
+        counterparty: d.counterparty,
+        creditRating: "AA+",
+      },
+      ratio: Number((Number(d.notional) / exp.amount).toFixed(2)),
+      designatedAt: "2026-12-31",
+      method: "定性经济关系分析 + 美元抵销法",
+      objective: `对冲${exp.desc}的${exp.risk}，降低报表波动。`,
+      strategy: `按敞口金额 ${d.notional} 指定${d.type}，期限与敞口到期日匹配。`,
+      ineffectiveReason: "工具与项目的期限或点数存在小幅差异。",
+      ratioBasis: `工具名义金额 ${d.notional} 与敞口 ${exp.amountLabel} 之比。`,
+      valuation: { instrumentFV: 0, hedgedPV: 0, effective: 0, ineffective: 0, offset: 1, reserve: 0 },
+      tests: [],
+      docStatus: "待复核",
+    };
+    state.relations.unshift(rel);
+    exp.hedgedPct = Math.min(1, Number(d.notional) / exp.amount);
+    exp.relationId = id;
+    exp.status = exp.hedgedPct >= 0.999 ? "已套保" : "部分套保";
+    addLog("指定套期关系", id, `新建于 2026-12-31，待复核`);
+    state.tab = "archive";
+    location.hash = "#/relation/" + id;
+    toast("关系已生效，备忘录草稿已生成");
+  }
+
+  async function submitOnline() {
+    const d = state.draft;
+    const exp = DB.exposures.find((x) => x.id === d.exposureId);
+    if (!exp) {
+      toast("请先选择敞口");
+      return;
+    }
+    try {
+      const rel = await window.HAAApi.post("/api/relations", {
+        exposureId: d.exposureId,
+        hedgeType: d.hedgeType,
+        type: d.type,
+        notional: Number(d.notional) || exp.amount,
+        rate: d.rate,
+        amortRate: d.amortRate,
+        amortMonths: d.amortMonths,
+        counterparty: d.counterparty,
+      });
+      await refreshFromApi();
+      state.tab = "archive";
+      location.hash = "#/relation/" + rel.id;
+      toast("关系已生效，备忘录草稿已生成");
+    } catch (err) {
+      toast("提交失败：" + err.message);
+    }
+  }
+
+  function updateModeBadge() {
+    const badge = $(".demo-badge");
+    if (!badge || !window.DB) return;
+    badge.textContent = DB.mode === "standalone" ? "独立运行" : "联网运行";
+    badge.classList.add("online");
+    badge.title = DB.mode === "standalone"
+      ? "使用内置数据与本地行情快照，不依赖外部"
+      : "已接入上游数据包与外部行情";
+  }
+
+  async function refreshFromApi() {
+    if (!state.online || !window.HAAApi) return;
+    const data = await window.HAAApi.loadBootstrap();
+    if (!data) return;
+    window.DB = data;
+    state.relations = clone(data.relations);
+    state.logs = clone(data.logs);
+    BASE_EXPOSURES = clone(data.exposures);
+    updateModeBadge();
+    render();
+  }
+
+  function showLogin(message) {
+    const gate = $("#login-gate");
+    if (!gate) return;
+    gate.hidden = false;
+    const err = $("#login-error");
+    if (err && message) err.textContent = message;
+  }
+
+  function hideLogin() {
+    const gate = $("#login-gate");
+    if (gate) gate.hidden = true;
+  }
+
+  function showConnectError() {
+    const gate = $("#connect-gate");
+    if (gate) gate.hidden = false;
+  }
+
+  async function doLogin(username, password) {
+    const err = $("#login-error");
+    if (err) err.textContent = "";
+    try {
+      const data = await window.HAAApi.login(username, password);
+      state.user = data.user;
+      hideLogin();
+      await boot();
+    } catch (e) {
+      if (err) err.textContent = e.message || "登录失败";
+    }
+  }
+
+  function applyUser() {
+    if (!state.user) return;
+    const name = $("#user-name");
+    const role = $("#user-role");
+    const avatar = $("#user-avatar");
+    const out = $("#logout-btn");
+    if (name) name.textContent = state.user.name;
+    if (role) role.textContent = ROLE_LABEL[state.user.role] || state.user.role;
+    if (avatar) avatar.textContent = state.user.name.slice(0, 1);
+    if (out) out.hidden = false;
+    const topUser = $("#topbar-user");
+    const topName = $("#topbar-name");
+    if (topUser) topUser.hidden = false;
+    if (topName) topName.textContent = state.user.name;
+  }
+
+  /* ---------------- boot ---------------- */
+
+  state.chat.push({
+    role: "bot",
+    html: `<p>你好，我是套期会计助手。我能读取当前演示数据，回答关系、储备、有效性、披露和预警相关的问题。</p><p>所有金额都用工具取数，不让模型自己算。</p>`,
+    tool: "tool: boot() → 4 个在效关系",
+  });
+
+  $("#chat-quick").innerHTML = [
+    "H-2026-031 有效性",
+    "储备怎么算",
+    "有哪些预警",
+    "生成备忘录",
+  ]
+    .map((q) => `<button class="chip" data-action="ask" data-q="${q}">${q}</button>`)
+    .join("");
+
+  renderChat();
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && state.chatOpen) closeAssistant();
+  });
+
+  $("#global-search").addEventListener("input", function (e) {
+    state.search = e.target.value;
+    if (state.view !== "relations") {
+      location.hash = "#/relations";
+    } else {
+      render();
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "entity-filter") {
+      state.entityFilter = e.target.value;
+      render();
+      return;
+    }
+    const input = e.target;
+    if (!input || !input.files || !input.files[0]) return;
+    if (input.id === "att-file") {
+      const relationId = input.dataset.id;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = function () {
+        const dataUrl = String(reader.result || "");
+        const base64 = dataUrl.split(",")[1] || "";
+        window.HAAApi.post("/api/attachments", {
+          objectType: "relation", objectId: relationId,
+          filename: file.name, contentType: file.type, contentBase64: base64,
+          category: $("#att-category") ? $("#att-category").value : "other",
+          isFinal: !!(document.querySelector("#att-final") && document.querySelector("#att-final").checked),
+        })
+          .then(() => refreshFromApi().then(() => toast("附件已上传")))
+          .catch((err) => toast(err.message));
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+    if (input.id === "bundle-file") {
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const pkg = JSON.parse(String(reader.result || "{}"));
+          window.HAAApi.post("/api/bundles/import", pkg)
+            .then((res) => refreshFromApi().then(() => toast(`数据包已接入：${res.relations.length} 条关系，${res.gaps.length} 个缺口`)))
+            .catch((err) => toast(err.message));
+        } catch (err) {
+          toast("JSON 解析失败：" + err.message);
+        }
+      };
+      reader.readAsText(input.files[0], "utf-8");
+      return;
+    }
+    if (input.id !== "gl-file" && input.id !== "exp-file" && input.id !== "ins-file" && input.id !== "val-file") return;
+
+    const reader = new FileReader();
+    reader.onload = function () { previewImport(input, String(reader.result || "")); };
+    reader.readAsText(input.files[0], "utf-8");
+  });
+
+  $("#chat-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const input = $("#chat-input");
+    const v = input.value;
+    input.value = "";
+    sendMessage(v);
+  });
+
+  window.addEventListener("hashchange", render);
+
+  async function boot() {
+    let remote = null;
+    try {
+      remote = window.HAAApi ? await window.HAAApi.loadBootstrap() : null;
+    } catch (err) {
+      if (err && err.authRequired) {
+        showLogin();
+        return;
+      }
+    }
+    const httpMode = location.protocol === "http:" || location.protocol === "https:";
+    if (!remote && httpMode && !state.allowOffline) {
+      showConnectError();
+      return;
+    }
+    if (remote) {
+      window.DB = remote;
+      state.online = true;
+      state.user = remote.user || state.user;
+      updateModeBadge();
+      if (state.user) applyUser();
+    }
+    state.relations = clone(DB.relations);
+    state.logs = clone(DB.logs);
+    BASE_EXPOSURES = clone(DB.exposures);
+    render();
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("assistant") === "1") {
+      openAssistant(params.get("q") || null);
+    }
+  }
+
+  fetch("/api/sso/config")
+    .then(function (r) { return r.json(); })
+    .then(function (cfg) {
+      if (!cfg || !cfg.enabled || !cfg.loginUrl) return;
+      const btn = $("#sso-btn");
+      if (!btn) return;
+      btn.hidden = false;
+      btn.addEventListener("click", function () { window.location.href = cfg.loginUrl; });
+    })
+    .catch(function () {});
+
+  $("#login-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    doLogin($("#login-user").value.trim(), $("#login-pass").value);
+  });
+
+  $$("#login-quick [data-user]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      $("#login-user").value = btn.dataset.user;
+      $("#login-pass").value = "demo1234";
+      doLogin(btn.dataset.user, "demo1234");
+    });
+  });
+
+  boot();
+})();

@@ -1,0 +1,4771 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "matrix_version": "0.1.0-draft",
+  "product_codes": 19,
+  "structures": 57,
+  "positive_scenario_runs": 118,
+  "negative_structures_rejected": 57,
+  "input_mapping_connected_structures": 29,
+  "input_mapping_unconnected_keys": [
+    "ASIAN_OPTION__FIXED_STRIKE_AVERAGE",
+    "ASIAN_OPTION__FLOATING_STRIKE_AVERAGE",
+    "BARRIER_OPTION__DOUBLE_BARRIER",
+    "BARRIER_OPTION__KNOCK_IN",
+    "BARRIER_OPTION__KNOCK_OUT",
+    "BARRIER_OPTION__SINGLE_BARRIER",
+    "FORWARD_START_OPTION__FUTURE_STRIKE_FIXING",
+    "LADDER_OPTION__TERM_DEFINED_LADDER",
+    "LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK",
+    "LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK",
+    "OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY",
+    "OPERATIONAL_OPTIONALITY__STORAGE",
+    "OPERATIONAL_OPTIONALITY__SWING",
+    "OPERATIONAL_OPTIONALITY__TOLLING",
+    "OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER",
+    "OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND",
+    "OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR",
+    "OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL",
+    "OTHER_SINGLE_UNDERLYING_OPTION__RANGE",
+    "OTHER_SINGLE_UNDERLYING_OPTION__RESET",
+    "QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR",
+    "QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR",
+    "QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION",
+    "SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN",
+    "VANILLA_OPTION__CAP",
+    "VANILLA_OPTION__COLLAR",
+    "VANILLA_OPTION__COMMODITY_SWAPTION",
+    "VANILLA_OPTION__FLOOR"
+  ],
+  "scope": "structural fixtures joined by identity to isolated synthetic math vectors",
+  "input_mapping_status": "PARTIAL_TEST_ONLY_29_OF_57",
+  "model_run_status": "NOT_PRODUCED",
+  "production_route_status": "PLANNED",
+  "cases": {
+    "ASIAN_OPTION__FIXED_STRIKE_AVERAGE": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/ASIAN_OPTION__FIXED_STRIKE_AVERAGE.json",
+      "structural_input_hash": "966a67793c086367e215b65cdd98292e0682f8b3e2f5993b7062b70fb860b0b9",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "ASIAN_OPTION__FIXED_STRIKE_AVERAGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            150.0
+          ],
+          "scenario_present_value_cny": 135.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 135.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "ASIAN_OPTION__FIXED_STRIKE_AVERAGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            150.0
+          ],
+          "scenario_present_value_cny": 135.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 135.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "ASIAN_OPTION__FIXED_STRIKE_AVERAGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "ASIAN_OPTION__FIXED_STRIKE_AVERAGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "ASIAN_OPTION__FLOATING_STRIKE_AVERAGE": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/ASIAN_OPTION__FLOATING_STRIKE_AVERAGE.json",
+      "structural_input_hash": "40fc007fb6431fa68e220398f1f9efff7e0f5dee192dc25cc779376dfaef61a2",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "ASIAN_OPTION__FLOATING_STRIKE_AVERAGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "ASIAN_OPTION__FLOATING_STRIKE_AVERAGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "ASIAN_OPTION__FLOATING_STRIKE_AVERAGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            25.0
+          ],
+          "scenario_present_value_cny": 22.5,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 22.5,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "ASIAN_OPTION__FLOATING_STRIKE_AVERAGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            25.0
+          ],
+          "scenario_present_value_cny": 22.5,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 22.5,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__DOUBLE_BARRIER": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BARRIER_OPTION__DOUBLE_BARRIER.json",
+      "structural_input_hash": "c44fe824afdbab71ee17586218d6d1a2b118390cdf00875a0a06c0b8178a9e84",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__DOUBLE_BARRIER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            20.0
+          ],
+          "scenario_present_value_cny": 18.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 18.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__DOUBLE_BARRIER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "TRIGGERED",
+          "event_outcome": "TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            20.0
+          ],
+          "scenario_present_value_cny": 18.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 18.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__DOUBLE_BARRIER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__DOUBLE_BARRIER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "NOT_TRIGGERED",
+          "event_outcome": "NOT_TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__KNOCK_IN": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BARRIER_OPTION__KNOCK_IN.json",
+      "structural_input_hash": "76e4ca9464e4e9c5e4f98bca124605ff79f7f536cf59eac72022487e58e17c40",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__KNOCK_IN",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            100.0
+          ],
+          "scenario_present_value_cny": 90.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 90.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__KNOCK_IN",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "TRIGGERED",
+          "event_outcome": "TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            100.0
+          ],
+          "scenario_present_value_cny": 90.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 90.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__KNOCK_IN",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            20.0
+          ],
+          "scenario_present_value_cny": 18.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 18.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__KNOCK_IN",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "NOT_TRIGGERED",
+          "event_outcome": "NOT_TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            20
+          ],
+          "scenario_present_value_cny": 18.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 18.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__KNOCK_OUT": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BARRIER_OPTION__KNOCK_OUT.json",
+      "structural_input_hash": "a70ba44a6c3a0bc802da7779abb05c2e954d53d2a5e9d16262b091c9ac2f95b5",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__KNOCK_OUT",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            20.0
+          ],
+          "scenario_present_value_cny": 18.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 18.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__KNOCK_OUT",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "TRIGGERED",
+          "event_outcome": "TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            20
+          ],
+          "scenario_present_value_cny": 18.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 18.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__KNOCK_OUT",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__KNOCK_OUT",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "NOT_TRIGGERED",
+          "event_outcome": "NOT_TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "BARRIER_OPTION__SINGLE_BARRIER": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BARRIER_OPTION__SINGLE_BARRIER.json",
+      "structural_input_hash": "eecdc673cf2428ec1882f285b2934319c9d8f4bb690b880f816323d8c28bf888",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__SINGLE_BARRIER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            20.0
+          ],
+          "scenario_present_value_cny": 18.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 18.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__SINGLE_BARRIER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "NOT_TRIGGERED",
+          "event_outcome": "NOT_TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            20
+          ],
+          "scenario_present_value_cny": 18.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 18.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__SINGLE_BARRIER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BARRIER_OPTION__SINGLE_BARRIER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "TRIGGERED",
+          "event_outcome": "TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "BEAR_SPREAD__BEAR_CALL": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BEAR_SPREAD__BEAR_CALL.json",
+      "structural_input_hash": "3a67cfd15bbc2b6db8615f62e91cb68c84ec511c2573c07f93047c1c2ef6df51",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BEAR_SPREAD__BEAR_CALL",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": -90.0,
+          "leg_present_values": [
+            -130.0,
+            40.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "BEAR_SPREAD__BEAR_CALL_L1",
+              "quote_id": "BEAR_SPREAD__BEAR_CALL_L1_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 13.0,
+              "model_unit_price": 11.18382854544536
+            },
+            {
+              "leg_id": "BEAR_SPREAD__BEAR_CALL_L2",
+              "quote_id": "BEAR_SPREAD__BEAR_CALL_L2_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 4.0,
+              "model_unit_price": 2.100684111894433
+            }
+          ],
+          "gross_payoff": {
+            "80": 0.0,
+            "100": -100.0,
+            "120": -200.0
+          },
+          "net_cashflow": {
+            "80": 90.0,
+            "100": -10.0,
+            "120": -110.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_BEAR_SPREAD__BEAR_CALL",
+        "structure": "BEAR_CALL",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "CALL",
+            "strike": 95000,
+            "side": "SHORT",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_BID",
+            "unit_price_cny_per_tonne": 5000.0,
+            "premium_cost_cny": -200000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "CALL",
+            "strike": 105000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_2_ASK",
+            "unit_price_cny_per_tonne": 5300.0,
+            "premium_cost_cny": 212000.0
+          }
+        ],
+        "premium_cny": 12000.0,
+        "fee_cny": 400.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": -200000.0,
+            "adopted_cny": -4212400.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": -400000.0,
+            "adopted_cny": -5212400.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3212400.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "BEAR_SPREAD__BEAR_PUT": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BEAR_SPREAD__BEAR_PUT.json",
+      "structural_input_hash": "e7de6f2da8c720a894ae1178896b893cefded27a307264664fb5247f95b652e8",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BEAR_SPREAD__BEAR_PUT",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 110.0,
+          "leg_present_values": [
+            -30.0,
+            140.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "BEAR_SPREAD__BEAR_PUT_L1",
+              "quote_id": "BEAR_SPREAD__BEAR_PUT_L1_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 3.0,
+              "model_unit_price": 1.683828545445353
+            },
+            {
+              "leg_id": "BEAR_SPREAD__BEAR_PUT_L2",
+              "quote_id": "BEAR_SPREAD__BEAR_PUT_L2_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 14.0,
+              "model_unit_price": 11.600684111894425
+            }
+          ],
+          "gross_payoff": {
+            "80": 200.0,
+            "100": 100.0,
+            "120": 0.0
+          },
+          "net_cashflow": {
+            "80": 90.0,
+            "100": -10.0,
+            "120": -110.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_BEAR_SPREAD__BEAR_PUT",
+        "structure": "BEAR_PUT",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "PUT",
+            "strike": 95000,
+            "side": "SHORT",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_BID",
+            "unit_price_cny_per_tonne": 5000.0,
+            "premium_cost_cny": -200000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "PUT",
+            "strike": 105000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_2_ASK",
+            "unit_price_cny_per_tonne": 5300.0,
+            "premium_cost_cny": 212000.0
+          }
+        ],
+        "premium_cny": 12000.0,
+        "fee_cny": 400.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 200000.0,
+            "adopted_cny": -3812400.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4812400.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 400000.0,
+            "adopted_cny": -2812400.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM.json",
+      "structural_input_hash": "0fef50b35858af0ee317aab5640a1c0ef6a0888334b20e5ace9abff1becd8a04",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 70.0,
+          "leg_present_values": [
+            -70.0,
+            140.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM_L1",
+              "quote_id": "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM_L1_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 7.0,
+              "model_unit_price": 5.35533789071658
+            },
+            {
+              "leg_id": "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM_L2",
+              "quote_id": "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM_L2_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 14.0,
+              "model_unit_price": 11.600684111894425
+            }
+          ],
+          "gross_payoff": {
+            "80": 100.0,
+            "100": 100.0,
+            "120": 0.0
+          },
+          "net_cashflow": {
+            "80": 30.0,
+            "100": 30.0,
+            "120": -70.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM",
+        "structure": "OTHER_VERIFIED_LEG_FORM",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "CALL",
+            "strike": 95000,
+            "side": "SHORT",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_BID",
+            "unit_price_cny_per_tonne": 5000.0,
+            "premium_cost_cny": -200000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "CALL",
+            "strike": 105000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_2_ASK",
+            "unit_price_cny_per_tonne": 5300.0,
+            "premium_cost_cny": 212000.0
+          }
+        ],
+        "premium_cny": 12000.0,
+        "fee_cny": 400.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": -200000.0,
+            "adopted_cny": -4212400.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": -400000.0,
+            "adopted_cny": -5212400.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3212400.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "BULL_SPREAD__BULL_CALL": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BULL_SPREAD__BULL_CALL.json",
+      "structural_input_hash": "10582ebfd20b0a1c04d708627690c090db06fb99e9b01b652796b0ab9befaf22",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BULL_SPREAD__BULL_CALL",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 110.0,
+          "leg_present_values": [
+            140.0,
+            -30.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "BULL_SPREAD__BULL_CALL_L1",
+              "quote_id": "BULL_SPREAD__BULL_CALL_L1_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 14.0,
+              "model_unit_price": 11.18382854544536
+            },
+            {
+              "leg_id": "BULL_SPREAD__BULL_CALL_L2",
+              "quote_id": "BULL_SPREAD__BULL_CALL_L2_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 3.0,
+              "model_unit_price": 2.100684111894433
+            }
+          ],
+          "gross_payoff": {
+            "80": 0.0,
+            "100": 100.0,
+            "120": 200.0
+          },
+          "net_cashflow": {
+            "80": -110.0,
+            "100": -10.0,
+            "120": 90.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_BULL_SPREAD__BULL_CALL",
+        "structure": "BULL_CALL",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "CALL",
+            "strike": 95000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 208000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "CALL",
+            "strike": 105000,
+            "side": "SHORT",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_2_BID",
+            "unit_price_cny_per_tonne": 5100.0,
+            "premium_cost_cny": -204000.0
+          }
+        ],
+        "premium_cny": 4000.0,
+        "fee_cny": 400.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 200000.0,
+            "adopted_cny": -3804400.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 400000.0,
+            "adopted_cny": -4404400.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3204400.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "BULL_SPREAD__BULL_PUT": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BULL_SPREAD__BULL_PUT.json",
+      "structural_input_hash": "efac47d6cfcb6f5dbd69eccfd9d2e30fcd1d34c9a4be7150e9e21edc701a50c9",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BULL_SPREAD__BULL_PUT",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": -90.0,
+          "leg_present_values": [
+            40.0,
+            -130.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "BULL_SPREAD__BULL_PUT_L1",
+              "quote_id": "BULL_SPREAD__BULL_PUT_L1_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 4.0,
+              "model_unit_price": 1.683828545445353
+            },
+            {
+              "leg_id": "BULL_SPREAD__BULL_PUT_L2",
+              "quote_id": "BULL_SPREAD__BULL_PUT_L2_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 13.0,
+              "model_unit_price": 11.600684111894425
+            }
+          ],
+          "gross_payoff": {
+            "80": -200.0,
+            "100": -100.0,
+            "120": 0.0
+          },
+          "net_cashflow": {
+            "80": -110.0,
+            "100": -10.0,
+            "120": 90.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_BULL_SPREAD__BULL_PUT",
+        "structure": "BULL_PUT",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "PUT",
+            "strike": 95000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 208000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "PUT",
+            "strike": 105000,
+            "side": "SHORT",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_2_BID",
+            "unit_price_cny_per_tonne": 5100.0,
+            "premium_cost_cny": -204000.0
+          }
+        ],
+        "premium_cny": 4000.0,
+        "fee_cny": 400.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": -200000.0,
+            "adopted_cny": -4204400.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4804400.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": -400000.0,
+            "adopted_cny": -3604400.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BULL_SPREAD__OTHER_VERIFIED_LEG_FORM.json",
+      "structural_input_hash": "f21fb438f1e89a4de01d83397bf3643d30489ab7be837c6d40d57e6bb320a27d",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 70.0,
+          "leg_present_values": [
+            140.0,
+            -70.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM_L1",
+              "quote_id": "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM_L1_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 14.0,
+              "model_unit_price": 11.18382854544536
+            },
+            {
+              "leg_id": "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM_L2",
+              "quote_id": "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM_L2_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 7.0,
+              "model_unit_price": 5.35533789071658
+            }
+          ],
+          "gross_payoff": {
+            "80": 0.0,
+            "100": 100.0,
+            "120": 100.0
+          },
+          "net_cashflow": {
+            "80": -70.0,
+            "100": 30.0,
+            "120": 30.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_BULL_SPREAD__OTHER_VERIFIED_LEG_FORM",
+        "structure": "OTHER_VERIFIED_LEG_FORM",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "CALL",
+            "strike": 95000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 208000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "CALL",
+            "strike": 105000,
+            "side": "SHORT",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_2_BID",
+            "unit_price_cny_per_tonne": 5100.0,
+            "premium_cost_cny": -204000.0
+          }
+        ],
+        "premium_cny": 4000.0,
+        "fee_cny": 400.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 200000.0,
+            "adopted_cny": -3804400.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 400000.0,
+            "adopted_cny": -4404400.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3204400.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "BUTTERFLY_SPREAD__CALL_BUTTERFLY": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BUTTERFLY_SPREAD__CALL_BUTTERFLY.json",
+      "structural_input_hash": "ba0471723b88f73742173c4314c03d26d79ee2c8f3535784830fb992026c2b02",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BUTTERFLY_SPREAD__CALL_BUTTERFLY",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 40.0,
+          "leg_present_values": [
+            140.0,
+            -140.0,
+            40.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "BUTTERFLY_SPREAD__CALL_BUTTERFLY_L1",
+              "quote_id": "BUTTERFLY_SPREAD__CALL_BUTTERFLY_L1_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 14.0,
+              "model_unit_price": 11.18382854544536
+            },
+            {
+              "leg_id": "BUTTERFLY_SPREAD__CALL_BUTTERFLY_L2",
+              "quote_id": "BUTTERFLY_SPREAD__CALL_BUTTERFLY_L2_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 7.0,
+              "model_unit_price": 5.35533789071658
+            },
+            {
+              "leg_id": "BUTTERFLY_SPREAD__CALL_BUTTERFLY_L3",
+              "quote_id": "BUTTERFLY_SPREAD__CALL_BUTTERFLY_L3_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 4.0,
+              "model_unit_price": 2.100684111894433
+            }
+          ],
+          "gross_payoff": {
+            "80": 0.0,
+            "100": 100.0,
+            "120": 0.0
+          },
+          "net_cashflow": {
+            "80": -40.0,
+            "100": 60.0,
+            "120": -40.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_BUTTERFLY_SPREAD__CALL_BUTTERFLY",
+        "structure": "CALL_BUTTERFLY",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "CALL",
+            "strike": 90000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 208000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "CALL",
+            "strike": 100000,
+            "side": "SHORT",
+            "ratio": 2.0,
+            "quote_id": "SYN_LEG_2_BID",
+            "unit_price_cny_per_tonne": 5100.0,
+            "premium_cost_cny": -408000.0
+          },
+          {
+            "leg_number": 3,
+            "option_type": "CALL",
+            "strike": 110000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_3_ASK",
+            "unit_price_cny_per_tonne": 5400.0,
+            "premium_cost_cny": 216000.0
+          }
+        ],
+        "premium_cny": 16000.0,
+        "fee_cny": 800.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 400000.0,
+            "adopted_cny": -3616800.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4816800.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3216800.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM.json",
+      "structural_input_hash": "ca9a5707d0a36de5be56f16c638fd3a6d3174771e3f6a82d4698865915f057f4",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 0.0,
+          "leg_present_values": [
+            -130.0,
+            160.0,
+            -30.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM_L1",
+              "quote_id": "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM_L1_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 13.0,
+              "model_unit_price": 11.18382854544536
+            },
+            {
+              "leg_id": "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM_L2",
+              "quote_id": "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM_L2_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 8.0,
+              "model_unit_price": 5.35533789071658
+            },
+            {
+              "leg_id": "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM_L3",
+              "quote_id": "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM_L3_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 3.0,
+              "model_unit_price": 2.100684111894433
+            }
+          ],
+          "gross_payoff": {
+            "80": 0.0,
+            "100": -100.0,
+            "120": 0.0
+          },
+          "net_cashflow": {
+            "80": 0.0,
+            "100": -100.0,
+            "120": 0.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM",
+        "structure": "OTHER_VERIFIED_LEG_FORM",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "CALL",
+            "strike": 90000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 208000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "CALL",
+            "strike": 100000,
+            "side": "SHORT",
+            "ratio": 2.0,
+            "quote_id": "SYN_LEG_2_BID",
+            "unit_price_cny_per_tonne": 5100.0,
+            "premium_cost_cny": -408000.0
+          },
+          {
+            "leg_number": 3,
+            "option_type": "CALL",
+            "strike": 110000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_3_ASK",
+            "unit_price_cny_per_tonne": 5400.0,
+            "premium_cost_cny": 216000.0
+          }
+        ],
+        "premium_cny": 16000.0,
+        "fee_cny": 800.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 400000.0,
+            "adopted_cny": -3616800.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4816800.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3216800.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "BUTTERFLY_SPREAD__PUT_BUTTERFLY": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/BUTTERFLY_SPREAD__PUT_BUTTERFLY.json",
+      "structural_input_hash": "527268805f523dd49340da3042a176266f797ca8d28af4d12d2be42a002cc4e6",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "BUTTERFLY_SPREAD__PUT_BUTTERFLY",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 40.0,
+          "leg_present_values": [
+            40.0,
+            -140.0,
+            140.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "BUTTERFLY_SPREAD__PUT_BUTTERFLY_L1",
+              "quote_id": "BUTTERFLY_SPREAD__PUT_BUTTERFLY_L1_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 4.0,
+              "model_unit_price": 1.683828545445353
+            },
+            {
+              "leg_id": "BUTTERFLY_SPREAD__PUT_BUTTERFLY_L2",
+              "quote_id": "BUTTERFLY_SPREAD__PUT_BUTTERFLY_L2_QUOTE",
+              "side": "SHORT",
+              "executable_unit_price": 7.0,
+              "model_unit_price": 5.35533789071658
+            },
+            {
+              "leg_id": "BUTTERFLY_SPREAD__PUT_BUTTERFLY_L3",
+              "quote_id": "BUTTERFLY_SPREAD__PUT_BUTTERFLY_L3_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 14.0,
+              "model_unit_price": 11.600684111894425
+            }
+          ],
+          "gross_payoff": {
+            "80": 0.0,
+            "100": 100.0,
+            "120": 0.0
+          },
+          "net_cashflow": {
+            "80": -40.0,
+            "100": 60.0,
+            "120": -40.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_BUTTERFLY_SPREAD__PUT_BUTTERFLY",
+        "structure": "PUT_BUTTERFLY",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "PUT",
+            "strike": 90000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 208000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "PUT",
+            "strike": 100000,
+            "side": "SHORT",
+            "ratio": 2.0,
+            "quote_id": "SYN_LEG_2_BID",
+            "unit_price_cny_per_tonne": 5100.0,
+            "premium_cost_cny": -408000.0
+          },
+          {
+            "leg_number": 3,
+            "option_type": "PUT",
+            "strike": 110000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_3_ASK",
+            "unit_price_cny_per_tonne": 5400.0,
+            "premium_cost_cny": 216000.0
+          }
+        ],
+        "premium_cny": 16000.0,
+        "fee_cny": 800.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 400000.0,
+            "adopted_cny": -3616800.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4816800.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3216800.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "COMMODITY_LINEAR__BASIS_SWAP": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/COMMODITY_LINEAR__BASIS_SWAP.json",
+      "structural_input_hash": "f1d13a94bf96b502a76f9d668404bbc0b6fdbf80deb4593973bd667030a1f367",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                -10.0,
+                -9.9
+              ],
+              [
+                0.5,
+                0.0,
+                0.0
+              ]
+            ],
+            "credit": [
+              [
+                0.25,
+                -5.0,
+                -4.95
+              ],
+              [
+                0.5,
+                -5.0,
+                -4.85
+              ]
+            ]
+          },
+          "gross_pv": -9.9,
+          "cost_pv": 9.8,
+          "net_pv": -19.7
+        },
+        "UP": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                -10.0,
+                -9.9
+              ],
+              [
+                0.5,
+                10.0,
+                9.7
+              ]
+            ],
+            "credit": [
+              [
+                0.25,
+                -5.0,
+                -4.95
+              ],
+              [
+                0.5,
+                -5.0,
+                -4.85
+              ]
+            ]
+          },
+          "gross_pv": -0.2,
+          "cost_pv": 9.8,
+          "net_pv": -10.0
+        },
+        "DOWN": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                -20.0,
+                -19.8
+              ],
+              [
+                0.5,
+                -10.0,
+                -9.7
+              ]
+            ],
+            "credit": [
+              [
+                0.25,
+                -5.0,
+                -4.95
+              ],
+              [
+                0.5,
+                -5.0,
+                -4.85
+              ]
+            ]
+          },
+          "gross_pv": -29.5,
+          "cost_pv": 9.8,
+          "net_pv": -39.3
+        }
+      },
+      "oracle_ref": "linear_family_expected.json",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "swap_term_id": "SYN_TERM_COMMODITY_LINEAR__BASIS_SWAP",
+        "period_quantities_tonnes": [
+          20.0,
+          20.0
+        ],
+        "theoretical_present_value_cny": 0.0,
+        "credit_charge_cny": 4000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "strategy_cashflow_cny": 0.0,
+            "adopted_cny": -4004200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "strategy_cashflow_cny": 30000.0,
+            "adopted_cny": -4774200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "strategy_cashflow_cny": -30000.0,
+            "adopted_cny": -3234200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "COMMODITY_LINEAR__FIXED_FLOATING_SWAP": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/COMMODITY_LINEAR__FIXED_FLOATING_SWAP.json",
+      "structural_input_hash": "540e642bda8d905a8439f625fe06a9087bae862115ceabc39d0295f9d081553f",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                -30.0,
+                -29.7
+              ],
+              [
+                0.5,
+                20.0,
+                19.4
+              ]
+            ],
+            "credit": [
+              [
+                0.25,
+                -10,
+                -9.9
+              ],
+              [
+                0.5,
+                -10,
+                -9.7
+              ]
+            ]
+          },
+          "gross_pv": -10.3,
+          "cost_pv": 19.6,
+          "net_pv": -29.9
+        },
+        "UP": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                170.0,
+                168.3
+              ],
+              [
+                0.5,
+                270.0,
+                261.9
+              ]
+            ],
+            "credit": [
+              [
+                0.25,
+                -10,
+                -9.9
+              ],
+              [
+                0.5,
+                -10,
+                -9.7
+              ]
+            ]
+          },
+          "gross_pv": 430.2,
+          "cost_pv": 19.6,
+          "net_pv": 410.6
+        },
+        "DOWN": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                -230.0,
+                -227.7
+              ],
+              [
+                0.5,
+                -180.0,
+                -174.6
+              ]
+            ],
+            "credit": [
+              [
+                0.25,
+                -10,
+                -9.9
+              ],
+              [
+                0.5,
+                -10,
+                -9.7
+              ]
+            ]
+          },
+          "gross_pv": -402.3,
+          "cost_pv": 19.6,
+          "net_pv": -421.9
+        }
+      },
+      "oracle_ref": "linear_family_expected.json",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "swap_term_id": "SYN_TERM_COMMODITY_LINEAR__FIXED_FLOATING_SWAP",
+        "period_quantities_tonnes": [
+          20.0,
+          20.0
+        ],
+        "theoretical_present_value_cny": 0.0,
+        "credit_charge_cny": 4000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "strategy_cashflow_cny": 0.0,
+            "adopted_cny": -4004200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "strategy_cashflow_cny": 600000.0,
+            "adopted_cny": -4204200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "strategy_cashflow_cny": -600000.0,
+            "adopted_cny": -3804200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "COMMODITY_LINEAR__FORWARD": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/COMMODITY_LINEAR__FORWARD.json",
+      "structural_input_hash": "f5dd2384dca794627658982117ccfb52c2fab16b77bd89f8d98431b32a90ef61",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.5,
+                30.0,
+                29.1
+              ]
+            ],
+            "credit": [
+              [
+                0.5,
+                -20,
+                -19.4
+              ]
+            ]
+          },
+          "gross_pv": 29.1,
+          "cost_pv": 19.4,
+          "net_pv": 9.7
+        },
+        "UP": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.5,
+                280.0,
+                271.6
+              ]
+            ],
+            "credit": [
+              [
+                0.5,
+                -20,
+                -19.4
+              ]
+            ]
+          },
+          "gross_pv": 271.6,
+          "cost_pv": 19.4,
+          "net_pv": 252.2
+        },
+        "DOWN": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.5,
+                -170.0,
+                -164.9
+              ]
+            ],
+            "credit": [
+              [
+                0.5,
+                -20,
+                -19.4
+              ]
+            ]
+          },
+          "gross_pv": -164.9,
+          "cost_pv": 19.4,
+          "net_pv": -184.3
+        }
+      },
+      "oracle_ref": "linear_family_expected.json",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "forward_term_id": "SYN_TERM_COMMODITY_LINEAR__FORWARD",
+        "residual_tonnes": 40.0,
+        "theoretical_present_value_cny": 0.0,
+        "credit_charge_cny": 4000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "strategy_cashflow_cny": 0.0,
+            "adopted_cny": -4004200.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "strategy_cashflow_cny": 800000.0,
+            "adopted_cny": -4004200.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "strategy_cashflow_cny": -800000.0,
+            "adopted_cny": -4004200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "COMMODITY_LINEAR__FUTURE": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/COMMODITY_LINEAR__FUTURE.json",
+      "structural_input_hash": "9f1b7efb4b4facf4b6a0ff464c178947520fb1b7f6bfe8f0b27b73bbfbc6c731",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                0.0,
+                0.0
+              ],
+              [
+                0.5,
+                50.0,
+                48.5
+              ]
+            ],
+            "funding": [
+              [
+                0.25,
+                -4.0,
+                -3.96
+              ],
+              [
+                0.5,
+                -6.0,
+                -5.82
+              ]
+            ],
+            "fee": [
+              [
+                0,
+                -5,
+                -5
+              ]
+            ]
+          },
+          "gross_pv": 48.5,
+          "cost_pv": 14.78,
+          "net_pv": 33.72
+        },
+        "UP": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                200.0,
+                198.0
+              ],
+              [
+                0.5,
+                100.0,
+                97.0
+              ]
+            ],
+            "funding": [
+              [
+                0.25,
+                -4.0,
+                -3.96
+              ],
+              [
+                0.5,
+                -6.0,
+                -5.82
+              ]
+            ],
+            "fee": [
+              [
+                0,
+                -5,
+                -5
+              ]
+            ]
+          },
+          "gross_pv": 295.0,
+          "cost_pv": 14.78,
+          "net_pv": 280.22
+        },
+        "DOWN": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                -200.0,
+                -198.0
+              ],
+              [
+                0.5,
+                50.0,
+                48.5
+              ]
+            ],
+            "funding": [
+              [
+                0.25,
+                -4.0,
+                -3.96
+              ],
+              [
+                0.5,
+                -6.0,
+                -5.82
+              ]
+            ],
+            "fee": [
+              [
+                0,
+                -5,
+                -5
+              ]
+            ]
+          },
+          "gross_pv": -149.5,
+          "cost_pv": 14.78,
+          "net_pv": -164.28
+        }
+      },
+      "oracle_ref": "linear_family_expected.json",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "candidate_term_id": "SYN_TERM_COMMODITY_LINEAR__FUTURE",
+        "residual_tonnes": 40.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "adopted_cny": -4000200.0,
+            "incremental_cny": -200.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "adopted_cny": -4000200.0,
+            "incremental_cny": 799800.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "adopted_cny": -4000200.0,
+            "incremental_cny": -800200.0
+          }
+        },
+        "unverified_stages": [
+          "independent_model_route_validation",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "COMMODITY_LINEAR__INDEX_SWAP": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/COMMODITY_LINEAR__INDEX_SWAP.json",
+      "structural_input_hash": "4a6363265d7996f714aa770ae00c160f092d23df47bcd4430f6aed1c80c862f5",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                -50.0,
+                -49.5
+              ],
+              [
+                0.5,
+                100.0,
+                97.0
+              ]
+            ],
+            "credit": [
+              [
+                0.25,
+                -10,
+                -9.9
+              ],
+              [
+                0.5,
+                -10,
+                -9.7
+              ]
+            ]
+          },
+          "gross_pv": 47.5,
+          "cost_pv": 19.6,
+          "net_pv": 27.9
+        },
+        "UP": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                150.0,
+                148.5
+              ],
+              [
+                0.5,
+                400.0,
+                388.0
+              ]
+            ],
+            "credit": [
+              [
+                0.25,
+                -10,
+                -9.9
+              ],
+              [
+                0.5,
+                -10,
+                -9.7
+              ]
+            ]
+          },
+          "gross_pv": 536.5,
+          "cost_pv": 19.6,
+          "net_pv": 516.9
+        },
+        "DOWN": {
+          "cashflows": {
+            "settlement": [
+              [
+                0.25,
+                -220.0,
+                -217.8
+              ],
+              [
+                0.5,
+                -100.0,
+                -97.0
+              ]
+            ],
+            "credit": [
+              [
+                0.25,
+                -10,
+                -9.9
+              ],
+              [
+                0.5,
+                -10,
+                -9.7
+              ]
+            ]
+          },
+          "gross_pv": -314.8,
+          "cost_pv": 19.6,
+          "net_pv": -334.4
+        }
+      },
+      "oracle_ref": "linear_family_expected.json",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "swap_term_id": "SYN_TERM_COMMODITY_LINEAR__INDEX_SWAP",
+        "period_quantities_tonnes": [
+          20.0,
+          20.0
+        ],
+        "index_weights": [
+          0.6,
+          0.4
+        ],
+        "theoretical_present_value_cny": 0.0,
+        "credit_charge_cny": 4000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "strategy_cashflow_cny": 0.0,
+            "adopted_cny": -4004200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "strategy_cashflow_cny": 408000.0,
+            "adopted_cny": -4396200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "strategy_cashflow_cny": -408000.0,
+            "adopted_cny": -3612200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "FORWARD_START_OPTION__FUTURE_STRIKE_FIXING": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/FORWARD_START_OPTION__FUTURE_STRIKE_FIXING.json",
+      "structural_input_hash": "1ace1d48594be24e8edc891509b96689c248253e4a116873308ab24a722a78a5",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "FORWARD_START_OPTION__FUTURE_STRIKE_FIXING",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "FORWARD_START_OPTION__FUTURE_STRIKE_FIXING",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "FIXED",
+          "event_outcome": "FIXED",
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "FORWARD_START_OPTION__FUTURE_STRIKE_FIXING",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "FORWARD_START_OPTION__FUTURE_STRIKE_FIXING",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "FIXED",
+          "event_outcome": "FIXED",
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "LADDER_OPTION__TERM_DEFINED_LADDER": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/LADDER_OPTION__TERM_DEFINED_LADDER.json",
+      "structural_input_hash": "6e1a5212e6b0eb22b0fde1f22266cac15ac97fe4814a8eae7525933daafe8e61",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LADDER_OPTION__TERM_DEFINED_LADDER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            150
+          ],
+          "scenario_present_value_cny": 135.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 135.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LADDER_OPTION__TERM_DEFINED_LADDER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "LOCKED",
+          "event_outcome": "LOCKED",
+          "cashflows_cny": [
+            0.0,
+            150
+          ],
+          "scenario_present_value_cny": 135.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 135.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LADDER_OPTION__TERM_DEFINED_LADDER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LADDER_OPTION__TERM_DEFINED_LADDER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "UNLOCKED",
+          "event_outcome": "UNLOCKED",
+          "cashflows_cny": [
+            0.0,
+            0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK.json",
+      "structural_input_hash": "d03e0c4df69daecc348e143e4038e0219d64e284649789bc57662d680eed256d",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            200.0
+          ],
+          "scenario_present_value_cny": 180.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 180.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            200.0
+          ],
+          "scenario_present_value_cny": 180.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 180.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LOOKBACK_OPTION__FIXED_STRIKE_LOOKBACK",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK.json",
+      "structural_input_hash": "bd1cb7e1ab298e072c9041c94d1938bda7599e7e9f1764a0a77785a7199146f0",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "LOOKBACK_OPTION__FLOATING_STRIKE_LOOKBACK",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "MULTI_UNDERLYING_OPTION__BASKET": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/MULTI_UNDERLYING_OPTION__BASKET.json",
+      "structural_input_hash": "ce5e7fdc64a948e2e338bfccffee3612fa8d98e33261a75d2b87feaa43016914",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "MULTI_UNDERLYING_OPTION__BASKET",
+          "snapshot_id": "SYN_MULTI_SNAPSHOT_V1",
+          "path_cashflows": {
+            "JOINT_1": 180.0,
+            "JOINT_2": 0.0
+          },
+          "undiscounted_expected_cash": 90.0,
+          "present_value": 81.0,
+          "limit": "isolated synthetic joint-path valuation; production route remains PLANNED"
+        }
+      },
+      "oracle_ref": "multi_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_MULTI_UNDERLYING_OPTION__BASKET",
+        "structure": "BASKET",
+        "residual_tonnes": 40.0,
+        "strike_cny_per_tonne": 100000.0,
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "component_quote_refs": [
+          "SYN_FUTURE_PRICE",
+          "SYN_SECOND_FUTURE"
+        ],
+        "component_prices_cny_per_tonne": [
+          100000.0,
+          98000.0
+        ],
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "first_fixing_cny_per_tonne": 100000.0,
+            "second_fixing_cny_per_tonne": 98000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "first_fixing_cny_per_tonne": 120000.0,
+            "second_fixing_cny_per_tonne": 102000.0,
+            "option_payoff_cny": 512000.0,
+            "adopted_cny": -4512200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "first_fixing_cny_per_tonne": 80000.0,
+            "second_fixing_cny_per_tonne": 94000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3424200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ],
+        "pricing_status": "NOT_PRICED_CORRELATION_NOT_USED"
+      }
+    },
+    "MULTI_UNDERLYING_OPTION__BEST_OF": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/MULTI_UNDERLYING_OPTION__BEST_OF.json",
+      "structural_input_hash": "e85d8f65bd6a251ef88ad7b2075858ff603f443466df4ec0c3130127d0f82faa",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "MULTI_UNDERLYING_OPTION__BEST_OF",
+          "snapshot_id": "SYN_MULTI_SNAPSHOT_V1",
+          "path_cashflows": {
+            "JOINT_1": 200.0,
+            "JOINT_2": 50.0
+          },
+          "undiscounted_expected_cash": 125.0,
+          "present_value": 112.5,
+          "limit": "isolated synthetic joint-path valuation; production route remains PLANNED"
+        }
+      },
+      "oracle_ref": "multi_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_MULTI_UNDERLYING_OPTION__BEST_OF",
+        "structure": "BEST_OF",
+        "residual_tonnes": 40.0,
+        "strike_cny_per_tonne": 100000.0,
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "component_quote_refs": [
+          "SYN_FUTURE_PRICE",
+          "SYN_SECOND_FUTURE"
+        ],
+        "component_prices_cny_per_tonne": [
+          100000.0,
+          98000.0
+        ],
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "first_fixing_cny_per_tonne": 100000.0,
+            "second_fixing_cny_per_tonne": 98000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "first_fixing_cny_per_tonne": 120000.0,
+            "second_fixing_cny_per_tonne": 102000.0,
+            "option_payoff_cny": 800000.0,
+            "adopted_cny": -4224200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "first_fixing_cny_per_tonne": 80000.0,
+            "second_fixing_cny_per_tonne": 94000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3424200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ],
+        "pricing_status": "NOT_PRICED_CORRELATION_NOT_USED"
+      }
+    },
+    "MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD.json",
+      "structural_input_hash": "1251be7bee9bdcafde1a13ed174120da59649611761a0ec6b6a07c566487514e",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD",
+          "snapshot_id": "SYN_MULTI_SNAPSHOT_V1",
+          "path_cashflows": {
+            "JOINT_1": 0.0,
+            "JOINT_2": 200.0
+          },
+          "undiscounted_expected_cash": 100.0,
+          "present_value": 90.0,
+          "limit": "isolated synthetic joint-path valuation; production route remains PLANNED"
+        }
+      },
+      "oracle_ref": "multi_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_MULTI_UNDERLYING_OPTION__CALENDAR_SPREAD",
+        "structure": "CALENDAR_SPREAD",
+        "residual_tonnes": 40.0,
+        "strike_cny_per_tonne": 2000.0,
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "component_quote_refs": [
+          "SYN_FUTURE_T1",
+          "SYN_SECOND_FUTURE"
+        ],
+        "component_prices_cny_per_tonne": [
+          100000.0,
+          98000.0
+        ],
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "first_fixing_cny_per_tonne": 100000.0,
+            "second_fixing_cny_per_tonne": 98000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "first_fixing_cny_per_tonne": 110000.0,
+            "second_fixing_cny_per_tonne": 102000.0,
+            "option_payoff_cny": 240000.0,
+            "adopted_cny": -4784200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "first_fixing_cny_per_tonne": 90000.0,
+            "second_fixing_cny_per_tonne": 94000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3424200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ],
+        "pricing_status": "NOT_PRICED_CORRELATION_NOT_USED"
+      }
+    },
+    "MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD.json",
+      "structural_input_hash": "441ebef15fa34c2ae7466f68a1d24afcc6608ced82ac3bc3404d6320829a9b21",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD",
+          "snapshot_id": "SYN_MULTI_SNAPSHOT_V1",
+          "path_cashflows": {
+            "JOINT_1": 50.0,
+            "JOINT_2": 0.0
+          },
+          "undiscounted_expected_cash": 25.0,
+          "present_value": 22.5,
+          "limit": "isolated synthetic joint-path valuation; production route remains PLANNED"
+        }
+      },
+      "oracle_ref": "multi_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_MULTI_UNDERLYING_OPTION__COMMODITY_SPREAD",
+        "structure": "COMMODITY_SPREAD",
+        "residual_tonnes": 40.0,
+        "strike_cny_per_tonne": 2000.0,
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "component_quote_refs": [
+          "SYN_FUTURE_PRICE",
+          "SYN_SECOND_FUTURE"
+        ],
+        "component_prices_cny_per_tonne": [
+          100000.0,
+          98000.0
+        ],
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "first_fixing_cny_per_tonne": 100000.0,
+            "second_fixing_cny_per_tonne": 98000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "first_fixing_cny_per_tonne": 120000.0,
+            "second_fixing_cny_per_tonne": 102000.0,
+            "option_payoff_cny": 640000.0,
+            "adopted_cny": -4384200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "first_fixing_cny_per_tonne": 80000.0,
+            "second_fixing_cny_per_tonne": 94000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3424200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ],
+        "pricing_status": "NOT_PRICED_CORRELATION_NOT_USED"
+      }
+    },
+    "MULTI_UNDERLYING_OPTION__WORST_OF": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/MULTI_UNDERLYING_OPTION__WORST_OF.json",
+      "structural_input_hash": "d80fe0cc5296400ad5d2d4a8713ac9fd6942299e831cf69e2a5b269595257180",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "MULTI_UNDERLYING_OPTION__WORST_OF",
+          "snapshot_id": "SYN_MULTI_SNAPSHOT_V1",
+          "path_cashflows": {
+            "JOINT_1": 150.0,
+            "JOINT_2": 0.0
+          },
+          "undiscounted_expected_cash": 75.0,
+          "present_value": 67.5,
+          "limit": "isolated synthetic joint-path valuation; production route remains PLANNED"
+        }
+      },
+      "oracle_ref": "multi_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_MULTI_UNDERLYING_OPTION__WORST_OF",
+        "structure": "WORST_OF",
+        "residual_tonnes": 40.0,
+        "strike_cny_per_tonne": 100000.0,
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "component_quote_refs": [
+          "SYN_FUTURE_PRICE",
+          "SYN_SECOND_FUTURE"
+        ],
+        "component_prices_cny_per_tonne": [
+          100000.0,
+          98000.0
+        ],
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "first_fixing_cny_per_tonne": 100000.0,
+            "second_fixing_cny_per_tonne": 98000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "first_fixing_cny_per_tonne": 120000.0,
+            "second_fixing_cny_per_tonne": 102000.0,
+            "option_payoff_cny": 80000.0,
+            "adopted_cny": -4944200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "first_fixing_cny_per_tonne": 80000.0,
+            "second_fixing_cny_per_tonne": 94000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3424200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ],
+        "pricing_status": "NOT_PRICED_CORRELATION_NOT_USED"
+      }
+    },
+    "OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OPERATIONAL_OPTIONALITY__FLEXIBLE_DELIVERY.json",
+      "structural_input_hash": "8bef96a3004ad19eef747e815bd2071620edcec57c5b36534b527b43ed62bb75",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_PATH_CASHFLOW",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "structure": "FLEXIBLE_DELIVERY",
+          "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+          "periods": [
+            {
+              "period": "P1",
+              "quantity": 1.0,
+              "cashflow": -2.0,
+              "discount_factor": 1.0,
+              "inventory": 3.0
+            },
+            {
+              "period": "P2",
+              "quantity": 2.0,
+              "cashflow": 4.0,
+              "discount_factor": 0.9,
+              "inventory": 1.0
+            },
+            {
+              "period": "P3",
+              "quantity": 1.0,
+              "cashflow": 5.0,
+              "discount_factor": 0.8,
+              "inventory": 0.0
+            }
+          ],
+          "terminal_state": "SETTLED",
+          "discounted_cashflow": 5.6,
+          "model_catalog_status": "PLANNED",
+          "limit": "locked synthetic path cash flow; no fair-value model, optimal policy, enterprise PnL or DerivativesBundle"
+        }
+      },
+      "oracle_ref": "operational_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__STORAGE": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OPERATIONAL_OPTIONALITY__STORAGE.json",
+      "structural_input_hash": "1987229e38fed7047dc399106dfddf918312d2a68c5fab5eeb200f67f7c8f14e",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_PATH_CASHFLOW",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "structure": "STORAGE",
+          "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+          "periods": [
+            {
+              "period": "P1",
+              "quantity": 2.0,
+              "cashflow": -18.0,
+              "discount_factor": 1.0,
+              "inventory": 2.0
+            },
+            {
+              "period": "P2",
+              "quantity": -1.0,
+              "cashflow": 11.0,
+              "discount_factor": 0.9,
+              "inventory": 1.0
+            },
+            {
+              "period": "P3",
+              "quantity": -1.0,
+              "cashflow": 14.0,
+              "discount_factor": 0.8,
+              "inventory": 0.0
+            }
+          ],
+          "terminal_state": "SETTLED",
+          "discounted_cashflow": 3.1000000000000014,
+          "model_catalog_status": "PLANNED",
+          "limit": "locked synthetic path cash flow; no fair-value model, optimal policy, enterprise PnL or DerivativesBundle"
+        }
+      },
+      "oracle_ref": "operational_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__SWING": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OPERATIONAL_OPTIONALITY__SWING.json",
+      "structural_input_hash": "c20af16266c33ca8eddebda090a0e1d7363a3212951a7ea2a624c8cb13550124",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_PATH_CASHFLOW",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "structure": "SWING",
+          "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+          "periods": [
+            {
+              "period": "P1",
+              "quantity": 1.0,
+              "cashflow": -2.0,
+              "discount_factor": 1.0,
+              "used_rights": 1.0
+            },
+            {
+              "period": "P2",
+              "quantity": 0.0,
+              "cashflow": 0.0,
+              "discount_factor": 0.9,
+              "used_rights": 1.0
+            },
+            {
+              "period": "P3",
+              "quantity": 2.0,
+              "cashflow": 10.0,
+              "discount_factor": 0.8,
+              "used_rights": 3.0
+            }
+          ],
+          "terminal_state": "SETTLED",
+          "discounted_cashflow": 6.0,
+          "model_catalog_status": "PLANNED",
+          "limit": "locked synthetic path cash flow; no fair-value model, optimal policy, enterprise PnL or DerivativesBundle"
+        }
+      },
+      "oracle_ref": "operational_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "OPERATIONAL_OPTIONALITY__TOLLING": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OPERATIONAL_OPTIONALITY__TOLLING.json",
+      "structural_input_hash": "9b1d852c0b7c6c5067222e84f9c39e4d023391cf06fd7517ef768d76c0c3989b",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_PATH_CASHFLOW",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "structure": "TOLLING",
+          "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+          "periods": [
+            {
+              "period": "P1",
+              "quantity": 1.0,
+              "cashflow": 6.0,
+              "discount_factor": 1.0,
+              "input_inventory": 2.0,
+              "output_quantity": 0.8
+            },
+            {
+              "period": "P2",
+              "quantity": 0.0,
+              "cashflow": 0.0,
+              "discount_factor": 0.9,
+              "input_inventory": 2.0,
+              "output_quantity": 0.0
+            },
+            {
+              "period": "P3",
+              "quantity": 2.0,
+              "cashflow": 14.0,
+              "discount_factor": 0.8,
+              "input_inventory": 0.0,
+              "output_quantity": 1.6
+            }
+          ],
+          "terminal_state": "SETTLED",
+          "discounted_cashflow": 17.200000000000003,
+          "model_catalog_status": "PLANNED",
+          "limit": "locked synthetic path cash flow; no fair-value model, optimal policy, enterprise PnL or DerivativesBundle"
+        }
+      },
+      "oracle_ref": "operational_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER.json",
+      "structural_input_hash": "07f6faa5039f136b2c28da08a1294aa55ff7d801b68a8420333a17e80323d41e",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            100.0
+          ],
+          "scenario_present_value_cny": 90.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 90.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "CALL_CHOSEN",
+          "event_outcome": "CALL_CHOSEN",
+          "cashflows_cny": [
+            0.0,
+            100.0
+          ],
+          "scenario_present_value_cny": 90.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 90.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__CHOOSER",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PUT_CHOSEN",
+          "event_outcome": "PUT_CHOSEN",
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND.json",
+      "structural_input_hash": "0907763e65b083c05ee01e81b332929cd34e69368e4bcbeb67e3ee3bdd8161e6",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            -50,
+            100.0
+          ],
+          "scenario_present_value_cny": 42.5,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 42.5,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "EXERCISED",
+          "event_outcome": "EXERCISED",
+          "cashflows_cny": [
+            -50,
+            100.0
+          ],
+          "scenario_present_value_cny": 42.5,
+          "realized_event_cashflow_cny": -50,
+          "remaining_present_value_at_base_cny": 90.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0,
+            0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__COMPOUND",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "LAPSED",
+          "event_outcome": "LAPSED",
+          "cashflows_cny": [
+            0,
+            0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR.json",
+      "structural_input_hash": "8d9b86691f4b1c8258e0676cb89a181fa2ff2bd45bb5ba71f1b8af97acffc862",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            40
+          ],
+          "scenario_present_value_cny": 36.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 36.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OUT_OF_RANGE",
+          "event_outcome": "OUT_OF_RANGE",
+          "cashflows_cny": [
+            0.0,
+            40
+          ],
+          "scenario_present_value_cny": 36.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 36.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__CORRIDOR",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OUT_OF_RANGE",
+          "event_outcome": "OUT_OF_RANGE",
+          "cashflows_cny": [
+            0.0,
+            0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL.json",
+      "structural_input_hash": "e4d782b59eb2d16e8a8d7340db3e09091b25ef188af09ed033d7880b7c9377c9",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            200.0
+          ],
+          "scenario_present_value_cny": 180.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 180.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            200.0
+          ],
+          "scenario_present_value_cny": 180.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 180.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__DIGITAL",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OBSERVED",
+          "event_outcome": "OBSERVED",
+          "cashflows_cny": [
+            0.0,
+            0.0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__RANGE": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__RANGE.json",
+      "structural_input_hash": "6260024cc5b775720405f80e523dccd69d9ce7c30f0602fd7785e6cebfddfc28",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__RANGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            100
+          ],
+          "scenario_present_value_cny": 90.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 90.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__RANGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OUT_OF_RANGE",
+          "event_outcome": "OUT_OF_RANGE",
+          "cashflows_cny": [
+            0.0,
+            100
+          ],
+          "scenario_present_value_cny": 90.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 90.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__RANGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__RANGE",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "OUT_OF_RANGE",
+          "event_outcome": "OUT_OF_RANGE",
+          "cashflows_cny": [
+            0.0,
+            0
+          ],
+          "scenario_present_value_cny": 0.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 0.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "OTHER_SINGLE_UNDERLYING_OPTION__RESET": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/OTHER_SINGLE_UNDERLYING_OPTION__RESET.json",
+      "structural_input_hash": "ed6a9d11d2d33c6e465de276654e469fcc30b207c96e5b46e05197e0c44921b2",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__RESET",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            100.0
+          ],
+          "scenario_present_value_cny": 90.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 90.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__RESET",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "UNCHANGED",
+          "event_outcome": "UNCHANGED",
+          "cashflows_cny": [
+            0.0,
+            100.0
+          ],
+          "scenario_present_value_cny": 90.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 90.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__RESET",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "OTHER_SINGLE_UNDERLYING_OPTION__RESET",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "RESET",
+          "event_outcome": "RESET",
+          "cashflows_cny": [
+            0.0,
+            50.0
+          ],
+          "scenario_present_value_cny": 45.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 45.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/QUANTITY_OR_TERMINATION_OPTION__ACCUMULATOR.json",
+      "structural_input_hash": "de04f37dfafb3a19394eae674106fae6a933fd6e1c5e258bf288e4a1b165c1f1",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_PATH_CASHFLOW",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "structure": "ACCUMULATOR",
+          "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+          "periods": [
+            {
+              "period": "P1",
+              "quantity": 4.0,
+              "cashflow": -4.0,
+              "discount_factor": 1.0,
+              "cumulative_quantity": 4.0,
+              "target_progress": 0.0
+            },
+            {
+              "period": "P2",
+              "quantity": 2.0,
+              "cashflow": 4.0,
+              "discount_factor": 0.9,
+              "cumulative_quantity": 6.0,
+              "target_progress": 4.0
+            },
+            {
+              "period": "P3",
+              "quantity": 0.0,
+              "cashflow": 0.0,
+              "discount_factor": 0.8,
+              "cumulative_quantity": 6.0,
+              "target_progress": 4.0
+            }
+          ],
+          "terminal_state": "KNOCKED_OUT",
+          "discounted_cashflow": -0.3999999999999999,
+          "model_catalog_status": "PLANNED",
+          "limit": "locked synthetic path cash flow; no fair-value model, optimal policy, enterprise PnL or DerivativesBundle"
+        }
+      },
+      "oracle_ref": "operational_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/QUANTITY_OR_TERMINATION_OPTION__DEACCUMULATOR.json",
+      "structural_input_hash": "d5a220add41bf15b72f3bee92b069b60ad80ba6e328f0f5703be81bf58ee6a9d",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_PATH_CASHFLOW",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "structure": "DEACCUMULATOR",
+          "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+          "periods": [
+            {
+              "period": "P1",
+              "quantity": 4.0,
+              "cashflow": -4.0,
+              "discount_factor": 1.0,
+              "cumulative_quantity": 4.0,
+              "target_progress": 0.0
+            },
+            {
+              "period": "P2",
+              "quantity": 2.0,
+              "cashflow": 4.0,
+              "discount_factor": 0.9,
+              "cumulative_quantity": 6.0,
+              "target_progress": 4.0
+            },
+            {
+              "period": "P3",
+              "quantity": 0.0,
+              "cashflow": 0.0,
+              "discount_factor": 0.8,
+              "cumulative_quantity": 6.0,
+              "target_progress": 4.0
+            }
+          ],
+          "terminal_state": "KNOCKED_OUT",
+          "discounted_cashflow": -0.3999999999999999,
+          "model_catalog_status": "PLANNED",
+          "limit": "locked synthetic path cash flow; no fair-value model, optimal policy, enterprise PnL or DerivativesBundle"
+        }
+      },
+      "oracle_ref": "operational_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/QUANTITY_OR_TERMINATION_OPTION__TARGET_REDEMPTION.json",
+      "structural_input_hash": "c20eb1d911d7e21009658942e420750ca5aa6e3e51577e676c26dba6aa20c5ef",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_PATH_CASHFLOW",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "structure": "TARGET_REDEMPTION",
+          "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+          "periods": [
+            {
+              "period": "P1",
+              "quantity": 4.0,
+              "cashflow": -4.0,
+              "discount_factor": 1.0,
+              "cumulative_quantity": 4.0,
+              "target_progress": 1.0
+            },
+            {
+              "period": "P2",
+              "quantity": 1.25,
+              "cashflow": 5.0,
+              "discount_factor": 0.9,
+              "cumulative_quantity": 5.25,
+              "target_progress": 6.0
+            },
+            {
+              "period": "P3",
+              "quantity": 0.0,
+              "cashflow": 0.0,
+              "discount_factor": 0.8,
+              "cumulative_quantity": 5.25,
+              "target_progress": 6.0
+            }
+          ],
+          "terminal_state": "TARGET_REACHED",
+          "discounted_cashflow": 0.5,
+          "model_catalog_status": "PLANNED",
+          "limit": "locked synthetic path cash flow; no fair-value model, optimal policy, enterprise PnL or DerivativesBundle"
+        }
+      },
+      "oracle_ref": "operational_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN.json",
+      "structural_input_hash": "704d016a6faacca35e4c9d4aa6d489c2de0bbd2e0ad76d6bdf87f1876ba8f425",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "before_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            30
+          ],
+          "scenario_present_value_cny": 27.0,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 27.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_high": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "TRIGGERED",
+          "event_outcome": "TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            30
+          ],
+          "scenario_present_value_cny": 27.0,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 27.0,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "before_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "PENDING",
+          "event_outcome": null,
+          "cashflows_cny": [
+            0.0,
+            25.0
+          ],
+          "scenario_present_value_cny": 22.5,
+          "realized_event_cashflow_cny": 0,
+          "remaining_present_value_at_base_cny": 22.5,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        },
+        "after_low": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "SHARK_FIN_OPTION__TERM_DEFINED_COMMODITY_SHARK_FIN",
+          "generation": "SYN_COMPLETE_GENERATION_001",
+          "event_state": "NOT_TRIGGERED",
+          "event_outcome": "NOT_TRIGGERED",
+          "cashflows_cny": [
+            0.0,
+            25.0
+          ],
+          "scenario_present_value_cny": 22.5,
+          "realized_event_cashflow_cny": 0.0,
+          "remaining_present_value_at_base_cny": 22.5,
+          "limit": "deterministic synthetic scenario only; no production valuation or enterprise effect"
+        }
+      },
+      "oracle_ref": "path_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "STRADDLE__CALL_AND_PUT_SAME_STRIKE": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/STRADDLE__CALL_AND_PUT_SAME_STRIKE.json",
+      "structural_input_hash": "4a934caac2bd90a34f5e1b1f614ddea8e3449e5cd02302ed9ccf1f8f873cf88b",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "STRADDLE__CALL_AND_PUT_SAME_STRIKE",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 160.0,
+          "leg_present_values": [
+            80.0,
+            80.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "STRADDLE__CALL_AND_PUT_SAME_STRIKE_L1",
+              "quote_id": "STRADDLE__CALL_AND_PUT_SAME_STRIKE_L1_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 8.0,
+              "model_unit_price": 5.35533789071658
+            },
+            {
+              "leg_id": "STRADDLE__CALL_AND_PUT_SAME_STRIKE_L2",
+              "quote_id": "STRADDLE__CALL_AND_PUT_SAME_STRIKE_L2_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 8.0,
+              "model_unit_price": 5.35533789071658
+            }
+          ],
+          "gross_payoff": {
+            "80": 200.0,
+            "100": 0.0,
+            "120": 200.0
+          },
+          "net_cashflow": {
+            "80": 40.0,
+            "100": -160.0,
+            "120": 40.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_STRADDLE__CALL_AND_PUT_SAME_STRIKE",
+        "structure": "CALL_AND_PUT_SAME_STRIKE",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "CALL",
+            "strike": 100000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 208000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "PUT",
+            "strike": 100000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_2_ASK",
+            "unit_price_cny_per_tonne": 5300.0,
+            "premium_cost_cny": 212000.0
+          }
+        ],
+        "premium_cny": 420000.0,
+        "fee_cny": 400.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4420400.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 800000.0,
+            "adopted_cny": -4420400.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 800000.0,
+            "adopted_cny": -2820400.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES.json",
+      "structural_input_hash": "5d562cfb5179e071a70178a96ca221754132fb3f4d34c90eb95eeb7960591290",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 80.0,
+          "leg_present_values": [
+            40.0,
+            40.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES_L1",
+              "quote_id": "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES_L1_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 4.0,
+              "model_unit_price": 1.683828545445353
+            },
+            {
+              "leg_id": "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES_L2",
+              "quote_id": "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES_L2_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 4.0,
+              "model_unit_price": 2.100684111894433
+            }
+          ],
+          "gross_payoff": {
+            "80": 100.0,
+            "100": 0.0,
+            "120": 100.0
+          },
+          "net_cashflow": {
+            "80": 20.0,
+            "100": -80.0,
+            "120": 20.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES",
+        "structure": "CALL_AND_PUT_DIFFERENT_STRIKES",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "PUT",
+            "strike": 95000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 208000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "CALL",
+            "strike": 105000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_2_ASK",
+            "unit_price_cny_per_tonne": 5300.0,
+            "premium_cost_cny": 212000.0
+          }
+        ],
+        "premium_cny": 420000.0,
+        "fee_cny": 400.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4420400.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 600000.0,
+            "adopted_cny": -4620400.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 600000.0,
+            "adopted_cny": -3020400.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION.json",
+      "structural_input_hash": "20715e0b7d38fb7d9bfddf0739d3a8f6df7de27d6a4b6656a5a2f803eba634a6",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 240.0,
+          "leg_present_values": [
+            80.0,
+            160.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION_L1",
+              "quote_id": "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION_L1_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 8.0,
+              "model_unit_price": 5.35533789071658
+            },
+            {
+              "leg_id": "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION_L2",
+              "quote_id": "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION_L2_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 8.0,
+              "model_unit_price": 5.35533789071658
+            }
+          ],
+          "gross_payoff": {
+            "80": 200.0,
+            "100": 0.0,
+            "120": 400.0
+          },
+          "net_cashflow": {
+            "80": -40.0,
+            "100": -240.0,
+            "120": 160.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION",
+        "structure": "TERM_DEFINED_CALL_HEAVY_COMBINATION",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "PUT",
+            "strike": 100000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 208000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "CALL",
+            "strike": 100000,
+            "side": "LONG",
+            "ratio": 2.0,
+            "quote_id": "SYN_LEG_2_ASK",
+            "unit_price_cny_per_tonne": 5300.0,
+            "premium_cost_cny": 424000.0
+          }
+        ],
+        "premium_cny": 632000.0,
+        "fee_cny": 600.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4632600.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 1600000.0,
+            "adopted_cny": -3832600.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 800000.0,
+            "adopted_cny": -3032600.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION.json",
+      "structural_input_hash": "8b8dda64790ddee1bce809718db59ca2caf2f5f71a9571b3ebfe5f9901ecd6f6",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "status": "TEST_ONLY_CALCULATED",
+          "classification": "SYNTHETIC_TEST_ONLY",
+          "case_id": "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION",
+          "snapshot_id": "SYN_COMBO_SNAPSHOT_V1",
+          "net_premium": 240.0,
+          "leg_present_values": [
+            160.0,
+            80.0
+          ],
+          "leg_prices": [
+            {
+              "leg_id": "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION_L1",
+              "quote_id": "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION_L1_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 8.0,
+              "model_unit_price": 5.35533789071658
+            },
+            {
+              "leg_id": "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION_L2",
+              "quote_id": "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION_L2_QUOTE",
+              "side": "LONG",
+              "executable_unit_price": 8.0,
+              "model_unit_price": 5.35533789071658
+            }
+          ],
+          "gross_payoff": {
+            "80": 400.0,
+            "100": 0.0,
+            "120": 200.0
+          },
+          "net_cashflow": {
+            "80": 160.0,
+            "100": -240.0,
+            "120": -40.0
+          },
+          "limit": "isolated synthetic pricing; no production route or enterprise effect"
+        }
+      },
+      "oracle_ref": "combination_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "term_id": "SYN_TERM_STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION",
+        "structure": "TERM_DEFINED_PUT_HEAVY_COMBINATION",
+        "residual_tonnes": 40.0,
+        "leg_cashflows": [
+          {
+            "leg_number": 1,
+            "option_type": "PUT",
+            "strike": 100000,
+            "side": "LONG",
+            "ratio": 2.0,
+            "quote_id": "SYN_LEG_1_ASK",
+            "unit_price_cny_per_tonne": 5200.0,
+            "premium_cost_cny": 416000.0
+          },
+          {
+            "leg_number": 2,
+            "option_type": "CALL",
+            "strike": 100000,
+            "side": "LONG",
+            "ratio": 1.0,
+            "quote_id": "SYN_LEG_2_ASK",
+            "unit_price_cny_per_tonne": 5300.0,
+            "premium_cost_cny": 212000.0
+          }
+        ],
+        "premium_cny": 628000.0,
+        "fee_cny": 600.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4628600.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 800000.0,
+            "adopted_cny": -4628600.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 1600000.0,
+            "adopted_cny": -2228600.0
+          }
+        },
+        "unverified_stages": [
+          "simultaneous_leg_execution",
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "VANILLA_OPTION__AMERICAN_CALL": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__AMERICAN_CALL.json",
+      "structural_input_hash": "cfb10305d7e597bb473331a3cdd9c39f6fa3c56be6bdb42893979b787ecd52bf",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 100.0,
+          "cashflows_cny": [],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "option_term_id": "SYN_TERM_VANILLA_OPTION__AMERICAN_CALL",
+        "structure": "AMERICAN_CALL",
+        "residual_tonnes": 40.0,
+        "theoretical_unit_value_cny_per_tonne": 5538.299239007194,
+        "model_grid_mapping": "DECLARED_EXERCISE_DATES_ON_DAILY_BERMUDAN_TREE",
+        "model_value_limit": "TREE_INTRINSIC_PAID_AT_EXERCISE_NODE;_NEXT_BUSINESS_DAY_SETTLEMENT_LAG_NOT_PRICED",
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "observed_path_exercise_date": null,
+            "exercise_payment_date": null,
+            "option_cashflow_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "observed_path_exercise_date": "2030-01-03",
+            "exercise_payment_date": "2030-01-04",
+            "option_cashflow_cny": 4494.382040000055,
+            "adopted_cny": -5019705.61796
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "observed_path_exercise_date": null,
+            "exercise_payment_date": null,
+            "option_cashflow_cny": 0.0,
+            "adopted_cny": -3424200.0
+          }
+        },
+        "scenario_exercise_policy": "FIRST_IN_THE_MONEY_ON_DECLARED_EXERCISE_GRID",
+        "scenario_path_limit": "SYNTHETIC_WEEKDAY_PATH_NOT_OPTIMAL_EXERCISE_PROOF",
+        "unverified_stages": [
+          "production_model_route",
+          "independent_model_validation",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "VANILLA_OPTION__AMERICAN_PUT": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__AMERICAN_PUT.json",
+      "structural_input_hash": "520aed7014090f4580d92f9bd0b2233a9c233dfccbd0d4d7612ac55c3f0cbe1f",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 100.0,
+          "cashflows_cny": [],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "option_term_id": "SYN_TERM_VANILLA_OPTION__AMERICAN_PUT",
+        "structure": "AMERICAN_PUT",
+        "residual_tonnes": 40.0,
+        "theoretical_unit_value_cny_per_tonne": 5538.299239007466,
+        "model_grid_mapping": "DECLARED_EXERCISE_DATES_ON_DAILY_BERMUDAN_TREE",
+        "model_value_limit": "TREE_INTRINSIC_PAID_AT_EXERCISE_NODE;_NEXT_BUSINESS_DAY_SETTLEMENT_LAG_NOT_PRICED",
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "observed_path_exercise_date": null,
+            "exercise_payment_date": null,
+            "option_cashflow_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "observed_path_exercise_date": null,
+            "exercise_payment_date": null,
+            "option_cashflow_cny": 0.0,
+            "adopted_cny": -5024200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "observed_path_exercise_date": "2030-01-03",
+            "exercise_payment_date": "2030-01-04",
+            "option_cashflow_cny": 4494.382040000055,
+            "adopted_cny": -3419705.61796
+          }
+        },
+        "scenario_exercise_policy": "FIRST_IN_THE_MONEY_ON_DECLARED_EXERCISE_GRID",
+        "scenario_path_limit": "SYNTHETIC_WEEKDAY_PATH_NOT_OPTIMAL_EXERCISE_PROOF",
+        "unverified_stages": [
+          "production_model_route",
+          "independent_model_validation",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "VANILLA_OPTION__BERMUDAN_CALL": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__BERMUDAN_CALL.json",
+      "structural_input_hash": "f46aae30d25bc2bd85d863ca414dcf036a0352872ccca022ef5aa2dd33ee58a3",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 95.1229424500714,
+          "cashflows_cny": [],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "option_term_id": "SYN_TERM_VANILLA_OPTION__BERMUDAN_CALL",
+        "structure": "BERMUDAN_CALL",
+        "residual_tonnes": 40.0,
+        "theoretical_unit_value_cny_per_tonne": 5522.449222936627,
+        "model_grid_mapping": "DECLARED_EXERCISE_DATES_ON_DAILY_BERMUDAN_TREE",
+        "model_value_limit": "TREE_INTRINSIC_PAID_AT_EXERCISE_NODE;_NEXT_BUSINESS_DAY_SETTLEMENT_LAG_NOT_PRICED",
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "observed_path_exercise_date": null,
+            "exercise_payment_date": null,
+            "option_cashflow_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "observed_path_exercise_date": "2030-04-01",
+            "exercise_payment_date": "2030-04-02",
+            "option_cashflow_cny": 400000.0,
+            "adopted_cny": -4624200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "observed_path_exercise_date": null,
+            "exercise_payment_date": null,
+            "option_cashflow_cny": 0.0,
+            "adopted_cny": -3424200.0
+          }
+        },
+        "scenario_exercise_policy": "FIRST_IN_THE_MONEY_ON_DECLARED_EXERCISE_GRID",
+        "scenario_path_limit": "SYNTHETIC_WEEKDAY_PATH_NOT_OPTIMAL_EXERCISE_PROOF",
+        "unverified_stages": [
+          "production_model_route",
+          "independent_model_validation",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "VANILLA_OPTION__BERMUDAN_PUT": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__BERMUDAN_PUT.json",
+      "structural_input_hash": "e62c3a7fe95817d87e2dd87d962718a182bb5958d6b74b45dc9bb00956e33d22",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 95.1229424500714,
+          "cashflows_cny": [],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "product_support_status": "PLANNED",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "option_term_id": "SYN_TERM_VANILLA_OPTION__BERMUDAN_PUT",
+        "structure": "BERMUDAN_PUT",
+        "residual_tonnes": 40.0,
+        "theoretical_unit_value_cny_per_tonne": 5522.449222936928,
+        "model_grid_mapping": "DECLARED_EXERCISE_DATES_ON_DAILY_BERMUDAN_TREE",
+        "model_value_limit": "TREE_INTRINSIC_PAID_AT_EXERCISE_NODE;_NEXT_BUSINESS_DAY_SETTLEMENT_LAG_NOT_PRICED",
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "baseline_cny": -4000000.0,
+            "observed_path_exercise_date": null,
+            "exercise_payment_date": null,
+            "option_cashflow_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "baseline_cny": -4800000.0,
+            "observed_path_exercise_date": null,
+            "exercise_payment_date": null,
+            "option_cashflow_cny": 0.0,
+            "adopted_cny": -5024200.0
+          },
+          "DOWN": {
+            "baseline_cny": -3200000.0,
+            "observed_path_exercise_date": "2030-04-01",
+            "exercise_payment_date": "2030-04-02",
+            "option_cashflow_cny": 400000.0,
+            "adopted_cny": -3024200.0
+          }
+        },
+        "scenario_exercise_policy": "FIRST_IN_THE_MONEY_ON_DECLARED_EXERCISE_GRID",
+        "scenario_path_limit": "SYNTHETIC_WEEKDAY_PATH_NOT_OPTIMAL_EXERCISE_PROOF",
+        "unverified_stages": [
+          "production_model_route",
+          "independent_model_validation",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "VANILLA_OPTION__CAP": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__CAP.json",
+      "structural_input_hash": "34935d82458531b8275c266367808036c13d461368a600bca03afabcf02a652d",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 98.0,
+          "cashflows_cny": [
+            100.0,
+            0
+          ],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__COLLAR": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__COLLAR.json",
+      "structural_input_hash": "7b0359f5602359a57fddbd0d58e23aeb4fb0ae0ecadc4f5bb0819cea502a3a11",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 1.5000000000000036,
+          "cashflows_cny": [
+            50.0,
+            -50.0
+          ],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__COMMODITY_SWAPTION": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__COMMODITY_SWAPTION.json",
+      "structural_input_hash": "13f107182fe1ab04eab91981a340be272252bd07cddcc246af8423128020bc5c",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 98.00000000000007,
+          "cashflows_cny": [
+            100.0,
+            0.0
+          ],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    },
+    "VANILLA_OPTION__EUROPEAN_CALL": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__EUROPEAN_CALL.json",
+      "structural_input_hash": "df703811d736fa5c7a5594fe764e823f5f027df67d6d88adeff0e37aa1ee8e54",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 75.67289082635506,
+          "cashflows_cny": [],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "option_term_id": "SYN_TERM_VANILLA_OPTION__EUROPEAN_CALL",
+        "residual_tonnes": 40.0,
+        "option_type": "CALL",
+        "theoretical_unit_value_cny_per_tonne": 5524.45382410763,
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 800000.0,
+            "adopted_cny": -4224200.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -3424200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "VANILLA_OPTION__EUROPEAN_PUT": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__EUROPEAN_PUT.json",
+      "structural_input_hash": "fec9c0031569f8b6ccde8bf742b8e16ed5becc0e09d3a5ecb87baccf802f8122",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 75.67289082635506,
+          "cashflows_cny": [],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "TEST_ONLY_CONNECTED",
+      "enterprise_vertical": {
+        "status": "TEST_ONLY_CALCULATED",
+        "classification": "SYNTHETIC_TEST_ONLY",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "generation_id": "SYN_COMPLETE_GENERATION_001",
+        "option_term_id": "SYN_TERM_VANILLA_OPTION__EUROPEAN_PUT",
+        "residual_tonnes": 40.0,
+        "option_type": "PUT",
+        "theoretical_unit_value_cny_per_tonne": 5524.45382410763,
+        "premium_cny": 224000.0,
+        "fee_cny": 200.0,
+        "scenarios": {
+          "BASE": {
+            "future_cny_per_tonne": 100000,
+            "baseline_cny": -4000000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -4224200.0
+          },
+          "UP": {
+            "future_cny_per_tonne": 120000,
+            "baseline_cny": -4800000.0,
+            "option_payoff_cny": 0.0,
+            "adopted_cny": -5024200.0
+          },
+          "DOWN": {
+            "future_cny_per_tonne": 80000,
+            "baseline_cny": -3200000.0,
+            "option_payoff_cny": 800000.0,
+            "adopted_cny": -2624200.0
+          }
+        },
+        "unverified_stages": [
+          "production_model_route",
+          "formal_ModelRun",
+          "quantified_DerivativesBundle"
+        ]
+      }
+    },
+    "VANILLA_OPTION__FLOOR": {
+      "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+      "generation_id": "SYN_COMPLETE_GENERATION_001",
+      "structural_input_file": "全产品输入/VANILLA_OPTION__FLOOR.json",
+      "structural_input_hash": "efad630fc96bd55dc3a23c96fba809150ff9d1c66e077671d5fddc519568fb4c",
+      "structural_status": "STRUCTURAL_FIXTURE_READY",
+      "positive_status": "TEST_ONLY_CALCULATED",
+      "negative_status": "INPUT_REJECTED",
+      "positive_scenarios": {
+        "BASE": {
+          "model_value_cny": 95.0,
+          "cashflows_cny": [
+            0,
+            100.0
+          ],
+          "route_status": "PLANNED"
+        }
+      },
+      "oracle_ref": "vanilla_family_test.py",
+      "production_route_status": "PLANNED",
+      "input_mapping_status": "NOT_CONNECTED"
+    }
+  }
+}

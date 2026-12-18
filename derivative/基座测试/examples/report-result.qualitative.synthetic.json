@@ -1,0 +1,60 @@
+{
+  "kind": "DerivReportResult",
+  "schema_version": "1.0",
+  "bundle_id": "REPORT-SYNQ-0001",
+  "task_id": "SYNTHETIC-TASK-1",
+  "company_id": "SYNTHETIC-COMPANY-1",
+  "as_of": "2026-10-29",
+  "generation_id": "SYNTHETIC-GEN-1",
+  "input_version": 1,
+  "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "producer_node": "derivreport",
+  "reference_ids": ["SYNTHETIC-EVIDENCE-1"],
+  "case_bundle_id": "CASE-BUNDLE-SYN1-0001",
+  "derivatives_bundle_id": "DERIV-BUNDLE-SYNQ-0001",
+  "report_type": "QUALITATIVE_RESEARCH",
+  "report_status": "REPORT_READY",
+  "chapters": [
+    {"chapter_number": 1, "title": "执行摘要", "status": "CONTENT", "content": "合成定性摘要：主体存在合成商品A的采购端价格风险；敞口数量缺失，全部结论为条件性定性研究，不含企业适用量化效果。"},
+    {"chapter_number": 2, "title": "企业画像", "status": "CONTENT", "content": "合成画像：主体已确认，采购合成商品A（直接来源引用见审计附录）。"},
+    {"chapter_number": 3, "title": "风险路径", "status": "CONTENT", "content": "四环节路径：采购关联为直接来源；方向、传导与影响为带前提与未知条件的条件性推断。"},
+    {"chapter_number": 4, "title": "需求与敞口", "status": "GAP", "gap": {"description": "敞口数量、期限与定价基准未知", "needed_inputs": "净采购量、采购期限、定价基准", "next_action": "由用户提供或取得获准来源后补充"}},
+    {"chapter_number": 5, "title": "可比案例", "status": "GAP", "gap": {"description": "无有原件锚定的可比案例", "needed_inputs": "带原件引用的行业案例", "next_action": "由 RiskCase 补充可迁移边界明确的案例"}},
+    {"chapter_number": 6, "title": "风险与产品匹配", "status": "CONTENT", "content": "若未来仍有采购需求且未完全对冲，买入套保方向与该风险匹配；此为条件性匹配说明。"},
+    {"chapter_number": 7, "title": "产品结构", "status": "GAP", "gap": {"description": "条款未定：数量与定价基准缺失使条款无法冻结", "needed_inputs": "拟参考合约与结算基准", "next_action": "与用户共同确定条款口径后由 Derivative 复核"}},
+    {"chapter_number": 8, "title": "量化结果", "status": "GAP", "gap": {"description": "无法量化：敞口数量 UNKNOWN 且无获准行情", "needed_inputs": "敞口数量、行情许可", "next_action": "补齐输入后进入定量分支"}},
+    {"chapter_number": 9, "title": "敏感性与压力情景", "status": "GAP", "gap": {"description": "无法做敏感性分析：基础量化缺失", "needed_inputs": "第 8 章量化结果", "next_action": "量化分支就绪后补充"}},
+    {"chapter_number": 10, "title": "执行条件与限制", "status": "CONTENT", "content": "本章研究不含可执行的量化结论；若补齐敞口与行情，结论仍为基于所提供敞口的条件性研究。研究估值不是市场报价，不构成交易指令。"},
+    {"chapter_number": 11, "title": "审计附录", "status": "CONTENT", "content": "见审计附录对象：定性主张映射（证据与风险路径锚点）、来源状态与缺口清单。"},
+    {"chapter_number": 12, "title": "结论与下一步", "status": "CONTENT", "content": "定性路径成立；待补敞口数量、期限、定价基准与行情许可后可细化定量分支。"}
+  ],
+  "audit_appendix": {
+    "sections": ["来源与许可状态", "定性主张映射", "缺口清单"]
+  },
+  "claim_mappings": [
+    {
+      "claim_id": "SYNTHETIC-CLAIM-Q1",
+      "chapter_number": 2,
+      "anchor_type": "EVIDENCE",
+      "anchor_id": "SYNTHETIC-EVIDENCE-1",
+      "model_run_id": null,
+      "field_path": null
+    },
+    {
+      "claim_id": "SYNTHETIC-CLAIM-Q2",
+      "chapter_number": 3,
+      "anchor_type": "RISK_PATH",
+      "anchor_id": "SYNTHETIC-RISK-PATH-1",
+      "model_run_id": null,
+      "field_path": null
+    }
+  ],
+  "branch_statuses": [
+    {
+      "proposal_id": "SYNTHETIC-PROPOSAL-Q1",
+      "exposure_id": "SYNTHETIC-EXPOSURE-Q1",
+      "branch_status": "QUALITATIVE_ONLY"
+    }
+  ],
+  "validation_results": ["PASS"]
+}

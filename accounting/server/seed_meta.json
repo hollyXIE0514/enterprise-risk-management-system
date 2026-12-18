@@ -1,0 +1,512 @@
+{
+  "meta": {
+    "entity": "华东制造集团",
+    "period": "2026 年 12 月",
+    "asOf": "2026-12-31",
+    "preparer": "陈可",
+    "reviewer": "王敏"
+  },
+  "entities": [
+    {
+      "id": "E-001",
+      "name": "华东制造有限公司",
+      "currency": "CNY"
+    },
+    {
+      "id": "E-002",
+      "name": "集团本部",
+      "currency": "CNY"
+    }
+  ],
+  "relationOrder": [
+    "H-2026-031",
+    "H-2026-018",
+    "H-2026-042",
+    "H-2026-007",
+    "H-2025-096"
+  ],
+  "relations": {
+    "H-2026-031": {
+      "entityId": "E-001",
+      "exposureId": "EXP-2026-001",
+      "status": "active",
+      "pair": "USD/CNY",
+      "amountLabel": "USD 1,000,000",
+      "notionalLabel": "USD 1,000,000",
+      "rate": "7.1000",
+      "instrumentKindLabel": "远期",
+      "creditRating": "AA+",
+      "objective": "锁定美元销售收款的人民币金额，避免汇率下行侵蚀订单毛利。",
+      "strategy": "订单确认后、收款前，按收款金额 1:1 卖出美元远期；期限与预计收款日匹配；不滚动、不叠加，收款后自然了结。",
+      "ineffectiveReason": "远期点差随期限缩短而释放，工具变动包含即期与远期点差两部分，被套期项目仅承担即期风险，二者差额形成无效部分。",
+      "ratioBasis": "被套期项目名义金额 100 万美元与工具名义金额 100 万美元之比为 1:1。",
+      "docStatus": "已复核",
+      "tests": [
+        {
+          "date": "2026-12-31",
+          "method": "美元抵销法",
+          "offset": 0.9677,
+          "r2": 0.982,
+          "conclusion": "有效"
+        },
+        {
+          "date": "2026-11-02",
+          "method": "定性分析",
+          "offset": null,
+          "r2": null,
+          "conclusion": "指定生效"
+        }
+      ]
+    },
+    "H-2026-018": {
+      "entityId": "E-002",
+      "exposureId": "EXP-2026-003",
+      "status": "active",
+      "pair": "LPR 1Y",
+      "amountLabel": "CNY 50,000,000",
+      "notionalLabel": "CNY 50,000,000",
+      "rate": "固定 3.20%，浮动 LPR 1Y",
+      "instrumentKindLabel": "互换",
+      "creditRating": "AAA",
+      "objective": "把浮动利率借款的利息现金流固定下来，锁定三年期融资成本。",
+      "strategy": "借款存续期内持有与之本金、期限匹配的收浮动付固定利率互换，按季度重置，不主动平盘。",
+      "ineffectiveReason": "借款与互换的重置日相差 3 天，LPR 报价在窗口内可能变化，形成小额无效部分。",
+      "ratioBasis": "借款本金与互换名义本金均为 5,000 万元，按 1:1 指定。",
+      "docStatus": "已复核",
+      "tests": [
+        {
+          "date": "2026-12-31",
+          "method": "假设衍生工具法",
+          "offset": 0.9524,
+          "r2": 0.991,
+          "conclusion": "有效"
+        },
+        {
+          "date": "2026-09-30",
+          "method": "假设衍生工具法",
+          "offset": 0.961,
+          "r2": 0.989,
+          "conclusion": "有效"
+        }
+      ]
+    },
+    "H-2026-042": {
+      "entityId": "E-001",
+      "exposureId": "EXP-2026-004",
+      "status": "active",
+      "pair": "电解铜",
+      "amountLabel": "500 吨",
+      "notionalLabel": "500 吨 @ 72,000 元/吨",
+      "rate": "开仓价 72,000 元/吨",
+      "instrumentKindLabel": "期货",
+      "creditRating": "AA",
+      "objective": "锁定铜存货的销售价格，避免价格回落造成存货跌价。",
+      "strategy": "按存货吨数 1:1 卖出沪铜期货，期限覆盖预计销售月份，销售时同步平仓。",
+      "ineffectiveReason": "现货与期货基差走阔，存货所在地升贴水变化未体现在期货价格中，形成无效部分。",
+      "ratioBasis": "存货 500 吨与期货 500 吨按 1:1 指定。",
+      "docStatus": "待复核",
+      "tests": [
+        {
+          "date": "2026-12-31",
+          "method": "美元抵销法",
+          "offset": 0.944,
+          "r2": 0.976,
+          "conclusion": "有效"
+        },
+        {
+          "date": "2026-09-30",
+          "method": "美元抵销法",
+          "offset": 0.972,
+          "r2": 0.984,
+          "conclusion": "有效"
+        }
+      ]
+    },
+    "H-2026-007": {
+      "entityId": "E-001",
+      "exposureId": "EXP-2026-002",
+      "status": "active",
+      "pair": "EUR/CNY",
+      "amountLabel": "EUR 800,000",
+      "notionalLabel": "EUR 600,000",
+      "rate": "7.8200",
+      "instrumentKindLabel": "远期",
+      "creditRating": "AAA",
+      "objective": "锁定欧元采购成本，控制资本开支的汇率不确定性。",
+      "strategy": "按采购合同金额分批买入欧元远期，首批覆盖 75%，剩余部分视设备交付进度追加。",
+      "ineffectiveReason": "工具名义金额仅为敞口的 75%，且工具到期日早于付款日，时间错配放大了无效部分。",
+      "ratioBasis": "工具 60 万欧元除以被套期项目 80 万欧元，比率为 0.75，低于内控下限 0.80。",
+      "docStatus": "已复核",
+      "tests": [
+        {
+          "date": "2026-12-31",
+          "method": "美元抵销法",
+          "offset": 0.7524,
+          "r2": 0.958,
+          "conclusion": "需再平衡"
+        },
+        {
+          "date": "2026-09-30",
+          "method": "美元抵销法",
+          "offset": 0.814,
+          "r2": 0.966,
+          "conclusion": "有效"
+        }
+      ]
+    },
+    "H-2025-096": {
+      "entityId": "E-001",
+      "exposureId": null,
+      "status": "terminated",
+      "pair": "USD/CNY",
+      "amountLabel": "USD 450,000",
+      "notionalLabel": "USD 450,000",
+      "rate": "7.0500",
+      "instrumentKindLabel": "远期",
+      "creditRating": "AA+",
+      "objective": "锁定应收账款回款金额。",
+      "strategy": "收款前卖出等额美元远期，收款日交割。",
+      "ineffectiveReason": "交割日与收款日相差 1 天，形成极小金额的时间错配。",
+      "ratioBasis": "金额与期限均匹配，比率 1:1。",
+      "docStatus": "已归档",
+      "tests": [
+        {
+          "date": "2026-09-30",
+          "method": "美元抵销法",
+          "offset": 1.0,
+          "r2": 1.0,
+          "conclusion": "已终止"
+        }
+      ]
+    }
+  },
+  "exposures": [
+    {
+      "id": "EXP-2026-001",
+      "entityId": "E-001",
+      "ref": "SO-8821",
+      "desc": "美元销售收款",
+      "kind": "forecast",
+      "risk": "fx",
+      "pair": "USD/CNY",
+      "amountLabel": "USD 1,000,000",
+      "amount": 1000000,
+      "currency": "USD",
+      "date": "2027-01-31",
+      "hedgedPct": 1.0,
+      "relationId": "H-2026-031",
+      "status": "hedged",
+      "direction": "收"
+    },
+    {
+      "id": "EXP-2026-002",
+      "entityId": "E-001",
+      "ref": "PO-3312",
+      "desc": "欧元设备采购付款",
+      "kind": "forecast",
+      "risk": "fx",
+      "pair": "EUR/CNY",
+      "amountLabel": "EUR 800,000",
+      "amount": 800000,
+      "currency": "EUR",
+      "date": "2027-02-28",
+      "hedgedPct": 0.75,
+      "relationId": "H-2026-007",
+      "status": "partial",
+      "direction": "付"
+    },
+    {
+      "id": "EXP-2026-003",
+      "entityId": "E-002",
+      "ref": "LOAN-2026-08",
+      "desc": "浮动利率借款",
+      "kind": "liability",
+      "risk": "interest_rate",
+      "pair": "LPR 1Y",
+      "amountLabel": "CNY 50,000,000",
+      "amount": 50000000,
+      "currency": "CNY",
+      "date": "2029-06-30",
+      "hedgedPct": 1.0,
+      "relationId": "H-2026-018",
+      "status": "hedged",
+      "direction": "付"
+    },
+    {
+      "id": "EXP-2026-004",
+      "entityId": "E-001",
+      "ref": "INV-CU-2026",
+      "desc": "电解铜存货",
+      "kind": "asset",
+      "risk": "commodity",
+      "pair": "电解铜",
+      "amountLabel": "500 吨",
+      "amount": 500,
+      "currency": "CNY",
+      "date": "2026-12-31",
+      "hedgedPct": 1.0,
+      "relationId": "H-2026-042",
+      "status": "hedged",
+      "direction": "收"
+    },
+    {
+      "id": "EXP-2026-005",
+      "entityId": "E-001",
+      "ref": "SO-9042",
+      "desc": "美元销售收款",
+      "kind": "forecast",
+      "risk": "fx",
+      "pair": "USD/CNY",
+      "amountLabel": "USD 2,400,000",
+      "amount": 2400000,
+      "currency": "USD",
+      "date": "2027-03-31",
+      "hedgedPct": 0,
+      "relationId": null,
+      "status": "open",
+      "direction": "收"
+    },
+    {
+      "id": "EXP-2026-006",
+      "entityId": "E-001",
+      "ref": "PO-3520",
+      "desc": "铝锭预期采购",
+      "kind": "forecast",
+      "risk": "commodity",
+      "pair": "铝",
+      "amountLabel": "300 吨",
+      "amount": 300,
+      "currency": "CNY",
+      "date": "2027-04-30",
+      "hedgedPct": 0,
+      "relationId": null,
+      "status": "open",
+      "direction": "付"
+    },
+    {
+      "id": "EXP-2026-007",
+      "entityId": "E-002",
+      "ref": "LOAN-2026-09",
+      "desc": "新增浮动利率借款",
+      "kind": "liability",
+      "risk": "interest_rate",
+      "currency": "CNY",
+      "amount": 20000000,
+      "date": "2029-06-30",
+      "hedgedPct": 0,
+      "status": "open",
+      "direction": "付",
+      "pair": "LPR 1Y",
+      "amountLabel": "CNY 20,000,000"
+    }
+  ],
+  "alerts": [
+    {
+      "level": "red",
+      "relationId": "H-2026-007",
+      "title": "套期比率 0.75 低于监控下限",
+      "desc": "被套期项目 80 万欧元，工具仅 60 万欧元，比率失衡已影响有效性判定。",
+      "meta": "规则 R-07 · 2026-12-31 触发",
+      "action": "再平衡"
+    },
+    {
+      "level": "amber",
+      "relationId": "H-2026-042",
+      "title": "无效部分 70,000 元超过阈值",
+      "desc": "铜现货与期货基差走阔，本期无效部分占工具变动的 5.9%。",
+      "meta": "规则 R-11 · 阈值 50,000 元",
+      "action": "补充说明"
+    },
+    {
+      "level": "amber",
+      "relationId": "H-2026-042",
+      "title": "指定备忘录待复核",
+      "desc": "关系变更后未重新走审批，文档状态为待复核。",
+      "meta": "规则 R-15 · 2026-12-30 触发",
+      "action": "发起复核"
+    },
+    {
+      "level": "blue",
+      "relationId": "H-2026-031",
+      "title": "距到期 31 天",
+      "desc": "2027-01-31 到期，请确认收款计划，判断是否需要展期。",
+      "meta": "规则 R-03 · 2026-12-31 触发",
+      "action": "查看关系"
+    }
+  ],
+  "disclosure": [
+    {
+      "code": "D-01",
+      "item": "套期策略与风险管理目标",
+      "standard": "CAS 37 第七十六条",
+      "type": "text",
+      "value": "集团以锁定现金流和存货价值为目标，使用远期、互换与期货对汇率、利率和商品价格风险进行套期，不进行投机交易。",
+      "source": "关系档案",
+      "checked": 1
+    },
+    {
+      "code": "D-02",
+      "item": "套期工具名义金额（外汇）",
+      "standard": "CAS 37 第七十七条",
+      "type": "money",
+      "value": 11780000,
+      "source": "H-2026-031、H-2026-007",
+      "checked": 1
+    },
+    {
+      "code": "D-03",
+      "item": "套期工具名义金额（利率）",
+      "standard": "CAS 37 第七十七条",
+      "type": "money",
+      "value": 50000000,
+      "source": "H-2026-018",
+      "checked": 1
+    },
+    {
+      "code": "D-04",
+      "item": "套期工具名义金额（商品）",
+      "standard": "CAS 37 第七十七条",
+      "type": "money",
+      "value": 36000000,
+      "source": "H-2026-042",
+      "checked": 1
+    },
+    {
+      "code": "D-05",
+      "item": "套期工具期末公允价值（资产）",
+      "standard": "CAS 37 第七十八条",
+      "type": "money",
+      "value": 1789000,
+      "source": "估值表 V-2026-12",
+      "checked": 1
+    },
+    {
+      "code": "D-06",
+      "item": "现金流量套期储备期末余额",
+      "standard": "CAS 37 第七十九条",
+      "type": "money",
+      "value": 588000,
+      "source": "OCI 滚动表",
+      "checked": 1
+    },
+    {
+      "code": "D-07",
+      "item": "本期计入损益的套期无效部分（净额）",
+      "standard": "CAS 24 第二十四条",
+      "type": "money",
+      "value": -49000,
+      "source": "分录汇总",
+      "checked": 1
+    },
+    {
+      "code": "D-08",
+      "item": "本期从储备转入损益的金额",
+      "standard": "CAS 24 第二十五条",
+      "type": "money",
+      "value": 0,
+      "source": "结转表",
+      "checked": 1
+    },
+    {
+      "code": "D-09",
+      "item": "套期工具信用风险",
+      "standard": "CAS 37 第八十条",
+      "type": "text",
+      "value": "对手方均为 AA 级以上银行或期货公司，未发生违约，信用风险不占主导。",
+      "source": "对手方主数据",
+      "checked": 0
+    }
+  ],
+  "logs": [
+    {
+      "time": "2026-12-31 18:20",
+      "user": "陈可",
+      "action": "生成分录",
+      "target": "H-2026-031",
+      "detail": "期末计量，3 条分录"
+    },
+    {
+      "time": "2026-12-31 17:55",
+      "user": "陈可",
+      "action": "运行有效性测试",
+      "target": "H-2026-018",
+      "detail": "抵销比率 95.24%，结论有效"
+    },
+    {
+      "time": "2026-12-31 16:40",
+      "user": "王敏",
+      "action": "复核备忘录",
+      "target": "H-2026-031",
+      "detail": "双人复核通过"
+    },
+    {
+      "time": "2026-12-31 09:12",
+      "user": "系统",
+      "action": "触发预警",
+      "target": "H-2026-007",
+      "detail": "比率 0.75 低于下限"
+    },
+    {
+      "time": "2026-12-30 14:05",
+      "user": "陈可",
+      "action": "修改关系",
+      "target": "H-2026-042",
+      "detail": "更新无效原因分析，版本 v2"
+    },
+    {
+      "time": "2026-12-28 09:30",
+      "user": "陈可",
+      "action": "指定套期关系",
+      "target": "H-2026-042",
+      "detail": "公允价值套期，铜存货"
+    },
+    {
+      "time": "2026-11-02 10:15",
+      "user": "陈可",
+      "action": "指定套期关系",
+      "target": "H-2026-031",
+      "detail": "现金流量套期，100 万美元"
+    },
+    {
+      "time": "2026-11-02 10:02",
+      "user": "王敏",
+      "action": "审批通过",
+      "target": "H-2026-031",
+      "detail": "指定日 2026-11-02"
+    }
+  ],
+  "trend": [
+    0,
+    118000,
+    262000,
+    410000,
+    528000,
+    588000
+  ],
+  "trendLabels": [
+    "7 月",
+    "8 月",
+    "9 月",
+    "10 月",
+    "11 月",
+    "12 月"
+  ],
+  "market": {
+    "as_of": "2026-12-31",
+    "fx_spot": {
+      "USD/CNY": 7.05,
+      "EUR/CNY": 8.0625
+    },
+    "fx_forward": {
+      "USD/CNY": 7.069,
+      "EUR/CNY": 8.08333333
+    },
+    "commodity": {
+      "电解铜": 69500,
+      "电解铜期货": 69640
+    },
+    "rates": {
+      "CNY-3Y": 0.036
+    }
+  }
+}

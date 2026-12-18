@@ -1,0 +1,36 @@
+:root {
+  --ink: #1a365d;
+  --accent: #2b6cb0;
+  --highlight: #ed8936;
+  --line: #e2e8f0;
+  --bg: #f7fafc;
+  --text: #2d3748;
+  --muted: #718096;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+  color: var(--text);
+  background: #eef2f7;
+  font-size: 14px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input {
+  font-family: inherit;
+}

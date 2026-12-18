@@ -1,0 +1,18 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "product_code": "VANILLA_OPTION",
+  "structure": "COMMODITY_SWAPTION",
+  "base_input_hash": "13f107182fe1ab04eab91981a340be272252bd07cddcc246af8423128020bc5c",
+  "scenario_set_id": "SYN_COMPANY_FUTURES_BASE_UP_DOWN_V1",
+  "base_supplement_ref": "../共享补充数据/VANILLA_OPTION__COMMODITY_SWAPTION.json",
+  "mutation_kind": "EXERCISE_FORWARD_CURVE_MISSING",
+  "expected_status": "PERIODIC_INPUT_REJECTED",
+  "runtime_status": "NOT_CONNECTED",
+  "mutation": {
+    "json_path": "scenario_set.scenarios[DOWN].exercise_forward_curve_at_2030_01_01",
+    "replacement": null,
+    "reason": "cannot decide whole-swap exercise from future realized fixings"
+  }
+}

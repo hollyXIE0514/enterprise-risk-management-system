@@ -1,0 +1,18 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "product_code": "VANILLA_OPTION",
+  "structure": "COLLAR",
+  "base_input_hash": "7b0359f5602359a57fddbd0d58e23aeb4fb0ae0ecadc4f5bb0819cea502a3a11",
+  "scenario_set_id": "SYN_COMPANY_FUTURES_BASE_UP_DOWN_V1",
+  "base_supplement_ref": "../共享补充数据/VANILLA_OPTION__COLLAR.json",
+  "mutation_kind": "SHORT_LEG_BID_ASK_INVERTED",
+  "expected_status": "PERIODIC_INPUT_REJECTED",
+  "runtime_status": "NOT_CONNECTED",
+  "mutation": {
+    "json_path": "input_bundle.market_snapshots[0].quotes[SYN_VANILLA_COLLAR_LEG2_BID].fields.price_or_volatility.value",
+    "replacement": 2700,
+    "reason": "short leg bid 2700 exceeds unchanged ask 2500"
+  }
+}

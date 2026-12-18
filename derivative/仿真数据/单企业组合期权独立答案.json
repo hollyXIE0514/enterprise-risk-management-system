@@ -1,0 +1,19 @@
+{
+  "classification": "SYNTHETIC_TEST_ORACLE",
+  "basis": "Independent arithmetic: 40 synthetic tonnes; baseline BASE/UP/DOWN -4000000/-4800000/-3200000 CNY; each long leg buys its own ask, each short leg sells its own bid; 5 CNY per one-tonne leg lot; expiry payoff is signed intrinsic value times 40 and leg ratio.",
+  "cases": {
+    "STRADDLE__CALL_AND_PUT_SAME_STRIKE": {"premium_cny": 420000, "fee_cny": 400, "payoff_cny": {"BASE": 0, "UP": 800000, "DOWN": 800000}, "adopted_cny": {"BASE": -4420400, "UP": -4420400, "DOWN": -2820400}},
+    "STRANGLE__CALL_AND_PUT_DIFFERENT_STRIKES": {"premium_cny": 420000, "fee_cny": 400, "payoff_cny": {"BASE": 0, "UP": 600000, "DOWN": 600000}, "adopted_cny": {"BASE": -4420400, "UP": -4620400, "DOWN": -3020400}},
+    "STRIP__TERM_DEFINED_PUT_HEAVY_COMBINATION": {"premium_cny": 628000, "fee_cny": 600, "payoff_cny": {"BASE": 0, "UP": 800000, "DOWN": 1600000}, "adopted_cny": {"BASE": -4628600, "UP": -4628600, "DOWN": -2228600}},
+    "STRAP__TERM_DEFINED_CALL_HEAVY_COMBINATION": {"premium_cny": 632000, "fee_cny": 600, "payoff_cny": {"BASE": 0, "UP": 1600000, "DOWN": 800000}, "adopted_cny": {"BASE": -4632600, "UP": -3832600, "DOWN": -3032600}},
+    "BUTTERFLY_SPREAD__CALL_BUTTERFLY": {"premium_cny": 16000, "fee_cny": 800, "payoff_cny": {"BASE": 400000, "UP": 0, "DOWN": 0}, "adopted_cny": {"BASE": -3616800, "UP": -4816800, "DOWN": -3216800}},
+    "BUTTERFLY_SPREAD__PUT_BUTTERFLY": {"premium_cny": 16000, "fee_cny": 800, "payoff_cny": {"BASE": 400000, "UP": 0, "DOWN": 0}, "adopted_cny": {"BASE": -3616800, "UP": -4816800, "DOWN": -3216800}},
+    "BUTTERFLY_SPREAD__OTHER_VERIFIED_LEG_FORM": {"premium_cny": 16000, "fee_cny": 800, "payoff_cny": {"BASE": 400000, "UP": 0, "DOWN": 0}, "adopted_cny": {"BASE": -3616800, "UP": -4816800, "DOWN": -3216800}},
+    "BULL_SPREAD__BULL_CALL": {"premium_cny": 4000, "fee_cny": 400, "payoff_cny": {"BASE": 200000, "UP": 400000, "DOWN": 0}, "adopted_cny": {"BASE": -3804400, "UP": -4404400, "DOWN": -3204400}},
+    "BULL_SPREAD__BULL_PUT": {"premium_cny": 4000, "fee_cny": 400, "payoff_cny": {"BASE": -200000, "UP": 0, "DOWN": -400000}, "adopted_cny": {"BASE": -4204400, "UP": -4804400, "DOWN": -3604400}},
+    "BULL_SPREAD__OTHER_VERIFIED_LEG_FORM": {"premium_cny": 4000, "fee_cny": 400, "payoff_cny": {"BASE": 200000, "UP": 400000, "DOWN": 0}, "adopted_cny": {"BASE": -3804400, "UP": -4404400, "DOWN": -3204400}},
+    "BEAR_SPREAD__BEAR_CALL": {"premium_cny": 12000, "fee_cny": 400, "payoff_cny": {"BASE": -200000, "UP": -400000, "DOWN": 0}, "adopted_cny": {"BASE": -4212400, "UP": -5212400, "DOWN": -3212400}},
+    "BEAR_SPREAD__BEAR_PUT": {"premium_cny": 12000, "fee_cny": 400, "payoff_cny": {"BASE": 200000, "UP": 0, "DOWN": 400000}, "adopted_cny": {"BASE": -3812400, "UP": -4812400, "DOWN": -2812400}},
+    "BEAR_SPREAD__OTHER_VERIFIED_LEG_FORM": {"premium_cny": 12000, "fee_cny": 400, "payoff_cny": {"BASE": -200000, "UP": -400000, "DOWN": 0}, "adopted_cny": {"BASE": -4212400, "UP": -5212400, "DOWN": -3212400}}
+  }
+}

@@ -1,0 +1,904 @@
+{
+ "meta": {
+  "schema_version": "3.0",
+  "bundle_id": "DERIV-207846404109",
+  "task_id": "SYN_TASK_001",
+  "source_case_bundle_id": "CASE-3AA563C6E522",
+  "code_version": "bridge-1.0.0",
+  "created_at": "2026-12-15T14:05:44+08:00",
+  "validation_status": "PASSED",
+  "source_v1_bundle_id": "DEF-B3-7c2897eaa03eb07f67c1e5111d16a736"
+ },
+ "instrument": {
+  "instrument_id": "DEF-B3-SYN-COMMODITY_LINEAR__FUTURE",
+  "underlying": "碳酸锂（合约品种 LC，GFEX）",
+  "instrument_type": "FUTURE",
+  "payoff_direction": "PAY_ON_UP",
+  "notional_quantity": {
+   "value": 40,
+   "unit": "吨",
+   "display_unit": "吨",
+   "display_precision": 2,
+   "source_type": "DEMO_ASSUMPTION",
+   "source_ref": "DEF-B3-SYN-COMMODITY_LINEAR__FUTURE",
+   "as_of": null,
+   "assumption_note": "SYNTHETIC_TEST_ONLY"
+  },
+  "expiration_date": "2026-01-31",
+  "exercise_style": null,
+  "settlement_type": null,
+  "tenor_years": {
+   "value": "0.0877",
+   "unit": "年",
+   "display_unit": "年",
+   "display_precision": 4,
+   "source_type": "CALCULATION",
+   "source_ref": "BRIDGE"
+  },
+  "legs": [
+   {
+    "leg_id": "LEG-001",
+    "side": "BUY",
+    "option_type": null,
+    "strike_price": {
+     "value": "100000",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "CALCULATION",
+     "source_ref": "DEF-B3-SYNTHETIC-FUTURE-MARKS-001",
+     "as_of": "2025-12-31"
+    },
+    "premium_per_unit": {
+     "value": "0",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "CALCULATION",
+     "source_ref": "DEF-B3-SYNTHETIC-FUTURE-MARKS-001"
+    },
+    "notional_quantity": {
+     "value": 40,
+     "unit": "吨",
+     "display_unit": "吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "DEF-B3-SYN-COMMODITY_LINEAR__FUTURE",
+     "as_of": null,
+     "assumption_note": null
+    }
+   }
+  ],
+  "terms": {
+   "classification": "SYNTHETIC_TEST_ONLY",
+   "contract_id": "DEF-B3-SYN-COMMODITY_LINEAR__FUTURE",
+   "counterparty": "合成联调对手",
+   "credit_rating": "AA",
+   "currency": "CNY",
+   "end": "2026-01-31",
+   "notional": 40,
+   "notional_unit": "tonne",
+   "start": "2025-12-30"
+  }
+ },
+ "market_snapshot": {
+  "snapshot_id": "DEF-B3-SYNTHETIC-MARKS-001",
+  "as_of": "2030-06-30",
+  "underlying": "碳酸锂（合约品种 LC，GFEX）",
+  "spot_price": {
+   "value": null,
+   "unit": "CNY/吨",
+   "display_unit": "CNY/吨",
+   "display_precision": 2,
+   "source_type": "DEMO_ASSUMPTION",
+   "source_ref": "hedge_accounting_fixture.json",
+   "as_of": null,
+   "assumption_note": null
+  },
+  "futures_price": {
+   "value": 110000,
+   "unit": "",
+   "display_unit": "",
+   "display_precision": 2,
+   "source_type": "DEMO_ASSUMPTION",
+   "source_ref": "",
+   "as_of": null,
+   "assumption_note": null
+  },
+  "implied_volatility": {
+   "value": null,
+   "unit": "vol",
+   "display_unit": "vol",
+   "display_precision": 2,
+   "source_type": "DEMO_ASSUMPTION",
+   "source_ref": "",
+   "as_of": null,
+   "assumption_note": null
+  },
+  "historical_volatility": null,
+  "price_series": [
+   {
+    "date": "2030-01-02",
+    "close": {
+     "value": "100000.0",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-03",
+    "close": {
+     "value": "100112.359551",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-04",
+    "close": {
+     "value": "100224.719101",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-07",
+    "close": {
+     "value": "100561.797753",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-08",
+    "close": {
+     "value": "100674.157303",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-09",
+    "close": {
+     "value": "100786.516854",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-10",
+    "close": {
+     "value": "100898.876404",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-11",
+    "close": {
+     "value": "101011.235955",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-14",
+    "close": {
+     "value": "101348.314607",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-15",
+    "close": {
+     "value": "101460.674157",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-16",
+    "close": {
+     "value": "101573.033708",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-17",
+    "close": {
+     "value": "101685.393258",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-18",
+    "close": {
+     "value": "101797.752809",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-21",
+    "close": {
+     "value": "102134.831461",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-22",
+    "close": {
+     "value": "102247.191011",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-23",
+    "close": {
+     "value": "102359.550562",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-24",
+    "close": {
+     "value": "102471.910112",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-25",
+    "close": {
+     "value": "102584.269663",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-28",
+    "close": {
+     "value": "102921.348315",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-29",
+    "close": {
+     "value": "103033.707865",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-30",
+    "close": {
+     "value": "103146.067416",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-01-31",
+    "close": {
+     "value": "103258.426966",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-01",
+    "close": {
+     "value": "103370.786517",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-04",
+    "close": {
+     "value": "103707.865169",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-05",
+    "close": {
+     "value": "103820.224719",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-06",
+    "close": {
+     "value": "103932.58427",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-07",
+    "close": {
+     "value": "104044.94382",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-08",
+    "close": {
+     "value": "104157.303371",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-11",
+    "close": {
+     "value": "104494.382022",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-12",
+    "close": {
+     "value": "104606.741573",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-13",
+    "close": {
+     "value": "104719.101124",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-14",
+    "close": {
+     "value": "104831.460674",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-15",
+    "close": {
+     "value": "104943.820225",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-18",
+    "close": {
+     "value": "105280.898876",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-19",
+    "close": {
+     "value": "105393.258427",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-20",
+    "close": {
+     "value": "105505.617978",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-21",
+    "close": {
+     "value": "105617.977528",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-22",
+    "close": {
+     "value": "105730.337079",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-25",
+    "close": {
+     "value": "106067.41573",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-26",
+    "close": {
+     "value": "106179.775281",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-27",
+    "close": {
+     "value": "106292.134831",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-02-28",
+    "close": {
+     "value": "106404.494382",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-01",
+    "close": {
+     "value": "106516.853933",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-04",
+    "close": {
+     "value": "106853.932584",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-05",
+    "close": {
+     "value": "106966.292135",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-06",
+    "close": {
+     "value": "107078.651685",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-07",
+    "close": {
+     "value": "107191.011236",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-08",
+    "close": {
+     "value": "107303.370787",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-11",
+    "close": {
+     "value": "107640.449438",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-12",
+    "close": {
+     "value": "107752.808989",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-13",
+    "close": {
+     "value": "107865.168539",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-14",
+    "close": {
+     "value": "107977.52809",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-15",
+    "close": {
+     "value": "108089.88764",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-18",
+    "close": {
+     "value": "108426.966292",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-19",
+    "close": {
+     "value": "108539.325843",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-20",
+    "close": {
+     "value": "108651.685393",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-21",
+    "close": {
+     "value": "108764.044944",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-22",
+    "close": {
+     "value": "108876.404494",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-25",
+    "close": {
+     "value": "109213.483146",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-26",
+    "close": {
+     "value": "109325.842697",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-27",
+    "close": {
+     "value": "109438.202247",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-28",
+    "close": {
+     "value": "109550.561798",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-03-29",
+    "close": {
+     "value": "109662.921348",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   },
+   {
+    "date": "2030-04-01",
+    "close": {
+     "value": "110000.0",
+     "unit": "CNY/吨",
+     "display_unit": "CNY/吨",
+     "display_precision": 2,
+     "source_type": "DEMO_ASSUMPTION",
+     "source_ref": "hedge_accounting_fixture.json"
+    }
+   }
+  ]
+ },
+ "model_runs": [
+  {
+   "run_id": "CALC-C4076A69CF15",
+   "run_type": "PRICING",
+   "model_name": "futures-marks",
+   "model_version": "futures-marks",
+   "code_version": "bridge-1.0.0",
+   "market_as_of": "2025-12-31",
+   "validation_status": "PASSED",
+   "numeric_fields": {
+    "variation_present_value": {
+     "value": "400000.0",
+     "unit": "元",
+     "display_unit": "CNY",
+     "display_precision": 2,
+     "source_type": "CALCULATION",
+     "source_ref": "DEF-B3-SYNTHETIC-FUTURE-MARKS-001",
+     "as_of": "2025-12-31"
+    }
+   },
+   "parameters": {
+    "discount_factor": 1,
+    "marks": [
+     100000,
+     110000
+    ],
+    "price_unit": "CNY/tonne",
+    "quantity_tonnes": 40,
+    "synthetic_mark_dates": [
+     "2025-12-30",
+     "2025-12-31"
+    ]
+   },
+   "input_refs": {
+    "snapshot_id": "DEF-B3-SYNTHETIC-MARKS-001",
+    "instrument_id": "DEF-B3-SYN-COMMODITY_LINEAR__FUTURE",
+    "risk_ids": [
+     "RP-301358-LC-INPUT-001"
+    ],
+    "case_bundle_id": "SYN_COMPLETE_CASE_001",
+    "source_run_id": "DEF-B3-SYNTHETIC-FUTURE-MARKS-001"
+   }
+  }
+ ],
+ "design_rationale": {
+  "rationale_id": "DR-207846404109",
+  "design_principle": "合成两点期货盯市已独立验算",
+  "target_risk_ids": [
+   "RP-301358-LC-INPUT-001"
+  ],
+  "clause_risk_mapping": [
+   {
+    "risk_id": "RP-301358-LC-INPUT-001",
+    "clause_field": "notional_quantity",
+    "clause_value_ref": "DEF-B3-SYN-COMMODITY_LINEAR__FUTURE",
+    "match_strength": "HIGH",
+    "rationale": "合成两点期货盯市已独立验算"
+   }
+  ],
+  "failure_modes": []
+ },
+ "assumptions": [
+  {
+   "assumption_id": "ASM-BRIDGE-001",
+   "category": "SCOPE",
+   "statement": "上游分类标注 SYNTHETIC_TEST_ONLY；本桥接仅做格式映射，数值全部来自上游包"
+  }
+ ],
+ "data_gaps": [
+  {
+   "gap_id": "GAP-D-1",
+   "gap_code": "DATA_GAP",
+   "severity": "WARNING",
+   "description": "真实企业的未锁价量、既有保护明细和可执行条款缺失。数量及合约条款只用于结构联调。",
+   "affected_sections": [],
+   "owner": "Derivative"
+  }
+ ]
+}

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>阅读样式</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <link rel="stylesheet" href />
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#企业智能风险管理系统交接材料" id="toc-企业智能风险管理系统交接材料">企业智能风险管理系统｜交接材料</a>
+<ul>
+<li><a href="#这个项目要做什么" id="toc-这个项目要做什么">这个项目要做什么</a></li>
+<li><a href="#现在做到哪" id="toc-现在做到哪">现在做到哪</a></li>
+<li><a href="#文件夹怎么读" id="toc-文件夹怎么读">文件夹怎么读</a></li>
+<li><a href="#你分别发什么" id="toc-你分别发什么">你分别发什么</a></li>
+<li><a href="#审阅时重点看三件事" id="toc-审阅时重点看三件事">审阅时重点看三件事</a></li>
+</ul></li>
+</ul>
+</nav>
+<p>@charset &quot;UTF-8&quot;;
+:root{color-scheme:light;--ink:#182b35;--muted:#526778;--teal:#116a76;--line:#dbe6e8;--pale:#eff7f7;--paper:#fff}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{max-width:980px;margin:0 auto;padding:48px 38px
+80px;background:var(--paper);color:var(--ink);font:17px/1.85 &quot;Microsoft
+YaHei&quot;,&quot;PingFang SC&quot;,system-ui,sans-serif}
+h1,h2,h3{line-height:1.35;letter-spacing:.01em}
+h1{font-size:2.35rem;color:#0d4552;margin:0 0 1.4rem;padding:0 0
+.8rem;border-bottom:4px solid var(--teal)}
+h2{font-size:1.55rem;color:#124c58;margin:2.8rem 0
+1rem;padding-bottom:.35rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.2rem;color:#1c5662;margin:2rem 0 .65rem} p{margin:.75rem
+0 1.15rem} strong{color:#0c5360}
+a{color:#086475;text-underline-offset:3px} a:hover{color:#a33e16}
+nav#TOC{background:var(--pale);border:1px solid
+var(--line);border-radius:12px;padding:1.1rem 1.5rem;margin:1.8rem 0
+2.1rem}
+nav#TOC::before{content:&quot;本页目录&quot;;font-weight:700;color:#124c58;display:block;margin-bottom:.35rem}
+nav#TOC ul{margin:.3rem 0;padding-left:1.25rem} nav#TOC li{margin:.25rem
+0} ul,ol{padding-left:1.5rem} li{padding-left:.15rem;margin:.3rem 0}
+table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;margin:1.2rem
+0 1.5rem;font-size:.94rem} th,td{border:1px solid
+var(--line);padding:.65rem .75rem;vertical-align:top}
+th{background:var(--pale);text-align:left;white-space:nowrap;color:#164e59}
+tr:nth-child(even) td{background:#fbfdfd} blockquote{margin:1.2rem
+0;padding:.25rem 1.2rem;border-left:4px solid
+var(--teal);background:var(--pale)}
+code{background:#ecf4f5;border-radius:4px;padding:.08em .3em}
+pre{overflow-x:auto;padding:1rem;background:#f4f7f8;border:1px solid
+var(--line);border-radius:8px;font-size:.85rem}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+@media(max-width:680px){body{padding:24px 18px
+56px;font-size:16px}h1{font-size:1.8rem}h2{font-size:1.35rem}table{font-size:.88rem}}
+@media
+print{body{max-width:none;padding:0;font-size:10.5pt}nav#TOC{display:none}h2,h3{break-after:avoid}tr{break-inside:avoid}a{color:#000}}</p>
+<h1 id="企业智能风险管理系统交接材料">企业智能风险管理系统｜交接材料</h1>
+<p><strong>请先看这一页。</strong>
+这个文件夹是给你审阅的完整交接材料，尚未压缩。确定内容合适后，你再按成员分别复制或压缩。资料日期：2026
+年 11 月 5 日；代码基线：1350539。</p>
+<p>刚加入项目、想先看全貌的同学，请先打开 <a href="00_项目框架与未来蓝图.html">项目框架与未来蓝图</a>。</p>
+<h2 id="这个项目要做什么">这个项目要做什么</h2>
+<p>使用者输入企业名称。系统核对是哪一家企业，查找它与商品价格有关的业务，解释价格变化可能怎样影响经营；资料足够时，再研究适用的衍生品和计算结果。最后交付一份说明依据、假设和缺口的
+12 章风险管理报告。</p>
+<p>工作顺序是：<strong>RiskCase 找资料并判断风险 → Derivative 设计和计算
+→ DerivReport 写报告并核验 → 基座把整个过程接起来。</strong></p>
+<h2 id="现在做到哪">现在做到哪</h2>
+<ul>
+<li><strong>系统基座能运行。</strong> 已有前端、API、MongoDB、Redis
+和独立
+worker。可以创建任务、查看进度，输入变更时防止旧结果覆盖新结果。</li>
+<li><strong>RiskCase 做到待核候选。</strong>
+可以记录用户提供的四步风险路径，显示资料缺口；官方公告目前只是人工查阅线索。真实企业资料尚未形成可供
+RiskCase 查询的数据库，这是该负责人的主要建设任务。</li>
+<li><strong>报告只有模拟预览。</strong> 页面可看 12
+章演示情景，正式报告仍不能发布。</li>
+<li><strong>Derivative 尚未开始实际设计、定价和回测。</strong>
+这些决定由项目负责人主持。</li>
+</ul>
+<p>公开页面能打开，不等于项目取得了自动抓取、保存、送入模型和报告导出的许可。当前也没有可信的业务复核闭环。因此，演示结果不能称为真实企业结论。</p>
+<h2 id="文件夹怎么读">文件夹怎么读</h2>
+<table>
+<thead>
+<tr>
+<th>文件夹</th>
+<th>里面是什么</th>
+<th>谁需要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="00_共同资料/00_先看我.html">00_共同资料</a></td>
+<td>同一份完整 Git
+项目副本、现有代码和测试、阶段文档、运行说明、原业务蓝图</td>
+<td>三位同学和项目负责人</td>
+</tr>
+<tr>
+<td><a href="01_RiskCase_数据与风险路径/00_先看我.html">01_RiskCase_数据与风险路径</a></td>
+<td>第一棒：选一家企业找真实数据、入库并形成风险路径</td>
+<td>RiskCase 同学</td>
+</tr>
+<tr>
+<td><a href="02_DerivReport_报告/00_先看我.html">02_DerivReport_报告</a></td>
+<td>第三棒：生成和核验 12 章报告</td>
+<td>DerivReport 同学</td>
+</tr>
+<tr>
+<td><a href="03_基座集成与验收/00_先看我.html">03_基座集成与验收</a></td>
+<td>把三棒接进前后端，验证端到端链路</td>
+<td>基座集成同学</td>
+</tr>
+<tr>
+<td><a href="04_Derivative_项目负责人/00_先看我.html">04_Derivative_项目负责人</a></td>
+<td>第二棒：敞口、产品、模型、定价、回测</td>
+<td>项目负责人</td>
+</tr>
+</tbody>
+</table>
+<p>每个成员文件夹都有同名的 Markdown 和 HTML。<strong>HTML
+给人读，Markdown 给 AI 和开发工具读，内容一致。</strong>
+每份说明从项目目标讲起，再讲现状、已有成果、具体步骤、最终交付和验收。</p>
+<h2 id="你分别发什么">你分别发什么</h2>
+<p>给每位同学一份 <strong>00_共同资料</strong>，再加他对应的
+<strong>01、02 或 03 文件夹</strong>，同时附上本页和
+<strong>00_项目框架与未来蓝图.html</strong>。复制后要让两个文件夹保持并列，不能只抽出说明文件；说明里的链接按这个位置查找共同资料。你自己保留
+<strong>04_Derivative_项目负责人</strong>。现在不需要再找散落的文件：共同资料里的“项目代码与文档”已经包含之前写好的代码、测试、方案、数据评估和进度记录。</p>
+<p>例如发给 RiskCase 同学时，放成这样：</p>
+<pre class="text"><code>RiskCase_交接/
+├─ 00_从这里开始.html
+├─ 00_项目框架与未来蓝图.html
+├─ 00_共同资料/
+│  ├─ 00_先看我.html
+│  └─ 项目代码与文档/（整个文件夹，包含隐藏的 .git）
+└─ 01_RiskCase_数据与风险路径/
+   ├─ 00_先看我.html
+   └─ 00_先看我.md</code></pre>
+<p>DerivReport 和基座集成同学只需把最后一个角色文件夹换成各自的
+<strong>02</strong> 或
+<strong>03</strong>。共同资料文件夹应完整复制，其中还有来源蓝图、文件清单和
+Markdown 说明。</p>
+<p>同学拿到后，先打开自己文件夹里的
+<strong>00_先看我.html</strong>。准备开发时，再打开
+<strong>00_共同资料/项目代码与文档</strong>
+作为项目根目录。它是基于同一提交复制的完整 Git
+项目，不需要重新搭建业务代码。</p>
+<h2 id="审阅时重点看三件事">审阅时重点看三件事</h2>
+<ol type="1">
+<li>每人的工作边界是否符合你的想法，尤其是你高度参与的 Derivative
+部分。</li>
+<li>每一步是否讲清楚“接着现有成果做什么、交什么、怎样算通过”。</li>
+<li>真实数据授权和业务复核尚未关闭时，是否把工程完成与真实企业报告明确分开。</li>
+</ol>
+<p>本页新增的项目介绍 HTML
+尚未自动加入已有压缩包。审阅后请以当前文件夹内容为准自行整理分发文件。</p>
+</body>
+</html>

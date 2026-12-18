@@ -1,0 +1,318 @@
+{
+  "_readme": "案例库企业档案表。source_type=REAL 的条目（301358.SZ 湖南裕能、688275.SH 万润新能）转录自 RiskCase/01_原始资料/ 真实公告、年报与 Wind 导出财务表，每条数值带 source_ids 与 source_quote；source_type=DEMO_ASSUMPTION 的条目（300769.SZ 德方纳米，及 2026-12-03 扩库裁定 2 新增的 002805.SZ/603906.SZ/300432.SZ/300037.SZ/002407.SZ 五家）为仿真数据：仅用于演示，全部数值不得作为真实结论引用。C1/C2 覆盖率不落库，由 deriv_notes 与 financials 现算。",
+  "companies": [
+    {
+      "company_id": "300769.SZ",
+      "company_name": "深圳市德方纳米科技股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": 0.42,
+        "B2_revenue_100m": 118.0,
+        "B3_procurement_mode": "混合",
+        "C1_notional_end_100m": 6.4,
+        "C2_notional_purchased_100m": 22.0,
+        "cost_total_100m": 107.0,
+        "C3_futures_ratio": 0.78,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.61,
+        "D2_gross_margin": 0.11,
+        "D3_ocf_to_revenue": 0.04,
+        "E1_price_percentile": 0.413,
+        "E2_vol_percentile": 0.543,
+        "E3_basis_rate": -0.05
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0598,
+        "C2_turnover_coverage": 0.2056,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径）",
+        "E_note": "E1/E2/E3 取方案 §4.9 示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 3,
+        "notes_available_years": [],
+        "venue": "广州期货交易所（仿真口径）",
+        "note": "仿真档案未落 deriv_notes 行——案例侧 C1/C2 不参与现算（口径：附注/财务表现算唯一来源），红线 unknown 由此产生，非缺陷"
+      },
+      "remove_when": "300769 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "301358.SZ",
+      "company_name": "湖南裕能新能源电池材料股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "REAL",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": null,
+        "B2_revenue_100m": 346.247683,
+        "B3_procurement_mode": null,
+        "C3_futures_ratio": null,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.6689,
+        "D2_gross_margin": 0.0915,
+        "D3_ocf_to_revenue": -0.044665,
+        "E1_price_percentile": 0.186,
+        "E2_vol_percentile": 0.176,
+        "E3_basis_rate": -0.04
+      },
+      "data_gaps": [
+        "B1_lithium_cost_ratio：年报成本构成（直接材料占比）资料未入库，待年报 PDF 到位后转录",
+        "B3_procurement_mode：长协/现货采购模式未在现有资料中披露，置 null",
+        "C3_futures_ratio：套保公告许可期货/期权/远期组合工具（301358_2025套保公告_2025-03-15.pdf#p1），专项报告仅列「商品」一行，未披露期货名义金额占比，置 null",
+        "C1/C2 分子取自证券与衍生品投资专项报告（过渡来源），正式年报附注待入"
+      ],
+      "E_basis": "E1=0.186（2025 全年价格分位）、E2=0.176（波动分位）、E3=-0.04（基差率），行情数据实算值，引自方案 §4.9（00_项目文档/RiskCase_输入输出与相似度量化方案_2026-11-20.md）"
+    },
+    {
+      "company_id": "688275.SH",
+      "company_name": "湖北万润新能源科技股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "REAL",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": null,
+        "B2_revenue_100m": 114.917839,
+        "B3_procurement_mode": null,
+        "C3_futures_ratio": null,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.7356,
+        "D2_gross_margin": 0.0482,
+        "D3_ocf_to_revenue": 0.048886,
+        "E1_price_percentile": null,
+        "E2_vol_percentile": null,
+        "E3_basis_rate": null
+      },
+      "data_gaps": [
+        "notional_end/notional_purchased（2023—2025）：年报衍生品章节仅披露公允价值与保证金，未披露名义金额；32 份公告扫描亦无名义金额。notional 置 null，禁止插补",
+        "E1/E2/E3：待行情计算（note：待行情计算）",
+        "B1_lithium_cost_ratio：年报成本构成资料未入库",
+        "B3_procurement_mode：采购模式未在现有资料中披露，置 null",
+        "2023 年报附注七、3/七、34 勾选「不适用」，deriv_notes 以 note 记录"
+      ]
+    },
+    {
+      "company_id": "002805.SZ",
+      "company_name": "山东丰元化学股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "正面参考示例：磷酸铁锂正极同链同类企业，全仿真条目照算红线（v6 分级）→ clear 路径示范",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": 0.38,
+        "B2_revenue_100m": 22.0,
+        "B3_procurement_mode": "混合",
+        "C1_notional_end_100m": 1.8,
+        "C2_notional_purchased_100m": 6.5,
+        "cost_total_100m": 21.0,
+        "C3_futures_ratio": 0.7,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.55,
+        "D2_gross_margin": 0.1,
+        "D3_ocf_to_revenue": 0.03,
+        "E1_price_percentile": 0.25,
+        "E2_vol_percentile": 0.3,
+        "E3_basis_rate": -0.04
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0857,
+        "C2_turnover_coverage": 0.3095,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径，全仿真条目照算，v6 分级）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": "广州期货交易所（仿真口径）"
+      },
+      "remove_when": "002805 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "603906.SH",
+      "company_name": "江苏龙蟠科技股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产（产品端含卖出腿）",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "主要腿示范：产品端含卖出腿，按主要腿裁定记 INPUT_COST（2026-12-01 负责人批准）",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": 0.36,
+        "B2_revenue_100m": 75.0,
+        "B3_procurement_mode": "混合",
+        "C1_notional_end_100m": 2.4,
+        "C2_notional_purchased_100m": 9.0,
+        "cost_total_100m": 70.0,
+        "C3_futures_ratio": 0.6,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.65,
+        "D2_gross_margin": 0.06,
+        "D3_ocf_to_revenue": 0.02,
+        "E1_price_percentile": 0.3,
+        "E2_vol_percentile": 0.35,
+        "E3_basis_rate": -0.03
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0343,
+        "C2_turnover_coverage": 0.1286,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径，全仿真条目照算，v6 分级）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": "广州期货交易所（仿真口径）"
+      },
+      "remove_when": "603906 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "300432.SZ",
+      "company_name": "四川富临精工股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "零建仓反面教材：年报明示不存在衍生品投资，zero_disclosed=true 真实零触低配线 → hit 路径示范",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": 0.33,
+        "B2_revenue_100m": 65.0,
+        "B3_procurement_mode": "长协为主",
+        "C1_notional_end_100m": 0.0,
+        "C2_notional_purchased_100m": 0.0,
+        "cost_total_100m": 60.0,
+        "C3_futures_ratio": 0.0,
+        "C4_years_disclosed": 1,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.45,
+        "D2_gross_margin": 0.14,
+        "D3_ocf_to_revenue": 0.06,
+        "E1_price_percentile": 0.2,
+        "E2_vol_percentile": 0.25,
+        "E3_basis_rate": -0.04
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0,
+        "C2_turnover_coverage": 0.0,
+        "red_line_note": "zero_disclosed=true：真实零按 0 计，C1、C2 触低配线 → 红线状态 hit（仿真口径，零建仓反面教材）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": null,
+        "note": "年报明示不存在衍生品投资（仿真口径演示）——真实零非缺失"
+      },
+      "remove_when": "300432 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "300037.SZ",
+      "company_name": "深圳新宙邦科技股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "电解液材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "辅料降档示范：A4=辅料之一，与目标主原料级差一级（s=0.5）拉低 A 维 → 中相似降档路径示范",
+      "indicators": {
+        "A4_lithium_dependence": "辅料之一",
+        "B1_lithium_cost_ratio": 0.12,
+        "B2_revenue_100m": 89.0,
+        "B3_procurement_mode": "长协为主",
+        "C1_notional_end_100m": 1.2,
+        "C2_notional_purchased_100m": 4.0,
+        "cost_total_100m": 75.0,
+        "C3_futures_ratio": 0.5,
+        "C4_years_disclosed": 2,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.4,
+        "D2_gross_margin": 0.2,
+        "D3_ocf_to_revenue": 0.1,
+        "E1_price_percentile": 0.35,
+        "E2_vol_percentile": 0.4,
+        "E3_basis_rate": -0.05
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.016,
+        "C2_turnover_coverage": 0.0533,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径，全仿真条目照算，v6 分级）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": "广州期货交易所（仿真口径）"
+      },
+      "remove_when": "300037 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "002407.SZ",
+      "company_name": "多氟多新材料股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "六氟磷酸锂等氟锂材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "低相似示范：A4=边缘（级差两级 s=0）+ B3=散单为主，总分落入低相似带 → 行业背景参考路径示范",
+      "indicators": {
+        "A4_lithium_dependence": "边缘",
+        "B1_lithium_cost_ratio": 0.06,
+        "B2_revenue_100m": 120.0,
+        "B3_procurement_mode": "散单为主",
+        "C1_notional_end_100m": 2.0,
+        "C2_notional_purchased_100m": 7.5,
+        "cost_total_100m": 112.0,
+        "C3_futures_ratio": 0.4,
+        "C4_years_disclosed": 2,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.5,
+        "D2_gross_margin": 0.18,
+        "D3_ocf_to_revenue": 0.08,
+        "E1_price_percentile": 0.45,
+        "E2_vol_percentile": 0.5,
+        "E3_basis_rate": -0.06
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0179,
+        "C2_turnover_coverage": 0.067,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径，全仿真条目照算，v6 分级）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": "广州期货交易所（仿真口径）"
+      },
+      "remove_when": "002407 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    }
+  ]
+}

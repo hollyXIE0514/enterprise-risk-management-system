@@ -1,0 +1,1100 @@
+{
+  "meta": {
+    "schema_version": "3.0",
+    "bundle_id": "CASE-7F3A2C91D0B4",
+    "task_id": "TASK-0001",
+    "company_id": "COMP-001",
+    "code_version": "mock-1.0.0",
+    "created_at": "2026-09-30T20:00:00+08:00",
+    "validation_status": "PASSED"
+  },
+  "profile": {
+    "company_id": "COMP-001",
+    "company_code": "301358.SZ",
+    "company_name": "湖南裕能新能源电池材料股份有限公司",
+    "name_short": "湖南裕能",
+    "industry": "新能源电池材料",
+    "sub_industry": "磷酸盐正极材料",
+    "scale_level": "大型（2020–2025 连续六年全球磷酸盐正极出货量第一）",
+    "chain_position": "中游材料加工：碳酸锂+磷酸铁 → 磷酸铁锂正极材料 → 电池厂",
+    "business_model": "现款采购、月度签单、随行就市；售价联动滞后 1–2 个月",
+    "primary_business": "磷酸铁锂正极材料研发、生产与销售",
+    "main_product": "磷酸铁锂",
+    "core_cost_item": "碳酸锂",
+    "core_cost_ratio": {
+      "value": "0.63",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "EV-012",
+      "as_of": "2026-09-30",
+      "assumption_note": "按营业成本 60%–65% 中值推算"
+    },
+    "key_raw_material": "电池级碳酸锂",
+    "capacity_note": "2026H1 产能 70.4 万吨/年，利用率 95.92%",
+    "major_customers": "宁德时代、比亚迪、亿纬锂能、瑞浦兰钧、远景动力",
+    "customer_concentration": {
+      "value": "0.71",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-001",
+      "as_of": "2025-12-31"
+    },
+    "risk_disclosure": "年报披露原材料价格波动风险",
+    "supported_combos": [
+      "COLLAR",
+      "VANILLA_CALL"
+    ],
+    "effective_date": "2026-09-30",
+    "source_type": "PUBLIC_SOURCE",
+    "source_ref": "EV-001",
+    "review_status": "VERIFIED",
+    "profile_narrative": {
+      "chain_position": "（画像叙述素材，不可信文本）",
+      "risk_exposure": "（画像叙述素材，不可信文本）"
+    }
+  },
+  "facts": [
+    {
+      "value": "34624768328.39",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-001",
+      "as_of": "2025-12-31",
+      "fact_id": "FACT-FIN-001",
+      "metric": "revenue",
+      "period": "2025",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "1277183442.45",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-001",
+      "as_of": "2025-12-31",
+      "fact_id": "FACT-FIN-002",
+      "metric": "net_profit",
+      "period": "2025",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "0.09",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-001",
+      "as_of": "2025-12-31",
+      "fact_id": "FACT-FIN-003",
+      "metric": "gross_margin",
+      "period": "2025",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "34877000000.00",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-002",
+      "as_of": "2026-06-30",
+      "fact_id": "FACT-FIN-004",
+      "metric": "revenue",
+      "period": "2026H1",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "2909817706.47",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-002",
+      "as_of": "2026-06-30",
+      "fact_id": "FACT-FIN-005",
+      "metric": "net_profit",
+      "period": "2026H1",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "0.15",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-002",
+      "as_of": "2026-06-30",
+      "fact_id": "FACT-FIN-006",
+      "metric": "gross_margin",
+      "period": "2026H1",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "26700",
+      "unit": "吨/月",
+      "display_unit": "吨/月",
+      "display_precision": 0,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "EV-012",
+      "as_of": "2026-09-30",
+      "assumption_note": "由年出货量与 0.24 吨/吨单耗推算",
+      "fact_id": "FACT-OPS-001",
+      "metric": "monthly_purchase_tons",
+      "period": "2026-09",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "20800",
+      "unit": "吨/月",
+      "display_unit": "吨/月",
+      "display_precision": 0,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "EV-012",
+      "as_of": "2026-09-30",
+      "assumption_note": "总采购扣除自有加工后推算",
+      "fact_id": "FACT-OPS-002",
+      "metric": "external_purchase_tons",
+      "period": "2026-09",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "3204000000.00",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "DEMO_ASSUMPTION",
+      "source_ref": "EV-012",
+      "as_of": "2026-09-30",
+      "assumption_note": "月采购量 × 现货价推算",
+      "fact_id": "FACT-OPS-003",
+      "metric": "monthly_purchase_value",
+      "period": "2026-09",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "7152989634.04",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-002",
+      "as_of": "2026-06-30",
+      "fact_id": "FACT-FIN-007",
+      "metric": "inventory",
+      "period": "2026H1",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "-311107057.43",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-002",
+      "as_of": "2026-06-30",
+      "fact_id": "FACT-FIN-008",
+      "metric": "fair_value_loss",
+      "period": "2026H1",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "-1762999343.84",
+      "unit": "元",
+      "display_unit": "万元",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-002",
+      "as_of": "2026-06-30",
+      "fact_id": "FACT-FIN-009",
+      "metric": "ocf",
+      "period": "2026H1",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "0.71",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-001",
+      "as_of": "2025-12-31",
+      "fact_id": "FACT-SAL-001",
+      "metric": "top5_customer_ratio",
+      "period": "2025",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "0.28",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-011",
+      "as_of": "2025-12-31",
+      "fact_id": "FACT-SAL-002",
+      "metric": "market_share",
+      "period": "2025",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "704000",
+      "unit": "吨/年",
+      "display_unit": "吨/年",
+      "display_precision": 0,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-002",
+      "as_of": "2026-06-30",
+      "fact_id": "FACT-SAL-003",
+      "metric": "capacity_tons",
+      "period": "2026H1",
+      "review_status": "VERIFIED"
+    },
+    {
+      "value": "0.96",
+      "unit": "ratio",
+      "display_unit": "%",
+      "display_precision": 2,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-002",
+      "as_of": "2026-06-30",
+      "fact_id": "FACT-SAL-004",
+      "metric": "utilization",
+      "period": "2026H1",
+      "review_status": "VERIFIED"
+    }
+  ],
+  "demand_profile": {
+    "demand_id": "DEM-001",
+    "company_id": "COMP-001",
+    "needs": [
+      {
+        "layer": "COST_CONTROL",
+        "need_statement": "锁定碳酸锂采购成本上限",
+        "linked_risk_ids": [
+          "RP-001"
+        ],
+        "priority": 1,
+        "basis": "2026H1 锂价 +72%，公司确认公允价值损失 3.1 亿元",
+        "budget_constraint": {
+          "value": "80000000.00",
+          "unit": "元",
+          "display_unit": "万元",
+          "display_precision": 2,
+          "source_type": "DEMO_ASSUMPTION",
+          "source_ref": "EV-012",
+          "as_of": "2026-09-30",
+          "assumption_note": "按 2025 年净利润 6% 设定保费上限"
+        },
+        "success_criteria": "极端上涨情景下采购成本不超过预算上限",
+        "evidence_refs": [
+          "EV-002",
+          "EV-012"
+        ]
+      },
+      {
+        "layer": "SUPPLY_SECURITY",
+        "need_statement": "保障锂源供应稳定",
+        "linked_risk_ids": [
+          "RP-001"
+        ],
+        "priority": 2,
+        "basis": "矿权整治与出口受限推升供应不确定性",
+        "success_criteria": "关键供应商供货不断档",
+        "evidence_refs": [
+          "EV-013"
+        ]
+      },
+      {
+        "layer": "STRATEGIC_HEDGE",
+        "need_statement": "战略对冲锂价系统性波动",
+        "linked_risk_ids": [
+          "RP-001"
+        ],
+        "priority": 3,
+        "basis": "储能需求爆发带来长期锂价中枢抬升",
+        "success_criteria": "对冲成本可控且可复制",
+        "evidence_refs": [
+          "EV-014"
+        ]
+      }
+    ],
+    "overall_priority": "成本控制 > 供应链安全 > 战略对冲",
+    "rationale": "净采购方且售价联动滞后，成本上行是首要风险",
+    "source_ref": "EV-002"
+  },
+  "risk_paths": [
+    {
+      "path_id": "RP-001",
+      "company_id": "COMP-001",
+      "risk_name": "碳酸锂价格上涨推高采购成本",
+      "description": "电池级碳酸锂价格上行导致采购成本上升、毛利率被挤压",
+      "risk_type": "COMMODITY_UP",
+      "underlying": "LC",
+      "underlying_contract": "LC2701",
+      "exposure_direction": "COST_UP",
+      "exposure_quantity": {
+        "value": "26700",
+        "unit": "吨/月",
+        "display_unit": "吨/月",
+        "display_precision": 0,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-012",
+        "as_of": "2026-09-30",
+        "assumption_note": "由年出货量与单耗推算"
+      },
+      "coverage_ratio": {
+        "value": "0.48",
+        "unit": "ratio",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "CALCULATION",
+        "source_ref": "CHK-002"
+      },
+      "hedge_quantity": {
+        "value": "10000",
+        "unit": "吨",
+        "display_unit": "吨",
+        "display_precision": 0,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-012"
+      },
+      "hedge_horizon_months": 6,
+      "coverage_period_months": 1,
+      "uncovered_quantity": {
+        "value": "10800",
+        "unit": "吨",
+        "display_unit": "吨",
+        "display_precision": 0,
+        "source_type": "CALCULATION",
+        "source_ref": "CHK-002"
+      },
+      "price_benchmark": "广期所 LC 期货结算价",
+      "factors": [
+        {
+          "factor_id": "FAC-RP001-01",
+          "name": "供给收缩",
+          "layer": "INDUSTRY",
+          "mechanism": "宜春锂云母矿权整治、津巴布韦锂精矿出口受限，海外高成本矿减产",
+          "evidence_ref": "EV-013"
+        },
+        {
+          "factor_id": "FAC-RP001-02",
+          "name": "储能需求爆发",
+          "layer": "MACRO",
+          "mechanism": "2026H1 全球储能电芯出货超 460GWh、同比约 +94%，需求端拉动",
+          "evidence_ref": "EV-014"
+        },
+        {
+          "factor_id": "FAC-RP001-03",
+          "name": "现款采购模式",
+          "layer": "COMPANY",
+          "mechanism": "现款采购、月度签单、随行就市，售价联动滞后 1–2 个月",
+          "evidence_ref": "EV-001"
+        },
+        {
+          "factor_id": "FAC-RP001-04",
+          "name": "延迟定价",
+          "layer": "COMPANY",
+          "mechanism": "部分以延迟定价方式采购锂源，价格下行时产生浮动损益",
+          "evidence_ref": "EV-002"
+        }
+      ],
+      "transmission_chain_text": "碳酸锂上涨 → 采购成本上升 → 售价滞后 → 毛利挤压",
+      "transmission_chain_structured": {
+        "nodes": [
+          {
+            "node_id": "N1",
+            "label": "碳酸锂价格上涨",
+            "node_type": "SOURCE"
+          },
+          {
+            "node_id": "N2",
+            "label": "采购成本上升",
+            "node_type": "TRANSMISSION"
+          },
+          {
+            "node_id": "N3",
+            "label": "售价滞后难转嫁",
+            "node_type": "TRANSMISSION"
+          },
+          {
+            "node_id": "N4",
+            "label": "毛利率被挤压",
+            "node_type": "IMPACT"
+          }
+        ],
+        "edges": [
+          {
+            "from": "N1",
+            "to": "N2",
+            "label": "现款采购"
+          },
+          {
+            "from": "N2",
+            "to": "N3",
+            "label": "月度签单"
+          },
+          {
+            "from": "N3",
+            "to": "N4",
+            "label": "联动滞后"
+          }
+        ]
+      },
+      "quant_features": [
+        {
+          "metric": "sensitivity_cost_per_10pct_up",
+          "label": "每涨 10% 的成本增加",
+          "numeric": {
+            "value": "320400000.00",
+            "unit": "元",
+            "display_unit": "万元",
+            "display_precision": 2,
+            "source_type": "DEMO_ASSUMPTION",
+            "source_ref": "EV-012",
+            "as_of": "2026-09-30",
+            "assumption_note": "月采购额 × 10% 推算"
+          },
+          "evidence_ref": "EV-012",
+          "note": "月采购额 × 10%"
+        },
+        {
+          "metric": "monthly_purchase_value",
+          "label": "月采购额",
+          "numeric": {
+            "value": "3204000000.00",
+            "unit": "元",
+            "display_unit": "万元",
+            "display_precision": 2,
+            "source_type": "DEMO_ASSUMPTION",
+            "source_ref": "EV-012",
+            "as_of": "2026-09-30",
+            "assumption_note": "月采购量 × 现货价推算"
+          },
+          "evidence_ref": "EV-012",
+          "note": "推算口径"
+        },
+        {
+          "metric": "historical_peak_price",
+          "label": "历史峰值价",
+          "numeric": {
+            "value": "201500.00",
+            "unit": "元/吨",
+            "display_unit": "元/吨",
+            "display_precision": 2,
+            "source_type": "PUBLIC_SOURCE",
+            "source_ref": "EV-015",
+            "as_of": "2026-05-08"
+          },
+          "evidence_ref": "EV-015",
+          "note": "2026-05-08 期货主力盘中最高 20.15 万"
+        }
+      ],
+      "linked_fact_ids": [
+        "FACT-OPS-001",
+        "FACT-OPS-002",
+        "FACT-FIN-008"
+      ],
+      "evidence_refs": [
+        "EV-012",
+        "EV-013",
+        "EV-014"
+      ],
+      "is_primary": true,
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-001",
+      "review_status": "VERIFIED"
+    }
+  ],
+  "top_cases": [
+    {
+      "case_id": "CASE-A01",
+      "case_type": "FAILURE",
+      "company_name": "某正极材料企业",
+      "industry": "正极材料",
+      "risk_type": "COMMODITY_UP",
+      "applicable_risk_types": [
+        "COMMODITY_UP"
+      ],
+      "event_name": "2022 年锂价暴涨",
+      "event_period": "2022",
+      "event_date": "2022-01-01",
+      "shock_direction": "UP",
+      "shock_magnitude": {
+        "value": "117.60",
+        "unit": "%",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "PUBLIC_SOURCE",
+        "source_ref": "EV-016"
+      },
+      "market_shock": "电池级碳酸锂均价由约 27 万升至 58.75 万（+117.6%）",
+      "option_market_reaction": "2022 年碳酸锂期货/期权尚未上市，无场内套保工具",
+      "exposure_direction": "COST_UP",
+      "response_measures": "仅现货长协，未使用衍生品",
+      "result_summary": "采购成本大幅上升，毛利率被严重挤压",
+      "transferable_insights": "长协只能锁量，锁不住价；需建立衍生品决策流程",
+      "migration_limitations": "案例企业无衍生品经验，且当时缺场内工具",
+      "transferability_level": "PARTIAL",
+      "applicable_conditions": "同为碳酸锂净采购方",
+      "non_transferable": "零对冲做法不可照搬",
+      "key_lessons": [
+        "长协不等于价格保险",
+        "提前布局套保工具"
+      ],
+      "target_mapping": "本企业若仅用长协，将重演成本冲击",
+      "narrative": "（案例原文，不可信文本，仅供素材）",
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-016",
+      "evidence_ref": "EV-016",
+      "review_status": "VERIFIED"
+    },
+    {
+      "case_id": "CASE-A02",
+      "case_type": "FAILURE",
+      "company_name": "德方纳米",
+      "industry": "正极材料",
+      "risk_type": "COMMODITY_DOWN",
+      "applicable_risk_types": [
+        "COMMODITY_DOWN"
+      ],
+      "event_name": "2023 年锂价崩跌",
+      "event_period": "2023",
+      "event_date": "2023-01-01",
+      "shock_direction": "DOWN",
+      "shock_magnitude": {
+        "value": "-83.30",
+        "unit": "%",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "PUBLIC_SOURCE",
+        "source_ref": "EV-017"
+      },
+      "market_shock": "碳酸锂由峰值 58.75 万跌至 9.84 万（约 -83.3%）",
+      "option_market_reaction": "价格单边下行，卖出套保价值凸显",
+      "exposure_direction": "INVENTORY_DOWN",
+      "response_measures": "库存敞口未充分管理",
+      "result_summary": "2023 年存货减值 9.45 亿、全年净亏 16.36 亿",
+      "transferable_insights": "库存敞口同样需要下行保护，不能只防涨价",
+      "migration_limitations": "案例为持有库存敞口，本企业以采购成本敞口为主",
+      "transferability_level": "PARTIAL",
+      "applicable_conditions": "持库存或延迟定价的企业",
+      "non_transferable": "库存减值场景与本企业成本敞口不同源",
+      "key_lessons": [
+        "库存也要做下行保护"
+      ],
+      "target_mapping": "本企业延迟定价采购在下跌期会产生浮动损益，可借鉴下行保护思路",
+      "narrative": "（案例原文，不可信文本，仅供素材）",
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-017",
+      "evidence_ref": "EV-017",
+      "review_status": "VERIFIED"
+    },
+    {
+      "case_id": "CASE-A03",
+      "case_type": "FAILURE",
+      "company_name": "多家正极/电池企业",
+      "industry": "正极材料/电池",
+      "risk_type": "POLICY",
+      "applicable_risk_types": [
+        "COMMODITY_UP",
+        "POLICY"
+      ],
+      "event_name": "2021 年能耗双控限电",
+      "event_period": "2021-09~10",
+      "event_date": "2021-09-01",
+      "shock_direction": "UP",
+      "shock_magnitude": {
+        "value": "0.00",
+        "unit": "%",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "PUBLIC_SOURCE",
+        "source_ref": "EV-018"
+      },
+      "market_shock": "多省能耗双控限电，供给扰动推升成本",
+      "option_market_reaction": "政策冲击下现货与期货价格跳涨",
+      "exposure_direction": "COST_UP",
+      "response_measures": "被动应对，无对冲安排",
+      "result_summary": "限电 20 天毛利损失约 5.7 亿（按单吨毛利 0.77 万测算）",
+      "transferable_insights": "政策冲击属于尾部风险，需预留对冲空间",
+      "migration_limitations": "限电场景为一次性冲击，难以常态化对冲",
+      "transferability_level": "NONE",
+      "applicable_conditions": "政策敏感型行业",
+      "non_transferable": "一次性政策冲击不可复制",
+      "key_lessons": [
+        "关注政策尾部风险"
+      ],
+      "target_mapping": "本企业可关注锂矿政策扰动带来的供给冲击",
+      "narrative": "（案例原文，不可信文本，仅供素材）",
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-018",
+      "evidence_ref": "EV-018",
+      "review_status": "VERIFIED"
+    },
+    {
+      "case_id": "CASE-A04",
+      "case_type": "FAILURE",
+      "company_name": "湖南裕能（同业）",
+      "industry": "正极材料",
+      "risk_type": "COMMODITY_DOWN",
+      "applicable_risk_types": [
+        "COMMODITY_DOWN"
+      ],
+      "event_name": "2024 年价格战",
+      "event_period": "2024",
+      "event_date": "2024-01-01",
+      "shock_direction": "DOWN",
+      "shock_magnitude": {
+        "value": "-45.36",
+        "unit": "%",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "PUBLIC_SOURCE",
+        "source_ref": "EV-019"
+      },
+      "market_shock": "2024 年行业营收同比 -45.36%、净利 -62.45%",
+      "option_market_reaction": "下行周期中成本端亦承压",
+      "exposure_direction": "COST_UP",
+      "response_measures": "降本与产能利用率管理为主",
+      "result_summary": "营收与净利大幅下滑，行业进入洗牌",
+      "transferable_insights": "下行周期也要管好成本端与定价节奏",
+      "migration_limitations": "价格战为行业β，非单一企业可对冲",
+      "transferability_level": "PARTIAL",
+      "applicable_conditions": "周期性行业下行阶段",
+      "non_transferable": "行业β不可单点对冲",
+      "key_lessons": [
+        "周期下行同样需要风险管理"
+      ],
+      "target_mapping": "本企业需在下行周期保留现金流与套保空间",
+      "narrative": "（案例原文，不可信文本，仅供素材）",
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-019",
+      "evidence_ref": "EV-019",
+      "review_status": "VERIFIED"
+    },
+    {
+      "case_id": "CASE-A05",
+      "case_type": "BEST_PRACTICE",
+      "company_name": "湖南裕能（本企业）",
+      "industry": "正极材料",
+      "risk_type": "COMMODITY_UP",
+      "applicable_risk_types": [
+        "COMMODITY_UP"
+      ],
+      "event_name": "2026H1 锂价暴涨中的套保",
+      "event_period": "2026H1",
+      "event_date": "2026-01-01",
+      "shock_direction": "UP",
+      "shock_magnitude": {
+        "value": "71.70",
+        "unit": "%",
+        "display_unit": "%",
+        "display_precision": 2,
+        "source_type": "PUBLIC_SOURCE",
+        "source_ref": "EV-015"
+      },
+      "market_shock": "2026H1 现货 11.7→20.1 万约 +71.7%",
+      "option_market_reaction": "隐波与价格同步走高（46.0%→55.4%）",
+      "exposure_direction": "COST_UP",
+      "response_measures": "延迟定价采购 + 商品套期保值对冲",
+      "result_summary": "净利同比 +853.51%，公允价值变动损失仅 -3.11 亿且套保对冲生效",
+      "transferable_insights": "延迟定价 + 套保组合可平滑成本端波动",
+      "migration_limitations": "需具备衍生品交易与会计处理能力",
+      "transferability_level": "FULL",
+      "applicable_conditions": "具备套保制度与专业团队的净采购方",
+      "non_transferable": "套保会计处理复杂度较高",
+      "key_lessons": [
+        "套保与现货盈亏相抵",
+        "隐波高企时留意对冲成本"
+      ],
+      "target_mapping": "本企业首期试点以领式锁定成本上限",
+      "narrative": "（案例原文，不可信文本，仅供素材）",
+      "source_type": "PUBLIC_SOURCE",
+      "source_ref": "EV-015",
+      "evidence_ref": "EV-015",
+      "review_status": "VERIFIED"
+    }
+  ],
+  "transferability": [
+    {
+      "case_id": "CASE-A01",
+      "transferability_level": "PARTIAL",
+      "similarity_score": {
+        "value": "1",
+        "unit": "ratio",
+        "display_unit": "%",
+        "display_precision": 0,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-012"
+      },
+      "similarities": [
+        {
+          "text": "同为碳酸锂净采购方",
+          "evidence_ref": "EV-012"
+        }
+      ],
+      "differences": [
+        {
+          "text": "案例期无场内工具，本企业已有期权工具",
+          "evidence_ref": "EV-016"
+        }
+      ],
+      "non_transferable": [
+        {
+          "text": "零对冲做法",
+          "reason": "不可复制"
+        }
+      ],
+      "applicable_conditions": "同为净采购方且面临涨价",
+      "conclusion": "教训型迁移：锁定价格风险",
+      "migration_conditions": [
+        "风险因子一致"
+      ],
+      "overall_assessment": "可借鉴教训，不可复制做法"
+    },
+    {
+      "case_id": "CASE-A02",
+      "transferability_level": "PARTIAL",
+      "similarity_score": {
+        "value": "1",
+        "unit": "ratio",
+        "display_unit": "%",
+        "display_precision": 0,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-012"
+      },
+      "similarities": [
+        {
+          "text": "同行业，均受锂价波动影响",
+          "evidence_ref": "EV-017"
+        }
+      ],
+      "differences": [
+        {
+          "text": "案例为库存敞口，本企业为采购成本敞口",
+          "evidence_ref": "EV-017"
+        }
+      ],
+      "non_transferable": [
+        {
+          "text": "库存减值场景",
+          "reason": "敞口方向不同"
+        }
+      ],
+      "applicable_conditions": "持库存/延迟定价企业",
+      "conclusion": "部分迁移：下行保护思路可借鉴",
+      "migration_conditions": [
+        "敞口方向一致"
+      ],
+      "overall_assessment": "方向不同的参考"
+    },
+    {
+      "case_id": "CASE-A03",
+      "transferability_level": "NONE",
+      "similarity_score": {
+        "value": "0",
+        "unit": "ratio",
+        "display_unit": "%",
+        "display_precision": 0,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-012"
+      },
+      "similarities": [
+        {
+          "text": "同为政策敏感型行业",
+          "evidence_ref": "EV-018"
+        }
+      ],
+      "differences": [
+        {
+          "text": "一次性冲击 vs 常态对冲",
+          "evidence_ref": "EV-018"
+        }
+      ],
+      "non_transferable": [
+        {
+          "text": "一次性政策冲击",
+          "reason": "不可常态化对冲"
+        }
+      ],
+      "applicable_conditions": "政策尾部风险",
+      "conclusion": "仅作尾部风险提示",
+      "migration_conditions": [],
+      "overall_assessment": "不可迁移"
+    },
+    {
+      "case_id": "CASE-A04",
+      "transferability_level": "PARTIAL",
+      "similarity_score": {
+        "value": "1",
+        "unit": "ratio",
+        "display_unit": "%",
+        "display_precision": 0,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-012"
+      },
+      "similarities": [
+        {
+          "text": "同行业、同成本结构",
+          "evidence_ref": "EV-019"
+        }
+      ],
+      "differences": [
+        {
+          "text": "价格战为行业β",
+          "evidence_ref": "EV-019"
+        }
+      ],
+      "non_transferable": [
+        {
+          "text": "行业β",
+          "reason": "不可单点对冲"
+        }
+      ],
+      "applicable_conditions": "下行周期",
+      "conclusion": "周期风险管理参考",
+      "migration_conditions": [],
+      "overall_assessment": "部分迁移"
+    },
+    {
+      "case_id": "CASE-A05",
+      "transferability_level": "FULL",
+      "similarity_score": {
+        "value": "1",
+        "unit": "ratio",
+        "display_unit": "%",
+        "display_precision": 0,
+        "source_type": "DEMO_ASSUMPTION",
+        "source_ref": "EV-012"
+      },
+      "similarities": [
+        {
+          "text": "同企业、同敞口方向",
+          "evidence_ref": "EV-015"
+        }
+      ],
+      "differences": [
+        {
+          "text": "本企业为历史做法，本次为新结构试点",
+          "evidence_ref": "EV-015"
+        }
+      ],
+      "non_transferable": [
+        {
+          "text": "套保会计处理",
+          "reason": "需专业团队"
+        }
+      ],
+      "applicable_conditions": "具备套保制度",
+      "conclusion": "最佳实践直接复用",
+      "migration_conditions": [
+        "套保制度",
+        "专业团队"
+      ],
+      "overall_assessment": "完全迁移"
+    }
+  ],
+  "evidence_registry": [
+    {
+      "evidence_id": "EV-001",
+      "evidence_type": "SOURCE",
+      "title": "湖南裕能《2025 年年度报告》",
+      "publisher": "巨潮资讯",
+      "published_at": "2026-04-23",
+      "url_or_ref": "CNINFO-2025-AR",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev001",
+      "excerpt": "2025 年营收 346.25 亿元、归母净利 12.77 亿元、毛利率 9.15%。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "FACT-FIN-001",
+        "FACT-FIN-002",
+        "FACT-FIN-003",
+        "FACT-SAL-001"
+      ]
+    },
+    {
+      "evidence_id": "EV-002",
+      "evidence_type": "SOURCE",
+      "title": "湖南裕能《2026 年半年度报告》",
+      "publisher": "巨潮资讯",
+      "published_at": "2026-08-20",
+      "url_or_ref": "CNINFO-2026-H1",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev002",
+      "excerpt": "2026H1 营收 348.77 亿元、归母净利 29.10 亿元、毛利率 14.81%，公允价值变动损失 -3.11 亿元（延迟定价采购产生），套期保值对冲生效。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "FACT-FIN-004",
+        "FACT-FIN-005",
+        "FACT-FIN-006",
+        "FACT-FIN-007",
+        "FACT-FIN-008",
+        "FACT-FIN-009",
+        "FACT-SAL-003",
+        "FACT-SAL-004"
+      ]
+    },
+    {
+      "evidence_id": "EV-011",
+      "evidence_type": "SOURCE",
+      "title": "湖南裕能 H 股招股书申请版本（弗若斯特沙利文数据）",
+      "publisher": "香港交易所",
+      "published_at": "2026-08-17",
+      "url_or_ref": "HKEX-2026",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev011",
+      "excerpt": "2025 年全球磷酸盐正极材料出货量第一，市占率 28.2%。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "FACT-SAL-002"
+      ]
+    },
+    {
+      "evidence_id": "EV-012",
+      "evidence_type": "ASSUMPTION",
+      "title": "月采购量与外部采购量推算",
+      "publisher": "DerivReport 仿真",
+      "published_at": "2026-09-30",
+      "url_or_ref": "MOCK-EST-001",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev012",
+      "excerpt": "月采购量 2.67 万吨、外部采购 2.08 万吨由年出货量 × 0.24 吨/吨单耗推算，属假设口径。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "FACT-OPS-001",
+        "FACT-OPS-002",
+        "FACT-OPS-003",
+        "RP-001"
+      ]
+    },
+    {
+      "evidence_id": "EV-013",
+      "evidence_type": "SOURCE",
+      "title": "21 世纪经济报道《国内整改停产叠加海外进口受限》",
+      "publisher": "21 世纪经济报道",
+      "published_at": "2026-04-14",
+      "url_or_ref": "21JINGJI-2026-04",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev013",
+      "excerpt": "宜春锂云母矿权换证停产；津巴布韦锂精矿出口禁令（后转配额制）。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "RP-001"
+      ]
+    },
+    {
+      "evidence_id": "EV-014",
+      "evidence_type": "SOURCE",
+      "title": "TrendForce 集邦咨询储能电芯出货数据",
+      "publisher": "TrendForce",
+      "published_at": "2026-08-26",
+      "url_or_ref": "TRENDFORCE-2026",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev014",
+      "excerpt": "2026H1 全球储能电芯出货超 460GWh、同比约 +94%。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "RP-001"
+      ]
+    },
+    {
+      "evidence_id": "EV-015",
+      "evidence_type": "SOURCE",
+      "title": "人民日报《风云再起，碳酸锂价格还能涨多久？》",
+      "publisher": "人民日报",
+      "published_at": "2026-05-11",
+      "url_or_ref": "RMRB-2026-05",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev015",
+      "excerpt": "2026-05-08 主力收 19.66 万、盘中最高 20.15 万。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "CASE-A05",
+        "RP-001"
+      ]
+    },
+    {
+      "evidence_id": "EV-016",
+      "evidence_type": "SOURCE",
+      "title": "财新《电池级碳酸锂现货最高价逼近 60 万》",
+      "publisher": "财新",
+      "published_at": "2022-11-11",
+      "url_or_ref": "CAIXIN-2022-11",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev016",
+      "excerpt": "上海钢联 2022-11-10 电池级均价 58.75 万。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "CASE-A01"
+      ]
+    },
+    {
+      "evidence_id": "EV-017",
+      "evidence_type": "SOURCE",
+      "title": "德方纳米《2023 年年度报告》及资产减值公告",
+      "publisher": "巨潮资讯",
+      "published_at": "2024-04-24",
+      "url_or_ref": "CNINFO-DFNM-2023",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev017",
+      "excerpt": "2023 年存货减值 9.45 亿元、全年净亏 16.36 亿元。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "CASE-A02"
+      ]
+    },
+    {
+      "evidence_id": "EV-018",
+      "evidence_type": "SOURCE",
+      "title": "发改委能耗双控晴雨表及限电报道",
+      "publisher": "发改委/媒体",
+      "published_at": "2021-09-01",
+      "url_or_ref": "NDRC-2021",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev018",
+      "excerpt": "2021-09~10 多省能耗双控限电。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "CASE-A03"
+      ]
+    },
+    {
+      "evidence_id": "EV-019",
+      "evidence_type": "SOURCE",
+      "title": "湖南裕能《2024 年年度报告》",
+      "publisher": "巨潮资讯",
+      "published_at": "2025-03-15",
+      "url_or_ref": "CNINFO-2024-AR",
+      "retrieved_at": "2026-10-01T10:00:00+08:00",
+      "content_hash": "sha256:ev019",
+      "excerpt": "2024 年营收同比 -45.36%、净利 -62.45%。",
+      "reachability_status": "REACHABLE",
+      "linked_object_ids": [
+        "CASE-A04"
+      ]
+    }
+  ],
+  "data_gaps": [
+    {
+      "gap_id": "GAP-001",
+      "field": "facts[monthly_purchase_tons]",
+      "description": "公司未披露精确月度采购量，由年出货量与单耗推算",
+      "severity": "WARNING",
+      "suggested_action": "由采购部门提供或维持推算口径",
+      "affected_sections": [
+        "S03",
+        "S04"
+      ],
+      "owner": "企业"
+    }
+  ]
+}

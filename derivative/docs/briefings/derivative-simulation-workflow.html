@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Derivative · 仿真工作流与已验证能力</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172943;
+      --muted: #506176;
+      --line: #d8e1e8;
+      --paper: #f3f6f8;
+      --white: #fff;
+      --navy: #10233a;
+      --teal: #09675f;
+      --teal-soft: #e5f4ef;
+      --violet: #594497;
+      --violet-soft: #f1edfb;
+      --amber: #845017;
+      --amber-soft: #fff3df;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.65 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif; }
+    .wrap { width: min(1440px, calc(100% - 96px)); margin-inline: auto; }
+    a { color: inherit; text-underline-offset: 4px; }
+    a:focus-visible, summary:focus-visible { outline: 2px solid #2a7cba; outline-offset: 5px; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { line-height: 1.22; }
+    h3 { line-height: 1.35; }
+    nav { display: flex; align-items: center; justify-content: space-between; min-height: 65px; border-bottom: 1px solid #ffffff24; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: .03em; }
+    .brand::before { content: ""; width: 13px; height: 13px; border: 2px solid #80dbbd; border-radius: 3px; transform: rotate(45deg); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px 26px; color: #dbe5ee; font-size: 13px; }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover, footer a:hover { text-decoration: underline; }
+    header { background: var(--navy); color: var(--white); }
+    .hero { display: grid; grid-template-columns: 1.6fr 1fr; align-items: end; gap: 32px; padding-block: 38px 43px; }
+    .status { display: inline-flex; align-items: center; gap: 8px; color: #a8ead6; font-size: 13px; font-weight: 650; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #78d8b8; }
+    h1 { margin-top: 10px; font-size: clamp(32px, 4vw, 56px); letter-spacing: -.035em; }
+    .hero-description { margin-top: 12px; color: #d5e3f0; font-size: clamp(14px, 1.3vw, 17px); }
+    .entry { justify-self: end; display: grid; grid-template-columns: auto 1fr; gap: 5px 16px; align-items: center; padding: 13px 17px; border: 1px solid #486078; border-radius: 12px; }
+    .entry-label { color: #b3c7d9; font-size: 12px; }
+    code, .number { font-family: Consolas, "SFMono-Regular", monospace; }
+    code { font-size: .93em; overflow-wrap: anywhere; }
+    main { padding-block: 28px 34px; }
+    section { scroll-margin-top: 18px; }
+    .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+    .workflow { padding: 25px 24px 22px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .section-heading h2 { font-size: clamp(22px, 2.4vw, 31px); letter-spacing: -.025em; }
+    .section-heading p { margin-top: 5px; color: var(--muted); font-size: 14px; }
+    .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 15px; white-space: nowrap; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend span::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--key); }
+    .phases, .flow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 23px; }
+    .phases { margin-bottom: 10px; }
+    .phase { color: var(--muted); font-size: 12px; font-weight: 660; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+    .phase-input { grid-column: span 2; }
+    .phase-evaluate { grid-column: span 3; }
+    .flow { margin: 0; padding: 0; list-style: none; }
+    .step { position: relative; min-width: 0; padding: 13px 13px 15px; background: var(--tint); border: 1px solid var(--stroke); border-top: 3px solid var(--key); border-radius: 11px; }
+    .step:not(:last-child)::after { content: ""; position: absolute; top: calc(50% - 5px); left: calc(100% + 5px); width: 15px; height: 10px; background: #71869b; clip-path: polygon(0 42%, 59% 42%, 59% 0, 100% 50%, 59% 100%, 59% 58%, 0 58%); }
+    .code-step { --key: var(--teal); --stroke: #b9dfd5; --tint: #f0f9f6; }
+    .model-step { --key: var(--violet); --stroke: #d9cfef; --tint: #f6f3fc; }
+    .output-step { --key: #315b83; --stroke: #c6d8e9; --tint: #f0f6fb; }
+    .step-label { display: flex; justify-content: space-between; align-items: center; gap: 4px; color: var(--key); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .number { font-size: 12px; font-variant-numeric: tabular-nums; }
+    .step h3 { margin-block: 9px 6px; font-size: 17px; }
+    .step p { font-size: 13px; color: #354c63; line-height: 1.55; }
+    .branches { display: grid; grid-template-columns: 120px repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; padding-top: 16px; }
+    .branch-label { align-self: center; color: var(--muted); font-size: 12px; font-weight: 660; }
+    .branch { border-left: 3px solid var(--branch-color); background: var(--branch-bg); border-radius: 0 8px 8px 0; padding: 8px 11px; font-size: 12px; }
+    .branch strong { display: block; color: var(--branch-color); font-size: 13px; }
+    .approved { --branch-color: var(--teal); --branch-bg: var(--teal-soft); }
+    .baseline { --branch-color: #385572; --branch-bg: #edf3fa; }
+    .stopped { --branch-color: var(--amber); --branch-bg: var(--amber-soft); }
+    .lower { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+    .lower > section, .validation { padding: 23px 24px; min-width: 0; }
+    .outcome-label { display: inline-flex; align-items: center; background: var(--teal-soft); color: var(--teal); border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .selected-title { font-size: 19px; }
+    .coverage { margin-top: 12px; }
+    .coverage-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; color: var(--muted); }
+    .coverage-label strong { font-size: 19px; color: var(--ink); }
+    .coverage-meter { height: 9px; border-radius: 9px; margin-top: 7px; background: #dce6ed; overflow: hidden; }
+    .coverage-meter::before { content: ""; display: block; width: 40%; height: 100%; background: #168373; border-radius: inherit; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-block: 14px 0; padding-block: 12px 0; border-top: 1px solid var(--line); }
+    .metrics dt { font-size: 12px; color: var(--muted); }
+    .metrics dd { margin: 3px 0 0; font-size: clamp(16px, 1.5vw, 22px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .metrics small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; margin-top: 4px; }
+    .scenario-section { margin-top: 15px; color: var(--muted); font-size: 13px; }
+    .scenario-section strong { color: var(--ink); }
+    .scenario-names { margin-top: 4px; }
+    .candidate-list { display: grid; grid-template-columns: 1fr 1fr; list-style: none; gap: 6px 8px; padding: 0; margin: 0; }
+    .candidate-list li { padding: 5px 9px; border-radius: 6px; background: #f0f4f8; font-size: 13px; }
+    .candidate-list .selected-candidate { background: var(--teal-soft); color: var(--teal); font-weight: 660; }
+    .candidate-list .selected-candidate small { font-weight: 660; margin-left: 6px; }
+    .capability-notes { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    .capability-notes li + li { margin-top: 4px; }
+    .validation { margin-top: 18px; }
+    .validation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .validation-grid article { border-top: 1px solid var(--line); padding-top: 11px; }
+    .validation-grid h3 { font-size: 16px; }
+    .validation-grid p { color: var(--muted); font-size: 13px; margin-top: 5px; }
+    .scope { margin-top: 15px; padding: 9px 12px; background: #eef3f8; border-radius: 7px; color: #38516a; font-size: 13px; }
+    footer { border-top: 1px solid var(--line); padding-block: 17px 22px; color: var(--muted); font-size: 12px; }
+    .sources { display: flex; gap: 4px 15px; flex-wrap: wrap; }
+    .sources a { text-decoration: none; }
+    @media (max-width: 1170px) {
+      .wrap { width: calc(100% - 64px); }
+      .flow, .phases { gap: 17px; }
+      .step { padding-inline: 9px; }
+      .step:not(:last-child)::after { left: calc(100% + 3px); width: 13px; }
+      .step h3 { font-size: 15px; }
+    }
+    @media (max-width: 950px) {
+      .hero { align-items: start; }
+      .phases { display: none; }
+      .flow { grid-template-columns: 1fr; gap: 19px; }
+      .step { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 12px; padding: 10px 12px; border-top-width: 1px; border-left: 3px solid var(--key); }
+      .step-label { grid-row: span 2; justify-content: start; gap: 8px; align-self: start; }
+      .step h3 { margin: 0 0 3px; font-size: 16px; }
+      .step p { grid-column: 2; }
+      .step:not(:last-child)::after { left: calc(50% - 7px); top: calc(100% + 4px); transform: rotate(90deg); }
+      .branches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .branch-label { grid-column: 1 / -1; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: calc(100% - 28px); }
+      nav { flex-wrap: wrap; align-items: start; gap: 8px 18px; min-height: auto; padding-block: 10px; }
+      .nav-links { gap: 8px 15px; }
+      .hero, .lower, .validation-grid { grid-template-columns: 1fr; }
+      .hero { gap: 14px; padding-block: 22px; }
+      .entry { justify-self: start; }
+      main { padding-top: 14px; }
+      .workflow, .lower > section, .validation { padding: 15px; }
+      .section-heading { align-items: start; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+      .branches { grid-template-columns: 1fr; gap: 6px; }
+      .step { grid-template-columns: 1fr; gap: 2px; }
+      .step-label, .step p { grid-row: auto; grid-column: 1; }
+      .step h3 { margin: 1px 0 0; }
+      .metrics { gap: 6px; }
+      .metrics dt { font-size: 11px; }
+    }
+    @media print {
+      body, header { background: #fff; color: var(--ink); }
+      .wrap { width: 100%; }
+      .hero { padding-block: 12px; }
+      .hero-description, .status, .entry-label { color: var(--muted); }
+      .nav-links { display: none; }
+      .panel { break-inside: avoid; }
+      .step, .coverage-meter { print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="文档导航">
+      <span class="brand">Derivative Agent</span>
+      <div class="nav-links">
+        <a href="#workflow">工作流</a>
+        <a href="#example">实跑示例</a>
+        <a href="#capabilities">产品能力</a>
+        <a href="#validation">验证范围</a>
+      </div>
+    </nav>
+    <div class="hero wrap">
+      <div>
+        <p class="status">单批采购套保仿真已跑通</p>
+        <h1>从采购敞口到套保方案</h1>
+        <p class="hero-description">大模型负责提案和业务审查，Python 负责核验、计算与输出。</p>
+      </div>
+      <div class="entry" aria-label="运行入口">
+        <span class="entry-label">启动命令</span><code>python run_derivative.py</code>
+        <span class="entry-label">菜单选项</span><span>1 · 仿真测试</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="workflow panel" id="workflow" aria-labelledby="workflow-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="workflow-title">单批采购工作流</h2>
+          <p>从冻结同一批输入开始，按相同情景比较所有合格方案。</p>
+        </div>
+        <div class="legend" aria-label="流程节点图例">
+          <span class="code-step">Python</span><span class="model-step">大模型参与</span><span class="output-step">运行结果</span>
+        </div>
+      </div>
+      <div class="phases" aria-hidden="true">
+        <span class="phase phase-input">输入与敞口</span>
+        <span class="phase phase-evaluate">方案设计、估值与比较</span>
+        <span class="phase">结果交付</span>
+      </div>
+      <ol class="flow" aria-label="六个顺序执行的步骤">
+        <li class="step code-step">
+          <div class="step-label"><span class="number">01</span><span>Python</span></div>
+          <h3>读取并冻结输入</h3>
+          <p>读取采购批次、已有保护、合成报价、情景路径和预算，记录版本与输入哈希。</p>
+        </li>
+        <li class="step code-step">
+          <div class="step-label"><span class="number">02</span><span>Python</span></div>
+          <h3>核定剩余敞口</h3>
+          <p>按批次扣除销售抵消和已有套保，确定剩余风险及候选可覆盖量。</p>
+        </li>
+        <li class="step model-step">
+          <div class="step-label"><span class="number">03</span><span>第 1 次 LLM</span></div>
+          <h3>提出套保方案</h3>
+          <p>基于本轮报价提出产品、覆盖量、保护日期、条款和定价路线。</p>
+        </li>
+        <li class="step code-step">
+          <div class="step-label"><span class="number">04</span><span>Python</span></div>
+          <h3>核验、估值与比较</h3>
+          <p>检查条款和预算，计算并复核期权估值，比较情景现金流和资金峰值。</p>
+        </li>
+        <li class="step model-step">
+          <div class="step-label"><span class="number">05</span><span>第 2 次 LLM</span></div>
+          <h3>审查并选择</h3>
+          <p>比较合格方案与基线，说明成本及剩余风险。代码核对引用的条款和数字。</p>
+        </li>
+        <li class="step output-step">
+          <div class="step-label"><span class="number">06</span><span>Python 输出</span></div>
+          <h3>生成交付物</h3>
+          <p>通过审查后，生成示例合约、计算 JSON，以及适用的敏感度和逐日回放。</p>
+        </li>
+      </ol>
+      <div class="branches" aria-label="处理结果分支">
+        <p class="branch-label">结果与异常分支</p>
+        <div class="branch approved"><strong>方案通过 → 合约与 JSON</strong>保留选择理由、计算过程和核验记录。</div>
+        <div class="branch baseline"><strong>不新增衍生品 → JSON</strong>记录选用基线的决定与理由。</div>
+        <div class="branch stopped"><strong>要求修订或门槛未过 → 记录原因</strong>排除不合格候选。无法继续的分支停估。</div>
+      </div>
+    </section>
+
+    <div class="lower">
+      <section class="panel" id="example" aria-labelledby="example-title">
+        <div class="section-heading">
+          <div><h2 id="example-title">一次实跑的结果</h2><p>2026-11-23 19:03 · 碳酸锂合成采购批次</p></div>
+          <span class="outcome-label">审查通过</span>
+        </div>
+        <h3 class="selected-title">入选场外亚式看涨期权</h3>
+        <div class="coverage">
+          <p class="coverage-label"><span><strong>100 吨</strong> 新增覆盖</span><span>250 吨剩余敞口 · 覆盖 40%</span></p>
+          <div class="coverage-meter" aria-hidden="true"></div>
+        </div>
+        <dl class="metrics">
+          <div><dt>合成报价</dt><dd>5,350<small>元/吨 · 每吨权利金</small></dd></div>
+          <div><dt>主模型估值</dt><dd>5,099.08<small>元/吨 · 独立复核 5,087.41</small></dd></div>
+          <div><dt>峰值资金占用</dt><dd>54.70<small>万元 · 新增方案</small></dd></div>
+        </dl>
+        <div class="scenario-section">
+          <p><strong>5 项敏感度通过复核</strong>，并完成 <strong>5 条合成路径</strong>的逐日回放和对账。</p>
+          <p class="scenario-names">持平、上涨、下跌，以及点价相同的未触障与先触障后回落路径。</p>
+        </div>
+      </section>
+
+      <section class="panel" id="capabilities" aria-labelledby="capabilities-title">
+        <div class="section-heading">
+          <div><h2 id="capabilities-title">主流程可比较的方案</h2><p>7 类衍生品与 1 个不新增衍生品基线</p></div>
+        </div>
+        <ul class="candidate-list">
+          <li>期货</li><li>场内美式看涨</li>
+          <li>场外领口</li><li class="selected-candidate">场外亚式看涨 <small>本例入选</small></li>
+          <li>场外亚式看跌</li><li>场外障碍看涨</li>
+          <li>场外障碍看跌</li><li>不新增衍生品</li>
+        </ul>
+        <ul class="capability-notes">
+          <li>统一比较权利金、手续费、资金成本、情景现金流和资金峰值。</li>
+          <li>亚式跟踪观察期均价，障碍跟踪触障和生效状态。</li>
+          <li>入选后输出适用的敏感度与逐日回放。复核未通过的指标留空并标明状态。</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="panel validation" id="validation" aria-labelledby="validation-title">
+      <div class="section-heading">
+        <div><h2 id="validation-title">其他已验证的仿真能力</h2><p>独立于上面的单批 LLM 主流程运行。</p></div>
+      </div>
+      <div class="validation-grid">
+        <article><h3>单企业现金流核对</h3><p>核定受限的单期敞口，将远期、普通期权、互换等结构叠加到同企业业务现金流。已有 29 个结构接通测试字段映射。</p></article>
+        <article><h3>产品与条款核验</h3><p>57 个结构正例通过结构检查，57 个缺关键条款反例被拦截。产品家族另覆盖 118 个隔离正向计算情景。</p></article>
+        <article><h3>缺数、停估与重算</h3><p>关键字段缺失时输出停估原因和补数请求。补交后按新代次重新核定并计算，已有仿真用例覆盖。</p></article>
+      </div>
+      <p class="scope"><strong>验证范围</strong>　以上为合成业务和行情的验证。真实 RiskCase 接入、正式产品与模型路线启用，以及正式量化交付仍待验收。</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap sources" aria-label="核对来源">
+      <strong>核对来源</strong>
+      <a href="../../仿真数据/README.md">仿真运行说明</a>
+      <a href="../superpowers/plans/2026-11-23-otc-batch-candidates.md">场外候选实跑验收</a>
+      <a href="../../仿真数据/仿真数据清单.md">产品家族核验清单</a>
+      <a href="../../runtime/示例合约_20261123_190314_280887_bc00ad7d/计算结果.json">本地实跑 JSON</a>
+    </div>
+  </footer>
+</body>
+</html>

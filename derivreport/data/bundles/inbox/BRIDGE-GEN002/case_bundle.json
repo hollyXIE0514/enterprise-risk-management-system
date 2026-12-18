@@ -1,0 +1,657 @@
+{
+ "meta": {
+  "schema_version": "3.0",
+  "bundle_id": "CASE-3AA563C6E522",
+  "task_id": "SYN_TASK_001",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "code_version": "bridge-1.0.0",
+  "created_at": "2026-12-15T14:05:44+08:00",
+  "validation_status": "PASSED",
+  "source_v1_bundle_id": "SYN_COMPLETE_CASE_001"
+ },
+ "profile": {
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "company_code": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "company_name": "湖南裕能新能源电池材料股份有限公司",
+  "name_short": null,
+  "key_raw_material": "碳酸锂（合约品种 LC，GFEX）",
+  "primary_business": "公司主营业务为磷酸铁锂正极材料研发生产，碳酸锂为核心原材料（商品依赖等级：主原料）。",
+  "profile_narrative": "公司主营业务为磷酸铁锂正极材料研发生产，碳酸锂为核心原材料（商品依赖等级：主原料）。"
+ },
+ "facts": [
+  {
+   "fact_id": "FACT-REVENUE_100M",
+   "metric": "revenue_100m",
+   "value": 346.247683,
+   "unit": "亿元",
+   "display_unit": "亿元",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-COST_TOTAL_100M",
+   "metric": "cost_total_100m",
+   "value": 327.298284,
+   "unit": "亿元",
+   "display_unit": "亿元",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-COMMODITY_DEPENDENCE",
+   "metric": "commodity_dependence",
+   "value": "主原料",
+   "unit": "",
+   "display_unit": "",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-DEBT_RATIO",
+   "metric": "debt_ratio",
+   "value": 0.6689,
+   "unit": "ratio",
+   "display_unit": "ratio",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-GROSS_MARGIN",
+   "metric": "gross_margin",
+   "value": 0.0915,
+   "unit": "ratio",
+   "display_unit": "ratio",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-OCF_TO_REVENUE",
+   "metric": "ocf_to_revenue",
+   "value": -0.04466,
+   "unit": "ratio",
+   "display_unit": "ratio",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-NOTIONAL_END_100M",
+   "metric": "notional_end_100m",
+   "value": 1.31142,
+   "unit": "亿元",
+   "display_unit": "亿元",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-DERIV-2023-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-NOTIONAL_PURCHASED_100M",
+   "metric": "notional_purchased_100m",
+   "value": 13.609054,
+   "unit": "亿元",
+   "display_unit": "亿元",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-DERIV-2023-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-HEDGE_YEARS_DISCLOSED",
+   "metric": "hedge_years_disclosed",
+   "value": 3,
+   "unit": "年",
+   "display_unit": "年",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-HEDGE_YEARS_REQUIRED",
+   "metric": "hedge_years_required",
+   "value": 3,
+   "unit": "年",
+   "display_unit": "年",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-DIRECTION",
+   "metric": "direction",
+   "value": "INPUT_COST",
+   "unit": "",
+   "display_unit": "",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FACT-COMMODITY",
+   "metric": "commodity",
+   "value": "碳酸锂",
+   "unit": "",
+   "display_unit": "",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "field_status": "PUBLIC_CORROBORATED",
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FC-301358-GM-2025",
+   "metric": "毛利率与成本传导",
+   "value": null,
+   "unit": "",
+   "display_unit": "",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "text_without_raw_numbers": "报告期年度公司毛利率处于低位（{gross_margin_report_period}），原料价格波动向毛利的传导较为敏感。",
+   "typed_placeholders": [
+    "{gross_margin_report_period}"
+   ],
+   "review_status": "VERIFIED"
+  },
+  {
+   "fact_id": "FC-301358-OCF-2025",
+   "metric": "经营现金流缓冲",
+   "value": null,
+   "unit": "",
+   "display_unit": "",
+   "display_precision": 2,
+   "source_type": "PUBLIC_SOURCE",
+   "source_ref": "SRC-301358-FIN-2021-2025",
+   "as_of": "2025-12-31",
+   "period": "2025",
+   "text_without_raw_numbers": "报告期年度经营现金流相对营收为（{ocf_to_revenue_report_period}），利润与现金流对成本冲击的缓冲有限。",
+   "typed_placeholders": [
+    "{ocf_to_revenue_report_period}"
+   ],
+   "review_status": "VERIFIED"
+  }
+ ],
+ "risk_paths": [
+  {
+   "path_id": "RP-301358-LC-INPUT-001",
+   "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+   "risk_name": "碳酸锂（合约品种 LC，GFEX）采购成本上行风险",
+   "description": "碳酸锂为公司主原料且以外购为主，敞口方向为原料成本上升风险（direction_code=INPUT_COST）。",
+   "risk_type": "COMMODITY_UP",
+   "underlying": "碳酸锂（合约品种 LC，GFEX）",
+   "exposure_direction": "COST_UP",
+   "factors": [
+    {
+     "name": "业务关联",
+     "layer": "COMPANY",
+     "mechanism": "公司主营业务为磷酸铁锂正极材料研发生产，碳酸锂为核心原材料（商品依赖等级：主原料）。",
+     "evidence_ref": "SRC-301358-AR2025"
+    },
+    {
+     "name": "价格传导",
+     "layer": "COMPANY",
+     "mechanism": "若碳酸锂市场价格上行，公司原材料采购成本将随之上升；2025 年毛利率 9.15%，成本缓冲空间有限。",
+     "evidence_ref": "SRC-301358-FIN-2021-2025"
+    }
+   ],
+   "exposure_quantity": {
+    "value": 90,
+    "unit": "吨",
+    "display_unit": "吨",
+    "display_precision": 2,
+    "source_type": "DEMO_ASSUMPTION",
+    "source_ref": "DEF-B3-SYNTHETIC-FIXTURE-001",
+    "as_of": null,
+    "assumption_note": "MIXED"
+   },
+   "external_purchase_quantity": {
+    "value": 90,
+    "unit": "吨",
+    "display_unit": "吨",
+    "display_precision": 2,
+    "source_type": "DEMO_ASSUMPTION",
+    "source_ref": "DEF-B3-SYNTHETIC-FIXTURE-001",
+    "as_of": null,
+    "assumption_note": "合成联调输入勾稽"
+   },
+   "hedge_quantity": {
+    "value": 40,
+    "unit": "吨",
+    "display_unit": "吨",
+    "display_precision": 2,
+    "source_type": "DEMO_ASSUMPTION",
+    "source_ref": "DEF-B3-SYN-COMMODITY_LINEAR__FUTURE",
+    "as_of": null,
+    "assumption_note": "B 侧合成联调名义量"
+   },
+   "locked_quantity": {
+    "value": 20,
+    "unit": "吨",
+    "display_unit": "吨",
+    "display_precision": 2,
+    "source_type": "DEMO_ASSUMPTION",
+    "source_ref": "DEF-B3-SYNTHETIC-FIXTURE-001",
+    "as_of": null,
+    "assumption_note": "合成联调输入勾稽"
+   },
+   "open_quantity": {
+    "value": 70,
+    "unit": "吨",
+    "display_unit": "吨",
+    "display_precision": 2,
+    "source_type": "DEMO_ASSUMPTION",
+    "source_ref": "DEF-B3-SYNTHETIC-FIXTURE-001",
+    "as_of": null,
+    "assumption_note": "合成联调输入勾稽"
+   },
+   "hedge_existing": {
+    "value": 10,
+    "unit": "吨",
+    "display_unit": "吨",
+    "display_precision": 2,
+    "source_type": "DEMO_ASSUMPTION",
+    "source_ref": "DEF-B3-SYNTHETIC-FIXTURE-001",
+    "as_of": null,
+    "assumption_note": "合成联调输入勾稽"
+   },
+   "inventory_quantity": null,
+   "coverage_ratio": {
+    "value": "0.4444",
+    "unit": "ratio",
+    "display_unit": "%",
+    "display_precision": 2,
+    "source_type": "CALCULATION",
+    "source_ref": "CHK-COVERAGE-BRIDGE"
+   }
+  }
+ ],
+ "top_cases": [
+  {
+   "case_id": "CR-603906.SH",
+   "case_type": "SUCCESS",
+   "company_name": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+   "industry": null,
+   "risk_type": "COMMODITY_UP",
+   "applicable_risk_types": [
+    "COMMODITY_UP"
+   ],
+   "event_name": "案例 江苏龙蟠科技股份有限公司（603906.SH，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似且红线状态 cl",
+   "event_period": "2025",
+   "shock_direction": "UP",
+   "shock_magnitude": null,
+   "outcome": "案例 江苏龙蟠科技股份有限公司（603906.SH，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似且红线状态 clear（C1=0.0343 带内、C2=0.1286 带内）——披露与套保行为可正面参照",
+   "evidence_ref": "SRC-RISKCASE-CASELIB-603906.SH"
+  },
+  {
+   "case_id": "CR-002805.SZ",
+   "case_type": "SUCCESS",
+   "company_name": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+   "industry": null,
+   "risk_type": "COMMODITY_UP",
+   "applicable_risk_types": [
+    "COMMODITY_UP"
+   ],
+   "event_name": "案例 山东丰元化学股份有限公司（002805.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似且红线状态 cl",
+   "event_period": "2025",
+   "shock_direction": "UP",
+   "shock_magnitude": null,
+   "outcome": "案例 山东丰元化学股份有限公司（002805.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似且红线状态 clear（C1=0.0857 带内、C2=0.3095 带内）——披露与套保行为可正面参照",
+   "evidence_ref": "SRC-RISKCASE-CASELIB-002805.SZ"
+  },
+  {
+   "case_id": "CR-300037.SZ",
+   "case_type": "SUCCESS",
+   "company_name": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+   "industry": null,
+   "risk_type": "COMMODITY_UP",
+   "applicable_risk_types": [
+    "COMMODITY_UP"
+   ],
+   "event_name": "案例 深圳新宙邦科技股份有限公司（300037.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：中相似且红线状态 c",
+   "event_period": "2025",
+   "shock_direction": "UP",
+   "shock_magnitude": null,
+   "outcome": "案例 深圳新宙邦科技股份有限公司（300037.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：中相似且红线状态 clear（C1=0.016 带内、C2=0.0533 带内）——披露与套保行为可正面参照",
+   "evidence_ref": "SRC-RISKCASE-CASELIB-300037.SZ"
+  },
+  {
+   "case_id": "CR-300432.SZ",
+   "case_type": "FAILURE",
+   "company_name": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+   "industry": null,
+   "risk_type": "COMMODITY_UP",
+   "applicable_risk_types": [
+    "COMMODITY_UP"
+   ],
+   "event_name": "案例 四川富临精工股份有限公司（300432.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似且红线状态 hi",
+   "event_period": "2025",
+   "shock_direction": "UP",
+   "shock_magnitude": null,
+   "outcome": "案例 四川富临精工股份有限公司（300432.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：高相似且红线状态 hit（C1=0.0 低于低配线、C2=0.0 低于低配线），套保操作触红线——不可参照其操作，作反面教材警示",
+   "evidence_ref": "SRC-RISKCASE-CASELIB-300432.SZ"
+  },
+  {
+   "case_id": "CR-002407.SZ",
+   "case_type": "BACKGROUND",
+   "company_name": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+   "industry": null,
+   "risk_type": "COMMODITY_UP",
+   "applicable_risk_types": [
+    "COMMODITY_UP"
+   ],
+   "event_name": "案例 多氟多新材料股份有限公司（002407.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：低相似（红线状态 cl",
+   "event_period": "2025",
+   "shock_direction": "UP",
+   "shock_magnitude": null,
+   "outcome": "案例 多氟多新材料股份有限公司（002407.SZ，仿真档案）与目标企业碳酸锂原料成本敞口的对照：低相似（红线状态 clear）——相似度不足，仅作行业背景参考，不构成可参照案例",
+   "evidence_ref": "SRC-RISKCASE-CASELIB-002407.SZ"
+  }
+ ],
+ "transferability": [
+  {
+   "case_id": "CR-603906.SH",
+   "transferability_level": "HIGH",
+   "similarities": [
+    {
+     "text": "A4: 目标 主原料 vs 案例 主原料",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-603906.SH"
+    },
+    {
+     "text": "C4: 目标 1.0 vs 案例 1.0",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-603906.SH"
+    },
+    {
+     "text": "D1: 目标 0.6689 vs 案例 0.65",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-603906.SH"
+    }
+   ],
+   "differences": [
+    {
+     "text": "B2: 目标 346.247683 vs 案例 75.0"
+    },
+    {
+     "text": "D3: 目标 -0.044665 vs 案例 0.02"
+    },
+    {
+     "text": "E3: 目标 -0.04 vs 案例 -0.03"
+    }
+   ],
+   "non_transferable": [
+    {
+     "text": "{\"kind\": \"DEMO_ASSUMPTION\", \"detail\": \"案例指标为仿真档案，仅演示对照，禁止作为真实结论引用\"}"
+    }
+   ]
+  },
+  {
+   "case_id": "CR-002805.SZ",
+   "transferability_level": "HIGH",
+   "similarities": [
+    {
+     "text": "A4: 目标 主原料 vs 案例 主原料",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-002805.SZ"
+    },
+    {
+     "text": "C4: 目标 1.0 vs 案例 1.0",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-002805.SZ"
+    },
+    {
+     "text": "E3: 目标 -0.04 vs 案例 -0.04",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-002805.SZ"
+    }
+   ],
+   "differences": [
+    {
+     "text": "B2: 目标 346.247683 vs 案例 22.0"
+    },
+    {
+     "text": "C2: 目标 0.04157997357541905 vs 案例 0.30952380952380953"
+    },
+    {
+     "text": "D3: 目标 -0.044665 vs 案例 0.03"
+    }
+   ],
+   "non_transferable": [
+    {
+     "text": "{\"kind\": \"DEMO_ASSUMPTION\", \"detail\": \"案例指标为仿真档案，仅演示对照，禁止作为真实结论引用\"}"
+    }
+   ]
+  },
+  {
+   "case_id": "CR-300037.SZ",
+   "transferability_level": "HIGH",
+   "similarities": [
+    {
+     "text": "C2: 目标 0.04157997357541905 vs 案例 0.05333333333333334",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-300037.SZ"
+    },
+    {
+     "text": "C1: 目标 0.004006803775359849 vs 案例 0.016",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-300037.SZ"
+    },
+    {
+     "text": "E1: 目标 0.186 vs 案例 0.35",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-300037.SZ"
+    }
+   ],
+   "differences": [
+    {
+     "text": "C4: 目标 1.0 vs 案例 0.6666666666666666"
+    },
+    {
+     "text": "D3: 目标 -0.044665 vs 案例 0.1"
+    },
+    {
+     "text": "D1: 目标 0.6689 vs 案例 0.4"
+    }
+   ],
+   "non_transferable": [
+    {
+     "text": "{\"kind\": \"DEMO_ASSUMPTION\", \"detail\": \"案例指标为仿真档案，仅演示对照，禁止作为真实结论引用\"}"
+    }
+   ]
+  },
+  {
+   "case_id": "CR-300432.SZ",
+   "transferability_level": "LOW",
+   "similarities": [
+    {
+     "text": "A4: 目标 主原料 vs 案例 主原料",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-300432.SZ"
+    },
+    {
+     "text": "E3: 目标 -0.04 vs 案例 -0.04",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-300432.SZ"
+    },
+    {
+     "text": "C1: 目标 0.004006803775359849 vs 案例 0.0",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-300432.SZ"
+    }
+   ],
+   "differences": [
+    {
+     "text": "C4: 目标 1.0 vs 案例 0.3333333333333333"
+    },
+    {
+     "text": "B2: 目标 346.247683 vs 案例 65.0"
+    },
+    {
+     "text": "D3: 目标 -0.044665 vs 案例 0.06"
+    }
+   ],
+   "non_transferable": [
+    {
+     "text": "{\"kind\": \"RED_LINE_HIT\", \"detail\": \"高相似且红线状态 hit（C1=0.0 低于低配线、C2=0.0 低于低配线），套保操作触红线——不可参照其操作，作反面教材警示\"}"
+    },
+    {
+     "text": "{\"kind\": \"DEMO_ASSUMPTION\", \"detail\": \"案例指标为仿真档案，仅演示对照，禁止作为真实结论引用\"}"
+    }
+   ]
+  },
+  {
+   "case_id": "CR-002407.SZ",
+   "transferability_level": "PARTIAL",
+   "similarities": [
+    {
+     "text": "C1: 目标 0.004006803775359849 vs 案例 0.017857142857142856",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-002407.SZ"
+    },
+    {
+     "text": "C2: 目标 0.04157997357541905 vs 案例 0.06696428571428571",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-002407.SZ"
+    },
+    {
+     "text": "E1: 目标 0.186 vs 案例 0.45",
+     "evidence_ref": "SRC-RISKCASE-CASELIB-002407.SZ"
+    }
+   ],
+   "differences": [
+    {
+     "text": "A4: 目标 主原料 vs 案例 边缘"
+    },
+    {
+     "text": "C4: 目标 1.0 vs 案例 0.6666666666666666"
+    },
+    {
+     "text": "D3: 目标 -0.044665 vs 案例 0.08"
+    }
+   ],
+   "non_transferable": [
+    {
+     "text": "{\"kind\": \"DEMO_ASSUMPTION\", \"detail\": \"案例指标为仿真档案，仅演示对照，禁止作为真实结论引用\"}"
+    }
+   ]
+  }
+ ],
+ "evidence_registry": [
+  {
+   "evidence_id": "SRC-301358-AR2025",
+   "evidence_type": "SOURCE",
+   "title": "SRC-301358-AR2025",
+   "publisher": null,
+   "published_at": null
+  },
+  {
+   "evidence_id": "SRC-301358-FIN-2021-2025",
+   "evidence_type": "SOURCE",
+   "title": "SRC-301358-FIN-2021-2025",
+   "publisher": null,
+   "published_at": null
+  },
+  {
+   "evidence_id": "SRC-301358-DERIV-2023-2025",
+   "evidence_type": "SOURCE",
+   "title": "SRC-301358-DERIV-2023-2025",
+   "publisher": null,
+   "published_at": null
+  },
+  {
+   "evidence_id": "SRC-RISKCASE-CASELIB",
+   "evidence_type": "SOURCE",
+   "title": "SRC-RISKCASE-CASELIB",
+   "publisher": null,
+   "published_at": null
+  }
+ ],
+ "demand_profile": {
+  "demand_id": "DEM-84CB7B44FAAF",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "needs": [
+   {
+    "layer": "COST_CONTROL",
+    "need_statement": "对冲碳酸锂（合约品种 LC，GFEX）采购成本上行风险",
+    "priority": 1,
+    "linked_risk_ids": [
+     "RP-301358-LC-INPUT-001"
+    ]
+   }
+  ]
+ },
+ "data_gaps": [
+  {
+   "gap_id": "GAP-1",
+   "field": null,
+   "description": "B1_lithium_cost_ratio：年报成本构成（直接材料占比）资料未入库，待年报 PDF 到位后转录",
+   "severity": "WARNING",
+   "suggested_action": null
+  },
+  {
+   "gap_id": "GAP-2",
+   "field": null,
+   "description": "B3_procurement_mode：长协/现货采购模式未在现有资料中披露，置 null",
+   "severity": "WARNING",
+   "suggested_action": null
+  },
+  {
+   "gap_id": "GAP-3",
+   "field": null,
+   "description": "C3_futures_ratio：套保公告许可期货/期权/远期组合工具（301358_2025套保公告_2025-03-15.pdf#p1），专项报告仅列「商品」一行，未披露期货名义金额占比，置 null",
+   "severity": "WARNING",
+   "suggested_action": null
+  },
+  {
+   "gap_id": "GAP-4",
+   "field": null,
+   "description": "C1/C2 分子取自证券与衍生品投资专项报告（过渡来源），正式年报附注待入",
+   "severity": "WARNING",
+   "suggested_action": null
+  },
+  {
+   "gap_id": "GAP-5",
+   "field": null,
+   "description": "案例库 6 家为仿真档案（DEMO_ASSUMPTION），其指标仅作演示对照，不得作为真实结论引用",
+   "severity": "WARNING",
+   "suggested_action": null
+  }
+ ]
+}

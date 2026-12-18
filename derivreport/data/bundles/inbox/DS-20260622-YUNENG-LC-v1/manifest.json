@@ -1,0 +1,57 @@
+{
+  "task_id": "TASK-0002",
+  "created_at": "2026-12-02T23:10:00+08:00",
+  "contract_version": "3.0+merge1",
+  "sources": [
+    {
+      "role": "PRIMARY",
+      "name": "计算结果.json",
+      "version": "2.3",
+      "path": "A数据对接/计算结果.json",
+      "sha256": "dcea857b48b926eb67c4edd50419ed9e1cf9ac35020d8c938cf7fa6f5174d147",
+      "input_hash": "3a0d933084c7e216e133926875d68e8429ad6ebeeece0fa6cd800db863deec7a",
+      "as_of": "2026-06-22"
+    },
+    {
+      "role": "SUPPLEMENT",
+      "name": "case_bundle_v3.0 (golden real_based)",
+      "path": "data/golden/real_based/case_bundle_v3.0.json",
+      "sha256": "f954eb55c59186d3d6c067c530e073d223269edb504b9767b83df2b3effe13f5"
+    },
+    {
+      "role": "SUPPLEMENT",
+      "name": "derivative_bundle_v3.0 (golden real_based)",
+      "path": "data/golden/real_based/derivative_bundle_v3.0.json",
+      "sha256": "ea5923a704229f8f3ff921e4f6a37a432d35eac0a49e753d1e31a6cae31a1f96"
+    }
+  ],
+  "artifacts": {
+    "TASK-0002_case_bundle_v3.0.json": "23cb4e6a2d270e59882b9a33f51d627203bf1568654729470d5015e53d1c7db9",
+    "TASK-0002_derivative_bundle_v3.0.json": "5eab7292703b8ebb7a562bc2057a033509e5d93ff767067f21b807c52a70dd51",
+    "TASK-0002_report_meta.json": "78261c714f8fac457f05fa53fd279c55faebc85768f3cf16ad17b7cda4c478f2"
+  },
+  "dataset_id": "DS-20260622-YUNENG-LC-v1",
+  "producer": {
+    "riskcase": "仿真包（补缺字段）",
+    "derivative": "计算结果.json v2.3"
+  },
+  "naming": {
+    "case_bundle.json": "RiskCase 包",
+    "derivative_bundle.json": "Derivative 包",
+    "report_meta.json": "报告元数据"
+  },
+  "files": {
+    "case_bundle.json": {
+      "sha256": "23cb4e6a2d270e59882b9a33f51d627203bf1568654729470d5015e53d1c7db9",
+      "bytes": 34730
+    },
+    "derivative_bundle.json": {
+      "sha256": "5eab7292703b8ebb7a562bc2057a033509e5d93ff767067f21b807c52a70dd51",
+      "bytes": 44012
+    },
+    "report_meta.json": {
+      "sha256": "78261c714f8fac457f05fa53fd279c55faebc85768f3cf16ad17b7cda4c478f2",
+      "bytes": 1679
+    }
+  }
+}

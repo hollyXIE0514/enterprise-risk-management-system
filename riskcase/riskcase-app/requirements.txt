@@ -1,0 +1,16 @@
+# 精确版本为本机（Python 3.14.7 / Windows）实测组合；其他 Python 版本安装遇阻时
+# 可将 == 放宽为 >= 并反馈。
+openai==2.54.0
+pydantic==2.14.2
+pytest==9.2.0
+tenacity==9.2.1
+numpy==2.5.4
+ollama==0.6.3
+pdfplumber==0.11.10
+PyYAML==6.0.3
+pandas==3.0.6
+openpyxl==3.1.5
+fastapi==0.128.0
+uvicorn==0.40.0
+httpx==0.28.1
+python-multipart==0.0.20

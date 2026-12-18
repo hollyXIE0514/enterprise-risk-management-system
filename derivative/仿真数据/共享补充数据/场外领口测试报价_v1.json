@@ -1,0 +1,53 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "version": "1",
+  "as_of": "2030-01-01T09:00:00+08:00",
+  "venue_type": "OTC",
+  "currency": "CNY",
+  "price_unit": "CNY/tonne",
+  "underlying_quote_id": "SYN_FUTURE_PRICE",
+  "contract_month": "2030-07",
+  "expiry": "2030-07-01",
+  "exercise_style": "EUROPEAN",
+  "settlement_rule": "CASH_AT_EXPIRY_ON_SYN_FUTURE_PRICE",
+  "source_status": "SYNTHETIC_TEST_ONLY",
+  "source_and_permission": {
+    "source_class": "SELF_GENERATED_TEST",
+    "source_id": "SIM_OTC_COLLAR_V1",
+    "internal_calculation": true,
+    "external_model_transfer": true,
+    "display": true,
+    "publication": false
+  },
+  "assumption_method": "Project test assumption: one-period 1:1 long call and short put on the same synthetic future; rounded premiums near the existing synthetic Black 76 inputs with fictional bid/ask spread; not a counterparty quote or company contract.",
+  "quote_pair_id": "SIM_OTC_COLLAR_PAIR_203007_V1",
+  "quotes": [
+    {
+      "quote_id": "SIM_OTC_COLLAR_CALL_ASK_203007_105000",
+      "right": "CALL",
+      "side": "ASK",
+      "strike_cny_per_tonne": 105000,
+      "premium_cny_per_tonne": 3650,
+      "fee_cny_per_tonne": 8,
+      "quoted_quantity_tonnes": 40
+    },
+    {
+      "quote_id": "SIM_OTC_COLLAR_PUT_BID_203007_95000",
+      "right": "PUT",
+      "side": "BID",
+      "strike_cny_per_tonne": 95000,
+      "premium_cny_per_tonne": 3150,
+      "fee_cny_per_tonne": 8,
+      "quoted_quantity_tonnes": 40
+    }
+  ],
+  "collateral_rule": {
+    "initial_cny_per_tonne": 3000,
+    "stress_rule": "MAX_INITIAL_OR_SHORT_PUT_INTRINSIC_ON_FROZEN_PATH"
+  },
+  "limitations": [
+    "All prices and collateral terms are invented for this synthetic test.",
+    "Single expiry, 1:1 legs and cash settlement only; no counterparty credit or legal enforceability claim.",
+    "Synthetic collateral stress is a conservative test rule, not a real OTC CSA."
+  ]
+}

@@ -1,0 +1,37 @@
+# ============================================================
+# 运行时 + 测试依赖（镜像内使用）
+# 刻意不含：playwright（已由 Typst 出 PDF）、pandas（仅旧演示脚本用）、
+#           scipy（black76 已改用 math.erf，省 139 MB）
+# ============================================================
+
+# ---- Web / API ----
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+httpx>=0.27
+
+# ---- 数据模型与配置 ----
+pydantic>=2.8
+pydantic-settings>=2.4
+
+# ---- 工作流编排 / LLM ----
+langgraph>=0.2
+langgraph-checkpoint-redis>=0.6
+langchain-core>=0.3
+langchain-deepseek>=0.1
+
+# ---- 运行时存储 ----
+redis>=5.0
+pymongo>=4.8
+
+# ---- 数值与图表 ----
+numpy>=1.26
+matplotlib>=3.8
+
+# ---- 认证 ----
+bcrypt>=4.1
+python-jose[cryptography]>=3.3
+
+# ---- 测试 ----
+pytest>=8.0
+pytest-asyncio>=0.23

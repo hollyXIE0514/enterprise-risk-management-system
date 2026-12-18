@@ -1,0 +1,26 @@
+{
+  "source_type": "PUBLIC_SOURCE",
+  "source_ref": "新浪财经期货日线行情（akshare 聚合，原始为交易所公开行情）",
+  "fetched_at": "2026-10-10T06:24:34.608296+00:00",
+  "as_of": "2026-10-09",
+  "files": {
+    "main_continuous": {
+      "path": "lc_main_daily.csv",
+      "symbol": "LC0",
+      "rows": 778,
+      "first_date": "2023-07-21",
+      "last_date": "2026-10-09",
+      "usage": "历史波动率校准（连续序列）"
+    },
+    "underlying_contract": {
+      "path": "lc2701_daily.csv",
+      "symbol": "LC2701",
+      "rows": 173,
+      "first_date": "2026-01-19",
+      "last_date": "2026-10-09",
+      "usage": "期权标的期货价格截面"
+    }
+  },
+  "unit": "CNY/ton",
+  "price_type": "日线 开/高/低/收/结算"
+}

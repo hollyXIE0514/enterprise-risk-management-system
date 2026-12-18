@@ -1,0 +1,32 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "product_support_status": "PLANNED",
+  "basis": "Manual: residual 40 tonnes, ask 5600 CNY/tonne, fee 5 CNY/lot, one tonne/lot; first in-money on declared grid. American first 2030-01-03 observation is 100112.359551 or 99887.640449 CNY/tonne.",
+  "premium_cny": 224000,
+  "fee_cny": 200,
+  "baseline_cny": {"BASE": -4000000, "UP": -4800000, "DOWN": -3200000},
+  "AMERICAN_CALL": {
+    "option_cashflow_cny": {"BASE": 0, "UP": 4494.38204, "DOWN": 0},
+    "adopted_cny": {"BASE": -4224200, "UP": -5019705.61796, "DOWN": -3424200},
+    "observed_path_exercise_date": {"BASE": null, "UP": "2030-01-03", "DOWN": null},
+    "exercise_payment_date": {"BASE": null, "UP": "2030-01-04", "DOWN": null}
+  },
+  "AMERICAN_PUT": {
+    "option_cashflow_cny": {"BASE": 0, "UP": 0, "DOWN": 4494.38204},
+    "adopted_cny": {"BASE": -4224200, "UP": -5024200, "DOWN": -3419705.61796},
+    "observed_path_exercise_date": {"BASE": null, "UP": null, "DOWN": "2030-01-03"},
+    "exercise_payment_date": {"BASE": null, "UP": null, "DOWN": "2030-01-04"}
+  },
+  "BERMUDAN_CALL": {
+    "option_cashflow_cny": {"BASE": 0, "UP": 400000, "DOWN": 0},
+    "adopted_cny": {"BASE": -4224200, "UP": -4624200, "DOWN": -3424200},
+    "observed_path_exercise_date": {"BASE": null, "UP": "2030-04-01", "DOWN": null},
+    "exercise_payment_date": {"BASE": null, "UP": "2030-04-02", "DOWN": null}
+  },
+  "BERMUDAN_PUT": {
+    "option_cashflow_cny": {"BASE": 0, "UP": 0, "DOWN": 400000},
+    "adopted_cny": {"BASE": -4224200, "UP": -5024200, "DOWN": -3024200},
+    "observed_path_exercise_date": {"BASE": null, "UP": null, "DOWN": "2030-04-01"},
+    "exercise_payment_date": {"BASE": null, "UP": null, "DOWN": "2030-04-02"}
+  }
+}

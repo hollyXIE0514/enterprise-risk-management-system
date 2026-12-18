@@ -1,0 +1,265 @@
+"""Local API contract and full online route test. No external inference or real key."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from threading import Thread
+from pathlib import Path
+from time import monotonic,sleep
+import unittest
+from unittest.mock import patch
+
+from derivative.frontend.serve import Simulation
+from .online import Session, Config, OnlineError, configuration
+
+
+def fixture(payload):
+    if "分期敞口" in payload:
+        return dict(transmission="近端销售遇跌收入收缩，远端采购遇涨支出增加，两期价差承压。",
+                    requirement="应逐期匹配定价时点并考虑已有保护，核查保证金与流动性。",
+                    priorities=["timing","funding"])
+    if "案例对照" in payload:
+        assert "逐期匹配" in payload["管理需求"]
+        assert all("name" not in r and "case_id" not in r for r in payload["案例对照"].values())
+        assert payload["案例对照"]["caution"]["use"] == "NOT_REFERENCEABLE"
+        return dict(
+                    lesson="可借鉴相似案例的核查口径，分别检查期末与期内的名义金额。",
+                    warning="相似度无法替代筛查，不能把披露的零值直接解释为没有风险。",
+                    gap="仍需取得实货合同及逐日现金流水，确认定价和资金到账时间。")
+    if "清单" in payload:
+        assert "逐期匹配" in payload["条件"]["风险需求"]["requirement"]
+        code = next(k for k,v in payload["清单"].items() if len(v)==2)
+        return dict(code=code,reason="故意写错十二吨以检查系统会忽略模型转述。")
+    if "业务" in payload:
+        return dict(need="近端销售怕跌，远端采购怕涨，应核实已有保护。")
+    if "测算结果" in payload:
+        return dict(checks=["funding","path"])
+    if "sections" in payload:
+        if payload["chapter"] in ("S02","S03","S04","S05"):
+            assert payload["analysis"]["风险研判"]
+        if payload["chapter"] == "S05":
+            first, second = payload["notes"]["S05.1"]
+            assert "龙蟠" in first and "富临" in second
+            assert "相似度无法替代" in payload["analysis"]["风险研判"]["warning"]
+        assert "149740" not in json.dumps(payload)
+        parts = {}
+        for sid,title in payload["sections"].items():
+            parts[sid] = [
+                "本地接口测试。"+title+"需要结合原始记录逐笔查看风险，销售端的随行调整和采购端的付款并不同步。若销售先完成定价，随后原料上涨，既定收入未必能覆盖成本变化。应在两期分别核对实际业务量和资金占用。",
+                "本地接口测试。在判断"+title+"的边界时，可以将原始记录作为复核起点。若采购合同的定价窗口出现调整，原有保护可能早于业务到期。复核人员应以更新后的原始合同为准，重新核算剩余数量及覆盖缺口。"]
+        return dict(sections=parts)
+    if "claims" not in payload:
+        return dict(ready=True)
+    if "context" in payload:
+        return dict(results=[dict(claim_id=c["claim_id"],verdict="SUPPORTED",reason="本地接口测试")
+                            for c in payload["claims"]])
+    return dict(results=[dict(claim_id=c["claim_id"],turns=[
+        dict(side=side,round=r,point="本地审核测试",anchors=c["anchor_refs"],verdict="SUPPORT",
+             impact="MINOR",reason="本地接口测试") for side in ("pro","con") for r in (1,2)])
+        for c in payload["claims"]])
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,*args):
+        pass
+
+    def do_POST(self):
+        assert self.path=="/chat/completions"
+        assert self.headers["Authorization"]=="Bearer fixture-only"
+        packet = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.calls += 1
+        reply = fixture(json.loads(packet["messages"][1]["content"]))
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(json.dumps(dict(id="test-"+str(self.server.calls),model=packet["model"],
+            choices=[dict(finish_reason="stop",message=dict(content=json.dumps(reply)))],
+            usage=dict(total_tokens=100,prompt_tokens=70,completion_tokens=30))).encode())
+
+
+class OnlineTest(unittest.TestCase):
+    def test_review_uses_computed_order(self):
+        from derivative.backend.app.derivative.portfolio_ai import checked_review
+        def row(worst, premium, peak):
+            return dict(worst_contribution_cny=worst, net_paid_premium_budget_cny=premium, peak_cny=peak)
+        profile = dict(reference_id="rule",candidates=dict(BASELINE=row(-173,0,0),
+                       model=row(-131,19,19),rule=row(-24,25,70)))
+        result = checked_review(profile,"model",["funding","path"])
+        self.assertIn("与不新增套保相比，最差经营贡献更高",result)
+        self.assertIn("与固定规则参照相比，最差经营贡献更低、权利金占用更低、资金峰值更低",result)
+        self.assertIn("先跌后涨",result)
+
+    def test_resume_only_unfinished_same_request(self):
+        from uuid import uuid4
+        directory = Path(__file__).resolve().parents[1]/"runtime"/"online-tests"
+        directory.mkdir(exist_ok=True,parents=True)
+        with patch("httpx.post") as request:
+            path = directory/("test-"+uuid4().hex+".json")
+            self.addCleanup(path.unlink,missing_ok=True)
+            config = Config("dummy-local-token")
+            request.return_value.status_code = 200
+            request.return_value.json.return_value = {"choices":[dict(finish_reason="stop",
+                message=dict(content=json.dumps(dict(ready=True))))]}
+            first = Session(config)
+            first.resume_report(path)
+            first.ask("测试","",{},dict)
+            self.assertNotIn(config.key,path.read_text(encoding="utf8"))
+            restored = Session(config)
+            restored.resume_report(path)
+            self.assertTrue(restored.ask("测试","",{},dict)["ready"])
+            self.assertEqual(request.call_count,1)
+            restored.ask("测试","",{"new":True},dict)
+            self.assertEqual(request.call_count,2)
+            with self.assertRaises(OnlineError):
+                Session(Config("another-token")).resume_report(path)
+            restored.save_pending(finished=True)
+            fresh = Session(config)
+            fresh.resume_report(path)
+            fresh.ask("测试","",{},dict)
+            self.assertEqual(request.call_count,3)
+
+    def test_fail_closed(self):
+        with self.assertRaises(OnlineError):
+            Session(Config(""))
+        with patch.dict(os.environ,WORKBENCH_TEST_ENDPOINT="https://example.com"):
+            with self.assertRaises(OnlineError):
+                configuration()
+        with patch("httpx.post") as request:
+            request.return_value.status_code = 401
+            client = Session(Config("not-for-disclosure"))
+            with self.assertRaisesRegex(OnlineError,"401"):
+                client.ask("检查","",{},dict)
+            self.assertNotIn(client.config.key,str(client.report()))
+            self.assertEqual(client.stats()["accepted"],0)
+            request.return_value.status_code = 200
+            request.return_value.json.return_value = {"choices":[]}
+            with self.assertRaises(OnlineError):
+                client.ask("检查","",{},dict)
+            self.assertEqual(client.stats()["attempts"],3)
+
+    def test_out_of_range(self):
+        from derivative.backend.app.derivative.portfolio_ai import Advisor
+        api=Session(Config("dummy-token"))
+        with patch("httpx.post") as http:
+            http.return_value.status_code=200
+            http.return_value.json.return_value={"choices":[dict(finish_reason="stop",message=dict(
+                content=json.dumps(dict(need="近端与远端需要单独复核。",code="P999",reason="超出可行清单的测试。"))))]}
+            with self.assertRaises(OnlineError):
+                Advisor(api).propose([],{},{"BASELINE":{"legs":[]}},{"ranking":["BASELINE"]},
+                                    dict(objective="compare",premium_budget_cny=0,incremental_liquidity_budget_cny=0))
+            self.assertEqual(api.stats()["accepted"],1)
+
+    def test_contracts_define_candidate_description(self):
+        from derivative.backend.app.derivative.portfolio_ai import checked_design
+        risk = dict(labels=["分期定价","数量匹配"], windows=[
+            dict(date="near",direction="销售防跌",net=50),
+            dict(date="far",direction="采购防涨",net=-45)])
+        positions = [dict(expiry="near",product="AMERICAN_PUT",direction=-1,right="PUT",quantity_tonnes=50),
+                     dict(expiry="far",product="OTC_COLLAR",direction=1,right="CALL",sold_right="PUT",quantity_tonnes=11)]
+        reason = checked_design(risk,positions)["reason"]
+        self.assertIn("买入看跌期权，名义数量匹配",reason)
+        self.assertIn("买入看涨期权并卖出看跌期权，形成领口，名义数量部分匹配",reason)
+        self.assertEqual(checked_design(risk,[])["reason"].count("不新增保护"),2)
+
+    def test_request_cap(self):
+        with patch.dict(os.environ,WORKBENCH_MAX_REQUESTS="1"), patch("httpx.post") as post:
+            api = Session(Config("fixture-only"), previous=[{}])
+            with self.assertRaisesRegex(OnlineError,"上限"):
+                api.ask("test","",{},lambda d:d)
+            post.assert_not_called()
+
+    def test_riskcase_controls(self):
+        import sys
+        from .prepare import ROOT, frozen_riskcase
+        with patch.object(sys, "path", [str(ROOT/"riskcase/riskcase-app"), *sys.path]):
+            from src.lib.workbench_analysis import analyze, verify, _needs, _pair
+            from .online import FormatIssue
+            source = frozen_riskcase()
+            limits = dict(objective="compare", premium_budget_cny=1000, incremental_liquidity_budget_cny=3000,
+                          max_coverage=1, minimum_contribution_cny=0)
+            net = {"2026-07-10":50, "2026-08-12":-45}
+            held = {"2026-07-10":0, "2026-08-12":5}
+            class Local:
+                def ask(self, stage, system, payload, validate):
+                    return validate(fixture(payload))
+            risk = analyze(Local(), source, [], net, held, limits)
+            base = dict(business_legs=[],residual_tonnes=net,existing_sensitivity_tonnes=held)
+            result = dict(profiles=dict(BASE=base),inputs=dict(policy=limits))
+            verify(risk,source,result)
+            self.assertEqual(_needs(dict(risk,priorities=risk["labels"]))["priorities"],risk["priorities"])
+            with self.assertRaises(FormatIssue):
+                _needs(dict(risk,priorities=["timing","timing"]))
+            with self.assertRaises(ValueError):
+                _pair({"C5":{"use":"BACKGROUND","score":1}})
+            with self.assertRaises(ValueError):
+                verify(dict(risk,reference=dict(risk["reference"], score=1)),source,result)
+            limits["premium_budget_cny"] += 1
+            with self.assertRaises(ValueError):
+                verify(risk,source,result)
+
+    def test_full(self):
+        with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
+            server.calls = 0
+            Thread(target=server.serve_forever,daemon=True).start()
+            try:
+                with patch.dict(os.environ,WORKBENCH_TEST_ENDPOINT=f"http://127.0.0.1:{server.server_port}"):
+                    self.exercise(server)
+            finally:
+                server.shutdown()
+
+    def exercise(self,server):
+        sim = Simulation()
+        created, state = sim.start(["--online"])
+        self.assertTrue(created)
+        end = monotonic()+240
+        while monotonic()<end and (state:=sim.snapshot())["status"]=="running":
+            sleep(.3)
+        self.assertEqual(state["status"],"complete",state.get("error"))
+        result = state["result"]
+        chosen = result["advice"]["candidate"]
+        self.assertIn(chosen,[o["id"] for o in result["options"]])
+        self.assertEqual(server.calls,5)
+        self.assertNotIn("十二吨",result["advice"]["reason"])
+        self.assertIn("销售防跌",result["advice"]["reason"])
+        self.assertIn("采购防涨",result["advice"]["reason"])
+        risk = result["advice"]["riskcase"]
+        self.assertEqual(risk["labels"],["分期定价","资金占用"])
+        self.assertEqual(risk["caution"]["c1"],0)
+        self.assertEqual(risk["reference"]["use"],"REFERENCEABLE")
+        self.assertTrue(sim.export(dict(id=state["id"],selected_id=chosen))["pending"])
+        while monotonic()<end and (pub:=sim.snapshot()["publication"])["status"]=="running":
+            sleep(.3)
+        self.assertEqual(pub["status"],"complete",pub.get("error"))
+        receipt = pub["receipt"]
+        self.assertEqual(len(receipt["accounting"]["relations"]),2)
+        root = sim.artifacts[receipt["token"]]["summary"].parent
+        def load(name):
+            return json.loads((root/name).read_text(encoding="utf8"))
+        summary = load("summary.json")
+        self.assertTrue(summary["online"]["test"])
+        self.assertEqual(summary["online"]["advice"]["riskcase"],risk)
+        self.assertEqual(summary["online"]["attempts"],server.calls)
+        self.assertEqual(server.calls,26)
+        self.assertEqual(summary["online"]["tokens"],2600)
+        self.assertEqual(summary["anchors"]["invalid_count"],0)
+        self.assertEqual(load("verification-final.json")["semantic"]["total"],66)
+        self.assertFalse(load("result-v3.json")["llm_usage_flag"])
+        self.assertEqual(summary["online"]["advice"]["candidate"],chosen)
+        self.assertFalse(any("fixture-only" in f.read_text(encoding="utf8") for f in root.glob("*.json")))
+        # Editing opens the frozen document. Do not run inference again.
+        import sys
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"derivreport"))
+        from deriv_report.adapters.upstream_v3 import build_logical_view
+        from deriv_report.graph.nodes.n2_build_claims import n2_build_claims
+        from deriv_report.graph.nodes.n3_debate import n3_debate
+        from deriv_report.graph.nodes.n4_render import n4_render
+        from deriv_report.graph.nodes.n5_verify import n5_verify
+        view = build_logical_view(load("case-v3.json"),load("derivative-v3.json"))
+        copy = dict(task_id="REVIEW-"+root.name+"-v3",logical_view=view,debate_enabled=True,
+                    report_type="SYNTHETIC_MULTIBATCH",local_simulation=True,workspace_copy=True)
+        with patch("httpx.post",side_effect=AssertionError("编辑副本不应调用模型")), \
+             patch("deriv_report.store.traces.save_node_trace"):
+            for step in (n2_build_claims,n3_debate,n4_render,n5_verify):
+                copy.update(step(copy))
+        self.assertEqual(copy["sections"],load("checks.json")["sections"])
+        self.assertEqual(copy["semantic"]["total"],66)
+        self.assertFalse(copy["blocking"])
+        print("本机接口测试",root,flush=True)

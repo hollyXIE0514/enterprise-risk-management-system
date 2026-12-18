@@ -1,0 +1,84 @@
+{
+  "file": "CaseAnalysisBundle_SYN_TASK_001_SYN_COMPLETE_GENERATION_002.json",
+  "sha256": "920558a4c67707ff4eb395d36d2677d2e08399dbc34a39c8c419e5d0b7c20b0e",
+  "bytes": 88863,
+  "generated_at_bj": "2026-12-07T12:28:09.160932+08:00",
+  "input_hash": "dd52ebcbed3946b6731f2184071643965db993f1a3286c5b43d6f83584a7ab88",
+  "components": {
+    "profile_fields": 15,
+    "risk_paths": 1,
+    "case_records": 7,
+    "adoption_breakdown": {
+      "REFERENCEABLE": 3,
+      "NOT_REFERENCEABLE": 1,
+      "BACKGROUND": 3
+    },
+    "fact_cards": 2
+  },
+  "acceptance_self_checks": [
+    {
+      "check": "N0 组件1 profile 非空",
+      "pass": true
+    },
+    {
+      "check": "N0 组件2 risk_paths ≥1 且含 direction_code",
+      "pass": true
+    },
+    {
+      "check": "N0 组件3 case_records ≥1 且全部带 adoption_class",
+      "pass": true
+    },
+    {
+      "check": "N0 组件4 每条 case_records 带 transferability 三栏",
+      "pass": true
+    },
+    {
+      "check": "case_records.company_id 全部等于信封 company_id",
+      "pass": true
+    },
+    {
+      "check": "判定字段由确定性代码产出（score/band 均带 provenance）",
+      "pass": true
+    },
+    {
+      "check": "仿真标注透传（DEMO 案例任一 provenance.source_type=DEMO_ASSUMPTION）",
+      "pass": true
+    },
+    {
+      "check": "fact_cards 文本不含裸数字",
+      "pass": true
+    },
+    {
+      "check": "outcome=SUCCESS + identity_status=CONFIRMED",
+      "pass": true
+    },
+    {
+      "check": "data_gaps 为非空数组",
+      "pass": true
+    },
+    {
+      "check": "与 B 对上：A.bundle_id = B.bundle_id",
+      "pass": true
+    },
+    {
+      "check": "与 B 对上：A.task_id = B.task_id",
+      "pass": true
+    },
+    {
+      "check": "与 B 对上：A.company_id = B.company_id",
+      "pass": true
+    },
+    {
+      "check": "与 B 对上：A.generation_id = B.generation_id",
+      "pass": true
+    },
+    {
+      "check": "A.as_of 为资料基准日口径（2025-12-31，YYYY-MM-DD）",
+      "pass": true
+    }
+  ],
+  "external_validation": {
+    "check_chain_violations": 0,
+    "frozen_schema_errors": []
+  }
+}

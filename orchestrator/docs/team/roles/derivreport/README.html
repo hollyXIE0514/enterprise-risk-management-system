@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>README</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@charset "UTF-8";
+:root{color-scheme:light;--ink:#182b39;--muted:#526879;--line:#d6e2e8;--accent:#146b79;--pale:#f1f7f8}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:2.2rem 2rem 4rem;max-width:1100px;color:var(--ink);font:16px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#fff}
+h1,h2,h3{line-height:1.3;color:#123d4c}
+h1{font-size:2rem;border-bottom:3px solid var(--accent);padding-bottom:.6rem}
+h2{font-size:1.42rem;margin-top:2.2rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+a{color:#075c70;text-underline-offset:3px}
+p,li{max-width:85ch}
+table{border-collapse:collapse;display:block;overflow-x:auto;width:100%;margin:1.2rem 0}
+th,td{border:1px solid var(--line);padding:.6rem .7rem;vertical-align:top;min-width:7rem}
+th{background:var(--pale);text-align:left;white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:650;color:var(--accent)}
+code{background:#edf3f5;padding:.1em .3em;border-radius:3px}
+blockquote{border-left:4px solid var(--accent);padding:.3rem 1rem;color:var(--muted);background:var(--pale)}
+@media(max-width:640px){body{padding:1rem;font-size:15px}h1{font-size:1.6rem}table{font-size:14px}}
+@media print{body{max-width:none;padding:0;font-size:10.5pt}a{color:#000;text-decoration:none}table{display:table;overflow:visible}tr{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<h1 id="bderivreport任务书">B｜DerivReport：任务书</h1>
+<p>交接版：2026-11-05。精确代码基线见交接包
+MANIFEST.json。你负责把经核验的上游结果写成可追溯的 12
+章研究报告，并在发布前阻断无依据的结论。先读 <a href="PROGRESS.md">本角色进展快照</a>、<a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md">总体方案第
+5 和 7 节</a>、<a href="../../../d0/contracts.md">契约</a>、<a href="../../../d0/agent-bundles.v1.schema.json">Schema</a>、<a href="../../../d0/gold-standard-cases.md">金标准样例</a>及项目根目录
+AGENTS.md。</p>
+<p>环境准备和跨机器运行命令见<a href="../../portable-setup.md">新电脑复现说明</a>。个人 ZIP
+是阅读副本，开发使用共用 Git 基线。</p>
+<h2 id="你接手时的状态">你接手时的状态</h2>
+<p>演示任务可查看隔离的 12 章模拟预览，但正式报告始终未生成。可借鉴
+demo_report.py
+的章节展示和代次隔离；不能把演示数据、演示主张或演示预览升级为正式
+DerivReportResult。</p>
+<h2 id="按表推进">按表推进</h2>
+<p>在状态栏把 ☐ 改为 ☑
+并附测试命令或交付路径。定性链路先行，定量结果只从已验证的 ModelRun
+读取。</p>
+<table>
+<thead>
+<tr>
+<th>状态与顺序</th>
+<th>前置条件</th>
+<th>具体工作</th>
+<th>本步交付物</th>
+<th>验收证据</th>
+<th>下一步接收人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>☐ B0</td>
+<td>获得共同基线</td>
+<td>核对演示边界、12 章要求及合成 CaseAnalysisBundle；与 D/C
+确认报告输入、包 ID、章节和主张结构</td>
+<td>输入字段表、章节内容表、正反样例</td>
+<td>无模型的定性路径与缺数分支被明确定义；M1 契约通过四方确认</td>
+<td>D、A、C</td>
+</tr>
+<tr>
+<td>☐ B1</td>
+<td>B0；合成定性包固定</td>
+<td>从合格事实卡及标记的风险路径生成 12
+章定性草稿和审计附录；无合格案例或敞口时说明具体缺口</td>
+<td>12 章草稿样例、缺口清单</td>
+<td>Q1 有完整章节；无企业适用价格、Greeks、收益或编造案例</td>
+<td>D</td>
+</tr>
+<tr>
+<td>☐ B2</td>
+<td>B1</td>
+<td>建立主张到证据、风险路径、案例或模型字段的映射；写作输入无原始数值，数值由确定性代码按类型回填</td>
+<td>主张映射、回填记录、双向核验结果</td>
+<td>C2 核心无锚被阻断；单位、期间、主体、风险方向及摘要一致</td>
+<td>D</td>
+</tr>
+<tr>
+<td>☐ B3</td>
+<td>B2</td>
+<td>区分
+BLOCKING、BRANCH_INVALID、REMOVABLE、GAP；删除失证次要主张或失败产品分支后重建并全量重核</td>
+<td>失败样例、删除清单、重建后的新草稿</td>
+<td>C1/C2/P2/P3 状态及正文符合预期；不能只改封面等级</td>
+<td>D</td>
+</tr>
+<tr>
+<td>☐ B4</td>
+<td>B3；C 提供验证过的分支包</td>
+<td>接入期货/期权分支状态、条件性用户敞口和 ModelRun 引用；生成正式
+DerivReportResult 候选</td>
+<td>定性/混合定量样例、12 章 HTML、审计附录</td>
+<td>P1 分支状态在封面、摘要、第 7—10 章及附录一致；缺模型分支停估</td>
+<td>D、C</td>
+</tr>
+<tr>
+<td>☐ B5</td>
+<td>B4；D 接通版本发布</td>
+<td>联调旧代次、来源变更、人工编辑后重核及正式报告接口</td>
+<td>DELIVERY.md、测试结果、可读演示</td>
+<td>G1 旧正文不可发布；报告仅在当前代次核验通过后 REPORT_READY</td>
+<td>D、项目负责人</td>
+</tr>
+</tbody>
+</table>
+<h2 id="完成标准">完成标准</h2>
+<p>交付正式报告模块、12 章与附录、DerivReportResult
+正反样例、主张/来源映射、验证记录、失败分支重建测试和 DELIVERY.md。HTML
+不执行原文中的指令；研究估值不称为市场报价。具体样例见 <a href="../../../d0/acceptance-traceability.md">验收矩阵</a>。</p>
+<p>如果 A 的真实证据、C 的条款/行情或 ModelRun
+尚未具备，可先交付合成定性路径及正确阻断/停估分支。没有合格 RiskPath
+时不发布；不能用模型改写绕过核心主张失败；演示预览继续独立。</p>
+<h2 id="交给下游">交给下游</h2>
+<p>给 D：当前代次的草稿、核验结果、报告状态、引用与发布条件。给
+C：报告所需的分支字段、单位和说明缺口。给项目负责人：可读的 12
+章样例、审计及不能发布的原因。</p>
+<h1 id="derivreport-交接进展快照">DerivReport 交接进展快照</h1>
+<p>快照日期：2026-11-05。完整历史以 <a href="../../../d0/progress.md">项目进度</a> 和 <a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md">总体方案</a>
+为准。基线提交以交接包 MANIFEST.json 为准。</p>
+<h2 id="已有能力">已有能力</h2>
+<ul>
+<li>显式演示任务可查看 12
+章模拟定性预览；它逐章标注模拟情景、四环节假设、前提、未知条件、主张引用及数据缺口。来源：<a href="../../../d0/progress.md#2026-11-02-模拟定性报告预览">模拟定性报告预览</a>。</li>
+<li>模拟四环节路径已从预览格式化器中拆分为独立组件，演示数量与情景来源分别标记；这只是工程演示，不是正式
+CaseAnalysisBundle。来源：<a href="../../../d0/progress.md#2026-11-02-模拟路径组件拆分">模拟路径组件拆分</a>。</li>
+<li>当前正式报告接口仍返回 409，report_status 为 NOT_GENERATED。没有正式
+DerivReportResult、发布核验或真实企业 12 章报告。来源：<a href="../../../d0/progress.md#项目阶段状态">阶段状态表</a>、<a href="../../../../README.md">README</a>。</li>
+</ul>
+<h2 id="尚未完成">尚未完成</h2>
+<ul>
+<li>从合格事实卡和风险路径生成正式定性报告；主张到证据/模型字段双向核验；数值确定性回填；模型分支失效后的重建；当前代次版本发布。</li>
+<li>现有 Schema 对章节、主张映射和案例记录只规定对象轮廓，须在 M1
+与其他负责人共同细化。来源：<a href="../../../d0/contracts.md">契约草案</a>、<a href="../../../d0/agent-bundles.v1.schema.json">Schema</a>。</li>
+<li>真实来源的报告导出许可和可信业务复核尚未关闭。模拟预览不得出现在正式报告路径。来源：<a href="../../../d0/external-closure-checklist.md">外部条件关闭清单</a>。</li>
+</ul>
+<h2 id="接手入口">接手入口</h2>
+<p>先看 <a href="README.md">DerivReport 任务书</a>、<a href="../../../superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md#7-报告核验与安全">总体方案第
+7 节</a>、<a href="../../../d0/gold-standard-cases.md">验收样例</a>；代码从
+backend/app/demo_report.py、demo_case.py、mongo_repository.py
+及前端报告预览区域阅读。演示代码只能借鉴结构和隔离做法。</p>
+</body>
+</html>

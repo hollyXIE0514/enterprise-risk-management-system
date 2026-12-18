@@ -1,0 +1,76 @@
+{
+  "kind": "DerivativesBundle",
+  "schema_version": "1.0",
+  "bundle_id": "DERIV-BUNDLE-SYNQ-0001",
+  "task_id": "SYNTHETIC-TASK-1",
+  "company_id": "SYNTHETIC-COMPANY-1",
+  "as_of": "2026-10-29",
+  "generation_id": "SYNTHETIC-GEN-1",
+  "input_version": 1,
+  "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "producer_node": "derivative",
+  "reference_ids": ["SYNTHETIC-EVIDENCE-1"],
+  "case_bundle_id": "CASE-BUNDLE-SYN1-0001",
+  "exposures": [
+    {
+      "exposure_id": "SYNTHETIC-EXPOSURE-Q1",
+      "commodity_role": {
+        "value": "合成商品A",
+        "unit": null,
+        "provenance": {
+          "source_type": "USER_PROVIDED",
+          "verification_method": "结构门槛检查（合成）",
+          "verification_status": "CHECKED",
+          "reference_id": "SYNTHETIC-USER-INPUT-1",
+          "version": "1"
+        },
+        "field_status": "USER_PROVIDED_UNCORROBORATED"
+      },
+      "direction": {
+        "value": "INPUT_COST",
+        "unit": null,
+        "provenance": {
+          "source_type": "USER_PROVIDED",
+          "verification_method": "结构门槛检查（合成）",
+          "verification_status": "CHECKED",
+          "reference_id": "SYNTHETIC-USER-INPUT-1",
+          "version": "1"
+        },
+        "field_status": "USER_PROVIDED_UNCORROBORATED"
+      },
+      "quantity": {
+        "value": null,
+        "unit": null,
+        "provenance": null,
+        "field_status": "UNKNOWN"
+      },
+      "tenor": {
+        "value": null,
+        "unit": null,
+        "provenance": null,
+        "field_status": "UNKNOWN"
+      },
+      "price_basis": {
+        "value": null,
+        "unit": null,
+        "provenance": null,
+        "field_status": "UNKNOWN"
+      },
+      "exposure_source_status": "INCOMPLETE"
+    }
+  ],
+  "proposals": [
+    {
+      "proposal_id": "SYNTHETIC-PROPOSAL-Q1",
+      "exposure_id": "SYNTHETIC-EXPOSURE-Q1",
+      "product_type": "期货现金流(合成,定性分支)",
+      "contract_id": null,
+      "terms_version": null,
+      "branch_status": "QUALITATIVE_ONLY",
+      "branch_reason": "敞口数量、期限与定价基准均为 UNKNOWN（合成情境对应金标准 R2/Q1）；定性风险路径成立，但不能给出该企业适用的量化效果。",
+      "model_run_id": null
+    }
+  ],
+  "model_runs": [],
+  "data_gaps": ["敞口数量 UNKNOWN", "期限 UNKNOWN", "定价基准 UNKNOWN", "行情使用许可未关闭"]
+}

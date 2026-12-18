@@ -1,0 +1,103 @@
+{
+  "kind": "DerivativesBundle",
+  "schema_version": "1.0",
+  "bundle_id": "DERIV-CHEM-001",
+  "task_id": "TASK-DEMO-003",
+  "company_id": "CHEM-001",
+  "as_of": "2026-12-31",
+  "generation_id": "GEN-DEMO-003",
+  "input_version": 1,
+  "input_hash": "demo",
+  "producer_node": "derivative",
+  "reference_ids": [
+    "EV-CHEM-001"
+  ],
+  "case_bundle_id": "CASE-DEMO-003",
+  "exposures": [
+    {
+      "exposure_id": "EXP-CHEM-001",
+      "commodity_role": {
+        "value": "甲醇",
+        "unit": "吨"
+      },
+      "direction": {
+        "value": "INPUT_COST"
+      },
+      "quantity": {
+        "value": 500,
+        "unit": "吨"
+      },
+      "tenor": {
+        "value": "2027-03-31",
+        "unit": null
+      },
+      "price_basis": {
+        "value": "2500",
+        "unit": "CNY/吨"
+      },
+      "locked_quantity": {
+        "value": 200,
+        "unit": "吨"
+      },
+      "open_quantity": {
+        "value": 300,
+        "unit": "吨"
+      },
+      "unreconciled_quantity": {
+        "value": 0,
+        "unit": "吨"
+      },
+      "hedge_existing": {
+        "value": 50,
+        "unit": "吨"
+      },
+      "hedge_coverage_basis": "OPEN_ONLY",
+      "hedged_item": {
+        "kind": "asset",
+        "account": "存货",
+        "maturity": "2027-03-31",
+        "hedge_type": "fair_value",
+        "risk": "commodity"
+      },
+      "exposure_source_status": "USER_PROVIDED_UNCORROBORATED"
+    }
+  ],
+  "proposals": [
+    {
+      "proposal_id": "PRO-CHEM-001",
+      "exposure_id": "EXP-CHEM-001",
+      "product_type": "期货",
+      "contract_id": "ME-2601",
+      "terms_version": "T1",
+      "branch_status": "QUANTIFIED",
+      "branch_reason": "条款、行情、敞口齐备，模型验证通过。",
+      "model_run_id": "MR-CHEM-001",
+      "contract_terms": {
+        "contract_id": "ME-2601",
+        "terms_version": "T1",
+        "instrument_kind": "futures",
+        "notional": 250,
+        "currency": "CNY",
+        "start": "2026-12-01",
+        "end": "2027-03-31",
+        "price": "2500",
+        "direction": "short",
+        "multiplier": "1",
+        "settlement": "cash",
+        "counterparty": "合成期货公司",
+        "credit_rating": "AA"
+      }
+    }
+  ],
+  "model_runs": [
+    {
+      "model_run_id": "MR-CHEM-001",
+      "validation_status": "CHECKED",
+      "market_as_of": "2026-12-31",
+      "results": {
+        "instrument_fv": 30000,
+        "hedged_pv": -25000
+      }
+    }
+  ]
+}

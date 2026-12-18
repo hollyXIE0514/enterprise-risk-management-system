@@ -1,0 +1,868 @@
+{
+  "schema_version": "riskcase-canonical-1.0",
+  "generated_at": "2026-12-05",
+  "generated_by": "A/RiskCase 案例库｜02_脚本与检查/export_canonical_dataset_2026-12-05.py 程序化导出自 riskcase-app/data（非手抄）",
+  "purpose": "三方数据归一：A（案例库）为权威数据源，下游两智能体（报告/衍生品）以此为准对齐实体、字段与口径",
+  "entity_key": "交易所代码（如 301358.SZ）。下游内部代理 ID（COMP-001 等）作别名，映射见 aliases",
+  "source_type_levels": {
+    "REAL": "真实转录：每条数值附引文与页码，可回溯核对",
+    "DEMO_ASSUMPTION": "仿真档案：整体标注，仅作演示与教学，不得作为真实结论引用",
+    "SYNTHETIC_TEST_ONLY": "下游自建合成测试口径（非我方权威数据），仅限算法测试，不得进入对外报告"
+  },
+  "aliases": {
+    "COMP-001": "301358.SZ",
+    "CASE-A02（报告智能体事件案例主体）": "300769.SZ",
+    "CASE-A04（报告智能体事件案例主体）": "301358.SZ"
+  },
+  "commodity": {
+    "canonical_name": "碳酸锂",
+    "contract_symbol": "LC",
+    "exchange": "GFEX 广州期货交易所",
+    "grade_note": "电池级碳酸锂为 LC 交割品级；下游行文可用电池级碳酸锂，数据主键统一用 碳酸锂"
+  },
+  "direction_code_map": {
+    "canonical": "INPUT_COST（我方 direction_code）",
+    "下游等价": "COMMODITY_UP / exposure_direction=COST_UP（报告智能体 risk_paths）"
+  },
+  "entities": [
+    {
+      "company_id": "300769.SZ",
+      "company_name": "深圳市德方纳米科技股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": 0.42,
+        "B2_revenue_100m": 118.0,
+        "B3_procurement_mode": "混合",
+        "C1_notional_end_100m": 6.4,
+        "C2_notional_purchased_100m": 22.0,
+        "cost_total_100m": 107.0,
+        "C3_futures_ratio": 0.78,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.61,
+        "D2_gross_margin": 0.11,
+        "D3_ocf_to_revenue": 0.04,
+        "E1_price_percentile": 0.413,
+        "E2_vol_percentile": 0.543,
+        "E3_basis_rate": -0.05
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0598,
+        "C2_turnover_coverage": 0.2056,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径）",
+        "E_note": "E1/E2/E3 取方案 §4.9 示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 3,
+        "notes_available_years": [],
+        "venue": "广州期货交易所（仿真口径）",
+        "note": "仿真档案未落 deriv_notes 行——案例侧 C1/C2 不参与现算（口径：附注/财务表现算唯一来源），红线 unknown 由此产生，非缺陷"
+      },
+      "remove_when": "300769 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "301358.SZ",
+      "company_name": "湖南裕能新能源电池材料股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "REAL",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": null,
+        "B2_revenue_100m": 346.247683,
+        "B3_procurement_mode": null,
+        "C3_futures_ratio": null,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.6689,
+        "D2_gross_margin": 0.0915,
+        "D3_ocf_to_revenue": -0.044665,
+        "E1_price_percentile": 0.186,
+        "E2_vol_percentile": 0.176,
+        "E3_basis_rate": -0.04
+      },
+      "data_gaps": [
+        "B1_lithium_cost_ratio：年报成本构成（直接材料占比）资料未入库，待年报 PDF 到位后转录",
+        "B3_procurement_mode：长协/现货采购模式未在现有资料中披露，置 null",
+        "C3_futures_ratio：套保公告许可期货/期权/远期组合工具（301358_2025套保公告_2025-03-15.pdf#p1），专项报告仅列「商品」一行，未披露期货名义金额占比，置 null",
+        "C1/C2 分子取自证券与衍生品投资专项报告（过渡来源），正式年报附注待入"
+      ],
+      "E_basis": "E1=0.186（2025 全年价格分位）、E2=0.176（波动分位）、E3=-0.04（基差率），行情数据实算值，引自方案 §4.9（00_项目文档/RiskCase_输入输出与相似度量化方案_2026-11-20.md）"
+    },
+    {
+      "company_id": "688275.SH",
+      "company_name": "湖北万润新能源科技股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "REAL",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": null,
+        "B2_revenue_100m": 114.917839,
+        "B3_procurement_mode": null,
+        "C3_futures_ratio": null,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.7356,
+        "D2_gross_margin": 0.0482,
+        "D3_ocf_to_revenue": 0.048886,
+        "E1_price_percentile": null,
+        "E2_vol_percentile": null,
+        "E3_basis_rate": null
+      },
+      "data_gaps": [
+        "notional_end/notional_purchased（2023—2025）：年报衍生品章节仅披露公允价值与保证金，未披露名义金额；32 份公告扫描亦无名义金额。notional 置 null，禁止插补",
+        "E1/E2/E3：待行情计算（note：待行情计算）",
+        "B1_lithium_cost_ratio：年报成本构成资料未入库",
+        "B3_procurement_mode：采购模式未在现有资料中披露，置 null",
+        "2023 年报附注七、3/七、34 勾选「不适用」，deriv_notes 以 note 记录"
+      ]
+    },
+    {
+      "company_id": "002805.SZ",
+      "company_name": "山东丰元化学股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "正面参考示例：磷酸铁锂正极同链同类企业，全仿真条目照算红线（v6 分级）→ clear 路径示范",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": 0.38,
+        "B2_revenue_100m": 22.0,
+        "B3_procurement_mode": "混合",
+        "C1_notional_end_100m": 1.8,
+        "C2_notional_purchased_100m": 6.5,
+        "cost_total_100m": 21.0,
+        "C3_futures_ratio": 0.7,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.55,
+        "D2_gross_margin": 0.1,
+        "D3_ocf_to_revenue": 0.03,
+        "E1_price_percentile": 0.25,
+        "E2_vol_percentile": 0.3,
+        "E3_basis_rate": -0.04
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0857,
+        "C2_turnover_coverage": 0.3095,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径，全仿真条目照算，v6 分级）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": "广州期货交易所（仿真口径）"
+      },
+      "remove_when": "002805 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "603906.SH",
+      "company_name": "江苏龙蟠科技股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产（产品端含卖出腿）",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "主要腿示范：产品端含卖出腿，按主要腿裁定记 INPUT_COST（2026-12-01 负责人批准）",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": 0.36,
+        "B2_revenue_100m": 75.0,
+        "B3_procurement_mode": "混合",
+        "C1_notional_end_100m": 2.4,
+        "C2_notional_purchased_100m": 9.0,
+        "cost_total_100m": 70.0,
+        "C3_futures_ratio": 0.6,
+        "C4_years_disclosed": 3,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.65,
+        "D2_gross_margin": 0.06,
+        "D3_ocf_to_revenue": 0.02,
+        "E1_price_percentile": 0.3,
+        "E2_vol_percentile": 0.35,
+        "E3_basis_rate": -0.03
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0343,
+        "C2_turnover_coverage": 0.1286,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径，全仿真条目照算，v6 分级）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": "广州期货交易所（仿真口径）"
+      },
+      "remove_when": "603906 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "300432.SZ",
+      "company_name": "四川富临精工股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "磷酸铁锂正极材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "零建仓反面教材：年报明示不存在衍生品投资，zero_disclosed=true 真实零触低配线 → hit 路径示范",
+      "indicators": {
+        "A4_lithium_dependence": "主原料",
+        "B1_lithium_cost_ratio": 0.33,
+        "B2_revenue_100m": 65.0,
+        "B3_procurement_mode": "长协为主",
+        "C1_notional_end_100m": 0.0,
+        "C2_notional_purchased_100m": 0.0,
+        "cost_total_100m": 60.0,
+        "C3_futures_ratio": 0.0,
+        "C4_years_disclosed": 1,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.45,
+        "D2_gross_margin": 0.14,
+        "D3_ocf_to_revenue": 0.06,
+        "E1_price_percentile": 0.2,
+        "E2_vol_percentile": 0.25,
+        "E3_basis_rate": -0.04
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0,
+        "C2_turnover_coverage": 0.0,
+        "red_line_note": "zero_disclosed=true：真实零按 0 计，C1、C2 触低配线 → 红线状态 hit（仿真口径，零建仓反面教材）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": null,
+        "note": "年报明示不存在衍生品投资（仿真口径演示）——真实零非缺失"
+      },
+      "remove_when": "300432 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "300037.SZ",
+      "company_name": "深圳新宙邦科技股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "电解液材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "辅料降档示范：A4=辅料之一，与目标主原料级差一级（s=0.5）拉低 A 维 → 中相似降档路径示范",
+      "indicators": {
+        "A4_lithium_dependence": "辅料之一",
+        "B1_lithium_cost_ratio": 0.12,
+        "B2_revenue_100m": 89.0,
+        "B3_procurement_mode": "长协为主",
+        "C1_notional_end_100m": 1.2,
+        "C2_notional_purchased_100m": 4.0,
+        "cost_total_100m": 75.0,
+        "C3_futures_ratio": 0.5,
+        "C4_years_disclosed": 2,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.4,
+        "D2_gross_margin": 0.2,
+        "D3_ocf_to_revenue": 0.1,
+        "E1_price_percentile": 0.35,
+        "E2_vol_percentile": 0.4,
+        "E3_basis_rate": -0.05
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.016,
+        "C2_turnover_coverage": 0.0533,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径，全仿真条目照算，v6 分级）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": "广州期货交易所（仿真口径）"
+      },
+      "remove_when": "300037 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    },
+    {
+      "company_id": "002407.SZ",
+      "company_name": "多氟多新材料股份有限公司",
+      "commodity": "碳酸锂",
+      "direction_code": "INPUT_COST",
+      "main_business": "六氟磷酸锂等氟锂材料研发生产",
+      "period": "2025",
+      "source_type": "DEMO_ASSUMPTION",
+      "role_note": "低相似示范：A4=边缘（级差两级 s=0）+ B3=散单为主，总分落入低相似带 → 行业背景参考路径示范",
+      "indicators": {
+        "A4_lithium_dependence": "边缘",
+        "B1_lithium_cost_ratio": 0.06,
+        "B2_revenue_100m": 120.0,
+        "B3_procurement_mode": "散单为主",
+        "C1_notional_end_100m": 2.0,
+        "C2_notional_purchased_100m": 7.5,
+        "cost_total_100m": 112.0,
+        "C3_futures_ratio": 0.4,
+        "C4_years_disclosed": 2,
+        "C4_years_required": 3,
+        "D1_debt_ratio": 0.5,
+        "D2_gross_margin": 0.18,
+        "D3_ocf_to_revenue": 0.08,
+        "E1_price_percentile": 0.45,
+        "E2_vol_percentile": 0.5,
+        "E3_basis_rate": -0.06
+      },
+      "derived_check": {
+        "C1_end_coverage": 0.0179,
+        "C2_turnover_coverage": 0.067,
+        "red_line_note": "C1、C2 均在常态带内（>1%、>2%，<150%、<300%），红线状态 clear（仿真口径，全仿真条目照算，v6 分级）",
+        "E_note": "E1/E2/E3 取仿真示例值（仿真口径，与 REAL 条目的行情实算值不可混用）"
+      },
+      "hedge_registration": {
+        "announcements_2023_2025": 0,
+        "notes_available_years": [
+          2025
+        ],
+        "venue": "广州期货交易所（仿真口径）"
+      },
+      "remove_when": "002407 真实原始资料（年报附注、公告 PDF、财务表）入库后删除本条目并重新转录"
+    }
+  ],
+  "financial_series": [
+    {
+      "company_id": "301358.SZ",
+      "year": 2021,
+      "revenue_100m": 70.676207,
+      "cost_total_100m": 55.321181,
+      "gross_margin": 0.2633,
+      "debt_ratio": 0.6898000000000001,
+      "ocf_to_revenue": -0.076853,
+      "source_ids": [
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2021-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2021-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2021-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2021-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2021-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2021-12-31] 逐字值：706762.07",
+        "cost_total_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总成本]列[2021-12-31] 逐字值：553211.81",
+        "gross_margin": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[销售毛利率(%)]列[2021-12-31] 逐字值：26.33",
+        "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2021-12-31] 逐字值：68.98",
+        "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2021-12-31] 逐字值：-54317.01"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2022,
+      "revenue_100m": 427.903613,
+      "cost_total_100m": 386.536448,
+      "gross_margin": 0.12480000000000001,
+      "debt_ratio": 0.7837999999999999,
+      "ocf_to_revenue": -0.065042,
+      "source_ids": [
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2022-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2022-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2022-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2022-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2022-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2022-12-31] 逐字值：4279036.13",
+        "cost_total_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总成本]列[2022-12-31] 逐字值：3865364.48",
+        "gross_margin": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[销售毛利率(%)]列[2022-12-31] 逐字值：12.48",
+        "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2022-12-31] 逐字值：78.38",
+        "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2022-12-31] 逐字值：-278317.06"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2023,
+      "revenue_100m": 413.57671,
+      "cost_total_100m": 392.6936,
+      "gross_margin": 0.0765,
+      "debt_ratio": 0.5777,
+      "ocf_to_revenue": 0.01212,
+      "source_ids": [
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2023-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2023-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2023-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2023-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2023-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2023-12-31] 逐字值：4135767.1",
+        "cost_total_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总成本]列[2023-12-31] 逐字值：3926936",
+        "gross_margin": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[销售毛利率(%)]列[2023-12-31] 逐字值：7.65",
+        "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2023-12-31] 逐字值：57.77",
+        "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2023-12-31] 逐字值：50124.38"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2024,
+      "revenue_100m": 225.985272,
+      "cost_total_100m": 218.152885,
+      "gross_margin": 0.0785,
+      "debt_ratio": 0.6157,
+      "ocf_to_revenue": -0.046119,
+      "source_ids": [
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2024-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2024-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2024-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2024-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2024-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2024-12-31] 逐字值：2259852.72",
+        "cost_total_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总成本]列[2024-12-31] 逐字值：2181528.85",
+        "gross_margin": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[销售毛利率(%)]列[2024-12-31] 逐字值：7.85",
+        "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2024-12-31] 逐字值：61.57",
+        "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2024-12-31] 逐字值：-104221.51"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2025,
+      "revenue_100m": 346.247683,
+      "cost_total_100m": 327.298284,
+      "gross_margin": 0.0915,
+      "debt_ratio": 0.6689,
+      "ocf_to_revenue": -0.04466,
+      "source_ids": [
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2025-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2025-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2025-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2025-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2025-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2025-12-31] 逐字值：3462476.83",
+        "cost_total_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总成本]列[2025-12-31] 逐字值：3272982.84",
+        "gross_margin": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[销售毛利率(%)]列[2025-12-31] 逐字值：9.15",
+        "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2025-12-31] 逐字值：66.89",
+        "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2025-12-31] 逐字值：-154635.03"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2021,
+      "revenue_100m": 22.294021,
+      "cost_total_100m": 17.423945,
+      "gross_margin": 0.3119,
+      "debt_ratio": 0.6629999999999999,
+      "ocf_to_revenue": -0.164157,
+      "source_ids": [
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2021-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2021-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2021-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2021-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2021-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2021-12-31] 逐字值：222940.21",
+        "cost_total_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总成本]列[2021-12-31] 逐字值：174239.45",
+        "gross_margin": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[销售毛利率(%)]列[2021-12-31] 逐字值：31.19",
+        "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2021-12-31] 逐字值：66.3",
+        "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2021-12-31] 逐字值：-36597.18"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2022,
+      "revenue_100m": 123.514523,
+      "cost_total_100m": 109.655839,
+      "gross_margin": 0.1705,
+      "debt_ratio": 0.5608,
+      "ocf_to_revenue": -0.206508,
+      "source_ids": [
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2022-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2022-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2022-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2022-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2022-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2022-12-31] 逐字值：1235145.23",
+        "cost_total_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总成本]列[2022-12-31] 逐字值：1096558.39",
+        "gross_margin": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[销售毛利率(%)]列[2022-12-31] 逐字值：17.05",
+        "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2022-12-31] 逐字值：56.08",
+        "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2022-12-31] 逐字值：-255067.42"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "revenue_100m": 121.741951,
+      "cost_total_100m": 131.457406,
+      "gross_margin": 0.0001,
+      "debt_ratio": 0.6607999999999999,
+      "ocf_to_revenue": -0.12798,
+      "source_ids": [
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2023-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2023-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2023-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2023-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2023-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2023-12-31] 逐字值：1217419.51",
+        "cost_total_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总成本]列[2023-12-31] 逐字值：1314574.06",
+        "gross_margin": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[销售毛利率(%)]列[2023-12-31] 逐字值：0.01",
+        "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2023-12-31] 逐字值：66.08",
+        "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2023-12-31] 逐字值：-155805.11"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2024,
+      "revenue_100m": 75.225925,
+      "cost_total_100m": 83.714202,
+      "gross_margin": 0.0067,
+      "debt_ratio": 0.6839,
+      "ocf_to_revenue": 0.209144,
+      "source_ids": [
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2024-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2024-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2024-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2024-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2024-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2024-12-31] 逐字值：752259.25",
+        "cost_total_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总成本]列[2024-12-31] 逐字值：837142.02",
+        "gross_margin": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[销售毛利率(%)]列[2024-12-31] 逐字值：0.67",
+        "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2024-12-31] 逐字值：68.39",
+        "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2024-12-31] 逐字值：157330.47"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2025,
+      "revenue_100m": 114.917839,
+      "cost_total_100m": 118.111724,
+      "gross_margin": 0.0482,
+      "debt_ratio": 0.7356,
+      "ocf_to_revenue": 0.048888,
+      "source_ids": [
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2025-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2025-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2025-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2025-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2025-12-31]"
+      ],
+      "source_quote": {
+        "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2025-12-31] 逐字值：1149178.39",
+        "cost_total_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总成本]列[2025-12-31] 逐字值：1181117.24",
+        "gross_margin": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[销售毛利率(%)]列[2025-12-31] 逐字值：4.82",
+        "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2025-12-31] 逐字值：73.56",
+        "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2025-12-31] 逐字值：56181.35"
+      },
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "002805.SZ",
+      "year": 2025,
+      "revenue_100m": 22.0,
+      "cost_total_100m": 21.0,
+      "gross_margin": 0.1,
+      "debt_ratio": 0.55,
+      "ocf_to_revenue": 0.03,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION"
+    },
+    {
+      "company_id": "603906.SH",
+      "year": 2025,
+      "revenue_100m": 75.0,
+      "cost_total_100m": 70.0,
+      "gross_margin": 0.06,
+      "debt_ratio": 0.65,
+      "ocf_to_revenue": 0.02,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION"
+    },
+    {
+      "company_id": "300432.SZ",
+      "year": 2025,
+      "revenue_100m": 65.0,
+      "cost_total_100m": 60.0,
+      "gross_margin": 0.14,
+      "debt_ratio": 0.45,
+      "ocf_to_revenue": 0.06,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION"
+    },
+    {
+      "company_id": "300037.SZ",
+      "year": 2025,
+      "revenue_100m": 89.0,
+      "cost_total_100m": 75.0,
+      "gross_margin": 0.2,
+      "debt_ratio": 0.4,
+      "ocf_to_revenue": 0.1,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION"
+    },
+    {
+      "company_id": "002407.SZ",
+      "year": 2025,
+      "revenue_100m": 120.0,
+      "cost_total_100m": 112.0,
+      "gross_margin": 0.18,
+      "debt_ratio": 0.5,
+      "ocf_to_revenue": 0.08,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION"
+    }
+  ],
+  "deriv_annotations": [
+    {
+      "company_id": "301358.SZ",
+      "year": 2023,
+      "notional_end_100m": 0.1809,
+      "notional_purchased_100m": 0.359231,
+      "futures_ratio": null,
+      "source_ids": [
+        "301358_2023证券与衍生品投资专项报告_2024-04-20.pdf#p1"
+      ],
+      "source_quote": "商品 16.08 13.67 3,592.31 1,767.23 1,809.00 0.16%",
+      "source_type": "REAL",
+      "zero_disclosed": false,
+      "note": "过渡来源：证券与衍生品投资专项报告表格行（列序：期初金额 16.08、计入权益的累计公允价值变动 13.67、报告期内购入金额 3,592.31、报告期内售出金额 1,767.23、期末金额 1,809.00、占净资产比 0.16%，单位万元）。期末金额与 2024 年报专项报告期初金额 1,809.00 衔接、占净资产比 1,809.00/1,131,578.31 万元=0.16% 复核一致。正式年报附注待入。"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2024,
+      "notional_end_100m": 2.427256,
+      "notional_purchased_100m": 35.304358,
+      "futures_ratio": null,
+      "source_ids": [
+        "301358_2024证券与衍生品投资专项报告_2025-03-15.pdf#p1"
+      ],
+      "source_quote": "商品 1,809.00 -767.71 353,043.58 316,998.96 24,272.56 2.08%",
+      "source_type": "REAL",
+      "zero_disclosed": false,
+      "note": "过渡来源：专项报告表格行（列序：期初金额 1,809.00、计入权益的累计公允价值变动 -767.71、报告期内购入金额 353,043.58、报告期内售出金额 316,998.96、期末金额 24,272.56、占净资产比 2.08%，单位万元）。期初与 2023 期末衔接、24,272.56/1,166,054.24 万元=2.08% 复核一致。正式年报附注待入。"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2025,
+      "notional_end_100m": 1.31142,
+      "notional_purchased_100m": 13.609054,
+      "futures_ratio": null,
+      "source_ids": [
+        "301358_2025证券与衍生品投资专项报告_2026-04-23.pdf#p2"
+      ],
+      "source_quote": "商品 24,272.56 -4,718.57 136,090.54 162,650.89 13,114.20 1.01%",
+      "source_type": "REAL",
+      "zero_disclosed": false,
+      "note": "过渡来源：专项报告表格行（列序：期初金额 24,272.56、计入权益的累计公允价值变动 -4,718.57、报告期内购入金额 136,090.54、报告期内售出金额 162,650.89、期末金额 13,114.20、占净资产比 1.01%，单位万元）。期初与 2024 期末衔接、13,114.20/1,294,343.44 万元=1.01% 复核一致；保证金余额 7,733.99 万元（p2）。正式年报附注待入。"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "notional_end_100m": null,
+      "notional_purchased_100m": null,
+      "futures_ratio": null,
+      "source_ids": [
+        "688275_2023年年度报告_2024-04-30.pdf#p185",
+        "688275_2023年年度报告_2024-04-30.pdf#p217"
+      ],
+      "source_quote": "3、 衍生金融资产 □适用 √不适用（p185）；34、 衍生金融负债 □适用 √不适用（p217）",
+      "source_type": "REAL",
+      "zero_disclosed": false,
+      "note": "年报附注栏勾选不适用：合并报表附注七、3 衍生金融资产与七、34 衍生金融负债均勾选「□适用 √不适用」，合并资产负债表衍生金融资产/负债项目无余额（p135/p136）；年报及 32 份公告均未披露衍生品名义金额。zero_disclosed=false：勾选不适用而非披露零持仓。"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2024,
+      "notional_end_100m": null,
+      "notional_purchased_100m": null,
+      "futures_ratio": null,
+      "source_ids": [
+        "688275_2024年年度报告_2025-04-30.pdf#p220",
+        "688275_2024年年度报告_2025-04-30.pdf#p187",
+        "688275_2024年年度报告_2025-04-30.pdf#p253"
+      ],
+      "source_quote": "34、衍生金融负债 √适用 □不适用（p220）；套期工具 236,710.00（p220）；期货保证金 2,456,520.00（p187）",
+      "source_type": "REAL",
+      "zero_disclosed": false,
+      "note": "年报衍生品章节仅披露公允价值与保证金，未披露名义金额：衍生金融负债（套期工具）期末余额 236,710.00 元；期货保证金 2,456,520.00 元；套期会计表 -236,710.00 元（p253-254）；p51 载「公司通过套期工具价值变动调增了碳酸锂成本14,718,420.00元」。notional 置 null，禁止插补。"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2025,
+      "notional_end_100m": null,
+      "notional_purchased_100m": null,
+      "futures_ratio": null,
+      "source_ids": [
+        "688275_2025年年度报告_2026-04-25.pdf#p195",
+        "688275_2025年年度报告_2026-04-25.pdf#p225",
+        "688275_2025年年度报告_2026-04-25.pdf#p257"
+      ],
+      "source_quote": "期货保证金 5,573,568.00 2,456,520.00；期权保证金 6,116,040.00（p195）；点价结算合约 77,530,079.65；套期工具 3,927,600.00 236,710.00（p225）；套期工具 3,938,400.00（p195）",
+      "source_type": "REAL",
+      "zero_disclosed": false,
+      "note": "年报衍生品章节仅披露公允价值与保证金，未披露名义金额：衍生金融资产（套期工具）期末余额 3,938,400.00 元；衍生金融负债合计 81,457,679.65 元（点价结算合约 77,530,079.65 + 期货合约/套期工具 3,927,600.00）；期货保证金 5,573,568.00 元、期权保证金 6,116,040.00 元；p257-258 套期章节载期货期权套期策略。notional 置 null，禁止插补。"
+    },
+    {
+      "company_id": "002805.SZ",
+      "year": 2025,
+      "notional_end_100m": 1.8,
+      "notional_purchased_100m": 6.5,
+      "futures_ratio": 0.7,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION",
+      "zero_disclosed": false,
+      "note": "仿真生成数据（DEMO_ASSUMPTION）：丰元股份 2025 年衍生品名义金额与期货占比为演示填充，不得作为真实结论引用。"
+    },
+    {
+      "company_id": "603906.SH",
+      "year": 2025,
+      "notional_end_100m": 2.4,
+      "notional_purchased_100m": 9.0,
+      "futures_ratio": 0.6,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION",
+      "zero_disclosed": false,
+      "note": "仿真生成数据（DEMO_ASSUMPTION）：龙蟠科技 2025 年衍生品名义金额与期货占比为演示填充，不得作为真实结论引用。"
+    },
+    {
+      "company_id": "300432.SZ",
+      "year": 2025,
+      "notional_end_100m": 0.0,
+      "notional_purchased_100m": 0.0,
+      "futures_ratio": 0.0,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION",
+      "zero_disclosed": true,
+      "note": "年报明示不存在衍生品投资——真实零非缺失（zero_disclosed=true，按 0 计触低配线 → 红线 hit，零建仓反面教材；仿真口径演示数据，不得作为真实结论引用）。"
+    },
+    {
+      "company_id": "300037.SZ",
+      "year": 2025,
+      "notional_end_100m": 1.2,
+      "notional_purchased_100m": 4.0,
+      "futures_ratio": 0.5,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION",
+      "zero_disclosed": false,
+      "note": "仿真生成数据（DEMO_ASSUMPTION）：新宙邦 2025 年衍生品名义金额与期货占比为演示填充，不得作为真实结论引用。"
+    },
+    {
+      "company_id": "002407.SZ",
+      "year": 2025,
+      "notional_end_100m": 2.0,
+      "notional_purchased_100m": 7.5,
+      "futures_ratio": 0.4,
+      "source_ids": [
+        "demo:仿真生成:2025"
+      ],
+      "source_type": "DEMO_ASSUMPTION",
+      "zero_disclosed": false,
+      "note": "仿真生成数据（DEMO_ASSUMPTION）：多氟多 2025 年衍生品名义金额与期货占比为演示填充，不得作为真实结论引用。"
+    }
+  ],
+  "market_reference_annual": {
+    "as_of": "2025",
+    "E1_price_percentile": 0.186,
+    "E2_vol_percentile": 0.176,
+    "E3_basis_rate": -0.04,
+    "source_type": "REAL",
+    "source_note": "2025 全年行情实算值，转录自方案 §4.9 与 Task 2 裕能条目核验（00_项目文档/RiskCase_输入输出与相似度量化方案_2026-11-20.md）"
+  },
+  "field_dictionary": {
+    "B2_revenue_100m（亿） ↔ 报告智能体 facts[metric=revenue].value（元）": "换算 ×1e8；我方存亿、6 位小数",
+    "D2_gross_margin ↔ facts[metric=gross_margin]": "ratio，一致已核",
+    "D1_debt_ratio / D3_ocf_to_revenue ↔ （下游暂无对应字段）": "annual financials 行内",
+    "net_profit（下游 facts 有 2025/2026Q1，我方暂缺）": "我方承诺补录 net_profit_100m 进 financial_series（引文随附）",
+    "B1_lithium_cost_ratio（我方 REAL 两家为 null） ↔ profile.core_cost_ratio（下游 0.63 假设）": "下游假设值必须保留 DEMO_ASSUMPTION 标注；我方年报 PDF 到位后转录真实值替换",
+    "C1_end_coverage / C2_turnover_coverage": "年度金额口径：deriv_annotations.notional_*_100m ÷ financials.cost_total_100m（复算自洽测试覆盖）",
+    "hedge_mandate_limit（下游 FACT-CPH-001，20 亿）": "公告许可额度（EV-024），≠ 实际持仓名义金额（C1/C2 分子）——两者不可混用",
+    "E1_price_percentile / E2_vol_percentile / E3_basis_rate": "年度行情分位（market_reference_annual，2025 实算）；与下游情景快照（2026-06-22）不同层，不可互替",
+    "batch_coverage_ratio（下游 0.22 = 22 吨/100 吨）": "单批数量口径，与我方 C1/C2 年度金额口径同名不同义，报告引用时须注明口径"
+  },
+  "semantics": {
+    "覆盖率两级口径": "我方 C1/C2 = 年度名义金额/营业成本；下游 batch coverage_ratio = 单批数量覆盖。同名领域不同义，贯通时各自保留并标注口径",
+    "行情三层": "年度分位（我方 market_reference，2025）/ 情景决策日快照（下游 2026-06-22，EV-021/022 有出处）/ 纯合成测试序列（衍生品 SYN_LC_*，SYNTHETIC_TEST_ONLY）——逐层标注，不得互替",
+    "标注贯通": "REAL / DEMO_ASSUMPTION / SYNTHETIC_TEST_ONLY 三级标注随数据逐字段透传，下游引用我方数值时保留原标注与引文"
+  },
+  "consistency_checks": [
+    {
+      "check": "301358.SZ 2025 年营收：canonical financials vs 报告智能体 FACT-FIN-001",
+      "canonical": "346.247683 亿",
+      "downstream": "34624768328.39 元",
+      "abs_diff": "28.39 元（我方存亿、6 位小数，尾差为精度截断）",
+      "verdict": "一致（同源）"
+    },
+    {
+      "check": "301358.SZ 2025 毛利率：canonical vs FACT-FIN-003",
+      "canonical": 0.0915,
+      "downstream": 0.0915,
+      "verdict": "一致（同源）"
+    },
+    {
+      "check": "301358.SZ 2024 营收同比（报告智能体 CASE-A04 称 -45.36%）",
+      "canonical": "-45.36%（由 413.57671 亿 → 225.985272 亿复算）",
+      "downstream": "-45.36%",
+      "verdict": "一致（同源）"
+    },
+    {
+      "check": "报告智能体内部一致性：EV-012 摘要（月采购 2.67 万吨/外部 2.08 万吨）vs FACT-OPS-003/004（22742/16909 吨）",
+      "canonical": "以 FACT 数值为准（113.71 万吨 × 0.24 单耗 ÷ 12 = 22,742 吨，复算成立）",
+      "downstream": "FACT=22742/16909 吨；EV-012 excerpt=月采购 2.67 万、外部 2.08 万",
+      "verdict": "EV-012 摘要为陈旧口径，与自身 FACT 不符——报告智能体需修正 EV-012"
+    },
+    {
+      "check": "2026-06-22 现货价：报告智能体 market_snapshot（EV-021 隆众 156,900 元/吨）vs 衍生品智能体仿真 business.reference_spot",
+      "canonical": "以 EV-021/022 有出处的 156,900/161,740 为对外口径",
+      "downstream": "报告=null；衍生品仿真=100000（SYNTHETIC_TEST_ONLY 整数假设）",
+      "verdict": "跨方冲突——衍生品智能体须二选一（见 README 第五节）"
+    },
+    {
+      "check": "德方纳米主体对齐：报告智能体 CASE-A02（2023 真实事件，EV-017 年报）vs 我方 300769.SZ（DEMO_ASSUMPTION 指标档案）",
+      "canonical": "300769.SZ 为仿真占位，等待真实原始资料转录",
+      "downstream": "CASE-A02 携带真实年报事件（净亏 16.36 亿、存货减值 9.45 亿）",
+      "verdict": "同主体不同层——报告智能体的真实事件数据可反哺我方转录（见 README 第五节）"
+    }
+  ]
+}

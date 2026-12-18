@@ -1,0 +1,36 @@
+{
+  "status": "TEST_ONLY_CALCULATED",
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "forward_term_id": "SYN_TERM_COMMODITY_LINEAR__FORWARD",
+  "residual_tonnes": 40.0,
+  "theoretical_present_value_cny": 0.0,
+  "credit_charge_cny": 4000.0,
+  "fee_cny": 200.0,
+  "scenarios": {
+    "BASE": {
+      "future_cny_per_tonne": 100000,
+      "baseline_cny": -4000000.0,
+      "strategy_cashflow_cny": 0.0,
+      "adopted_cny": -4004200.0
+    },
+    "UP": {
+      "future_cny_per_tonne": 120000,
+      "baseline_cny": -4800000.0,
+      "strategy_cashflow_cny": 800000.0,
+      "adopted_cny": -4004200.0
+    },
+    "DOWN": {
+      "future_cny_per_tonne": 80000,
+      "baseline_cny": -3200000.0,
+      "strategy_cashflow_cny": -800000.0,
+      "adopted_cny": -4004200.0
+    }
+  },
+  "unverified_stages": [
+    "production_model_route",
+    "formal_ModelRun",
+    "quantified_DerivativesBundle"
+  ]
+}

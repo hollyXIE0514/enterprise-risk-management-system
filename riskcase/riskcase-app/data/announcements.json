@@ -1,0 +1,460 @@
+{
+  "announcements": [
+    {
+      "company_id": "301358.SZ",
+      "year": 2023,
+      "title": "_2023套保公告",
+      "filename": "301358_2023套保公告_2023-10-28.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2023,
+      "title": "_2023套保可行性报告",
+      "filename": "301358_2023套保可行性报告_2023-10-28.pdf",
+      "type": "可行性报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2023,
+      "title": "_2023套保核查意见",
+      "filename": "301358_2023套保核查意见_2023-10-28.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2023,
+      "title": "_2023证券与衍生品投资专项报告",
+      "filename": "301358_2023证券与衍生品投资专项报告_2024-04-20.pdf",
+      "type": "专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2023,
+      "title": "_2023证券与衍生品投资核查意见",
+      "filename": "301358_2023证券与衍生品投资核查意见_2024-04-20.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2024,
+      "title": "_2024套保公告",
+      "filename": "301358_2024套保公告_2024-04-20.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2024,
+      "title": "_2024套保可行性报告",
+      "filename": "301358_2024套保可行性报告_2024-04-20.pdf",
+      "type": "可行性报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2024,
+      "title": "_2024套保核查意见",
+      "filename": "301358_2024套保核查意见_2024-04-20.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2024,
+      "title": "_2024证券与衍生品投资专项报告",
+      "filename": "301358_2024证券与衍生品投资专项报告_2025-03-15.pdf",
+      "type": "专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2024,
+      "title": "_2024证券与衍生品投资核查意见",
+      "filename": "301358_2024证券与衍生品投资核查意见_2025-03-15.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2025,
+      "title": "_2025套保公告",
+      "filename": "301358_2025套保公告_2025-03-15.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2025,
+      "title": "_2025套保可行性报告",
+      "filename": "301358_2025套保可行性报告_2025-03-15.pdf",
+      "type": "可行性报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2025,
+      "title": "_2025套保核查意见",
+      "filename": "301358_2025套保核查意见_2025-03-15.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2025,
+      "title": "_2025证券与衍生品投资专项报告",
+      "filename": "301358_2025证券与衍生品投资专项报告_2026-04-23.pdf",
+      "type": "专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2025,
+      "title": "_2025证券与衍生品投资核查意见",
+      "filename": "301358_2025证券与衍生品投资核查意见_2026-04-23.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2026,
+      "title": "_2026套保公告",
+      "filename": "301358_2026套保公告_2026-04-23.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2026,
+      "title": "_2026套保可行性报告",
+      "filename": "301358_2026套保可行性报告_2026-04-23.pdf",
+      "type": "可行性报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2026,
+      "title": "_2026套保核查意见",
+      "filename": "301358_2026套保核查意见_2026-04-23.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2025,
+      "title": "_套保制度",
+      "filename": "301358_套保制度_2025-11-27.pdf",
+      "type": "制度",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2024,
+      "title": "_碳酸锂交割厂库申请",
+      "filename": "301358_碳酸锂交割厂库申请_2024-04-20.pdf",
+      "type": "交割厂库",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "301358.SZ",
+      "year": 2025,
+      "title": "_碳酸锂交割厂库获批",
+      "filename": "301358_碳酸锂交割厂库获批_2025-12-24.pdf",
+      "type": "交割厂库",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2022,
+      "title": "_2022年度募集资金专项报告",
+      "filename": "688275_2022年度募集资金专项报告_2023-04-25.pdf",
+      "type": "募集资金专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "title": "_2023半年度募集资金专项报告",
+      "filename": "688275_2023半年度募集资金专项报告_2023-08-31.pdf",
+      "type": "募集资金专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "title": "_2023套保公告",
+      "filename": "688275_2023套保公告_2023-12-12.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "title": "_2023套保核查意见_东海证券",
+      "filename": "688275_2023套保核查意见_东海证券_2023-12-12.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "title": "_2023套保管理制度",
+      "filename": "688275_2023套保管理制度_2023-12-12.pdf",
+      "type": "制度",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "title": "_2023年度募集资金专项报告",
+      "filename": "688275_2023年度募集资金专项报告_2024-04-30.pdf",
+      "type": "募集资金专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "title": "_2023年报监管问询函回复_东海证券核查意见",
+      "filename": "688275_2023年报监管问询函回复_东海证券核查意见_2024-06-08.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "title": "_2023年报监管问询函回复_天健会计师核查意见",
+      "filename": "688275_2023年报监管问询函回复_天健会计师核查意见_2024-06-08.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "title": "_2023年报监管问询函回复公告",
+      "filename": "688275_2023年报监管问询函回复公告_2024-06-08.pdf",
+      "type": "问询函回复",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2024,
+      "title": "_2024半年度募集资金专项报告",
+      "filename": "688275_2024半年度募集资金专项报告_2024-08-30.pdf",
+      "type": "募集资金专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2024,
+      "title": "_2024套保公告",
+      "filename": "688275_2024套保公告_2024-12-11.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2024,
+      "title": "_2024套保核查意见_东海证券",
+      "filename": "688275_2024套保核查意见_东海证券_2024-12-11.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2024,
+      "title": "_2024年度募集资金专项报告",
+      "filename": "688275_2024年度募集资金专项报告_2025-04-30.pdf",
+      "type": "募集资金专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2025,
+      "title": "_2025半年度募集资金专项报告",
+      "filename": "688275_2025半年度募集资金专项报告_2025-08-30.pdf",
+      "type": "募集资金专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2025,
+      "title": "_2025年度募集资金专项报告",
+      "filename": "688275_2025年度募集资金专项报告_2026-04-25.pdf",
+      "type": "募集资金专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2025,
+      "title": "_2025继续开展套保公告",
+      "filename": "688275_2025继续开展套保公告_2025-12-02.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2025,
+      "title": "_2025继续开展套保核查意见_东海证券",
+      "filename": "688275_2025继续开展套保核查意见_东海证券_2025-12-02.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2025,
+      "title": "_2025调整套保业务公告",
+      "filename": "688275_2025调整套保业务公告_2025-04-30.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2025,
+      "title": "_2025调整套保业务核查意见_东海证券",
+      "filename": "688275_2025调整套保业务核查意见_东海证券_2025-04-30.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2026,
+      "title": "_2026半年度募集资金专项报告",
+      "filename": "688275_2026半年度募集资金专项报告_2026-08-29.pdf",
+      "type": "募集资金专项报告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2026,
+      "title": "_2026套保进展公告",
+      "filename": "688275_2026套保进展公告_2026-09-30.pdf",
+      "type": "进展公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2026,
+      "title": "_2026套保进展公告",
+      "filename": "688275_2026套保进展公告_2026-10-14.pdf",
+      "type": "进展公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2026,
+      "title": "_2026继续开展套保公告",
+      "filename": "688275_2026继续开展套保公告_2026-08-29.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2026,
+      "title": "_2026调整套保额度公告",
+      "filename": "688275_2026调整套保额度公告_2026-02-07.pdf",
+      "type": "套保公告",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2026,
+      "title": "_2026调整套保额度核查意见_东海证券",
+      "filename": "688275_2026调整套保额度核查意见_东海证券_2026-02-07.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2022,
+      "title": "_IPO三轮问询函回复_会计师",
+      "filename": "688275_IPO三轮问询函回复_会计师_2022-05-31.pdf",
+      "type": "问询函回复",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2022,
+      "title": "_IPO三轮问询函回复_发行人及保荐机构",
+      "filename": "688275_IPO三轮问询函回复_发行人及保荐机构_2022-05-31.pdf",
+      "type": "问询函回复",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2022,
+      "title": "_IPO二轮问询函回复_会计师",
+      "filename": "688275_IPO二轮问询函回复_会计师_2022-05-10.pdf",
+      "type": "问询函回复",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2022,
+      "title": "_IPO二轮问询函回复_发行人及保荐机构",
+      "filename": "688275_IPO二轮问询函回复_发行人及保荐机构_2022-05-10.pdf",
+      "type": "问询函回复",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2022,
+      "title": "_IPO首轮问询函回复_会计师",
+      "filename": "688275_IPO首轮问询函回复_会计师_2022-03-30.pdf",
+      "type": "问询函回复",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2022,
+      "title": "_IPO首轮问询函回复_发行人及保荐机构",
+      "filename": "688275_IPO首轮问询函回复_发行人及保荐机构_2022-03-30.pdf",
+      "type": "问询函回复",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2026,
+      "title": "_营业收入扣除情况表专项核查报告",
+      "filename": "688275_营业收入扣除情况表专项核查报告_2026-04-25.pdf",
+      "type": "核查意见",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2022,
+      "title": "_2022年年度报告",
+      "filename": "688275_2022年年度报告_2023-04-25.pdf",
+      "type": "年报",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2023,
+      "title": "_2023年年度报告",
+      "filename": "688275_2023年年度报告_2024-04-30.pdf",
+      "type": "年报",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2024,
+      "title": "_2024年年度报告",
+      "filename": "688275_2024年年度报告_2025-04-30.pdf",
+      "type": "年报",
+      "source_type": "REAL"
+    },
+    {
+      "company_id": "688275.SH",
+      "year": 2025,
+      "title": "_2025年年度报告",
+      "filename": "688275_2025年年度报告_2026-04-25.pdf",
+      "type": "年报",
+      "source_type": "REAL"
+    }
+  ]
+}

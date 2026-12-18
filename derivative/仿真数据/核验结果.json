@@ -1,0 +1,18 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "status": "PARTIAL_SIMULATION_VERIFIED",
+  "checks": {
+    "test_only_input_projection_accepted": true,
+    "pre_net_unfixed_tonnes": 80.0,
+    "atm_call_price_cny_per_tonne": 5524.453824,
+    "stress_baseline_cny": -11600000.0,
+    "stress_adopted_cny": -10441956.305929
+  },
+  "issues": [],
+  "unconnected_stages": [
+    "full_exposure_determination",
+    "runtime_term_mapping",
+    "model_run_validation",
+    "derivatives_bundle_assembly"
+  ]
+}

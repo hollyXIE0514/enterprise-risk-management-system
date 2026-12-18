@@ -1,0 +1,400 @@
+{
+  "meta": {
+    "name": "riskcase_verified_data",
+    "version": "1.0",
+    "generated_at": "2026-10-10",
+    "subject": "湖南裕能（301358.SZ）× 碳酸锂套保案例 · 公开披露数据联网核验结果",
+    "verification_method": "一手来源优先：巨潮资讯网定期报告 PDF 原文、港交所招股书申请版本、广期所官网合约与行情、期货公司原始研报（五矿《新能源期权早报》各期）、权威财经媒体原文；三个并行核验流程 + 本地 Python 复算（HV / BSM / 勾稽）",
+    "usage_rules": [
+      "status=CONFIRMED 的字段可直接作为事实引用",
+      "status=CORRECTED 的字段必须使用 verified_value，claimed_value 仅留档比对",
+      "status=UNVERIFIED 的字段禁止作为事实引用，须改写为定性表述或删除",
+      "status=ESTIMATE 的字段为推算/假设，引用时必须带【推算】或【假设】标注",
+      "corrections_required 的 20 条修正已全部落实：修订后的 00–04 号文档存于 output/v0.3_修订版/（根目录原文件保持编写期原貌未动），落 seed.py 以 v0.3_修订版 为准"
+    ],
+    "caveats": [
+      "部分媒体 URL 为检索快照所得，未逐字复核原文，正式引用前建议人工点开确认",
+      "月度价格序列为期货主力代理口径，月度粒度无法表达月内极值（如 2026-01-13 期货涨停至 174,060 元/吨），用该序列校准波动率会低估真实波动",
+      "source_id 对应文末 sources 注册表；url 为 null 表示检索中未能捕获完整链接，仅提供可检索的媒体+日期"
+    ]
+  },
+  "status_legend": {
+    "CONFIRMED": "与一手/权威来源一致",
+    "CORRECTED": "原稿有误，以 verified_value 为准",
+    "UNVERIFIED": "查无来源，不得作为事实使用",
+    "ESTIMATE": "推算值或假设，须标注后使用"
+  },
+  "company": {
+    "name_full": "湖南裕能新能源电池材料股份有限公司",
+    "ticker": "301358.SZ",
+    "listing": "2023-02 深交所创业板",
+    "hk_filing": {
+      "status": "CONFIRMED",
+      "fact": "2026-08-17 向港交所递交 H 股上市申请（公告编号 2026-064）；2026-05-21 已公告筹划",
+      "source_ids": ["S7", "S8", "S9"]
+    },
+    "market_position": {
+      "status": "CONFIRMED",
+      "fact": "按出货量 2020–2025 连续六年全球磷酸盐正极材料供应商第一；2025 年全球市占率 28.2%；高端磷酸铁锂全球份额 55.4%",
+      "source": "弗若斯特沙利文（H 股招股书引用口径，非年报）",
+      "source_ids": ["S9"]
+    },
+    "processing_capacity": {
+      "status": "CONFIRMED",
+      "fact": "电池级碳酸锂累计加工能力 7 万吨/年（2025 年报：二期项目投产后达到）；黄家坡磷矿 2025Q4 陆续出矿、逐步释放产能，设计产能 120 万吨磷矿石/年（财联社电话会口径）",
+      "note": "原稿『2025 年底投产』措辞强于披露口径，应为『2025Q4 陆续出矿』",
+      "source_ids": ["S4", "S11"]
+    },
+    "top5_customers": {
+      "status": "CORRECTED",
+      "claimed": "前五大客户占 71.38%：宁德时代、比亚迪、亿纬锂能、海辰储能",
+      "verified": {
+        "ratio_2024": 0.8136,
+        "ratio_2025": 0.7138,
+        "no1_customer_2025_ratio": 0.2973,
+        "list_2025": ["宁德时代 29.7%", "比亚迪 17.3%", "亿纬锂能 10.8%", "瑞浦兰钧 6.8%", "远景动力 6.7%"],
+        "list_2026q1_note": "海辰储能（7.9%）是 2026Q1 第五大客户，不在 2025 年度前五之列"
+      },
+      "source_ids": ["S3", "S4", "S9"]
+    }
+  },
+  "financials_annual": {
+    "unit": "CNY",
+    "2022": {
+      "revenue": 42790361250.00,
+      "net_profit_attributable": 3007205835.14,
+      "gross_margin_consolidated": 0.1248,
+      "status": "CONFIRMED",
+      "source_ids": ["S1"]
+    },
+    "2023": {
+      "revenue": 41357670979.28,
+      "revenue_yoy": -0.0335,
+      "net_profit_attributable": 1580629275.19,
+      "net_profit_yoy": -0.4744,
+      "lfp_gross_margin": 0.0730,
+      "gross_margin_consolidated_computed": 0.0765,
+      "lfp_sales_tons": 506800,
+      "claimed_gross_margin_0.0684": "CORRECTED：年报无 6.84% 口径；分产品表磷酸铁锂毛利率 7.30%，利润表综合口径约 7.65%",
+      "status": "CORRECTED",
+      "source_ids": ["S2"]
+    },
+    "2024": {
+      "revenue": 22598527203.79,
+      "revenue_yoy": -0.4536,
+      "net_profit_attributable": 593552116.99,
+      "net_profit_yoy": -0.6245,
+      "gross_margin_consolidated": 0.0785,
+      "capacity_tons": 726000,
+      "production_tons": 735461.86,
+      "capacity_utilization": 1.0130,
+      "sales_tons": 710565.97,
+      "sales_yoy": 0.4020,
+      "q4_net_profit": 102953664.70,
+      "q4_net_yoy": 1.6458,
+      "top5_customer_ratio": 0.8138,
+      "top5_customer_ratio_note": "原稿 71.38% 系 2025 年数字，2024 年报实际为 81.36%",
+      "status": "CORRECTED",
+      "source_ids": ["S3"]
+    },
+    "2025": {
+      "revenue": 34624768328.39,
+      "revenue_yoy": 0.5322,
+      "net_profit_attributable": 1277183442.45,
+      "net_profit_yoy": 1.1518,
+      "gross_margin": 0.0915,
+      "q4_net_profit": 632000500.23,
+      "q4_net_yoy": 5.1387,
+      "sales_tons": 1137100,
+      "sales_yoy": 0.6003,
+      "capacity_tons": 994500,
+      "capacity_utilization": 1.1376,
+      "high_end_series_ratio": 0.51,
+      "high_end_series_note": "CN-5/YN-9 及更高端系列销量 58.85 万吨，占比约 51%",
+      "energy_storage_ratio": 0.45,
+      "operating_cashflow": -1546350300.00,
+      "status": "CONFIRMED",
+      "lithium_carbonate_purchase": {
+        "status": "UNVERIFIED",
+        "claimed": "2025 年采购约 27.3 万吨、均价约 7.8 万/吨、采购额约 210 亿",
+        "finding": "年报与 H 股招股书均无此披露（年报仅披露向宁德时代关联碳酸锂采购额 12.73 亿元按净额法核算）。27.3 万吨 = 113.71 万吨 × 0.24 单耗反推所得，系推算伪装成披露",
+        "action": "必须改标【推算】并注明推导链，或删除"
+      },
+      "source_ids": ["S4", "S9"]
+    }
+  },
+  "financials_2026h1": {
+    "revenue": 34877000000.00,
+    "revenue_yoy": 1.4292,
+    "net_profit_attributable": 2909817706.47,
+    "net_profit_yoy": 8.5351,
+    "q1_net_profit": 1356057561.29,
+    "q1_net_profit_yoy": 13.3777,
+    "q2_net_profit_computed": 1554000000.00,
+    "gross_margin": 0.1481,
+    "sales_tons": 667200,
+    "sales_yoy": 0.3877,
+    "capacity_tons": 704000,
+    "capacity_utilization": 0.9592,
+    "production_tons": 675265.01,
+    "high_end_ratio": 0.6246,
+    "high_end_sales_tons": 416700,
+    "energy_storage_ratio": 0.53,
+    "overseas_sales_tons": 18000,
+    "inventory": 7152989634.04,
+    "inventory_vs_year_start": 0.971,
+    "inventory_year_start": 3629000000.00,
+    "operating_cashflow": -1762999343.84,
+    "ocf_ex_note_payable_adjusted": 381000000.00,
+    "fair_value_change": -311107057.43,
+    "fair_value_change_cause": "部分以延迟定价方式采购锂源产生的浮动损益",
+    "hedging_status": "商品套期保值衍生品合约和现货盈亏相抵后对本期实际损益影响较小（与原稿『仅作补充、规模很小』相符）",
+    "inventory_turnover_months": {
+      "value": 1.1,
+      "status": "ESTIMATE",
+      "note": "推算约 33 天（平均存货 53.9 亿 / 半年营业成本 291.95 亿 × 181 天），非披露口径"
+    },
+    "status": "CONFIRMED",
+    "source_ids": ["S5", "S6"]
+  },
+  "analyst_forecast": {
+    "broker": "东吴证券",
+    "report": "《Q2 业绩超预期，满产满销盈利维持高位》半年报点评，2026-08-20",
+    "net_profit_forecast_yi": { "2026": 60.2, "2027": 67.2, "2028": 75.5 },
+    "status": "CONFIRMED",
+    "source_ids": ["S10"]
+  },
+  "market": {
+    "underlying_note": "原稿序列以广期所碳酸锂期货主力作为现货代理；下列锚点区分期货/现货口径",
+    "s0_2026_09_30": {
+      "value": 120000,
+      "status": "CONFIRMED",
+      "fact": "2026-09-30 上海钢联电池级碳酸锂 12 万元/吨；同日 8-31 为 15.7 万，9 月单月跌幅 24%",
+      "source_ids": ["S13"]
+    },
+    "path_2026_09": {
+      "09_02": { "value": 159600, "source_ids": ["S14"] },
+      "09_17": { "value": 133500, "source_ids": ["S14"] },
+      "09_30": { "value": 120000, "source_ids": ["S13"] },
+      "monthly_change": -0.24,
+      "drawdown_from_may_high": -0.40,
+      "status": "CONFIRMED"
+    },
+    "peak_2026_05": {
+      "value": 201500,
+      "status": "CONFIRMED",
+      "fact": "2026-05-08 期货主力盘中最高 20.15 万（收 19.66 万）；现货逼近 20 万关口；2026H1 现货 11.7→20.1 万约 +72%",
+      "source_ids": ["S17", "S20"]
+    },
+    "start_2026": {
+      "value": 117300,
+      "status": "CONFIRMED",
+      "fact": "2026-01-06 电池级现货 11.5–11.9 万（InfoLink）；期货年初约 12 万（新华社口径）；注意 2026-01-13 期货涨停至 174,060 元/吨，月度序列无法表达该月内极值",
+      "source_ids": ["S16", "S19"]
+    },
+    "year_2025": {
+      "start_spot": { "range": [75500, 77000], "fact": "年初现货 7.55–7.7 万（中国有色金属报 75,500；钛媒体 7.7 万）；期货主力年初收盘 77,800 —— 原稿序列 78,000 按期货口径成立", "status": "CONFIRMED", "source_ids": ["S39", "S15"] },
+      "low_june": { "value": 58400, "fact": "2025-06-23 期货盘中最低 58,400、收 59,120；5 月底 LC2507 曾连续盘中跌破 6 万（最低 59,500）", "status": "CONFIRMED", "source_ids": ["S40", "S12", "S18"] },
+      "aug_18": { "value": 90100, "fact": "期货盘中冲 90,100、收 89,240；8-11 宁德时代枧下窝停产当日主力一字涨停报 81,000", "status": "CONFIRMED", "source_ids": ["S36"] },
+      "nov_19": { "value": 100000, "fact": "11-19 盘中突破 10 万大关创约一年半新高（11-17 主力涨停收 95,200）；原稿『10.25 万』精确值未获原文，建议表述为『突破 10 万』并核对广期所日行情", "status": "CORRECTED", "source_ids": ["S37"] },
+      "year_end_spot": { "range": [115000, 124000], "fact": "年末现货各口径 11.1–12.4 万（百川均价 12.1 万；InfoLink 1/6 报 11.5–11.9 万）；期货 12-25 收 116,300", "status": "CONFIRMED", "source_ids": ["S15", "S16"] },
+      "full_year_gain_spot": 0.52,
+      "full_year_gain_note": "现货口径约 +52%（原稿『+53%』成立）；但原稿自己的期货序列只隐含 +47.4% —— 两个口径不得混用",
+      "status": "CORRECTED"
+    },
+    "supply_events_2026": [
+      { "event": "宜春锂云母矿权整治：8 宗矿权换发采矿证，永兴材料、九岭锂业、鼎兴矿业、科力远四家主力矿山 2026-05-01 起停产换证", "status": "CONFIRMED", "source_ids": ["S34"] },
+      { "event": "宁德时代枧下窝矿区 2025-08-09 采矿证到期停产；2026-08 环评显示采矿规模由 4,500 万吨/年下调至 3,000 万吨/年（约 -30%）", "status": "CONFIRMED", "source_ids": ["S35"] },
+      { "event": "津巴布韦 2026-02-25 宣布暂停锂原矿及精矿出口（2026-04 改为出口配额制），约占全球锂资源供应 10% —— 属『出口受限』，非『减产』，原稿措辞需修正", "status": "CORRECTED", "source_ids": ["S34"] }
+    ],
+    "storage_demand_2026h1": {
+      "claimed": "储能电池出货量同比 +75%–80%",
+      "verified": "2026H1 全球储能电芯出货超 460GWh、同比约 +94%（TrendForce）；+75.5% 是 2026 年 4 月单月同比",
+      "status": "CORRECTED",
+      "source_ids": ["S32", "S33"]
+    },
+    "volatility": {
+      "iv_benchmark_2026_wukang": {
+        "fact": "五矿期货《新能源期权早报》全合约隐波均值：2026-03-19 为 0.4603 → 04-15 0.4892 → 05-22 0.5158 → 06-24 0.5323 → 07-14 0.5497 → 08 上旬 0.5537–0.5540 → 10-08 0.5471",
+        "conclusion": "『隐波与价格同步走高』成立；原稿的 55.6%（3 月）、54.7%（8 月）均与原始研报不符：3 月实际 46.0%，8 月实际约 55.4%（54.71% 是 10-08 数值，日期张冠李戴）",
+        "status": "CORRECTED",
+        "source_ids": ["S29"]
+      },
+      "iv_2025_12_31_51pct": { "status": "UNVERIFIED", "action": "查无任何公开出处，删除或改为定性表述『年末隐波处于高位』" },
+      "iv_pricing_55pct": { "status": "CONFIRMED_AS_APPROXIMATION", "note": "55% 可保留为 2026 年 8 月实际 55.4% 的近似定价参考，引用来源改为五矿早报" },
+      "option_volume_ratio_2026_04": {
+        "claimed": "期权成交量达期货的 1.6 倍",
+        "verified": "查无出处且与数据不符：4 月期权成交 790.35 万手（华经），按成交均价推算期权/期货量比约 0.9–1.1 倍",
+        "status": "CORRECTED",
+        "source_ids": ["S30", "S31"]
+      },
+      "pcr_2026_q2": {
+        "claimed": "成交 PCR 明显回落",
+        "verified": "方向相反：持仓量 PCR 由 3 月末约 0.36 回升至 5-7 月 0.80–0.91 中高水位",
+        "status": "CORRECTED",
+        "source_ids": ["S29"]
+      },
+      "back_structure_claim": { "status": "UNVERIFIED", "action": "查无来源，删除或以原始研报期限结构图为准" },
+      "iv_falling_may_june_claim": { "status": "CORRECTED", "verified": "与事实相反：5→6 月均值 0.5158→0.5323 持续走高", "source_ids": ["S29"] }
+    },
+    "hv_check": {
+      "hv_full_period": { "value": 0.413278, "status": "CONFIRMED", "note": "按 21 点月度序列复算：对数收益标准差 11.93% × √12 = 41.33%，与原稿一致" },
+      "hv_recent_1y": {
+        "claimed": 0.5125,
+        "verified": 0.5475,
+        "status": "CORRECTED",
+        "note": "原稿 51.25%（14.80%×√12）与其自身序列不符：按 2026 年内 8 个月对数收益复算为 15.81%×√12 = 54.75%；滚动 12 个月窗口（2025-10~2026-09）为 49.45%。落库前必须重算并写明窗口"
+      },
+      "bsm_premium_check": {
+        "status": "CONFIRMED",
+        "note": "S=120,000 / K=140,000 / r=1.7% / T=0.5 复算：σ=41.30% → 7,429 元/吨（总保费 0.743 亿）、σ=51.25% → 10,663 元/吨、σ=55% → 11,907 元/吨；实值概率 N(d2)=26.0%。原稿 7,400 / 10,700 / 11,900 / 26% 全部吻合"
+      }
+    }
+  },
+  "price_series_verification": {
+    "note": "21 点月度序列逐点核验结果；口径为期货主力代理（原稿 §1 声明）",
+    "points": [
+      { "date": "2025-01-31", "value": 78000, "status": "CONFIRMED_AS_FUTURES_PROXY", "note": "期货年初收盘 77,800；现货为 7.55–7.7 万" },
+      { "date": "2025-02-28", "value": 76000, "status": "ESTIMATE" },
+      { "date": "2025-03-31", "value": 74000, "status": "ESTIMATE" },
+      { "date": "2025-04-30", "value": 70000, "status": "ESTIMATE" },
+      { "date": "2025-05-30", "value": 61000, "status": "SEMI_ANCHOR", "note": "5 月底 LC2507 盘中破 6 万（最低 59,500）" },
+      { "date": "2025-06-30", "value": 59500, "status": "SEMI_ANCHOR", "note": "6-23 盘中最低 58,400、收 59,120" },
+      { "date": "2025-07-31", "value": 66000, "status": "ESTIMATE" },
+      { "date": "2025-08-31", "value": 75000, "status": "SEMI_ANCHOR", "note": "8-18 盘中 90,100/收 89,240 后回落，月末 7.5 万为推算" },
+      { "date": "2025-09-30", "value": 78000, "status": "ESTIMATE" },
+      { "date": "2025-10-31", "value": 88000, "status": "ESTIMATE" },
+      { "date": "2025-11-28", "value": 98000, "status": "SEMI_ANCHOR", "note": "11-17 涨停收 95,200；11-19 破 10 万" },
+      { "date": "2025-12-31", "value": 115000, "status": "SEMI_ANCHOR", "note": "期货 12-25 收 116,300；现货 11.5–12.4 万" },
+      { "date": "2026-01-31", "value": 117300, "status": "SEMI_ANCHOR", "note": "现货 1-6 报 11.5–11.9 万；月内 1-13 期货曾涨停至 174,060，序列未表达" },
+      { "date": "2026-02-27", "value": 132000, "status": "ESTIMATE" },
+      { "date": "2026-03-31", "value": 152000, "status": "ESTIMATE" },
+      { "date": "2026-04-30", "value": 176000, "status": "ESTIMATE" },
+      { "date": "2026-05-29", "value": 201400, "status": "SEMI_ANCHOR", "note": "高点实际出现在 5-08（盘中 20.15 万）" },
+      { "date": "2026-06-30", "value": 172000, "status": "ESTIMATE" },
+      { "date": "2026-07-31", "value": 163000, "status": "ESTIMATE" },
+      { "date": "2026-08-31", "value": 157000, "status": "CONFIRMED", "note": "华夏时报：8-31 报价 15.7 万" },
+      { "date": "2026-09-30", "value": 120000, "status": "CONFIRMED", "note": "上海钢联 9-30 报 12 万" }
+    ]
+  },
+  "cases_verification": {
+    "CASE-001_2022_surge": {
+      "shock_magnitude": { "claimed": "+122%（27→60 万）", "verified": "+117.6%（约 27 万 → 58.75 万，上海钢联 2022-11-10 电池级均价历史新高；市场最高报价 59.5 万逼近 60 万）", "status": "CORRECTED", "source_ids": ["S25", "S23"] },
+      "no_derivatives_market": { "fact": "碳酸锂期货 2023-07-21 上市、期权 2023-07-24 上市（首批以 LC2401 等为标的）；合约单位均为 1 吨/手。2022 年无场内工具属实", "status": "CONFIRMED", "source_ids": ["S26"] }
+    },
+    "CASE-002_2023_crash": {
+      "shock_magnitude": { "claimed": "−82%", "verified": "从峰值 58.75 万至 2023-12-26 SMM 均价 9.84 万约 −83.3%；量级成立", "status": "CONFIRMED", "source_ids": ["S21", "S24"] },
+      "defang_nano_2023": {
+        "net_loss": -1636237639.76,
+        "inventory_writedown": 944856800.00,
+        "impairment_total": 1042448800.00,
+        "status": "CONFIRMED",
+        "note": "三个数字与巨潮公告原文精确一致（另：信用减值冲回 −1.01 亿，全年减值准备合计 9.41 亿）",
+        "source_ids": ["S27", "S28"]
+      }
+    },
+    "CASE-003_price_war": {
+      "financials": "2024 营收 −45.36%、净利 −62.45%、Q4 1.03 亿（+164.58%）、2025 净利 +115.18% 全部与年报一致",
+      "status": "CONFIRMED",
+      "source_ids": ["S3", "S4"]
+    },
+    "CASE-004_power_curtailment": {
+      "event": "2021-09~10 多省能耗双控限电属实（发改委 2021-08 晴雨表一级预警 8 省区，9 月下旬起十余省加码）",
+      "status": "CONFIRMED",
+      "quant_mapping_error": {
+        "claimed": "单吨毛利约 0.96 万 → 限电 20 天毛利损失约 7 亿",
+        "verified": "按 2026H1 数据：毛利 51.65 亿（348.77 亿 × 14.81%）/ 66.72 万吨 = 0.77 万/吨 → 限电 20 天（7.31 万吨）损失约 5.7 亿",
+        "status": "CORRECTED"
+      }
+    },
+    "CASE-005_2026h1_surge": {
+      "shock_magnitude": { "claimed": "+72%（11.73→20.14 万）", "verified": "现货 11.7→20.1 万 ≈ +71.7%，与新华社『年内涨幅近七成』一致；期货高点 5-08 盘中 20.15 万", "status": "CONFIRMED", "source_ids": ["S17"] },
+      "fair_value_loss": { "value": -311107057.43, "fact": "半年报附注：部分以延迟定价方式采购锂源产生的浮动损益", "status": "CONFIRMED", "source_ids": ["S5"] },
+      "option_market_reaction": {
+        "status": "CORRECTED",
+        "action": "整段重写。可保留：隐波与价格同步走高（46.0%→55.4%，五矿早报）；碳酸锂期权市场活跃（4 月成交 790.35 万手）。必须删除或改写：成交量 1.6 倍、PCR 明显回落、back 结构、3 月隐波 55.6%、8 月均值 54.7%、5-6 月隐波回落",
+        "source_ids": ["S29", "S30"]
+      }
+    }
+  },
+  "citation_audit": [
+    { "claimed": "中国能源新闻网/中能财经《新能源关键矿产价格走势分析报告（2026 年 9 月）》", "verdict": "EXISTS", "note": "cpnn.com.cn 2026-09-30 发布，含 9-02 15.96 万 / 9-17 13.35 万原文", "source_ids": ["S14"] },
+    { "claimed": "华夏时报『金九』落空、9 月跌幅 24%", "verdict": "EXISTS", "note": "《“金九”落空，碳酸锂价格跌至12万元关口，下游10月排产增速或放缓》记者胡雅文，2026-09-30/10-02", "source_ids": ["S13"] },
+    { "claimed": "钛媒体《大宗盘点|碳酸锂翻倍的这一年》", "verdict": "EXISTS", "note": "约 2026-01-04，『年初 7.7 万启动』", "source_ids": ["S15"] },
+    { "claimed": "界面新闻『碳酸锂跌破 6 万元/吨关口』", "verdict": "MISATTRIBUTED", "note": "该文实为华夏能源网来稿，界面 2025-05-30 转载，非界面原创", "source_ids": ["S40"] },
+    { "claimed": "证券时报『期货突破 17 万元关口』（归入 2025 年走势）", "verdict": "MISATTRIBUTED", "note": "事件真实但发生在 2026 年 1 月（1-13 主力涨停 12% 报 174,060），非 2025 年；恰好暴露原稿自相矛盾", "source_ids": ["S19"] },
+    { "claimed": "网易财经《回望 2025：碳酸锂最值得关注的 N 个时刻》", "verdict": "NOT_FOUND", "note": "查无此文，疑似 AI 拼凑标题；真实同类文章为 SMM《复盘 2025 年碳酸锂市场》（2025-12-26）与钛媒体年度盘点", "action": "删除" },
+    { "claimed": "五矿期货期权早报（2026-04/05/06）", "verdict": "EXISTS_BUT_CONTENT_FABRICATED", "note": "《新能源期权早报》系列真实存在（作者李立勤、黄柯涵，每日约 8 页），但原稿引述的具体数字与原始研报内容不符——真实框架被填充编造数字", "source_ids": ["S29"] },
+    { "claimed": "每日经济新闻 2026-08-17 递表港交所报道", "verdict": "EXISTS", "note": "《全球市占率六连冠！现金流连续两年大额净流出…》2026-08-17；另有 08-19《湖南裕能递表港交所，大客户“净额法”核算引关注》", "source_ids": ["S38"] }
+  ],
+  "corrections_required": [
+    { "id": "C01", "file": "01_企业档案_湖南裕能.md §4 / 04 §2.1", "field": "gross_margin_2023", "claimed": "6.84%", "action": "改为 0.0730（年报分产品表磷酸铁锂口径）或 0.0765（利润表综合口径），并统一各年口径", "source_ids": ["S2"] },
+    { "id": "C02", "file": "01 §2/§7、04 §2/§2.2", "field": "top5_customer_ratio", "claimed": "71.38%（未标年份）", "action": "标注年份：2024 年 = 81.36%，2025 年 = 71.38%", "source_ids": ["S3", "S4"] },
+    { "id": "C03", "file": "01 §1、04 §2", "field": "core_cost_item 采购量", "claimed": "2025 年采购约 27.3 万吨、均价 7.8 万/吨、约 210 亿", "action": "查无披露，改标【推算】（= 113.71 万吨 × 0.24 单耗反推）或删除", "source_ids": ["S4", "S9"] },
+    { "id": "C04", "file": "01 §2、04 §2.2", "field": "客户名单", "claimed": "前五大含海辰储能", "action": "2025 年前五 = 宁德时代/比亚迪/亿纬锂能/瑞浦兰钧/远景动力；海辰储能是 2026Q1 第五大（7.9%），如引用须改口径", "source_ids": ["S4", "S9"] },
+    { "id": "C05", "file": "02 CASE-005、04 §3", "field": "储能需求增速", "claimed": "+75%–80%", "action": "改为 2026H1 全球储能电芯出货约 +94%（TrendForce）；如用 +75.5% 须注明是 2026 年 4 月单月同比", "source_ids": ["S32", "S33"] },
+    { "id": "C06", "file": "04 §3 RP-001 factors", "field": "海外供给", "claimed": "海外高成本矿减产", "action": "改为『津巴布韦 2026-02-25 锂精矿出口禁令（2026-04 转配额制）导致进口受限』", "source_ids": ["S34"] },
+    { "id": "C07", "file": "02 CASE-001", "field": "shock_magnitude", "claimed": "+122%（27→60 万）", "action": "改为 +117.6%（→58.75 万）或保留约数但注明峰值口径", "source_ids": ["S25"] },
+    { "id": "C08", "file": "02 CASE-001/002", "field": "option_market_reaction 上市时间", "claimed": "2023-07 上市", "action": "细化为：期货 2023-07-21、期权 2023-07-24，合约单位 1 吨/手", "source_ids": ["S26"] },
+    { "id": "C09", "file": "02 CASE-005", "field": "option_market_reaction 整段", "claimed": "1.6 倍/PCR 回落/back/3 月 55.6%/8 月 54.7%/5-6 月回落", "action": "重写：保留『隐波与价格同步走高（46.0%→55.4%，五矿早报）、期权市场活跃』；删除或改写其余五处与原始研报相反或查无出处的细节", "source_ids": ["S29", "S30", "S31"] },
+    { "id": "C10", "file": "03 §1", "field": "vol_iv 引用", "claimed": "2025-12-31 报 51%", "action": "删除（查无来源）；55% 保留为近似值，引用改为五矿早报 2026-08 上旬 0.5537–0.5540", "source_ids": ["S29"] },
+    { "id": "C11", "file": "00 §1/03 §2", "field": "2025 年涨幅口径", "claimed": "全年涨幅约 +53%", "action": "统一口径：期货序列隐含 +47.4%，现货口径约 +52%，二者不得混用", "source_ids": ["S39"] },
+    { "id": "C12", "file": "03 §3、04 §5", "field": "hv 近一年", "claimed": "51.25%（14.80%×√12）", "action": "按序列重算：2026 年内 8 个月收益口径 = 54.75%，滚动 12 个月 = 49.45%；落库前必须重算并写明窗口", "source_ids": [] },
+    { "id": "C13", "file": "02 CASE-004", "field": "量化映射", "claimed": "单吨毛利 0.96 万、损失约 7 亿", "action": "改为 0.77 万/吨（51.65 亿/66.72 万吨）、限电 20 天损失约 5.7 亿", "source_ids": ["S5"] },
+    { "id": "C14", "file": "01 §9", "field": "引用文献", "claimed": "网易财经《回望 2025…》", "action": "删除（查无此文）", "source_ids": [] },
+    { "id": "C15", "file": "01 §9", "field": "引用文献", "claimed": "界面新闻『跌破 6 万』", "action": "改标华夏能源网（界面为转载）", "source_ids": ["S40"] },
+    { "id": "C16", "file": "01 §9", "field": "引用文献", "claimed": "证券时报『突破 17 万』归入 2025", "action": "改为 2026 年 1 月事件（1-13 涨停报 174,060）", "source_ids": ["S19"] },
+    { "id": "C17", "file": "01 §3、04 §2", "field": "黄家坡磷矿", "claimed": "2025 年底投产", "action": "改为『2025Q4 陆续出矿、逐步释放产能』（120 万吨/年为财联社电话会口径）", "source_ids": ["S4", "S11"] },
+    { "id": "C18", "file": "01 §4、04 §3", "field": "存货周转", "claimed": "约 1 个月（公司口径）", "action": "改标【推算】（约 33 天），非披露口径", "source_ids": ["S5"] },
+    { "id": "C19", "file": "03 §2", "field": "2025-11-28 半锚", "claimed": "11/19 期货冲 10.25 万", "action": "『突破 10 万、创约一年半新高』有据（11-17 收 95,200）；精确 102,500 未获原文，建议改表述或核对广期所日行情", "source_ids": ["S37"] },
+    { "id": "C20", "file": "01 §1", "field": "市占率来源", "claimed": "2025 年全球市占率 28.2%", "action": "数值保留，来源标注改为弗若斯特沙利文（H 股招股书），非年报", "source_ids": ["S9"] }
+  ],
+  "estimates_retained": [
+    { "field": "碳酸锂单耗 0.24 吨/吨", "note": "推算，无披露，建议在报告披露边界章节保留说明" },
+    { "field": "月采购量 2.67 万吨 / 外部采购 2.08 万吨 / 月采购额 32 亿", "note": "由单耗推算，全部字段须带【推算】" },
+    { "field": "无风险利率 1.7%、股息 0%", "note": "【假设】，1 年期国债收益率 2026 年实际低于 1.7%，可复核后下调" },
+    { "field": "保费手算值 0.74/1.07/1.19 亿", "note": "BSM 复算吻合（7,429/10,663/11,907 元/吨），正式值仍由 Derivative Agent 落 ModelRun" }
+  ],
+  "sources": {
+    "S1": { "name": "湖南裕能《2022 年年度报告》", "date": "2023-04-13", "url": "http://static.cninfo.com.cn/finalpage/2023-04-13/1216390625.PDF" },
+    "S2": { "name": "湖南裕能《2023 年年度报告》", "date": "2024-04-20", "url": "http://static.cninfo.com.cn/finalpage/2024-04-20/1219702196.PDF" },
+    "S3": { "name": "湖南裕能《2024 年年度报告》", "date": "2025-03-15", "url": "http://static.cninfo.com.cn/finalpage/2025-03-15/1222807407.PDF" },
+    "S4": { "name": "湖南裕能《2025 年年度报告》", "date": "2026-04-23", "url": "http://static.cninfo.com.cn/finalpage/2026-04-23/1225155057.PDF" },
+    "S5": { "name": "湖南裕能《2026 年半年度报告》", "date": "2026-08-20", "url": "http://static.cninfo.com.cn/finalpage/2026-08-20/1225483090.PDF" },
+    "S6": { "name": "湖南裕能《2026 年第一季度报告》", "date": "2026-04-28", "url": "http://static.cninfo.com.cn/finalpage/2026-04-28/1225204622.PDF" },
+    "S7": { "name": "湖南裕能《关于向香港联交所递交 H 股发行并上市申请的公告》（2026-064）", "date": "2026-08-17", "url": "http://static.cninfo.com.cn/finalpage/2026-08-17/1225476158.PDF" },
+    "S8": { "name": "湖南裕能《关于筹划 H 股上市的提示性公告》", "date": "2026-05-21", "url": "http://static.cninfo.com.cn/finalpage/2026-05-21/1225322558.PDF" },
+    "S9": { "name": "湖南裕能 H 股招股书申请版本（弗若斯特沙利文数据）", "date": "2026-08-17", "url": "https://www1.hkexnews.hk/app/sehk/2026/108797/documents/sehk26081700009_c.pdf" },
+    "S10": { "name": "东吴证券半年报点评《Q2 业绩超预期，满产满销盈利维持高位》（凤凰网财经研报掘金转述）", "date": "2026-08-20", "url": null },
+    "S11": { "name": "财联社：湖南裕能业绩说明会（黄家坡磷矿 120 万吨/年设计产能）", "date": "2024-05-24", "url": null },
+    "S12": { "name": "华夏时报《碳酸锂跌破6万元/吨，企业称“剪刀差”会带来盈利压力》", "date": "2025-06", "url": "https://www.chinatimes.net.cn/article/146039.html" },
+    "S13": { "name": "华夏时报《“金九”落空，碳酸锂价格跌至12万元关口，下游10月排产增速或放缓》（记者胡雅文）", "date": "2026-09-30", "url": null, "note": "多平台转载；含 8-31 15.7 万 / 9-30 12 万 / 9 月 -24% / 较 5 月高点 -40% 原文" },
+    "S14": { "name": "中国能源新闻网/中能财经《新能源关键矿产价格走势分析报告（2026 年 9 月）》", "date": "2026-09-30", "url": null, "note": "含 9-02 15.96 万、9-17 13.35 万原文" },
+    "S15": { "name": "钛媒体《大宗盘点|碳酸锂翻倍的这一年》", "date": "2026-01-04", "url": null },
+    "S16": { "name": "InfoLink 电池级碳酸锂现货报价", "date": "2026-01-06", "url": "https://www.infolink-group.com" },
+    "S17": { "name": "人民日报《风云再起，碳酸锂价格还能涨多久？》", "date": "2026-05-11", "url": null, "note": "5-08 主力收 19.66 万、盘中最高 20.15 万" },
+    "S18": { "name": "证券时报（2025-05-26 主力跌破 6 万；另枧下窝停产当日一字涨停报道）", "date": "2025-05/2025-08", "url": null },
+    "S19": { "name": "证券时报《出口退税“退坡”激发碳酸锂需求释放》及 2026-01-13 涨停报道；21 世纪经济报道同日佐证", "date": "2026-01-13", "url": null, "note": "主力 1-13 涨停 12% 报 174,060 元/吨，开年 5 日累涨 20.06%" },
+    "S20": { "name": "证券时报《碳酸锂价格站稳20万元关口》", "date": "2026-05-13", "url": null },
+    "S21": { "name": "证券时报（2023-12-27 跌破 10 万报道；2024-06-12《二度跌破》佐证）", "date": "2023-12-27", "url": null, "note": "SMM 2023-12-26 电池级均价 9.84 万" },
+    "S22": { "name": "生意社（2022-01-07 年评；2024-01-16 年评）", "date": "2022-01-07/2024-01-16", "url": null },
+    "S23": { "name": "生意社 100ppi 2021 年评（华东电池级 2021-12-31 均价 28.2 万）", "date": "2022-01-07", "url": null },
+    "S24": { "name": "生意社 2023 年评（工业级年末 9.4 万、全年 -81.35%）", "date": "2024-01-16", "url": null },
+    "S25": { "name": "财新《能源内参|电池级碳酸锂现货最高价逼近60万》（上海钢联 2022-11-10 均价 58.75 万）", "date": "2022-11-11", "url": null },
+    "S26": { "name": "广期所官网碳酸锂品种页（合约单位 1 吨/手）及期权上市通知", "date": "2023-07", "url": "http://www.gfex.com.cn/gfex/lc/gh/" },
+    "S27": { "name": "德方纳米《2023 年年度报告》", "date": "2024-04-24", "url": "http://static.cninfo.com.cn/finalpage/2024-04-24/1219772861.PDF" },
+    "S28": { "name": "德方纳米《关于 2023 年度计提资产减值准备的公告》", "date": "2024-04-24", "url": "http://static.cninfo.com.cn/finalpage/2024-04-24/1219772855.PDF" },
+    "S29": { "name": "五矿期货《新能源期权早报》系列（2026-03-19 至 10-08 各期，隐波均值/PCR/期限结构）", "date": "2026-03/2026-10", "url": null, "note": "载于五矿官网 wkjyqh.com 及慧博投研" },
+    "S30": { "name": "华经产业研究院：2026 年 3/4 月碳酸锂期权成交量（4 月 790.35 万手）", "date": "2026-05", "url": null },
+    "S31": { "name": "中国期货业协会《2026 年 4 月全国期货市场交易情况简报》", "date": "2026-05", "url": null },
+    "S32": { "name": "TrendForce 集邦咨询：2026H1 全球储能电芯出货超 460GWh、同比约 +94%", "date": "2026-08-26", "url": null },
+    "S33": { "name": "芝能汽车（引官方电池数据）：2026 年 4 月储能电池同比 +75.5%", "date": "2026-05-12", "url": null },
+    "S34": { "name": "21 世纪经济报道《国内整改停产叠加海外进口受限…》（宜春矿权换证；津巴布韦出口禁令）", "date": "2026-04-14", "url": null },
+    "S35": { "name": "钛媒体《枧下窝复产预期再起，难改锂市紧平衡格局》（停产超 10 个月；2026-08 环评规模下调 30%）", "date": "2026-06-25", "url": null },
+    "S36": { "name": "新华财经商品日报（2025-08-18 主力盘中 90,100、收 89,240）", "date": "2025-08-18", "url": null },
+    "S37": { "name": "财联社《碳酸锂期货盘中突破10万元大关！》", "date": "2025-11-19", "url": null },
+    "S38": { "name": "每日经济新闻（2026-08-17 递表/六连冠；2026-08-19 净额法报道）", "date": "2026-08-17", "url": null },
+    "S39": { "name": "中国有色金属报《2025 年 6 月及上半年锂行业运行情况》（年初现货 75,500、期货年初收盘 77,800）", "date": "2025-07-28", "url": null },
+    "S40": { "name": "华夏能源网《磨底失败？碳酸锂跌破6万元/吨关键关口！》（界面新闻 2025-05-30 转载）", "date": "2025-05-30", "url": null }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "task_id": "TASK-0001",
+  "schema_version": "3.0",
+  "created_at": "2026-11-21T17:46:51.417564+00:00",
+  "synthetic": true,
+  "files": {
+    "TASK-0001_case_bundle_v3.0.json": "f954eb55c59186d3d6c067c530e073d223269edb504b9767b83df2b3effe13f5",
+    "TASK-0001_derivative_bundle_v3.0.json": "ea5923a704229f8f3ff921e4f6a37a432d35eac0a49e753d1e31a6cae31a1f96",
+    "TASK-0001_report_meta.json": "5862e8e336dfadcef793d2036f8f9049b75e939a939e8db87643721d071ff509"
+  }
+}

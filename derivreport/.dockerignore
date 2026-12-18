@@ -1,0 +1,36 @@
+# 构建上下文排除：加速构建 + 防密钥泄漏
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.env
+.env.local
+
+# 本地工具链与临时物
+.tools
+.tmp
+build
+.screenshots
+node_modules
+frontend/node_modules
+frontend/dist
+
+# 运行产物
+data/reports
+data/market
+data/*.log
+data/agent_mvp.db
+*.pdf
+
+# 文档与归档（运行/测试不需要）
+docs
+_archive
+*.md
+
+# 大体积样例（报告 HTML）
+DerivReport_示例_*.html
+DerivReport_数据接口_*.html

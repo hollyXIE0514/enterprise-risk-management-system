@@ -1,0 +1,17 @@
+{
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "product_code": "VANILLA_OPTION",
+  "structure": "FLOOR",
+  "base_input_hash": "efad630fc96bd55dc3a23c96fba809150ff9d1c66e077671d5fddc519568fb4c",
+  "scenario_set_id": "SYN_COMPANY_FUTURES_BASE_UP_DOWN_V1",
+  "base_supplement_ref": "../共享补充数据/VANILLA_OPTION__FLOOR.json",
+  "mutation_kind": "MISSING_PERIOD_VOLATILITY_REF",
+  "expected_status": "PERIODIC_INPUT_REJECTED",
+  "runtime_status": "NOT_CONNECTED",
+  "mutation": {
+    "json_path": "input_bundle.terms_catalog[0].fields.period_terms.value[1].volatility_ref",
+    "replacement": null
+  }
+}

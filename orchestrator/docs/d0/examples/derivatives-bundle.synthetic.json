@@ -1,0 +1,110 @@
+{
+  "kind": "DerivativesBundle",
+  "schema_version": "1.0",
+  "bundle_id": "DERIV-BUNDLE-SYN1-0001",
+  "task_id": "SYNTHETIC-TASK-1",
+  "company_id": "SYNTHETIC-COMPANY-1",
+  "as_of": "2026-10-29",
+  "generation_id": "SYNTHETIC-GEN-1",
+  "input_version": 1,
+  "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "producer_node": "derivative",
+  "reference_ids": ["SYNTHETIC-EVIDENCE-1", "SYNTHETIC-MARKET-SNAPSHOT-1"],
+  "case_bundle_id": "CASE-BUNDLE-SYN1-0001",
+  "exposures": [
+    {
+      "exposure_id": "SYNTHETIC-EXPOSURE-1",
+      "commodity_role": {
+        "value": "合成商品A",
+        "unit": null,
+        "provenance": {
+          "source_type": "USER_PROVIDED",
+          "verification_method": "结构门槛检查（合成）",
+          "verification_status": "CHECKED",
+          "reference_id": "SYNTHETIC-USER-INPUT-1",
+          "version": "1"
+        },
+        "field_status": "USER_PROVIDED_UNCORROBORATED"
+      },
+      "direction": {
+        "value": "INPUT_COST",
+        "unit": null,
+        "provenance": {
+          "source_type": "USER_PROVIDED",
+          "verification_method": "结构门槛检查（合成）",
+          "verification_status": "CHECKED",
+          "reference_id": "SYNTHETIC-USER-INPUT-1",
+          "version": "1"
+        },
+        "field_status": "USER_PROVIDED_UNCORROBORATED"
+      },
+      "quantity": {
+        "value": 2000,
+        "unit": "吨/月",
+        "provenance": {
+          "source_type": "DEMO_ASSUMPTION",
+          "verification_method": "合成固定数量",
+          "verification_status": "CHECKED",
+          "reference_id": "SYNTHETIC-USER-INPUT-1",
+          "version": "1"
+        },
+        "field_status": "USER_PROVIDED_UNCORROBORATED"
+      },
+      "tenor": {
+        "value": null,
+        "unit": null,
+        "provenance": null,
+        "field_status": "UNKNOWN"
+      },
+      "price_basis": {
+        "value": null,
+        "unit": null,
+        "provenance": null,
+        "field_status": "UNKNOWN"
+      },
+      "exposure_source_status": "USER_PROVIDED_UNCORROBORATED"
+    }
+  ],
+  "proposals": [
+    {
+      "proposal_id": "SYNTHETIC-PROPOSAL-1",
+      "exposure_id": "SYNTHETIC-EXPOSURE-1",
+      "product_type": "期货现金流(合成)",
+      "contract_id": "SYNTHETIC-CONTRACT-1",
+      "terms_version": "SYNTHETIC-TERMS-2026-10",
+      "branch_status": "QUANTIFIED",
+      "branch_reason": "合成条款、合成行情与期货现金流基准齐备；基于用户提供敞口，结论为条件性研究。",
+      "model_run_id": "SYNTHETIC-MODELRUN-1"
+    },
+    {
+      "proposal_id": "SYNTHETIC-PROPOSAL-OPT-1",
+      "exposure_id": "SYNTHETIC-EXPOSURE-1",
+      "product_type": "交易所期权(合成)",
+      "contract_id": null,
+      "terms_version": null,
+      "branch_status": "VALUATION_SUSPENDED",
+      "branch_reason": "行权方式未按现行合约逐产品核实、适用波动率缺失（合成情境对应金标准 P1）；期货行不因此停估。",
+      "model_run_id": null
+    }
+  ],
+  "model_runs": [
+    {
+      "model_run_id": "SYNTHETIC-MODELRUN-1",
+      "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "market_snapshot_id": "SYNTHETIC-MARKET-SNAPSHOT-1",
+      "market_as_of": "2026-10-29",
+      "field_version_refs": ["SYNTHETIC-USER-INPUT-1"],
+      "model_version": "futures-cashflow-v0-synthetic",
+      "code_version": "synthetic-2026-10-29",
+      "dependency_version": "synthetic",
+      "parameters": {"monthly_quantity": 2000, "price_up_scenario_pct": 10},
+      "random_seed": null,
+      "validation_status": "CHECKED",
+      "results": {
+        "monthly_cash_flow_delta": {"value": -200000.0, "unit": "元/月"}
+      },
+      "limitations": ["合成数据，非企业事实", "基于用户提供敞口的条件性结果"]
+    }
+  ],
+  "data_gaps": ["期限字段缺失(UNKNOWN)", "定价基准缺失(UNKNOWN)"]
+}

@@ -1,0 +1,51 @@
+{
+  "title": "欧元采购远期购汇（比率失衡，需再平衡）",
+  "relation": {
+    "id": "H-2026-007",
+    "name": "欧元采购远期购汇",
+    "entity": "华东制造有限公司",
+    "type": "cash_flow",
+    "hedged": {
+      "ref": "PO-3312",
+      "description": "预计欧元设备采购付款",
+      "kind": "forecast",
+      "notional": 800000,
+      "currency": "EUR",
+      "maturity": "2027-02-28",
+      "risk": "fx",
+      "is_probable": true
+    },
+    "instrument": {
+      "ref": "FX-2026-088",
+      "description": "远期购汇合约",
+      "kind": "forward",
+      "notional": 600000,
+      "currency": "EUR",
+      "start": "2026-08-15",
+      "end": "2026-12-15",
+      "counterparty": "招商银行",
+      "credit_rating": "AAA",
+      "terms": {
+        "direction": "buy",
+        "contract_rate": "7.8200",
+        "inception_spot": "7.8000",
+        "hedged_direction": "outflow"
+      }
+    },
+    "ratio": 0.75,
+    "designated_on": "2026-08-15",
+    "method": "美元抵销法",
+    "correlation": 0.958
+  },
+  "valuation": {
+    "as_of": "2026-12-31",
+    "instrument_fv": 158000,
+    "hedged_pv": -210000
+  },
+  "expected": {
+    "deferred_oci": "158000.00",
+    "ineffective_pnl": "0.00",
+    "offset": "0.7524",
+    "conclusion": "rebalance"
+  }
+}

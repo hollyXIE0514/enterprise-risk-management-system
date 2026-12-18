@@ -1,0 +1,1632 @@
+[
+  {
+    "claim_id": "CLAIM-0001",
+    "section_id": "S01",
+    "claim_text": "本报告评估企业在新能源材料价格下行条件下面临的存货与采购成本敞口，并给出以买入看跌期权为主体的对冲方案。企业财务事实显示其盈利对原材料价格变动高度敏感，价格每下行一段，存货减值与毛利压缩同时发生。方案以锁定最低销售价格换取确定性现金流，代价是支付权利金并让出部分上行收益。三档情景测算给出对冲后的现金流结果与残余敞口，本章先汇总结论，再逐项交代方案选择依据、成本结构与失效边界。",
+    "subsection": "导语",
+    "role": "lead",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "fact:FACT-FIN-001",
+      "fact:FACT-FIN-002",
+      "mr:CALC-001.price",
+      "mr:SCN-001.hedged_cashflow",
+      "mr:SCN-003.hedged_cashflow"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0002",
+    "section_id": "S01",
+    "claim_text": "企业的核心风险来自价格下行方向而非上行方向，因为库存周转期长于销售定价周期，价格下跌会同时压低存货可变现价值与新增订单毛利。财务事实 FACT-FIN-001 与 FACT-FIN-003 反映的收入与利润结构说明，原材料成本占营业成本的比重高，价格传导存在时滞，成本下降不能即刻体现在售价上。机制上，价格下行经由存货跌价准备与毛利压缩两条路径进入利润表，且跌价准备的确认往往集中在季末，使季度利润出现跳变。该判断的适用条件是下游订单价格随行就市且企业持有较长周期的原材料与在途库存，若订单为固定价格长协且原料同步锁价，则敞口方向翻转。对企业的影响是，未对冲状态下价格延续下行会把利润波动放大到经营预算无法承受的程度。",
+    "subsection": "风险判断",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "fact:FACT-FIN-001",
+      "fact:FACT-FIN-003",
+      "fact:FACT-OPS-001",
+      "mr:SCN-003.unhedged_cashflow",
+      "mr:SCN-003.price_change_pct"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0003",
+    "section_id": "S01",
+    "claim_text": "敞口的绝对规模与覆盖率是判断风险是否可控的两个独立变量，规模决定损失上限，覆盖率决定损失被削去的比例。核对项 CHK-002 给出的覆盖率与未覆盖数量表明，方案名义量并未覆盖全部外部采购量，因此残余敞口在企业报表上仍然可见。机制上，未覆盖部分完全暴露在现货价格之下，其损益与已覆盖部分的反向赔付相互叠加，构成对冲后现金流的净结果。边界在于覆盖率的计算口径，若外部采购量在年中发生季节性抬升而名义量固定，实际覆盖率会被摊薄。影响是，报告后续所有情景结论都只在给定覆盖率口径下成立，覆盖率一旦下降，情景结果需要重算。",
+    "subsection": "风险判断",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity",
+      "mr:SCN-001.coverage_ratio",
+      "mr:SCN-002.residual_exposure"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0004",
+    "section_id": "S01",
+    "claim_text": "选择买入看跌期权而非期货空头的理由在于保留价格上行时的采购成本优势，同时把最大损失限定为已付权利金。期权条款中执行价与权利金合计决定盈亏平衡价，CALC-001 的测算显示权利金占名义本金的比例处于可控区间，最大损失即为该笔权利金总额。机制上，期权赔付只在结算价低于执行价时发生，价格上行时企业放弃的仅是权利金，现货采购成本下降的收益仍归企业所有。该选择的代价是确定的现金流出，与期货空头零初始成本相比，期权方案在对冲期内始终占用一笔已付费用。适用条件是价格波动率处于中低位且企业需要保留采购弹性，若波动率抬升推高权利金，成本收益比会恶化。",
+    "subsection": "方案选择",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.strike",
+      "mr:CALC-001.put_strike",
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.max_loss",
+      "mr:CALC-001.breakeven",
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:CALC-001.notional_principal"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0005",
+    "section_id": "S01",
+    "claim_text": "方案在期限与数量两个参数上与企业的采购节奏匹配，T 与名义数量的取值对应企业本年度的原材料采购计划。CALC-001 的名义数量与 T 共同决定覆盖的采购月份，若实际采购提前或延后，期权的保护区间会与采购发生时点错位。希腊值参数给出方案对价格与波动的敏感度，delta 与 gamma 说明临近到期时段价格小幅变动带来的赔付变化加快，vega 说明波动率回落会压低持仓的账面价值。边界在于滚动策略，如果企业按季度展期，则每期权利金支出累计并抬高整体成本，展期次数越多，盈亏平衡价越高。影响是，期限参数一旦偏离采购计划，方案的现金流保护作用会被削弱而权利金照常支出。",
+    "subsection": "方案选择",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.T",
+      "mr:CALC-001.notional_quantity",
+      "mr:CALC-001.delta",
+      "mr:CALC-001.gamma",
+      "mr:CALC-001.vega",
+      "mr:CALC-001.theta"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0006",
+    "section_id": "S01",
+    "claim_text": "在价格下行情景下，期权的赔付增量超过权利金支出，对冲后现金流高于未对冲现金流，差额即情景给出的成本节约。SCN-003 的未对冲现金流、期权赔付、权利金与对冲后现金流四个字段按现金流等式勾稽，即对冲后现金流等于未对冲现金流加权利金减赔付，情景的 cost_saving 正是该差额。机制上，赔付按名义量与执行价同结算价之差结算，价格跌幅越大，赔付越多，覆盖了存货减值对应的现金损失。边界是赔付上限，当价格跌幅超过执行价到零的空间后，赔付不再增加而存货端已无进一步现金损失。影响是，下行情景下保费的净支出被赔付覆盖并出现净收益。",
+    "subsection": "效果与成本",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-003.unhedged_cashflow",
+      "mr:SCN-003.option_payoff",
+      "mr:SCN-003.premium_cost",
+      "mr:SCN-003.hedged_cashflow",
+      "mr:SCN-003.cost_saving",
+      "mr:SCN-003.terminal_price"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0007",
+    "section_id": "S01",
+    "claim_text": "在价格温和变动与价格上行情景下，对冲后现金流低于未对冲现金流，差额等于已付权利金扣除有限赔付，方案的收益转负。SCN-001 与 SCN-002 的终端价格与价格变动幅度显示，这两种情景下结算价高于或接近执行价，期权赔付为零或极小，成本节约为负值。机制上，权利金是沉没的现金流支出，当价格未跌破执行价，企业只承担费用而不获得赔付，等于为不确定性支付了保险费。这一结果的代价可以量化，权利金总额即为企业在价格上涨情形下相对未对冲状态的净损失。对企业的含义是，判断方向错误时方案会拖累利润，因此该方案适用于已将价格下行视为主要风险源的企业。",
+    "subsection": "效果与成本",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.terminal_price",
+      "mr:SCN-001.price_change_pct",
+      "mr:SCN-001.option_payoff",
+      "mr:SCN-001.premium_cost",
+      "mr:SCN-001.hedged_cashflow",
+      "mr:SCN-002.cost_saving",
+      "mr:CALC-001.premium_total"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0008",
+    "section_id": "S01",
+    "claim_text": "方案的第一条边界是价格方向，若价格在套保期内以上行为主，方案只产生权利金成本而不产生赔付。行业案例 CASE-A01 与 CASE-A02 的冲击方向与结果对比显示，方向判断错误时对冲工具本身即为亏损来源，冲击幅度越大，未对冲本可获得的收益被让渡得越多。机制上，买入看跌期权的收益结构在价格上行区间为常数负值，损失被锁定在权利金，但相对机会成本随价格上行线性扩大。边界条件是套保期内价格必须至少跌破执行价才可能回补成本，价格停留在执行价与盈亏平衡价之间的区间时，赔付不足以覆盖权利金。影响是，企业需要把套保比例与自身价格判断的置信度挂钩，而非按采购量满额执行。",
+    "subsection": "主要边界",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "case:CASE-A01.shock_direction",
+      "case:CASE-A01.shock_magnitude",
+      "case:CASE-A01.outcome",
+      "case:CASE-A02.shock_direction",
+      "case:CASE-A02.outcome",
+      "mr:CALC-001.breakeven"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0009",
+    "section_id": "S01",
+    "claim_text": "第二条边界是数量与期限的错配，覆盖率不足意味着价格下行时仍有部分采购量完全暴露，期权赔付无法覆盖该部分的现金损失。核对项 CHK-002 的未覆盖数量与情景情景的残余敞口共同说明，残余敞口在价格跌幅扩大时同向放大。机制上，残余敞口与已覆盖部分的赔付符号相反，价格下跌时已覆盖部分获得赔付，未覆盖部分继续承受跌价损失，两者相抵后净效应取决于覆盖率高低。边界在于企业若在套保期内调整采购量或改换原料配方，对冲数量与真实敞口之间的偏差会扩大，套保会计的有效性测试可能不通过。影响是，企业需要按月度重估敞口并据此调整名义量，把残余敞口控制在可承受范围内。",
+    "subsection": "主要边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity",
+      "mr:SCN-002.residual_exposure",
+      "mr:SCN-003.residual_exposure",
+      "fact:FACT-OPS-002"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0010",
+    "section_id": "S01",
+    "claim_text": "第三条边界是权利金支出的现金占用与会计处理，权利金在支付时即形成现金流出，而赔付要到结算时才回收，两者在时间上不一致。CALC-001 的权利金总额与权利金占名义本金比例说明这笔支出的绝对量，对于现金流本身紧张的企业，这笔先行支出会压缩套保期内的可用营运资金。机制上，若企业采用现金流套保会计，权利金的有效部分可递延至被套保交易影响损益时确认，时间性差异因此被平滑；若未指定套保关系，权利金当期计入损益，会直接压低当期利润。边界条件是套保关系的指定与文件记录必须在交易开始时完成，事后补记不能追溯。影响是，企业应在执行前确认会计处理路径，并把权利金支出纳入年度现金流预算。",
+    "subsection": "主要边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:CALC-001.notional_principal",
+      "fact:FACT-FIN-004",
+      "fact:FACT-FIN-005"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0011",
+    "section_id": "S01",
+    "claim_text": "第四条边界是波动率与流动性，权利金价格内含波动率，波动率回落会同时压低持仓的市场价值与企业再展期的成本。CALC-001 的 vega 与 theta 说明持仓价值对波动率与时间的敏感度，套保期内时间价值持续衰减，价格若迟迟不下跌，持仓账面亏损逐日累积。机制上，买入期权的账面价值由内在价值与时间价值两部分构成，价格持稳时内在价值为零，时间价值随到期临近归零，账面亏损在到期日达到权利金全额。适用条件是价格在套保期内出现足够幅度的下行，若企业判断价格将长期横盘，期权方案的损耗高于其他工具。影响是，企业可选择分批建仓与滚动展期的组合，把单一时点的波动率价格风险分散到多个建仓日。",
+    "subsection": "主要边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "mr:CALC-001.vega",
+      "mr:CALC-001.theta",
+      "mr:CALC-001.price",
+      "mr:CALC-001.T",
+      "mr:CALC-001.premium_total"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0012",
+    "section_id": "S02",
+    "claim_text": "本章刻画企业在新能源材料产业链中的位置与其价格风险的放大机制。企业的采购与销售两端都以外部报价为基准，成本曲线随原料行情移动，收入曲线随下游议价移动，两条曲线之间的缺口决定毛利的方向与幅度。判断这一缺口是否可用衍生品管理，前提是看清企业的产能位置、客户结构与成本构成三项事实。以下两节依次说明行业地位与商业模式，二者共同界定对冲的可行边界。",
+    "subsection": "行业地位",
+    "role": "lead",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-FIN-001",
+      "FACT-OPS-001"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0013",
+    "section_id": "S02",
+    "claim_text": "企业在产业链中处于中游加工环节，产能规模与产销率决定了其在原料采购端的议价空间。企业当期产能与产量水平见 {{fact:FACT-OPS-001}}，产销衔接情况见 {{fact:FACT-OPS-002}}，销售端的客户集中度见 {{fact:FACT-SAL-001}}。中游加工环节的加工费空间通常被上下游两头压缩，当原料价格上涨而下游调价滞后时，加工费首先被侵蚀。这种位置决定了企业对原料价格的方向性敏感度高于对加工量的敏感度，对冲的重心应放在原料端而非产成品端。",
+    "subsection": "行业地位",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-OPS-001",
+      "FACT-OPS-002",
+      "FACT-SAL-001"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0014",
+    "section_id": "S02",
+    "claim_text": "客户结构的集中程度直接改变价格风险的传导速度。企业前若干名客户的销售占比见 {{fact:FACT-SAL-002}}，订单的定价与结算安排见 {{fact:FACT-SAL-003}}。客户集中度越高，单一大客户的重定价周期就越能主导企业的收入节奏，原料涨价向售价的传导时滞由客户合同条款决定，而非由市场现货报价决定。若合同采用月度或季度调价，则在原料急涨的窗口内企业需先行承担成本上浮，毛利缺口在两个调价节点之间暴露最充分。这一时滞是企业需要期权而非远期来覆盖的核心原因，因为期权保留了价格回落时的成本改善空间。",
+    "subsection": "行业地位",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-SAL-002",
+      "FACT-SAL-003"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0015",
+    "section_id": "S02",
+    "claim_text": "同业对手的扩产节奏决定了企业在价格上行期能否把成本转移出去。行业可比公司的产能与盈利表现见 {{fact:FACT-FIN-001}} 与 {{fact:FACT-FIN-002}}，行业供给变化的公开信息见 {{ctx:EV-001.title}} 与 {{ctx:EV-002.title}}。当行业新增供给集中投放时，下游议价能力回升，成本传导受阻，企业的毛利对原料价格呈单向负敏感；当供给偏紧时，传导较为顺畅，价格风险更多体现为量而非价。这一差别意味着对冲比例需随行业供需阶段调整，静态锁定的比例在供给宽松期会过度消耗权利金。",
+    "subsection": "行业地位",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-FIN-001",
+      "FACT-FIN-002",
+      "EV-001.title",
+      "EV-002.title"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0016",
+    "section_id": "S02",
+    "claim_text": "企业的商业模式以加工费为核心利润来源，原料成本在营业成本中的占比决定了价格波动向毛利的放大倍数。营业成本结构与原料占比见 {{fact:FACT-FIN-003}}，毛利率与净利率的水平见 {{fact:FACT-FIN-004}}。原料占成本比重越高、加工毛利越薄，同等幅度的原料价格变动所对应的毛利变动比例就越大，价格弹性被成本结构放大。这一放大关系是判断对冲必要性的起点，也是估算名义对冲量时应参照的分母。",
+    "subsection": "商业模式与成本结构",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-FIN-003",
+      "FACT-FIN-004"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0017",
+    "section_id": "S02",
+    "claim_text": "采购节奏与库存周转共同决定价格风险的实际暴露窗口。原料采购的定价方式与账期安排见 {{fact:FACT-OPS-003}}，存货与周转指标见 {{fact:FACT-FIN-005}}，经营性现金流的波动见 {{fact:FACT-FIN-006}}。若采购以现货点价为主且库存周转天数偏短，则涨价冲击在采购当期即进入成本，暴露窗口等于采购周期；若采用长协锁量而不锁价，则风险集中在长协重定价时点。企业的现金流对原料价格越敏感，期权权利金的支付能力就越受限，方案设计需同时考虑现金流出节奏与赔付到账时点。",
+    "subsection": "商业模式与成本结构",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-OPS-003",
+      "FACT-FIN-005",
+      "FACT-FIN-006"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0018",
+    "section_id": "S02",
+    "claim_text": "上述成本结构在历史冲击中的表现可由同业案例校验。相关产业的冲击幅度与结果见 {{case:CASE-A01.shock_magnitude}} 与 {{case:CASE-A01.outcome}}，以及 {{case:CASE-A03.shock_magnitude}} 与 {{case:CASE-A03.outcome}}。原料价格快速上行时，中游加工企业的毛利收缩幅度与其原料成本占比大致成比例，而现金流压力往往晚于利润表一到两个报告期显现。这意味着套保方案的考核口径应包括现金流而非仅利润表科目。适用条件是原料价格波动幅度超过企业可自行吸收的区间，若波动过小，权利金支出反而会成为负项。",
+    "subsection": "商业模式与成本结构",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "CASE-A01.shock_magnitude",
+      "CASE-A01.outcome",
+      "CASE-A03.shock_magnitude",
+      "CASE-A03.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0019",
+    "section_id": "S03",
+    "claim_text": "价格风险沿宏观定价、产业供需、企业采购三个层级自上而下传导，最终落点在采购成本与毛利。本章依次识别各层级风险因子，并给出因子到现金流的影响路径。风险识别的结论依赖企业披露的采购与销售口径，口径变化会改变传导系数的估计结果。",
+    "subsection": "导语",
+    "role": "lead",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-FIN-001",
+      "FACT-OPS-001"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0020",
+    "section_id": "S03",
+    "claim_text": "宏观利率与汇率是原料价格的第一层外生给定条件。企业债务成本随基准利率变动，利息支出进入财务费用并直接压缩净利，这一层与原料价格不直接耦合，但会改变企业承受价格波动的缓冲厚度。该路径的适用条件是浮动利率负债占比高且外币采购敞口大，若负债以固定利率为主，利率因子的传导强度下降到可忽略。对企业而言，宏观因子的影响体现为同样的原料涨幅在不同融资结构下对应不同的毛利留存。",
+    "subsection": "宏观因素",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-FIN-002",
+      "FACT-FIN-003"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0021",
+    "section_id": "S03",
+    "claim_text": "外生事件通过情绪与库存行为放大价格波动幅度，冲击强度与持续时间决定传导是否进入采购成本。案例库中记录的行业性冲击，其冲击方向与幅度见对应锚点，事后结果说明价格回归的时滞长于采购合同的重定价周期。传导机制在于现货升水推高即期采购单价，而售价调整滞后一个定价周期，价差在毛利端一次性体现。该结论的边界是冲击未伴随实质性供给中断，若供给端出现物理缺口，价格不会回归冲击前区间，成本抬升转为永久性。",
+    "subsection": "宏观因素",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "CASE-A01.shock_magnitude",
+      "CASE-A01.shock_direction",
+      "CASE-A01.outcome",
+      "CASE-A03.shock_direction",
+      "CASE-A03.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0022",
+    "section_id": "S03",
+    "claim_text": "产业层面的风险来自上游集中度与库存周期位置，二者共同决定价格向采购成本传导的比例。上游产能集中时，价格调整由少数供给方主导，下游议价空间收窄，同等幅度的原料上涨更多落在采购单价上。传导系数的边界取决于长协覆盖率与定价公式中的指数挂钩比重，长协比重越高，现货价格的短期波动越难进入当期成本。影响方面，处在库存低位的企业缺乏库存缓冲，价格上行时被动接受即期高价，毛利率对原料价格的敏感度上升。",
+    "subsection": "产业因素",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-OPS-002",
+      "FACT-FIN-004",
+      "FACT-FIN-005"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0023",
+    "section_id": "S03",
+    "claim_text": "下游售价的定价周期与原料定价周期之间存在时滞差，这是毛利波动的真实来源。售价按季度或按项目重定价，原料按月度或现货点价，时滞差使得原料涨跌在毛利上放大为方向单一的价差。案例记录显示，时滞期间的价格方向与幅度决定了企业当期毛利变化的正负号，结果字段给出的是事件结束后企业实际承受的损益结果。该机制的失效条件是合同中含原料价格联动条款，联动条款把时滞压缩到近乎为零，价差随之消失。影响落在现金流的时间分布上，而非全周期总额。",
+    "subsection": "产业因素",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "CASE-A02.shock_magnitude",
+      "CASE-A02.outcome",
+      "CASE-A04.shock_direction",
+      "CASE-A04.outcome",
+      "FACT-SAL-001",
+      "FACT-SAL-002"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0024",
+    "section_id": "S03",
+    "claim_text": "企业自身的采购集中度与库存周转速度决定其对价格冲击的暴露量。原料采购占营业成本的比重越高，且采购批量越集中于单一品种，单品种价格波动向毛利的传导越直接。传导路径为采购单价变动乘以采购数量，再除以营业收入的规模，得到毛利变动的绝对额。适用条件是产成品售价不同步调整；若售价随原料同步调整，暴露量被抵消。剩余风险是企业对暴露量的估计误差，误差来自采购数量口径与库存耗用的时间归属差异。",
+    "subsection": "企业因素",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-FIN-006",
+      "FACT-OPS-003",
+      "FACT-FIN-007"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0025",
+    "section_id": "S03",
+    "claim_text": "敞口规模与覆盖率是衡量企业价格风险承受能力的两个可核查指标，前者来自采购量口径，后者来自已对冲名义量与外部采购量之比。覆盖率未覆盖的部分即为残余敞口，其对应的价格变动全额进入未对冲现金流。该比率的计算条件要求名义量与采购量在同一时间窗口内统计，窗口错配会高估覆盖率并低估残余敞口。影响是残余敞口越大，企业在极端价格情形下的现金流缺口越深，对冲方案的边际价值越高。",
+    "subsection": "企业因素",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "CHK-002.coverage_ratio",
+      "CHK-002.uncovered_quantity",
+      "SCN-001.residual_exposure",
+      "SCN-002.residual_exposure"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0026",
+    "section_id": "S04",
+    "claim_text": "企业的衍生品需求按成本结构与现金流时序分成三层，价格层承担原材料与产品价差,资金层承担权利金与保证金占款,执行层承担会计与披露的可核查性。三层的紧迫度不同，权利金支出当期计入现金流出，价差波动则通过毛利逐季释放,二者的时间常数相差一个采购周期。本章按这两条线索把需求拆开，再给出优先级排序的依据。",
+    "subsection": "需求分层",
+    "role": "lead",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-FIN-001",
+      "FACT-OPS-001"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0027",
+    "section_id": "S04",
+    "claim_text": "价格层需求源自采购与销售两端的价格敞口无法通过合同条款转移。企业的未对冲现金流在采购价格上涨时按名义采购量同步放大缺口，缺口通过营业成本进入毛利，缺口占毛利的比例随加工费刚性而上升。适用条件是上游定价以指数挂钩为主且调价滞后不足一个季度；若长协锁定了大头数量，价格层的剩余敞口就收缩到现货补充部分。影响在于这一层决定了对冲名义量，其余各层都在此数量上叠加费用与约束。",
+    "subsection": "需求分层",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "FACT-FIN-002",
+      "FACT-OPS-002",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0028",
+    "section_id": "S04",
+    "claim_text": "资金层需求的规模由权利金总额与保证金占用共同决定，与价格层需求方向相反时更容易挤压经营现金。看跌期权方案的权利金总额相对名义本金的比率构成一次性现金流出，该比率越高，对冲后的现金流改善越依赖价格下行时的赔付兑现。失效情形是价格窄幅震荡，赔付不触发而权利金已付出，现金流在当期净减少。影响在于资金层约束会反向压缩可承受的对冲数量，使价格层的覆盖率停在计算值以下。",
+    "subsection": "需求分层",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:SCN-002.hedged_cashflow"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0029",
+    "section_id": "S04",
+    "claim_text": "执行层需求指向可核查的对冲证据链，包括覆盖率口径、未覆盖数量与情景现金流的可复算性。外部审计与债权人关注的是覆盖率等于名义量除以外部采购量这一勾稽是否成立，以及未覆盖数量在极端价格下的敞口是否被单独披露。若口径在期间内变化而未留痕，后期披露的可比性下降，融资条款中的对冲要求可能触发重议。影响在于执行层不产生直接成本节约，但决定了前两层方案能否被外部接受并续作。",
+    "subsection": "需求分层",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity",
+      "FACT-FIN-003"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0030",
+    "section_id": "S04",
+    "claim_text": "优先级的第一顺位是价格层中未被长协覆盖的那部分数量，因为这部分敞口没有合同屏障且直接进入当期成本。企业外部采购量扣除长协部分后的未覆盖数量构成实际风险基数，覆盖率口径若按全部采购量计算会高估保护程度。条件是该基数需按品种分别测算，混算会把一个品种的过剩保护贴到另一个品种的缺口上。影响在于对冲名义量应锚定这一基数而非总采购量。",
+    "subsection": "需求优先级",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CHK-002.uncovered_quantity",
+      "mr:CHK-002.coverage_ratio",
+      "FACT-OPS-001"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0031",
+    "section_id": "S04",
+    "claim_text": "第二顺位是极端情景下的现金流下限，用下行情景的对冲后现金流与未对冲现金流之差衡量。下行情景中价格变动幅度越大，期权赔付抵消的现金流出越多，两列现金流之差即为方案在尾部提供的缓冲。边界在于该缓冲以权利金为代价换取，价格落在执行价上方时赔付为零，差额转为负值。影响在于是否把这一顺位提到第一位，取决于企业对现金余额与授信额度的余量判断。",
+    "subsection": "需求优先级",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-003.price_change_pct",
+      "mr:SCN-003.hedged_cashflow",
+      "mr:SCN-003.unhedged_cashflow",
+      "mr:SCN-003.cost_saving"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0032",
+    "section_id": "S04",
+    "claim_text": "第三顺位是成本可预测性，用盈亏平衡价相对当前采购价的偏离度衡量。盈亏平衡价等于执行价加净权利金，偏离度越大表明方案把成本锁定在越高位置，采购端的价格改善空间被压缩。适用条件是加工费与产品售价不能同步上调，若产品售价可随原料价格调整，锁定成本的意义相应下降。影响在于这一顺位决定方案在温和行情中的机会成本，属于可承受但需事前约定的代价。",
+    "subsection": "需求优先级",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.breakeven",
+      "mr:CALC-001.put_strike",
+      "mr:CALC-001.premium_total",
+      "FACT-SAL-001"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0033",
+    "section_id": "S04",
+    "claim_text": "第四顺位是执行层披露成本，对应的支出为审计、估值与内部复核的人工与费用，规模与方案复杂度同向变化。方案包含多档执行价与不同到期时，需披露的估值假设数量增加，复核工作量随之上升。若企业已具备按情景重算的模板，边际成本主要落在新增档位的估值参数上。影响在于这一顺位在多数情况下不改变对冲数量决策，但会在续作时成为否决项，尤其当融资协议要求逐季提供对冲有效性证据时。",
+    "subsection": "需求优先级",
+    "role": "body",
+    "claim_type": "FACT",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "FACT-FIN-004",
+      "FACT-FIN-005"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0034",
+    "section_id": "S04",
+    "claim_text": "优先级的失效条件是原料价格持续单边上行且涨幅超过盈亏平衡价对应的偏离，此时固定赔付上限的看跌结构只能部分覆盖采购成本上升。同行业案例显示，价格冲击幅度超过企业毛利可吸收范围时，单纯买入期权的赔付按名义量与价差乘积计，若名义量低于未覆盖数量，赔付不足以填平缺口。企业在设定顺位时需接受这一残余敞口，并以授信额度或采购节奏调整作为补充手段。影响在于顺位表必须与覆盖率同时被监控。",
+    "subsection": "需求优先级",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "case:CASE-A01.shock_magnitude",
+      "case:CASE-A01.shock_direction",
+      "case:CASE-A01.outcome",
+      "mr:SCN-001.residual_exposure"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0035",
+    "section_id": "S05",
+    "claim_text": "可比案例的价值在于把价格冲击的幅度、企业当时的头寸结构与最终财务结果三者对上账，从而判断同类冲击下哪种工具结构能改变现金流结果。本节复盘的五组案例覆盖上游资源端与中游加工端，冲击方向同时包含上行与下行，因此可以对照本企业作为采购方所处的位置挑选参照对象。凡案例只披露事件与结局而不披露头寸规模的，其结论只能用于定性判断方向，不能用于推算本企业的赔付与成本节约幅度，这是引用案例时的第一条边界。",
+    "subsection": "案例复盘",
+    "role": "lead",
+    "claim_type": "FACT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "case:CASE-A01.event_name",
+      "case:CASE-A01.shock_magnitude",
+      "case:CASE-A01.shock_direction",
+      "case:CASE-A01.outcome",
+      "case:CASE-A02.event_name",
+      "case:CASE-A02.shock_magnitude",
+      "case:CASE-A02.shock_direction",
+      "case:CASE-A02.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0036",
+    "section_id": "S05",
+    "claim_text": "上游资源端案例的共同点是价格冲击幅度决定了结局差异，冲击幅度越大的案例，头寸方向错误造成的损失越难被其他经营手段吸收。{{case:CASE-A03.event_name}}的冲击幅度为{{case:CASE-A03.shock_magnitude}}，方向为{{case:CASE-A03.shock_direction}}，结局是{{case:CASE-A03.outcome}}。机制上，采购成本占营业成本比重越高，同等幅度涨价对毛利的压缩倍数越大，因为涨价部分没有替代来源可以分摊。这条经验只在企业缺乏定价权、且原料无短期替代的条件下成立，若企业能向下游顺价，压缩倍数会被削弱。对本企业的含义是判断敞口大小应先算原料成本占比，再决定是否动用衍生工具。",
+    "subsection": "案例复盘",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "case:CASE-A03.event_name",
+      "case:CASE-A03.shock_magnitude",
+      "case:CASE-A03.shock_direction",
+      "case:CASE-A03.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0037",
+    "section_id": "S05",
+    "claim_text": "中游加工端案例显示，头寸方向与自身敞口方向相反的结构会放大而非削减波动。{{case:CASE-A04.event_name}}所处的{{case:CASE-A04.industry}}环节，冲击幅度为{{case:CASE-A04.shock_magnitude}}，方向为{{case:CASE-A04.shock_direction}}，结局为{{case:CASE-A04.outcome}}。原因在于加工环节的毛利来自加工费而非原料价差，任何以原料价格方向下注的头寸都会把加工企业从赚取加工费变成承担价格风险。该结论的适用条件是加工费与原料价格不联动，若合同约定原料成本全额转嫁，方向性头寸的负面影响会缩小。对本企业的含义是先把敞口限定在真实采购量内，再谈工具选择。",
+    "subsection": "案例复盘",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "case:CASE-A04.event_name",
+      "case:CASE-A04.industry",
+      "case:CASE-A04.shock_magnitude",
+      "case:CASE-A04.shock_direction",
+      "case:CASE-A04.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0038",
+    "section_id": "S05",
+    "claim_text": "同一冲击幅度下，使用期权与使用线性工具的企业结局差异集中在赔付与现金流时点上。{{case:CASE-A05.event_name}}的冲击幅度为{{case:CASE-A05.shock_magnitude}}，方向为{{case:CASE-A05.shock_direction}}，结局为{{case:CASE-A05.outcome}}。机制在于买方期权的最大损失被限定为已付权利金，赔付随价格不利变动而同向增加，而线性工具在价格反向时要求追加保证金，先冲击流动性再冲击损益。该差异的成立条件是交易所保证金规则稳定且企业能承担权利金的前置支出，若价格在到期前回归，权利金成为净支出而无赔付对冲。对本企业的含义是选择工具前先确认现金流能承受权利金规模。",
+    "subsection": "案例复盘",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "case:CASE-A05.event_name",
+      "case:CASE-A05.shock_magnitude",
+      "case:CASE-A05.shock_direction",
+      "case:CASE-A05.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0039",
+    "section_id": "S05",
+    "claim_text": "案例可迁移的部分是头寸规模与采购规模的对应关系，不可迁移的部分是案例发生时的市场波动率水平。本企业的对冲需求由{{fact:FACT-OPS-001}}与{{fact:FACT-OPS-002}}所描述的采购与库存安排决定，而{{ctx:EV-013.title}}与{{ctx:EV-014.title}}所述的市场环境对应不同的隐含波动率，权利金成本随之改变。机制上，波动率越高，同等执行价与期限的期权权利金越贵，覆盖率相同的情况下前置支出更高，这直接压缩可用于对冲的采购量比例。迁移边界在于本企业若在低波动期建仓，可承受的覆盖率高于案例水平，反之则需下调。影响落在年度采购预算的权利金科目上。",
+    "subsection": "迁移性与边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "fact:FACT-OPS-001",
+      "fact:FACT-OPS-002",
+      "ctx:EV-013.title",
+      "ctx:EV-014.title"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0040",
+    "section_id": "S05",
+    "claim_text": "案例的结局可能与企业的财务结构差异有关，直接套用会高估对冲工具的作用。{{fact:FACT-FIN-001}}与{{fact:FACT-FIN-002}}反映本企业的负债与现金流特征，这些特征决定了企业能否在价格不利期持有至到期。机制上，持仓至到期需要占用保证金或承担权利金沉没，现金流紧张的企业在价格回撤时被迫平仓，从而把浮亏转为实亏，案例中未平仓的收益因此无法复制。该判断的适用条件是案例企业的杠杆水平低于本企业，若两者接近，结局的可迁移性提高。对本企业的含义是先测算可持有期限，再匹配期权到期日。",
+    "subsection": "迁移性与边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "fact:FACT-FIN-001",
+      "fact:FACT-FIN-002"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0041",
+    "section_id": "S05",
+    "claim_text": "覆盖率是案例结论能否迁移的第二道门槛，覆盖率不足会使冲击沿剩余敞口回流。{{mr:CHK-002.coverage_ratio}}与{{mr:CHK-002.uncovered_quantity}}共同刻画了本企业在既有结构下的敞口分布，若覆盖率按名义量除以外部采购量衡量，那么未覆盖部分在高波动期会按未对冲现金流的斜率放大损失。机制上，覆盖率每提高一档，需增量的权利金支出按增量名义量乘以单位权利金计，边际成本递增而边际保护递减。边界在于覆盖率高于真实采购量时转为投机，敞口方向反转风险上升。影响落在是否分档建仓的决策上。",
+    "subsection": "迁移性与边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0042",
+    "section_id": "S05",
+    "claim_text": "案例中工具失效的情形多与基差走阔或合约流动性收缩同时出现，这类失效模式在本企业同样存在。{{case:CASE-A02.event_name}}的冲击幅度为{{case:CASE-A02.shock_magnitude}}，方向为{{case:CASE-A02.shock_direction}}，结局为{{case:CASE-A02.outcome}}。机制上，若本企业使用的合约标的与采购品级存在品质或区域价差，价格冲击期基差可能脱离历史区间，赔付与实际采购成本变动脱节，对冲比率需按基差方差下调。该失效的前提是标的与现货不同源，若合约可直接交割且品级匹配，基差风险收窄。对本企业的含义是把基差历史分位数作为选择合约的筛选条件而不是事后归因。",
+    "subsection": "迁移性与边界",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "case:CASE-A02.event_name",
+      "case:CASE-A02.shock_magnitude",
+      "case:CASE-A02.shock_direction",
+      "case:CASE-A02.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0043",
+    "section_id": "S05",
+    "claim_text": "案例复盘的时间跨度过短会把单一路径当成规律，价格回撤期与单边上行期的结论不能互换。{{ctx:EV-016.title}}与{{ctx:EV-017.title}}的发布方为{{ctx:EV-016.publisher}}与{{ctx:EV-017.publisher}}，其发布时间跨度覆盖了不同价格阶段，可用于区分工具在不同阶段的相对表现。机制上，买方期权在单边不利行情中赔付线性上升，在区间震荡行情中权利金完全沉没，同一工具的相对优劣随价格路径改变。边界在于样本内若未包含至少一次完整往返行情，结论的稳健性不足以支撑长期预算。影响落在方案是否按行情阶段分设覆盖率。",
+    "subsection": "迁移性与边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "ctx:EV-016.title",
+      "ctx:EV-017.title",
+      "ctx:EV-016.publisher",
+      "ctx:EV-017.publisher",
+      "ctx:EV-016.published_at",
+      "ctx:EV-017.published_at"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0044",
+    "section_id": "S05",
+    "claim_text": "案例结论的最终用途是校准本企业的参数区间，而不是替代本企业的情景计算。{{mr:SCN-002.terminal_price}}与{{mr:SCN-002.hedged_cashflow}}对应的情景结果与{{mr:SCN-003.terminal_price}}与{{mr:SCN-003.hedged_cashflow}}对应的情景结果之间的差距，来自覆盖率与执行价的选择，可比案例只提供这两项参数的经验区间。机制上，执行价越高，保护触发越早但权利金越贵，净成本按执行价加净权利金等于盈亏平衡价的关系传导至采购单价，案例中对盈亏平衡价的选择可作参照。边界在于本企业若在近月建仓，时间价值衰减速度高于案例的中期建仓，theta项侵蚀更快。影响落在建仓时点与执行价的搭配上。",
+    "subsection": "迁移性与边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-002.terminal_price",
+      "mr:SCN-002.hedged_cashflow",
+      "mr:SCN-003.terminal_price",
+      "mr:SCN-003.hedged_cashflow",
+      "mr:CALC-001.theta"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0045",
+    "section_id": "S05",
+    "claim_text": "案例的偏差在于幸存者叙事，结局被记住的企业往往是挺过冲击的一方，被迫退出或平仓的企业极少被记录。{{case:CASE-A01.industry}}与{{case:CASE-A03.industry}}所属环节中，冲击幅度为{{case:CASE-A01.shock_magnitude}}与{{case:CASE-A03.shock_magnitude}}的事件均以特定结局收尾，这些结局描述的是单一企业的选择而非该结构的普遍结果。机制上，案例库的入选标准倾向结局明确的企业，导致同等结构在大样本下的失败率被低估，若据此上调对冲比率，实际风险高于测算值。该偏差的适用边界在于样本量，案例数少于可比较门槛时不宜据此设定上限。对本企业的含义是用案例定方向，用自身情景计算定规模。",
+    "subsection": "案例复盘",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "case:CASE-A01.industry",
+      "case:CASE-A01.shock_magnitude",
+      "case:CASE-A03.industry",
+      "case:CASE-A03.shock_magnitude"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0046",
+    "section_id": "S06",
+    "claim_text": "本章回答所选期权结构与企业风险敞口的对应关系。判断依据分三层，一是风险源的方向与敞口规模，二是产品损益函数与该敞口的重合区间，三是权利金支出对企业毛利与现金流的可承受度。论证以情景终端价格下的未对冲现金流与对冲后现金流之差为落点，并标出覆盖比例与残余敞口，凡结论均附适用条件与失效情形。",
+    "subsection": "匹配论证",
+    "role": "lead",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "fact:FACT-FIN-001",
+      "fact:FACT-OPS-001",
+      "mr:SCN-001.hedged_cashflow"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0047",
+    "section_id": "S06",
+    "claim_text": "风险源的单一方向决定了买权结构的适配性。企业采购端成本随原料价格上行而抬升，价格下行时采购成本自然回落，敞口呈单向不利形态。条件是企业无自有矿或长协覆盖不足，原料端仍需按市价补充，敞口随采购量同比例变动。若企业通过长协锁定过半原料或持有反向库存，价格上行对采购成本的冲击被摊薄，买权的赔付与真实损益缺口的贴合度下降，权利金支出失去对应补偿对象。",
+    "subsection": "匹配论证",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "fact:FACT-OPS-001",
+      "fact:FACT-OPS-002",
+      "fact:FACT-FIN-002"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0048",
+    "section_id": "S06",
+    "claim_text": "产品损益函数的形态与风险敞口形态一致，是匹配的核心依据。看涨买权在执行价之上线性赔付，执行价之下赔付归零且损失以权利金为上限，与采购成本上行有损失、下行有收益的形态对应。代价是价格下行时企业仍承担全部权利金支出，权利金占名义本金的比例越高，下行年份的净成本越高。价格在下行区间停留越久，该笔支出对应的补偿越少，匹配性随之下移。",
+    "subsection": "匹配论证",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:CALC-001.max_loss",
+      "mr:CALC-001.strike"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0049",
+    "section_id": "S06",
+    "claim_text": "对冲效果需在三档情景下同时成立，匹配论证才算完成。终端价格上行情景中，期权赔付抵减采购成本上升，对冲后现金流优于未对冲现金流；价格大致持平时，赔付接近零，企业净支出接近权利金数额。判断匹配与否的分界，在于上行情景的成本节约能否覆盖持平和下行情景的权利金支出。只要上行情景的节约未高于其余情景的净支出合计，该结构对企业现金流的净贡献为负。",
+    "subsection": "匹配论证",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.cost_saving",
+      "mr:SCN-002.cost_saving",
+      "mr:SCN-003.cost_saving"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0050",
+    "section_id": "S06",
+    "claim_text": "覆盖比例决定匹配的完整度，剩余敞口需单独交代。覆盖比例等于名义量除以外部采购量，该比值低于一时，赔付仅按比例摊薄成本上行，残余敞口仍直接进入毛利。企业若在采购节奏上存在月度错配，名义量与实际到货量之间的差额会放大未覆盖部分。条件是该比值随采购计划滚动调整，若采购量在期内骤增而名义量未同步调整，覆盖比例下移，匹配结论失效。",
+    "subsection": "匹配论证",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.coverage_ratio",
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0051",
+    "section_id": "S06",
+    "claim_text": "权利金支出能否被毛利吸收，是匹配性成立的财务前提。权利金总额相对营业收入的比例需与加工毛利空间比较，比例越接近毛利空间，企业在价格下行年份的经营缓冲越薄。赔付在现金流中体现为实际流入，权利金在期初即已流出，二者时点错配使企业在高点年份承担流动性压力。若企业经营现金流对单笔支出的承受能力低于权利金占款，该结构应缩短期限或降低名义量。",
+    "subsection": "匹配论证",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.premium_to_notional_ratio",
+      "fact:FACT-FIN-003"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0052",
+    "section_id": "S06",
+    "claim_text": "历史案例提供匹配性的旁证，但不构成对企业个体的直接结论。相同方向的原料冲击下，采用买权保护的企业采购成本波动区间收窄，未保护企业的采购成本随市价全额波动，两类企业在毛利上的差距随冲击幅度扩大。企业个体差异仍在自身采购结构，若外部采购占比低于同业且长协覆盖较厚，同类冲击对该企业的传导强度弱于案例样本。因此案例只能说明方向正确的产品可缩小成本波动，无法证明某一名义量适用于该企业。",
+    "subsection": "匹配论证",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "case:CASE-A01.shock_direction",
+      "case:CASE-A01.outcome",
+      "case:CASE-A02.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0053",
+    "section_id": "S06",
+    "claim_text": "产品参数的选择需与企业的采购时间表对齐，期限错配会削弱匹配性。期权到期日早于采购到货日时，保护在采购完成前失效，敞口重新裸露；到期日明显延后时，企业为未覆盖期间支付时间价值。theta 随到期临近而加速衰减，企业在期限选择上应使到期日覆盖采购到货窗口，而非延长到期日换取赔付空间。若采购计划在期内重排，原定期限的保护窗口与新的到货安排脱节，需重新测算名义量与期限。",
+    "subsection": "匹配论证",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.T",
+      "mr:CALC-001.theta",
+      "fact:FACT-OPS-003"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0054",
+    "section_id": "S07",
+    "claim_text": "产品结构的选择由企业在产业链中的成本方向与现金流约束决定，买入看涨期权与领口结构在保护力度、权利金支出与保证金占用上各有代价。以 {{mr:CALC-001.premium_total}} 的权利金总额与 {{mr:CALC-001.max_loss}} 的最大损失为参照，结构优劣取决于企业能否承受一次性权利金支出换取价格上行时的成本锁定。判断标准落在覆盖率与剩余敞口两端，{{mr:CHK-002.coverage_ratio}} 与 {{mr:CHK-002.uncovered_quantity}} 共同界定了保护边界。以下分结构选择与执行价设定两节展开。",
+    "subsection": "结构选择",
+    "role": "lead",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.max_loss",
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0055",
+    "section_id": "S07",
+    "claim_text": "买入看涨期权在多晶硅与碳酸锂这类价格上行风险单向暴露的采购中具备明确边界，其代价是权利金全额沉没。{{mr:CALC-001.premium_total}} 的权利金对企业毛利构成先行扣减，一旦现货价格回落，该笔支出无法回收，因此该结构适用于价格上行概率与幅度均高于权利金占比的情形。{{mr:CALC-001.premium_to_notional_ratio}} 的量级决定了这笔支出的相对轻重，比率越高，企业越需要以价格上行的确定性来补偿。若价格横盘或下行，企业现金流将承受净支出 {{mr:CALC-001.premium_total}}，此时保护价值为零。",
+    "subsection": "结构选择",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.premium_to_notional_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0056",
+    "section_id": "S07",
+    "claim_text": "领口结构通过卖出虚值看跌或降低执行价买入看涨来抵补权利金，代价是放弃部分下行收益或压低保护起点。在 {{mr:SCN-002.terminal_price}} 的终端价格假设下，对冲后现金流为 {{mr:SCN-002.hedged_cashflow}}，相对未对冲现金流 {{mr:SCN-002.unhedged_cashflow}} 的差额由 {{mr:SCN-002.cost_saving}} 体现。该结构适用于企业现金流紧张、无力承担全额权利金的情形，其失效条件是现货价格跌破被卖出的那一段区间，届时赔付将抵消此前节省的权利金。企业需要在权利金节省与尾部风险保留之间取得平衡。",
+    "subsection": "结构选择",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-002.terminal_price",
+      "mr:SCN-002.hedged_cashflow",
+      "mr:SCN-002.unhedged_cashflow",
+      "mr:SCN-002.cost_saving"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0057",
+    "section_id": "S07",
+    "claim_text": "结构选择还需回应产业链历史上的价格冲击形态。{{case:CASE-A01.event_name}} 期间 {{case:CASE-A01.industry}} 的冲击幅度为 {{case:CASE-A01.shock_magnitude}}，方向为 {{case:CASE-A01.shock_direction}}，结果是 {{case:CASE-A01.outcome}}。这一形态说明单边买入期权在价格单向突破时赔付最充分，而在价格反复震荡时权利金被反复消耗。企业的采购节奏越是连续均匀，越适合以分批买入的方式摊薄权利金，而非一次性锁定。该结论的适用边界是价格波动方向相对清晰，若冲击呈双向跳跃，领口结构的抵补作用更稳定。",
+    "subsection": "结构选择",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "case:CASE-A01.event_name",
+      "case:CASE-A01.industry",
+      "case:CASE-A01.shock_magnitude",
+      "case:CASE-A01.shock_direction",
+      "case:CASE-A01.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0058",
+    "section_id": "S07",
+    "claim_text": "执行价设定直接决定保护起点与权利金支出的取舍，高执行价保护更早介入但成本更高。方案设定的执行价为 {{mr:CALC-001.strike}}，对应权利金总额 {{mr:CALC-001.premium_total}}，盈亏平衡价为 {{mr:CALC-001.breakeven}}，该价格由执行价加净权利金构成，是采购成本真正被锁定的起点。企业若将执行价向平值靠拢，保护提前但权利金上升；若向虚值推移，成本下降但敞口保留更多。边界条件在于企业可承受的采购成本上限是否高于盈亏平衡价。",
+    "subsection": "执行价设定",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.strike",
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.breakeven"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0059",
+    "section_id": "S07",
+    "claim_text": "执行价的选择需要对价格上行情形下的现金流结果做比对，而非只看保护起点。在 {{mr:SCN-001.terminal_price}} 的终端价格与 {{mr:SCN-001.price_change_pct}} 的价格变动假设下，未对冲现金流为 {{mr:SCN-001.unhedged_cashflow}}，期权赔付 {{mr:SCN-001.option_payoff}}，对冲后现金流 {{mr:SCN-001.hedged_cashflow}}，覆盖率为 {{mr:SCN-001.coverage_ratio}}。赔付进入现金流后，执行价越接近当前现货，对冲后现金流与目标成本的偏离越小。该结论的边界在于价格上行幅度必须超过权利金成本，否则对冲只是把采购成本推高到盈亏平衡价。对企业而言，执行价设定应以可承受的采购成本上限为锚，而非以权利金最低为目标。",
+    "subsection": "执行价设定",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.terminal_price",
+      "mr:SCN-001.price_change_pct",
+      "mr:SCN-001.unhedged_cashflow",
+      "mr:SCN-001.option_payoff",
+      "mr:SCN-001.hedged_cashflow",
+      "mr:SCN-001.coverage_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0060",
+    "section_id": "S07",
+    "claim_text": "执行价设定还需考虑希腊字母随价格变化的动态特征，避免保护效果在价格移动后衰减。当前 {{mr:CALC-001.delta}} 的 Delta 决定了价格每变动一个单位时赔付的初始变化率，{{mr:CALC-001.gamma}} 的 Gamma 决定该变化率的加速程度。价格向上突破执行价后，Delta 随之上升，保护逐步加厚；价格向下跌离执行价，保护趋于失效。适用条件是企业需要连续覆盖而非仅在极端点保护，失效情形是价格长期停留在执行价下方，此时 Theta 为 {{mr:CALC-001.theta}} 的时间损耗持续侵蚀权利金价值。",
+    "subsection": "执行价设定",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.delta",
+      "mr:CALC-001.gamma",
+      "mr:CALC-001.theta"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0061",
+    "section_id": "S07",
+    "claim_text": "执行价与剩余期限共同决定企业愿意承担的溢价水平，期限越长权利金越高但保护窗口越宽。方案剩余期限为 {{mr:CALC-001.T}}，名义数量 {{mr:CALC-001.notional_quantity}}，名义本金 {{mr:CALC-001.notional_principal}}，对应的权利金占名义本金比率为 {{mr:CALC-001.premium_to_notional_ratio}}。若企业采购周期短于合约期限，超出部分的权利金支出对应的是空置的保护窗口，形成成本浪费。该结论适用条件是企业能够对齐采购节奏与到期日，失效情形是采购计划频繁调整，此时应改用期限更短、可滚动买入的结构。",
+    "subsection": "执行价设定",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.T",
+      "mr:CALC-001.notional_quantity",
+      "mr:CALC-001.notional_principal",
+      "mr:CALC-001.premium_to_notional_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0062",
+    "section_id": "S07",
+    "claim_text": "执行价设定需保留一部分未覆盖敞口作为成本约束，全覆盖在高权利金下会削弱方案的可持续性。{{mr:CHK-002.coverage_ratio}} 的覆盖率对应未覆盖数量 {{mr:CHK-002.uncovered_quantity}}，这部分敞口在价格下行时为企业保留了采购成本改善的空间。若追求全额覆盖，权利金支出将按比例上升，在价格下行情形中放大净支出。企业可承受的边界是未覆盖敞口在价格上行时带来的成本增量不超过预留的权利金节省。这一安排在价格双向波动时表现更稳健，在单边上行时会留下敞口损失。",
+    "subsection": "执行价设定",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0063",
+    "section_id": "S07",
+    "claim_text": "执行价的最终设定还要与企业的财务承受力相勾稽，权利金支出进入当期成本后压缩毛利空间。{{fact:FACT-FIN-001}} 与 {{fact:FACT-FIN-002}} 界定了企业的财务基础，{{fact:FACT-FIN-003}} 进一步约束了可用于衍生品支出的额度。在 {{mr:CALC-001.premium_total}} 的权利金水平下，执行价向平值靠拢所需支出是否超出上述财务基础，是结构能否成立的前提。企业若财务空间有限，应选择更高执行价对应的更低权利金，接受保护起点后移的代价。该条件的失效情形是企业现金流改善后仍沿用低保护结构，将留下不必要的敞口。",
+    "subsection": "执行价设定",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "fact:FACT-FIN-001",
+      "fact:FACT-FIN-002",
+      "fact:FACT-FIN-003",
+      "mr:CALC-001.premium_total"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0064",
+    "section_id": "S08",
+    "claim_text": "本章说明定价模型所用参数与假设的取数来源。模型输入分为三类，一是 observable 的市场参数，取自盘面价格与期限结构；二是由企业运营事实推导出的名义量与时间参数；三是用于情景分支的终端价格假设。每类参数的取数口径、校准时点与误差来源分别列示，以便读者判断结论的稳健边界。",
+    "subsection": "参数校准",
+    "role": "lead",
+    "claim_type": "FACT",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "fact:FACT-FIN-001"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0065",
+    "section_id": "S08",
+    "claim_text": "标的价格的起点取当期盘面价，模型输出的 delta 与 gamma 对起点的依赖最强，因为这两项衡量的是价格一阶与二阶敏感度。当起点价格偏离 {{mr:CALC-001.price}} 一个单位，delta 的变动由 {{mr:CALC-001.gamma}} 给出，因此起点误差会直接放大为对冲比例的误差。校准时的取价时点必须与名义量统计时点对齐，否则价格与数量错配会使名义本金失真。若取价与统计跨越休市，起点误差随波动幅度放大。这一误差最终进入对冲后现金流的估算区间。",
+    "subsection": "参数校准",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.price",
+      "mr:CALC-001.gamma",
+      "mr:CALC-001.delta",
+      "mr:CALC-001.notional_principal"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0066",
+    "section_id": "S08",
+    "claim_text": "时间参数取剩余期限 {{mr:CALC-001.T}}，它同时决定时间价值衰减的速度与 theta 的量级。theta 为 {{mr:CALC-001.theta}}，在临近到期的区间内衰减非线性加速，同一份头寸的持有成本会随剩余期限缩短而抬升。因此以 theta 折算的持有成本只能用于剩余期限与校准时点相同的头寸，跨期比较会低估短期限合约的成本。若企业分批建仓，须按每批的剩余期限分别取 theta。这一处理直接影响权利金在损益中的摊销节奏。",
+    "subsection": "参数校准",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.T",
+      "mr:CALC-001.theta",
+      "mr:CALC-001.premium_total"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0067",
+    "section_id": "S08",
+    "claim_text": "波动率与利率参数分别落在 vega 与 rho 上。vega 为 {{mr:CALC-001.vega}}，rho 为 {{mr:CALC-001.rho}}，两者量级不同意味着标的价格波动假设的误差对权利金的影响远大于利率假设的误差。在剩余期限 {{mr:CALC-001.T}} 内，若实际波动高于校准假设，买方付出的 {{mr:CALC-001.premium_total}} 中隐含的波动溢价被低估，对冲成本的预算数会偏低。校准应锚定与企业采购周期同长度的历史窗口，窗口过短会使 vega 敏感度被低估。这一偏差最终体现为 {{mr:CALC-001.premium_to_notional_ratio}} 的预算误差。",
+    "subsection": "参数校准",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.vega",
+      "mr:CALC-001.rho",
+      "mr:CALC-001.T",
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.premium_to_notional_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0068",
+    "section_id": "S08",
+    "claim_text": "模型假设名义量在情景内保持不变，并以期权费率折算权利金。权利金等于名义量乘以 {{mr:CALC-001.premium_to_notional_ratio}}，该值即 {{mr:CALC-001.premium_total}} 与 {{mr:CALC-001.notional_principal}} 的比值，故费率误差按同一比例放大到全部情景的现金流。企业实际采购量随订单调整，若采购量低于假设的名义量，单位成本上的权利金摊销上升，覆盖效果随之减弱。校准中以 {{mr:CHK-002.uncovered_quantity}} 作为敞口校验，可识别假设偏离的方向。",
+    "subsection": "模型假设",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.notional_principal",
+      "mr:CHK-002.uncovered_quantity",
+      "fact:FACT-OPS-001"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0069",
+    "section_id": "S08",
+    "claim_text": "情景分支假设终端价格分别取 {{mr:SCN-001.terminal_price}}、{{mr:SCN-002.terminal_price}} 与 {{mr:SCN-003.terminal_price}}，对应价格变动 {{mr:SCN-001.price_change_pct}}、{{mr:SCN-002.price_change_pct}} 与 {{mr:SCN-003.price_change_pct}}。三个情景共用同一执行价 {{mr:CALC-001.strike}} 与同一费率，因此情景之间的差异只来自终端价格，便于隔离价格变量。若实际路径在期间触及执行价后回落，到期赔付由终端价决定，路径依赖不会被捕捉，这是模型的已知边界。该边界使情景结论适用于到期视角的预算，而非逐日盯市。",
+    "subsection": "模型假设",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.terminal_price",
+      "mr:SCN-002.terminal_price",
+      "mr:SCN-003.terminal_price",
+      "mr:SCN-001.price_change_pct",
+      "mr:SCN-002.price_change_pct",
+      "mr:SCN-003.price_change_pct",
+      "mr:CALC-001.strike"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0070",
+    "section_id": "S08",
+    "claim_text": "覆盖率假设由名义量对外部采购量的比值确定，取值为 {{mr:SCN-001.coverage_ratio}}，剩余敞口为 {{mr:SCN-001.residual_exposure}}。覆盖率的分子与分母若在不同批次间混用，比值会被机械抬高，从而高估对冲效果。校验口径以 {{mr:CHK-002.coverage_ratio}} 与 {{mr:CHK-002.uncovered_quantity}} 为参照，两者不一致时须回到数量口径重新核对。该假设的适用条件是外部采购量为已签约量，若采购计划仍可调整，覆盖率只是上限而非实现值。",
+    "subsection": "模型假设",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.coverage_ratio",
+      "mr:SCN-001.residual_exposure",
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity",
+      "fact:FACT-OPS-002"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0071",
+    "section_id": "S08",
+    "claim_text": "模型假设企业现金流对价格的敏感是线性的，即未对冲现金流随终端价格同向变动，并以 {{mr:SCN-001.unhedged_cashflow}} 与 {{mr:SCN-002.unhedged_cashflow}} 的差额校验斜率。线性假设在价差有限时成立，当终端价格远离执行价 {{mr:CALC-001.strike}} 时，企业可能调整采购节奏或减产，实际敏感度低于线性外推。历史案例中同类冲击的幅度见 {{case:CASE-A01.shock_magnitude}} 与 {{case:CASE-A02.shock_magnitude}}，可作为假设失真的检验参照。若冲击幅度超出该范围，线性结论需要打折使用。",
+    "subsection": "模型假设",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.unhedged_cashflow",
+      "mr:SCN-002.unhedged_cashflow",
+      "mr:CALC-001.strike",
+      "case:CASE-A01.shock_magnitude",
+      "case:CASE-A02.shock_magnitude"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0072",
+    "section_id": "S09",
+    "claim_text": "本节把同一份期权方案放进上行、下行与覆盖缺口三类情形里分别核算，看它对冲后现金流相对未对冲现金流的方向与幅度。判断依据是情景终价、权利金支出与期权赔付三者的勾稽关系。每一情形都要同时看代价与残余敞口，因为缓解价格风险的支出本身会压缩毛利。",
+    "subsection": "",
+    "role": "lead",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.terminal_price",
+      "mr:SCN-002.terminal_price",
+      "mr:SCN-003.terminal_price"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0073",
+    "section_id": "S09",
+    "claim_text": "上行情形下方案对现金流的贡献最弱，因为价格朝有利方向走时期权赔付归零，企业只保留已付权利金这一项成本。情景给出的终价为 {{mr:SCN-001.terminal_price}}，对应价格变动 {{mr:SCN-001.price_change_pct}}，此时未对冲现金流为 {{mr:SCN-001.unhedged_cashflow}}，期权赔付仅为 {{mr:SCN-001.option_payoff}}，扣掉 {{mr:SCN-001.premium_cost}} 权利金后对冲后现金流为 {{mr:SCN-001.hedged_cashflow}}。差额 {{mr:SCN-001.cost_saving}} 为负，量级正好接近权利金支出，说明这一情形的代价就是期权的取得成本本身。这一结论的适用条件是价格上涨幅度足以让期权落入虚值区间且期间没有行权安排；若企业改用价差结构或买权与卖权并用，代价结构会随之改变。对企业而言，上行情形下的机会损失有明确上限，该上限等于 {{mr:CALC-001.premium_total}} 与 {{mr:CALC-001.max_loss}} 所刻画的支出边界，可以事先进入采购预算与毛利测算。",
+    "subsection": "上行情景",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.terminal_price",
+      "mr:SCN-001.price_change_pct",
+      "mr:SCN-001.unhedged_cashflow",
+      "mr:SCN-001.option_payoff",
+      "mr:SCN-001.premium_cost",
+      "mr:SCN-001.hedged_cashflow",
+      "mr:SCN-001.cost_saving",
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.max_loss"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0074",
+    "section_id": "S09",
+    "claim_text": "上行情形还改变了方案的风险参数画像，这一点决定后续是否要滚动移仓。情景终价 {{mr:SCN-001.terminal_price}} 与行权价 {{mr:CALC-001.strike}} 的相对位置决定期权是否留在实值区，进而决定 {{mr:CALC-001.delta}} 与 {{mr:CALC-001.gamma}} 的取值状态。价格上行时买权 delta 收敛、gamma 收缩，敞口随价格自行减少，方案的保护力度与上行收益的让渡都在同步变小。移仓的代价要看 {{mr:CALC-001.theta}} 与 {{mr:CALC-001.vega}}，剩余期限 {{mr:CALC-001.T}} 缩短会加快时间价值衰减，若此时买入新的保护，付权成本按 {{mr:CALC-001.premium_to_notional_ratio}} 的市场水平重新定价。边界条件是价格上行幅度未触及企业设定的移仓阈值，一旦触发则原方案的现金流测算需要重做。",
+    "subsection": "上行情景",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "mr:SCN-001.terminal_price",
+      "mr:CALC-001.strike",
+      "mr:CALC-001.delta",
+      "mr:CALC-001.gamma",
+      "mr:CALC-001.theta",
+      "mr:CALC-001.vega",
+      "mr:CALC-001.T",
+      "mr:CALC-001.premium_to_notional_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0075",
+    "section_id": "S09",
+    "claim_text": "下行情形是方案价值集中体现的区间，赔付进入现金流后对冲后数字应高于未对冲数字。情景终价 {{mr:SCN-002.terminal_price}} 对应价格变动 {{mr:SCN-002.price_change_pct}}，未对冲现金流为 {{mr:SCN-002.unhedged_cashflow}}，期权赔付为 {{mr:SCN-002.option_payoff}}，扣除权利金 {{mr:SCN-002.premium_cost}} 后对冲后现金流为 {{mr:SCN-002.hedged_cashflow}}，差额 {{mr:SCN-002.cost_saving}} 为正。机制在于买入保护把价格下跌造成的成本上升转成期权赔付款，赔偿金额按执行价 {{mr:CALC-001.put_strike}} 与终价的差距乘以名义数量 {{mr:CALC-001.notional_quantity}} 结算。这一结论成立的条件是价格跌幅越过盈亏平衡点 {{mr:CALC-001.breakeven}}，差额未越过该点时赔付不足以覆盖已付权利金，方案的净效果转为成本。",
+    "subsection": "下行情景",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-002.terminal_price",
+      "mr:SCN-002.price_change_pct",
+      "mr:SCN-002.unhedged_cashflow",
+      "mr:SCN-002.option_payoff",
+      "mr:SCN-002.premium_cost",
+      "mr:SCN-002.hedged_cashflow",
+      "mr:SCN-002.cost_saving",
+      "mr:CALC-001.put_strike",
+      "mr:CALC-001.notional_quantity",
+      "mr:CALC-001.breakeven"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0076",
+    "section_id": "S09",
+    "claim_text": "情景组合共同刻画方案收益与代价的不对称，据此可以判断企业愿为保护支付多少。对比 {{mr:SCN-002.cost_saving}} 与 {{mr:SCN-001.cost_saving}} 两个差额，方案在下行一侧给出现金流改善，在上行一侧产生同量级的支出，两者的比值构成企业为下行保护支付的价格。名义本金 {{mr:CALC-001.notional_principal}} 与权利金总额 {{mr:CALC-001.premium_total}} 之比为 {{mr:CALC-001.premium_to_notional_ratio}}，这个比例是判断该代价能否被接受的基准。适用条件是企业在同一份方案下同时面对两个方向的行情，若价格长期停留于 {{mr:CALC-001.strike}} 附近，赔付与权利金互相抵消，方案净效果接近纯支出。影响落在年度采购成本曲线的形状上，成本被抬高了保护价格这一固定部分，同时削掉了价格下跌时的尾部风险。",
+    "subsection": "下行情景",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "mr:SCN-002.cost_saving",
+      "mr:SCN-001.cost_saving",
+      "mr:CALC-001.notional_principal",
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:CALC-001.strike"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0077",
+    "section_id": "S09",
+    "claim_text": "方案只覆盖外部采购量的一部分，覆盖比例决定了情景结果未能覆盖的实际敞口。核算结果给出的覆盖比例为 {{mr:CHK-002.coverage_ratio}}",
+    "subsection": "覆盖缺口",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0078",
+    "section_id": "S10",
+    "claim_text": "本章把期权的价格风险拆成可观测的敏感度指标与可计价的情景结果两部分，用希腊字母刻画单位参数变动带来的价值变化，用情景现金流刻画成本路径。因为采购方买入的是封顶权利，权利金支出是确定的现金流出，而赔付只在价格越过执行价后出现，两端不对称，所以单一敏感度数字说明不了风险全貌。适用条件是头寸数量与到期时间在观察期内不变，头寸调整或临近到期时数值会漂移。对企业而言，敏感度用于设定观察阈值，情景结果用于预算口径，两者不能互相替代。",
+    "subsection": "",
+    "role": "lead",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "mr:CALC-001.delta",
+      "mr:CALC-001.premium_total",
+      "mr:SCN-001.hedged_cashflow"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0079",
+    "section_id": "S10",
+    "claim_text": "Delta 衡量标的价每变动一个单位时权利金价值的变化，采购型看涨期权的 Delta 落在零到一之间，标的价格越靠近执行价，Delta 对价格的二阶反应越强。本案头寸的 Delta 为 {{mr:CALC-001.delta}}，该读数决定名义数量 {{mr:CALC-001.notional_quantity}} 对应的瞬时等值敞口，也决定价格每上行一个单位时权利金账面价值的变动幅度。机制上，Delta 高时权利金已较多预付了上行节约，权利金的增量收益随之收窄。边界在于 Delta 随标的价格与剩余期限 {{mr:CALC-001.T}} 同时漂移，静态读数仅在头寸不变时成立，且它不反映资金端成本。",
+    "subsection": "Greeks 解读",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.delta",
+      "mr:CALC-001.notional_quantity",
+      "mr:CALC-001.T"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0080",
+    "section_id": "S10",
+    "claim_text": "Theta 与 Vega 回答的是时间与波动率这两条与价格无关的损耗路径。本案 Theta 为 {{mr:CALC-001.theta}}，Vega 为 {{mr:CALC-001.vega}}，Gamma 为 {{mr:CALC-001.gamma}}，三者共同决定权利金在标的价格不动时的自然衰减速度与对该衰减的敏感程度。机制上，买方持仓每天支付时间价值，波动率回落时权利金同时下移，两条损耗在横盘行情里叠加。边界是临近到期时 Theta 的绝对值通常加速放大，而 Vega 随剩余期限 {{mr:CALC-001.T}} 收缩而衰减，两条路径的相对权重随剩余期限变化。影响在于采购方需把权利金 {{mr:CALC-001.premium_total}} 计入采购预算的时间分摊，而非仅计入行权收益比较。",
+    "subsection": "Greeks 解读",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.theta",
+      "mr:CALC-001.vega",
+      "mr:CALC-001.gamma",
+      "mr:CALC-001.T",
+      "mr:CALC-001.premium_total"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0081",
+    "section_id": "S10",
+    "claim_text": "Rho 与权利金占比把期权风险接到融资端，这决定套保方案的可行性。本案 Rho 为 {{mr:CALC-001.rho}}，权利金总额 {{mr:CALC-001.premium_total}} 与名义本金 {{mr:CALC-001.notional_principal}} 之比为 {{mr:CALC-001.premium_to_notional_ratio}}，该比例直接压缩采购方的可用营运资金。机制上，利率上行推高看涨期权价值，同时抬高买方为锁定价格预付的资金成本，两条效应在利率波动时同向作用于现金支出。边界在于 Rho 对短期限合约的影响弱于 Theta，期限拉长后才成为主要敏感度来源。",
+    "subsection": "Greeks 解读",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.rho",
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.notional_principal",
+      "mr:CALC-001.premium_to_notional_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0082",
+    "section_id": "S10",
+    "claim_text": "最大损失 {{mr:CALC-001.max_loss}} 与盈亏平衡价 {{mr:CALC-001.breakeven}} 把敏感度收敛成两个可直接进入决策口径的边界值。机制上，盈亏平衡价等于执行价 {{mr:CALC-001.strike}} 加净权利金，标的到岸成本必须越过该价位，期权赔付才能覆盖已付权利金，敞口下方的损失上限即为全部权利金。适用条件是权利金一次性支付且不追加保证金，若采用分批建仓，单批盈亏平衡价随各批执行价分布而不同。影响在于这两个读数定位的是极端情形下的资金代价，Gamma 与 Vega 的日常波动不改变这一边界。",
+    "subsection": "Greeks 解读",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.max_loss",
+      "mr:CALC-001.breakeven",
+      "mr:CALC-001.strike"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0083",
+    "section_id": "S10",
+    "claim_text": "情景结果给出的现金流可以与敏感度读数互相校验。本案三个情景下未对冲现金流分别为 {{mr:SCN-001.unhedged_cashflow}}、{{mr:SCN-002.unhedged_cashflow}} 与 {{mr:SCN-003.unhedged_cashflow}}，期权赔付依次为 {{mr:SCN-001.option_payoff}}、{{mr:SCN-002.option_payoff}} 与 {{mr:SCN-003.option_payoff}}，对冲后现金流为 {{mr:SCN-001.hedged_cashflow}}、{{mr:SCN-002.hedged_cashflow}} 与 {{mr:SCN-003.hedged_cashflow}}。机制上，对冲后现金流等于未对冲现金流加权利金减期权赔付，赔付为负号项，因此价格上行时才收敛波动。条件是该恒等式在三个情景下逐项勾稽成立，若赔付口径含税费则需另行处理。",
+    "subsection": "参数敏感性",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.unhedged_cashflow",
+      "mr:SCN-001.option_payoff",
+      "mr:SCN-001.hedged_cashflow",
+      "mr:SCN-002.unhedged_cashflow",
+      "mr:SCN-002.option_payoff",
+      "mr:SCN-002.hedged_cashflow",
+      "mr:SCN-003.unhedged_cashflow",
+      "mr:SCN-003.option_payoff",
+      "mr:SCN-003.hedged_cashflow"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0084",
+    "section_id": "S10",
+    "claim_text": "从上行情景切入可以看清封顶权利在什么条件下兑现节约。情景一标的终值为 {{mr:SCN-001.terminal_price}}，价格变动幅度为 {{mr:SCN-001.price_change_pct}}，赔付后节约额为 {{mr:SCN-001.cost_saving}}，赔付能覆盖权利金的前提是价格上行幅度足以越过盈亏平衡价。机制上，Gamma 在价格上行接近执行价时放大赔付增速，价格进一步上行后 Delta 趋于收敛，赔付增速随之放缓。边界在于节约额以名义数量 {{mr:CALC-001.notional_quantity}} 全量为前提，部分数量对冲时按覆盖率 {{mr:SCN-001.coverage_ratio}} 折算。",
+    "subsection": "参数敏感性",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.terminal_price",
+      "mr:SCN-001.price_change_pct",
+      "mr:SCN-001.cost_saving",
+      "mr:SCN-001.coverage_ratio",
+      "mr:CALC-001.notional_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0085",
+    "section_id": "S10",
+    "claim_text": "下行情景检验权利金的纯成本属性，这是方案现金代价的下界读法。情景三标的终值为 {{mr:SCN-003.terminal_price}}，价格变动幅度 {{mr:SCN-003.price_change_pct}}，赔付后现金流为 {{mr:SCN-003.hedged_cashflow}}，赔付与权利金 {{mr:SCN-003.premium_cost}} 的差额构成净支出。机制上，赔付只在标的价格低于执行价 {{mr:CALC-001.put_strike}} 时触发，下方无赔付时权利金转为沉没成本，采购成本的降幅仅来自现货端下行。边界在于该结论以不追加保证金、无提前平仓为前提，若中途平仓则按平仓时权利金结算，损失可能小于全部权利金。",
+    "subsection": "参数敏感性",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-003.terminal_price",
+      "mr:SCN-003.price_change_pct",
+      "mr:SCN-003.hedged_cashflow",
+      "mr:SCN-003.premium_cost",
+      "mr:CALC-001.put_strike"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0086",
+    "section_id": "S10",
+    "claim_text": "覆盖率决定情景结果能否外推到全量采购需求。核对项给出的覆盖率为 {{mr:CHK-002.coverage_ratio}}，未覆盖数量为 {{mr:CHK-002.uncovered_quantity}}，覆盖率等于名义数量 {{mr:CALC-001.notional_quantity}} 除以外部采购量，未覆盖部分仍按现货结算。机制上，覆盖率下调会同比摊薄对冲后现金流 {{mr:SCN-001.hedged_cashflow}} 相对未对冲现金流的偏差，也摊薄赔付对成本曲线的修正幅度。边界是覆盖率以外部采购量为分母，采购量预估偏差会同时改变覆盖率与节约额的读数。影响在于分批加仓可抬高覆盖率，但边际权利金随执行价上移而上升。",
+    "subsection": "参数敏感性",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity",
+      "mr:CALC-001.notional_quantity",
+      "mr:SCN-001.hedged_cashflow"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0087",
+    "section_id": "S10",
+    "claim_text": "中间情景与两边情景的差额说明敏感度的非线性。情景二标的终值为 {{mr:SCN-002.terminal_price}}，价格变动幅度 {{mr:SCN-002.price_change_pct}}，覆盖率为 {{mr:SCN-002.coverage_ratio}}，该档位下 Gamma 最大而 Theta 持续扣减，权利金账面价值对价格的小幅波动最敏感。机制上，标的价格接近执行价时 Delta 变化最快，同样的价格变动在中间档位造成的现金流差异大于两侧档位。边界在于该非线性只在剩余期限 {{mr:CALC-001.T}} 与波动率不变时成立，波动率跳升会把敏感度整体重估。",
+    "subsection": "参数敏感性",
+    "role": "body",
+    "claim_type": "MODEL_RESULT",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-002.terminal_price",
+      "mr:SCN-002.price_change_pct",
+      "mr:SCN-002.coverage_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0088",
+    "section_id": "S10",
+    "claim_text": "同业案例给出敏感度在真实冲击下的量级参照。案例 A01 的事件为 {{case:CASE-A01.event_name}}，所属行业为 {{case:CASE-A01.industry}}，冲击幅度 {{case:CASE-A01.shock_magnitude}}，方向为 {{case:CASE-A01.shock_direction}}，结果为 {{case:CASE-A01.outcome}}，该冲击幅度对应本案情景中价格变动幅度的上沿一侧。机制上，冲击通过标的价格跳空直接作用于 Delta 与 Gamma，权利金重估的幅度取决于剩余期限与波动率，短期限头寸的赔付放大更快。边界在于案例的行业与合约条款同本案不完全一致，读数只作量级参照，不能直接代入现金流计算。",
+    "subsection": "参数敏感性",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "case:CASE-A01.event_name",
+      "case:CASE-A01.industry",
+      "case:CASE-A01.shock_magnitude",
+      "case:CASE-A01.shock_direction",
+      "case:CASE-A01.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0089",
+    "section_id": "S10",
+    "claim_text": "企业财务事实决定敏感度读数能否转成可承受的现金支出。企业事实 {{fact:FACT-FIN-001}} 与 {{fact:FACT-FIN-002}} 给出资金端约束，权利金占名义本金比 {{mr:CALC-001.premium_to_notional_ratio}} 与最大损失 {{mr:CALC-001.max_loss}} 需要放进这一约束内衡量。机制上，权利金是先行流出的现金，赔付是后置流入的现金，两者错配时企业需以营运资金或授信垫付，垫付成本由 Rho 敏感度体现。边界是当外部采购量大于名义数量时，未覆盖部分 {{mr:CHK-002.uncovered_quantity}} 不产生权利金支出，也不产生赔付。影响在于垫付能力不足的企业会倾向缩短剩余期限以压低权利金总额。",
+    "subsection": "参数敏感性",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "fact:FACT-FIN-001",
+      "fact:FACT-FIN-002",
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:CALC-001.max_loss",
+      "mr:CALC-001.rho",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0090",
+    "section_id": "S10",
+    "claim_text": "把敏感度用于头寸管理需要设定观察口径与复核节奏。可操作的做法是把 Delta 与 Gamma 的读数对应到名义数量 {{mr:CALC-001.notional_quantity}}，把 Theta 对应到权利金 {{mr:CALC-001.premium_total}} 的日均扣减，并在标的价格穿越执行价附近时加密复核。机制上，Delta 与 Gamma 在价格穿越执行价区间时变化最快，静态读数在该区间外的代表性上升。边界在于复核只能修正参数读数，无法改变已付权利金的沉没属性，也无法覆盖外部采购量预估偏差。影响在于复核节奏加频会抬高交易与合规成本，需与权利金规模相匹配。",
+    "subsection": "参数敏感性",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "mr:CALC-001.delta",
+      "mr:CALC-001.gamma",
+      "mr:CALC-001.theta",
+      "mr:CALC-001.notional_quantity",
+      "mr:CALC-001.premium_total"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0091",
+    "section_id": "S11",
+    "claim_text": "本章把前述成本结构与期权结构判断落到执行环节，回答谁在什么时点下单、用什么工具锁价、以及在什么条件下必须调整仓位。执行安排、滚动续作、额度与边界构成实施骨架，监控指标、触发处置与组织权限构成约束框架。判断依据来自情景测算中名义量与外部采购量的对应关系 {{mr:CHK-002.coverage_ratio}} 与未覆盖数量 {{mr:CHK-002.uncovered_quantity}}，以及多情景下对冲后现金流与赔付的对应结果。所有结论都以外部采购计划不变、期权流动性可获取为适用条件，一旦采购量或结构条款变更，需重新测算。",
+    "subsection": "导语",
+    "role": "lead",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0092",
+    "section_id": "S11",
+    "claim_text": "下单节奏按采购进度切分，不按自然月均摊。具体做法是把覆盖目标拆到与原料到货批次对应的窗口，每个窗口内以分笔委托吸收冲击成本，使单笔委托量占该合约成交的比例控制在可承受范围。这样安排的原因是期权权利金对隐含波动率敏感，集中下单会把自身需求推入报价，抬高 {{mr:CALC-001.premium_total}} 对应的实际支付成本。适用条件是上游采购计划在窗口内不发生版本变更；一旦到货节点前移或延后，窗口需同步平移，否则覆盖率 {{mr:CHK-002.coverage_ratio}} 会出现窗口错配。",
+    "subsection": "执行安排",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_total",
+      "mr:CHK-002.coverage_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0093",
+    "section_id": "S11",
+    "claim_text": "工具选择按成本确定性与资金占用两个约束排序。买入看涨保留价格下行时的采购优势，但权利金形成确定支出，其占名义本金比例 {{mr:CALC-001.premium_to_notional_ratio}} 直接进入现金成本；领口结构以卖出虚值期权回收部分权利金，代价是上方收益被封顶。选择依据是情景测算里的成本节约 {{mr:SCN-002.cost_saving}} 与极端情景下的赔付 {{mr:SCN-003.option_payoff}} 是否同时可承受。边界在于领口结构在价格向上突破上沿后不再提供增量保护，该情形下需按预案调整卖权腿。",
+    "subsection": "执行安排",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:SCN-002.cost_saving",
+      "mr:SCN-003.option_payoff"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0094",
+    "section_id": "S11",
+    "claim_text": "续作以到期前的固定时点启动，避免挤在最后交易日。原因是临近到期时 {{mr:CALC-001.T}} 收缩，时间价值衰减速度加快，同时平值附近 {{mr:CALC-001.gamma}} 绝对值抬升，价格小幅变动即引起对冲比例跳变。做法是在剩余期限进入最后一段时先建立下月对应头寸，再回补当月平仓，使每时点有效覆盖量不低于采购进度要求。若流动性在这一窗口内不足，可接受覆盖率 {{mr:CHK-002.coverage_ratio}} 短期低于目标，但需记录缺口并在下一窗口补齐。",
+    "subsection": "滚动续作",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.T",
+      "mr:CALC-001.gamma",
+      "mr:CHK-002.coverage_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0095",
+    "section_id": "S11",
+    "claim_text": "换月成本要提前测算再决定节奏。近远月价差在选择展期方向时决定净支出，展期时卖出临近到期腿得到的价格与买入远月腿支付的价格之差，直接进入整体权利金累计开支，并在 {{mr:CALC-001.premium_total}} 之上叠加。若近月处于升水，向远月展期需支付额外价差，此时宜缩短展期比例或改用分批展期以摊薄单次价差冲击。约束条件是展期不得使剩余期限覆盖不足下一采购窗口，否则现货敞口 {{mr:CHK-002.uncovered_quantity}} 会在无保护状态下暴露。",
+    "subsection": "滚动续作",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_total",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0096",
+    "section_id": "S11",
+    "claim_text": "额度上限按最大可承受权利金支出倒推，不按名义量倒推。倒推链条是设定可计入成本的年度权利金预算，除以单张合约权利金后得出可持有手数上限，再与外部采购量对应折算成覆盖率上限。该上限的约束意义在于权利金是确定现金流出，而赔付只在特定价格区间发生，因此以预算约束名义量比以名义量约束预算更贴近现金流实际。失效情形是波动率整体抬升导致单张权利金上升，同一预算对应的手数下降，覆盖能力随之收缩，此时只能通过降低目标覆盖率或改用价差结构应对。",
+    "subsection": "额度与边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.notional_quantity",
+      "mr:CHK-002.coverage_ratio"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0097",
+    "section_id": "S11",
+    "claim_text": "边界由三条硬线定义，任一条触碰即停止加仓。第一条是权利金实际支出对预算的占用越过警戒位置，第二条是单一到期月份名义量占该合约持仓的比例过高以致平仓成本不可控，第三条是卖出期权腿的赔付在极端情景下超出可承受上限，可用 {{mr:SCN-003.option_payoff}} 与 {{mr:CALC-001.max_loss}} 作为校验输入。三条线同时约束的原因是卖出腿虽有权利金收入，但其风险在价格单边波动时呈加速暴露，与买入腿的有限损失性质不同。边界适用条件是极端情景的价格变动幅度处于测算范围内。",
+    "subsection": "额度与边界",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-003.option_payoff",
+      "mr:CALC-001.max_loss",
+      "mr:CALC-001.notional_principal"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0098",
+    "section_id": "S11",
+    "claim_text": "监控指标分价格类与敞口类两组，按日更新。价格类看 {{mr:CALC-001.delta}} 与 {{mr:CALC-001.gamma}}，前者决定当前名义量对价格的一阶敏感度，后者在价格靠近 {{mr:CALC-001.strike}} 时放大二阶变化；敞口类看 {{mr:CHK-002.coverage_ratio}} 与 {{mr:CHK-002.uncovered_quantity}}，反映保护缺口。两组指标要同时读，原因是高覆盖率若建立在低 delta 的虚值头寸上，实际保护力度弱于名义覆盖水平。适用条件是采购计划与头寸台账在同一口径下维护，否则覆盖率会失真。",
+    "subsection": "监控指标",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.delta",
+      "mr:CALC-001.gamma",
+      "mr:CALC-001.strike",
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0099",
+    "section_id": "S11",
+    "claim_text": "波动率类指标用于判断持仓成本是否偏离建仓假设。看 {{mr:CALC-001.vega}} 与 {{mr:CALC-001.theta}}，前者给出单位波动率变动对头寸价值的影响，后者给出每日时间价值损耗；两者比值反映头寸是在赚波动率还是在付时间成本。当该比值向不利方向偏移时，说明建仓时的波动率假设已不成立，应评估减仓或换用更短期限的合约。限制在于波动率变动与价格变动往往同向发生，单看波动率指标会遗漏方向性风险，需与 delta 联合判断。",
+    "subsection": "监控指标",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.vega",
+      "mr:CALC-001.theta",
+      "mr:CALC-001.delta"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0100",
+    "section_id": "S11",
+    "claim_text": "处置规则按情景预设，减少临场判断。价格上行越过上沿时，触发对未覆盖数量 {{mr:CHK-002.uncovered_quantity}} 的补保，原因是此时采购成本抬升压力最大，而买入看涨腿的赔付 {{mr:SCN-003.option_payoff}} 尚不足以抵消全部涨价损失。价格下行时处理方向相反，把已取得的成本节约 {{mr:SCN-001.cost_saving}} 确认为阶段性成果，同时评估卖出腿是否面临被行权挤压。触发条件是价格变动越过预设价位并持续，短暂穿越不构成处置理由。",
+    "subsection": "触发与处置",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CHK-002.uncovered_quantity",
+      "mr:SCN-003.option_payoff",
+      "mr:SCN-001.cost_saving"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0101",
+    "section_id": "S11",
+    "claim_text": "对冲后现金流的偏离是处置的核心判据，而非单一价格水平。逐情景核对 {{mr:SCN-001.hedged_cashflow}}、{{mr:SCN-002.hedged_cashflow}} 与 {{mr:SCN-003.hedged_cashflow}} 三者相对未对冲现金流的差额，若某一情景下差额为负且幅度越过容忍带，说明该情景对应的结构腿已失效。核算口径为未对冲现金流加权利金减期权赔付，三者需在同一时点、同一数量口径下比较，否则差额无意义。偏离修复手段包括补保、减仓与结构替换，选择依据是修复成本与剩余敞口的比较。",
+    "subsection": "触发与处置",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.hedged_cashflow",
+      "mr:SCN-002.hedged_cashflow",
+      "mr:SCN-003.hedged_cashflow",
+      "mr:SCN-001.unhedged_cashflow"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0102",
+    "section_id": "S11",
+    "claim_text": "权限按决策影响面分层，下单与定价分离。定价方案由研究侧提出，交易执行由执行侧按方案参数下单，额度调整需经风控侧复核，三方各自留存记录以便事后归因。分离的原因是期权定价参数的主观性较高，同一市场判断可对应多种执行方案，若由单一角色同时定方案与下单，事后无法区分损益来自判断还是来自执行。适用条件是三方职责在书面规程中明确且执行留痕可查。",
+    "subsection": "组织与权限",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.price",
+      "mr:CALC-001.strike"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0103",
+    "section_id": "S11",
+    "claim_text": "报告节奏与授权边界需对应到指标更新频率。日频指标由执行侧维护并向风控侧报送，涉及额度调整与结构替换的事项按周汇总提交决策层，超出预算的权利金支出须事前审批。这样安排的依据是权利金支付发生在下单时点，事后审批无法约束支出，只能在事前设闸。若审批链条长于市场窗口，可对预设幅度内的操作给予一次性授权，同时以 {{mr:CALC-001.premium_to_notional_ratio}} 作为单笔授权的规模校验。剩余风险是授权范围内的连续小额外支出仍可能累积突破预算。",
+    "subsection": "组织与权限",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:CALC-001.premium_total"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0104",
+    "section_id": "S12",
+    "claim_text": "情景法用有限个到期价格刻画敞口，只能说明所选节点上的现金流结果，中途路径上的保证金压力无法从中读出。风险指标同样受此约束，敏感性只描述标的价格微小变动下的线性响应，二阶项由曲率指标给出，而在价格跳空的情形下两者合计仍会低估敞口一侧的变化。因此把情景差额当作最大损失会缩小尾部。适用条件是价格在观察期内未出现跳跃式变动，企业仍需自行测算极端缺口下的资金需求。",
+    "subsection": "假设清单",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.terminal_price",
+      "mr:SCN-002.terminal_price",
+      "mr:SCN-003.terminal_price",
+      "mr:CALC-001.delta",
+      "mr:CALC-001.gamma"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0105",
+    "section_id": "S12",
+    "claim_text": "测算把采购量当作外生常量，覆盖率取名义量除以外部采购量，分子与分母口径不一致时会失真。企业原料自给部分未进入分母，若自给比例在观察期内变动，同一名义量对应的覆盖率随之改变。若名义量含虚值部分，则覆盖率偏高而实际保护偏低，未覆盖量被低估。使用前需核对名义量与外部采购量的期间一致性，并在自给结构变化时重算，否则头寸规模会被高估。",
+    "subsection": "假设清单",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.coverage_ratio",
+      "mr:CHK-002.coverage_ratio",
+      "mr:CHK-002.uncovered_quantity",
+      "mr:CALC-001.notional_quantity"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0106",
+    "section_id": "S12",
+    "claim_text": "权利金成本按报价全额计入当期，未做时间摊销，短周期方案因此显得比跨期方案昂贵。若把权利金按期分摊，单位期间成本会低于权益表中的总额，但对现金流峰值的判断不变。权利金相对名义本金的比值较低时，成本对结论的扰动有限，该比值上升至与毛利幅度同一量级时，成本项会改变方案排序。条款上还须留意行权方式与结算币种，跨币种结算会引入新的敞口。",
+    "subsection": "假设清单",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "REMOVABLE",
+    "anchor_refs": [
+      "mr:CALC-001.premium_total",
+      "mr:CALC-001.premium_to_notional_ratio",
+      "mr:CALC-001.notional_principal",
+      "mr:SCN-001.premium_cost"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0107",
+    "section_id": "S12",
+    "claim_text": "现金流测算把赔付设为到期一次结算，未计入追加保证金与提前平仓的资金占用，实际现金需求高于表中数值。对冲后现金流等于未对冲现金流加权利金减去期权赔付，这一恒等式在到期结算口径下成立，提前平仓时赔付路径被截断，结果会偏离。价格在临到期前大幅波动时，权利金的时间价值衰减与保证金追缴会同时出现。企业若流动性缓冲不足，方案可能在到期前被迫调整，从而改变原本测算的节省额。",
+    "subsection": "局限与免责",
+    "role": "body",
+    "claim_type": "MODEL_INTERPRETATION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "mr:SCN-001.hedged_cashflow",
+      "mr:SCN-001.unhedged_cashflow",
+      "mr:SCN-001.option_payoff",
+      "mr:CALC-001.theta"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0108",
+    "section_id": "S12",
+    "claim_text": "案例部分取自公开报道的事件回顾，参数化程度低，只能用于提示风险方向，不能替代本企业的成本核算。案例的冲击幅度覆盖各自行业的特定时段，与本轮价格波动的时间窗不同，直接套用会错估敞口。案例的共同之处在于利润对单一原料价格的弹性被低估，代价通常落在现金流而非账面损益。企业需按自身成本结构重算，案例本身不构成对本轮价格的预测。",
+    "subsection": "局限与免责",
+    "role": "body",
+    "claim_type": "CASE_CONCLUSION",
+    "criticality": "BLOCKING",
+    "anchor_refs": [
+      "case:CASE-A01.shock_magnitude",
+      "case:CASE-A02.outcome",
+      "case:CASE-A03.outcome",
+      "case:CASE-A04.outcome"
+    ]
+  },
+  {
+    "claim_id": "CLAIM-0109",
+    "section_id": "S12",
+    "claim_text": "本报告结论仅为风险管理评估，不构成任何投资或交易建议。",
+    "claim_type": "DISCLAIMER",
+    "criticality": "BLOCKING",
+    "anchor_refs": []
+  }
+]

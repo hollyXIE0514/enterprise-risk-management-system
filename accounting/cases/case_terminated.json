@@ -1,0 +1,49 @@
+{
+  "title": "美元应收账款远期锁汇（已终止）",
+  "relation": {
+    "id": "H-2025-096",
+    "name": "美元应收账款远期锁汇",
+    "entity": "华东制造有限公司",
+    "type": "cash_flow",
+    "hedged": {
+      "ref": "AR-2025-118",
+      "description": "已收汇的美元应收账款",
+      "kind": "asset",
+      "notional": 450000,
+      "currency": "USD",
+      "maturity": "2026-09-30",
+      "risk": "fx"
+    },
+    "instrument": {
+      "ref": "FX-2025-201",
+      "description": "远期结汇合约",
+      "kind": "forward",
+      "notional": 450000,
+      "currency": "USD",
+      "start": "2026-03-01",
+      "end": "2026-09-30",
+      "counterparty": "中国银行宁波分行",
+      "credit_rating": "AA+",
+      "terms": {
+        "direction": "sell",
+        "contract_rate": "7.0500",
+        "inception_spot": "7.0600",
+        "hedged_direction": "inflow"
+      }
+    },
+    "ratio": 1.0,
+    "designated_on": "2026-03-01",
+    "method": "美元抵销法",
+    "correlation": 0.995
+  },
+  "valuation": {
+    "as_of": "2026-12-31",
+    "instrument_fv": 0,
+    "hedged_pv": 0
+  },
+  "expected": {
+    "deferred_oci": "0.00",
+    "ineffective_pnl": "0.00",
+    "conclusion": "effective"
+  }
+}

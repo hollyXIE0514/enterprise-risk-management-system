@@ -1,0 +1,9 @@
+{
+  "classification": "SYNTHETIC_TEST_ORACLE",
+  "basis": "Two period index swap receiving 60% primary plus 40% second synthetic future, paying 99200 CNY/tonne on 20 tonnes each period. Synthetic second path BASE [98000,98000], UP [100000,102000], DOWN [96000,94000]. Credit 100 CNY/tonne and fee 5 CNY/lot.",
+  "scenarios": {
+    "BASE": {"baseline_cny": -4000000, "strategy_cashflow_cny": 0, "adopted_cny": -4004200},
+    "UP": {"baseline_cny": -4800000, "strategy_cashflow_cny": 408000, "adopted_cny": -4396200},
+    "DOWN": {"baseline_cny": -3200000, "strategy_cashflow_cny": -408000, "adopted_cny": -3612200}
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "classification": "SYNTHETIC_TEST_ORACLE",
+  "derivation": "Independent hand arithmetic from linear_family_cases.json v1; amounts are signed CNY; PV is amount times the stated discount factor. Cost PV is the positive magnitude of explicit fee, funding, or credit cashflows. No runner function generated this file.",
+  "generation_id": "SYN_LINEAR_V1",
+  "structures": {
+    "FUTURE": {
+      "BASE": {"cashflows": {"settlement": [[0.25, 0, 0], [0.5, 50, 48.5]], "funding": [[0.25, -4, -3.96], [0.5, -6, -5.82]], "fee": [[0, -5, -5]]}, "gross_pv": 48.5, "cost_pv": 14.78, "net_pv": 33.72},
+      "UP": {"cashflows": {"settlement": [[0.25, 200, 198], [0.5, 100, 97]], "funding": [[0.25, -4, -3.96], [0.5, -6, -5.82]], "fee": [[0, -5, -5]]}, "gross_pv": 295, "cost_pv": 14.78, "net_pv": 280.22},
+      "DOWN": {"cashflows": {"settlement": [[0.25, -200, -198], [0.5, 50, 48.5]], "funding": [[0.25, -4, -3.96], [0.5, -6, -5.82]], "fee": [[0, -5, -5]]}, "gross_pv": -149.5, "cost_pv": 14.78, "net_pv": -164.28}
+    },
+    "FORWARD": {
+      "BASE": {"cashflows": {"settlement": [[0.5, 30, 29.1]], "credit": [[0.5, -20, -19.4]]}, "gross_pv": 29.1, "cost_pv": 19.4, "net_pv": 9.7},
+      "UP": {"cashflows": {"settlement": [[0.5, 280, 271.6]], "credit": [[0.5, -20, -19.4]]}, "gross_pv": 271.6, "cost_pv": 19.4, "net_pv": 252.2},
+      "DOWN": {"cashflows": {"settlement": [[0.5, -170, -164.9]], "credit": [[0.5, -20, -19.4]]}, "gross_pv": -164.9, "cost_pv": 19.4, "net_pv": -184.3}
+    },
+    "FIXED_FLOATING_SWAP": {
+      "BASE": {"cashflows": {"settlement": [[0.25, -30, -29.7], [0.5, 20, 19.4]], "credit": [[0.25, -10, -9.9], [0.5, -10, -9.7]]}, "gross_pv": -10.3, "cost_pv": 19.6, "net_pv": -29.9},
+      "UP": {"cashflows": {"settlement": [[0.25, 170, 168.3], [0.5, 270, 261.9]], "credit": [[0.25, -10, -9.9], [0.5, -10, -9.7]]}, "gross_pv": 430.2, "cost_pv": 19.6, "net_pv": 410.6},
+      "DOWN": {"cashflows": {"settlement": [[0.25, -230, -227.7], [0.5, -180, -174.6]], "credit": [[0.25, -10, -9.9], [0.5, -10, -9.7]]}, "gross_pv": -402.3, "cost_pv": 19.6, "net_pv": -421.9}
+    },
+    "BASIS_SWAP": {
+      "BASE": {"cashflows": {"settlement": [[0.25, -10, -9.9], [0.5, 0, 0]], "credit": [[0.25, -5, -4.95], [0.5, -5, -4.85]]}, "gross_pv": -9.9, "cost_pv": 9.8, "net_pv": -19.7},
+      "UP": {"cashflows": {"settlement": [[0.25, -10, -9.9], [0.5, 10, 9.7]], "credit": [[0.25, -5, -4.95], [0.5, -5, -4.85]]}, "gross_pv": -0.2, "cost_pv": 9.8, "net_pv": -10},
+      "DOWN": {"cashflows": {"settlement": [[0.25, -20, -19.8], [0.5, -10, -9.7]], "credit": [[0.25, -5, -4.95], [0.5, -5, -4.85]]}, "gross_pv": -29.5, "cost_pv": 9.8, "net_pv": -39.3}
+    },
+    "INDEX_SWAP": {
+      "BASE": {"cashflows": {"settlement": [[0.25, -50, -49.5], [0.5, 100, 97]], "credit": [[0.25, -10, -9.9], [0.5, -10, -9.7]]}, "gross_pv": 47.5, "cost_pv": 19.6, "net_pv": 27.9},
+      "UP": {"cashflows": {"settlement": [[0.25, 150, 148.5], [0.5, 400, 388]], "credit": [[0.25, -10, -9.9], [0.5, -10, -9.7]]}, "gross_pv": 536.5, "cost_pv": 19.6, "net_pv": 516.9},
+      "DOWN": {"cashflows": {"settlement": [[0.25, -220, -217.8], [0.5, -100, -97]], "credit": [[0.25, -10, -9.9], [0.5, -10, -9.7]]}, "gross_pv": -314.8, "cost_pv": 19.6, "net_pv": -334.4}
+    }
+  }
+}

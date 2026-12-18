@@ -1,0 +1,49 @@
+{
+  "title": "浮动利率借款利率互换（现金流量套期）",
+  "relation": {
+    "id": "H-2026-018",
+    "name": "浮动利率借款利率互换",
+    "entity": "集团本部",
+    "type": "cash_flow",
+    "hedged": {
+      "ref": "LOAN-2026-08",
+      "description": "三年期浮动利率借款，LPR+80BP",
+      "kind": "liability",
+      "notional": 50000000,
+      "currency": "CNY",
+      "maturity": "2029-06-30",
+      "risk": "interest_rate"
+    },
+    "instrument": {
+      "ref": "IRS-2026-044",
+      "description": "收浮动付固定利率互换",
+      "kind": "swap",
+      "notional": 50000000,
+      "currency": "CNY",
+      "start": "2026-06-30",
+      "end": "2029-06-30",
+      "counterparty": "中国工商银行",
+      "credit_rating": "AAA",
+      "terms": {
+        "contract_rate": "0.0320",
+        "annuity_swap": "2.1",
+        "annuity_loan": "2.0"
+      }
+    },
+    "ratio": 1.0,
+    "designated_on": "2026-06-30",
+    "method": "假设衍生工具法 + 回归分析",
+    "correlation": 0.991
+  },
+  "valuation": {
+    "as_of": "2026-12-31",
+    "instrument_fv": 420000,
+    "hedged_pv": -400000
+  },
+  "expected": {
+    "deferred_oci": "400000.00",
+    "ineffective_pnl": "20000.00",
+    "offset": "0.9524",
+    "conclusion": "effective"
+  }
+}

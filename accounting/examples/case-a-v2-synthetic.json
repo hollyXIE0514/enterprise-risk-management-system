@@ -1,0 +1,90 @@
+{
+  "kind": "CaseAnalysisBundle",
+  "schema_version": "1.0",
+  "bundle_id": "SYN_COMPLETE_CASE_001",
+  "task_id": "SYN_TASK_001",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "company_name": "湖南云能合成测试企业",
+  "as_of": "2030-01-01T09:00:00+08:00",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "input_version": 1,
+  "input_hash": "synthetic",
+  "producer_node": "riskcase",
+  "reference_ids": [
+    "SYNTHETIC_SOURCE_001",
+    "SYN_EXPOSURE_INPUT_001",
+    "SYN_PURCHASE_001",
+    "SYN_RISK_PATH_001"
+  ],
+  "outcome": "SUCCESS",
+  "identity_status": "CONFIRMED",
+  "risk_paths": [
+    {
+      "risk_path_id": "SYN_RISK_PATH_001",
+      "commodity": "合成商品（SYNTHETIC_COMMODITY_001）",
+      "direction_code": "INPUT_COST",
+      "business_link": {
+        "support_type": "DIRECT_SOURCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2030-01",
+        "reference_ids": [
+          "SYNTHETIC_SOURCE_001",
+          "SYN_EXPOSURE_INPUT_001",
+          "SYN_PURCHASE_001",
+          "SYN_RISK_PATH_001"
+        ],
+        "unknown_conditions": [],
+        "allowed_wording": "合成测试：企业存在合成商品采购业务。"
+      },
+      "exposure_direction": {
+        "support_type": "DIRECT_SOURCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2030-07",
+        "reference_ids": [
+          "SYNTHETIC_SOURCE_001",
+          "SYN_EXPOSURE_INPUT_001",
+          "SYN_PURCHASE_001",
+          "SYN_RISK_PATH_001"
+        ],
+        "unknown_conditions": [],
+        "allowed_wording": "合成测试：未锁价采购量存在成本上行风险。"
+      },
+      "transmission": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2030-07",
+        "reference_ids": [
+          "SYNTHETIC_SOURCE_001",
+          "SYN_EXPOSURE_INPUT_001",
+          "SYN_PURCHASE_001",
+          "SYN_RISK_PATH_001"
+        ],
+        "inference_conditions": [
+          "售价不能同步传导"
+        ],
+        "unknown_conditions": [],
+        "allowed_wording": "合成测试：成本上行可能压缩毛利。"
+      },
+      "business_impact": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+        "period": "2030-07",
+        "reference_ids": [
+          "SYNTHETIC_SOURCE_001",
+          "SYN_EXPOSURE_INPUT_001",
+          "SYN_PURCHASE_001",
+          "SYN_RISK_PATH_001"
+        ],
+        "inference_conditions": [
+          "未做对冲"
+        ],
+        "unknown_conditions": [],
+        "allowed_wording": "合成测试：未对冲时现金流可能承压。"
+      }
+    }
+  ],
+  "fact_cards": [],
+  "case_records": [],
+  "data_gaps": [],
+  "scenario_type": "SYNTHETIC_TEST"
+}

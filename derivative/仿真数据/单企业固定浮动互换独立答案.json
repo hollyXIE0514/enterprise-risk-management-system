@@ -1,0 +1,11 @@
+{
+  "classification": "SYNTHETIC_TEST_ORACLE",
+  "basis": "Synthetic receive-floating/pay-100000 two-period swap: 20 tonnes at April fixing and 20 tonnes at July fixing, 100 CNY/tonne credit charge, 5 CNY/lot fee. Business exposure is 40 tonnes at July only, so time mismatch remains.",
+  "credit_charge_cny": 4000,
+  "fee_cny": 200,
+  "scenarios": {
+    "BASE": {"baseline_cny": -4000000, "strategy_cashflow_cny": 0, "adopted_cny": -4004200},
+    "UP": {"baseline_cny": -4800000, "strategy_cashflow_cny": 600000, "adopted_cny": -4204200},
+    "DOWN": {"baseline_cny": -3200000, "strategy_cashflow_cny": -600000, "adopted_cny": -3804200}
+  }
+}

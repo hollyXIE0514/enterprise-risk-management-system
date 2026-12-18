@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>00_先看我</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">@charset "UTF-8";
+:root{color-scheme:light;--ink:#182b35;--muted:#526778;--teal:#116a76;--line:#dbe6e8;--pale:#eff7f7;--paper:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{max-width:980px;margin:0 auto;padding:48px 38px 80px;background:var(--paper);color:var(--ink);font:17px/1.85 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+h1,h2,h3{line-height:1.35;letter-spacing:.01em}
+h1{font-size:2.35rem;color:#0d4552;margin:0 0 1.4rem;padding:0 0 .8rem;border-bottom:4px solid var(--teal)}
+h2{font-size:1.55rem;color:#124c58;margin:2.8rem 0 1rem;padding-bottom:.35rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.2rem;color:#1c5662;margin:2rem 0 .65rem}
+p{margin:.75rem 0 1.15rem}
+strong{color:#0c5360}
+a{color:#086475;text-underline-offset:3px}
+a:hover{color:#a33e16}
+nav#TOC{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.5rem;margin:1.8rem 0 2.1rem}
+nav#TOC::before{content:"本页目录";font-weight:700;color:#124c58;display:block;margin-bottom:.35rem}
+nav#TOC ul{margin:.3rem 0;padding-left:1.25rem}
+nav#TOC li{margin:.25rem 0}
+ul,ol{padding-left:1.5rem}
+li{padding-left:.15rem;margin:.3rem 0}
+table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;margin:1.2rem 0 1.5rem;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:.65rem .75rem;vertical-align:top}
+th{background:var(--pale);text-align:left;white-space:nowrap;color:#164e59}
+tr:nth-child(even) td{background:#fbfdfd}
+blockquote{margin:1.2rem 0;padding:.25rem 1.2rem;border-left:4px solid var(--teal);background:var(--pale)}
+code{background:#ecf4f5;border-radius:4px;padding:.08em .3em}
+pre{overflow-x:auto;padding:1rem;background:#f4f7f8;border:1px solid var(--line);border-radius:8px;font-size:.85rem}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
+@media(max-width:680px){body{padding:24px 18px 56px;font-size:16px}h1{font-size:1.8rem}h2{font-size:1.35rem}table{font-size:.88rem}}
+@media print{body{max-width:none;padding:0;font-size:10.5pt}nav#TOC{display:none}h2,h3{break-after:avoid}tr{break-inside:avoid}a{color:#000}}
+</style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#共同资料你们从同一份项目继续" id="toc-共同资料你们从同一份项目继续">共同资料｜你们从同一份项目继续</a>
+<ul>
+<li><a href="#用户最终会看到什么" id="toc-用户最终会看到什么">用户最终会看到什么</a></li>
+<li><a href="#当前的四段进度" id="toc-当前的四段进度">当前的四段进度</a></li>
+<li><a href="#项目文件地图" id="toc-项目文件地图">项目文件地图</a></li>
+<li><a href="#怎样接着开发" id="toc-怎样接着开发">怎样接着开发</a></li>
+<li><a href="#三条不能越过的边界" id="toc-三条不能越过的边界">三条不能越过的边界</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="共同资料你们从同一份项目继续">共同资料｜你们从同一份项目继续</h1>
+<p>这份资料三位同学都需要。先读本页，再进 <a href="项目代码与文档/README.md">项目代码与文档</a>。它是完整的 Git
+项目副本，提交为
+<strong>1350539cf42fed6c63408e37474231744b693646</strong>；每个人都从这份代码继续，不用从空项目重做。</p>
+<h2 id="用户最终会看到什么">用户最终会看到什么</h2>
+<p>用户输入企业名，系统确认具体法律主体，找出有依据的商品风险路径。若有足够的敞口、合约条款和行情，再做产品设计与计算。报告最终展示结论、根据、条件和仍缺的数据。找不到资料时应明确告诉用户缺什么；不能用模拟值补成真实结论。</p>
+<h2 id="当前的四段进度">当前的四段进度</h2>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>已经有的</th>
+<th>还没有的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系统基座</td>
+<td>Vue 页面、FastAPI、MongoDB、Redis、worker、任务恢复、代次保护</td>
+<td>三个正式 Agent 包接入后的完整流程</td>
+</tr>
+<tr>
+<td>RiskCase</td>
+<td>主体候选、用户四环节资料、结构门槛、待核候选、公告线索</td>
+<td>至少一家真实企业的可扩充资料数据库、正式证据包、业务复核</td>
+</tr>
+<tr>
+<td>Derivative</td>
+<td>数据和状态契约、可行性评估</td>
+<td>产品设计、模型、定价、回测</td>
+</tr>
+<tr>
+<td>DerivReport</td>
+<td>隔离的 12 章模拟预览</td>
+<td>正式定性/定量报告和发布核验</td>
+</tr>
+</tbody>
+</table>
+<p>当前系统能演示流程，但不能声称“输入任意企业就能生成可信的完整报告”。</p>
+<h2 id="项目文件地图">项目文件地图</h2>
+<p>这些是<strong>已经完成的成果</strong>，请先接着用：</p>
+<table>
+<thead>
+<tr>
+<th>你想了解</th>
+<th>先打开</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全局目标、阶段和技术架构</td>
+<td><a href="项目代码与文档/docs/superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md">总体建设方案</a></td>
+</tr>
+<tr>
+<td>哪些做完了、哪些仍缺</td>
+<td><a href="项目代码与文档/docs/d0/progress.md">项目进度</a>、<a href="项目代码与文档/项目进展汇报_2026-11-03.md">面向汇报的进展说明</a></td>
+</tr>
+<tr>
+<td>三个 Agent 应交什么格式</td>
+<td><a href="项目代码与文档/docs/d0/contracts.md">数据契约</a>、<a href="项目代码与文档/docs/d0/agent-bundles.v1.schema.json">JSON
+Schema</a></td>
+</tr>
+<tr>
+<td>怎样判断结果是否合格</td>
+<td><a href="项目代码与文档/docs/d0/gold-standard-cases.md">金标准样例</a>、<a href="项目代码与文档/docs/d0/acceptance-traceability.md">验收对照</a></td>
+</tr>
+<tr>
+<td>数据哪些能用、哪些仍待核</td>
+<td><a href="项目代码与文档/docs/d0/source-matrix.md">来源矩阵</a>、<a href="项目代码与文档/docs/d0/external-closure-checklist.md">外部条件清单</a></td>
+</tr>
+<tr>
+<td>现有数据库和来源数据的边界</td>
+<td><a href="项目代码与文档/backend/app/mongo_repository.py">MongoDB
+仓储</a>、<a href="项目代码与文档/docs/d0/contracts.md">来源与证据契约</a></td>
+</tr>
+<tr>
+<td>已写好的后端和测试</td>
+<td><a href="项目代码与文档/backend/app/">后端代码</a>、<a href="项目代码与文档/backend/tests/">后端测试</a></td>
+</tr>
+<tr>
+<td>已写好的页面和测试</td>
+<td><a href="项目代码与文档/frontend/src/App.vue">前端页面</a>、<a href="项目代码与文档/frontend/tests/">前端测试</a></td>
+</tr>
+<tr>
+<td>新电脑怎样运行</td>
+<td><a href="项目代码与文档/docs/team/portable-setup.md">环境复现说明</a>、<a href="项目代码与文档/infra/README.md">原机运行记录</a></td>
+</tr>
+</tbody>
+</table>
+<p><a href="参考蓝图_只读.md">原业务蓝图</a>重点写
+DerivReport，保留为只读参考。它早于当前项目实现；若与总体建设方案冲突，以当前方案和契约为准。</p>
+<h2 id="怎样接着开发">怎样接着开发</h2>
+<ol type="1">
+<li><strong>把整个“项目代码与文档”文件夹复制到自己的工作位置</strong>，包含隐藏的
+<code>.git</code> 文件夹，再在编辑器中打开它。它带有 Git 历史；先确认
+<code>git rev-parse HEAD</code> 是上面的提交。</li>
+<li><strong>看自己的角色说明</strong>，从“现有成果”列出的文件开始阅读。不要再写一个平行的前后端或另起数据结构。</li>
+<li><strong>建自己的分支</strong>。共同基线只作为起点，各人在自己的副本中提交。</li>
+<li><strong>每完成一步保存证据</strong>：代码、样例、测试命令和结果。最后按
+<a href="交付说明模板.html">交付说明模板</a>填写
+<code>DELIVERY.md</code>，让下一棒知道接什么。</li>
+<li><strong>交给基座集成同学合入</strong>，他检查同一企业、同一代次、引用和报告状态。多人不要直接修改同一个工作目录。</li>
+</ol>
+<p>项目运行需要 Python 3.13、Node.js/npm、MongoDB 副本集和
+Redis；虚拟环境、依赖目录和运行数据没有随资料复制。环境说明中的第 1
+节是旧 Git bundle 恢复步骤，这份完整项目副本可跳过；从第 2
+节开始做。</p>
+<p>项目副本里的 <code>docs/team/roles/</code>
+是此前制作的技术交接记录。开始阅读时，以本次随你收到的角色文件夹中的
+<code>00_先看我.html</code> 为准，再按它给出的链接查技术细节。</p>
+<h2 id="三条不能越过的边界">三条不能越过的边界</h2>
+<ul>
+<li>公告链接是人工线索，不等于允许自动抓取、原文留存、送入模型或报告导出。</li>
+<li>演示任务和模拟 2000
+吨/月只用于工程检查，不是企业事实或真实敞口。</li>
+<li>正式报告只允许当前代次且通过核验的版本发布。当前正式报告接口仍返回
+409。</li>
+</ul>
+<p>更详细的项目行为和原始测试记录都保存在完整项目副本里；每份角色说明会指出最该看的几项。</p>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "_comment": "提案 A 电缆厂锁价样例（回应 RiskCase 2026-11-16 第五节提案 A 第 4 点）。本文件是【提案样例】：字段结构按 contract-amendment-proposal-2026-11-08.md 提案 A + RiskCase 修改意见（unreconciled_quantity、hedge_coverage_basis、换算不丢原值）+ DerivReport 修改意见（单位分离：locked/open 用 吨/月，hedge/inventory 用 吨；缺省不默认零）。提案未合入 Schema 前本样例不参与 schema 校验；纯模拟数字，非任何真实企业资料。",
+  "company_id": "SYNTHETIC-CABLE-WORKS",
+  "commodity": "合成铜",
+  "period": "2026-12",
+  "direction_code": "INPUT_COST",
+  "quantity": {"value": 100, "unit": "吨", "source_type": "USER_PROVIDED", "source_ref": "EV-CABLE-001", "as_of": "2026-11-30"},
+  "locked_quantity": {"value": 60, "unit": "吨", "lock_basis": "CONTRACT_FIXED", "source_type": "USER_PROVIDED", "source_ref": "EV-CABLE-002", "as_of": "2026-11-30"},
+  "open_quantity": {"value": 40, "unit": "吨", "source_type": "USER_PROVIDED", "source_ref": "EV-CABLE-002", "as_of": "2026-11-30"},
+  "unreconciled_quantity": {"value": 0, "unit": "吨", "note": "locked + open = quantity，本例无差额"},
+  "hedge_existing": {"value": 0, "unit": "吨", "source_type": "USER_PROVIDED", "source_ref": "EV-CABLE-003", "as_of": "2026-11-30"},
+  "hedge_coverage_basis": "OPEN_ONLY",
+  "inventory_quantity": {"value": 15, "unit": "吨", "source_type": "USER_PROVIDED", "source_ref": "EV-CABLE-004", "as_of": "2026-11-30"},
+  "expected_behavior": {
+    "量化输入": "仅 open_quantity（40 吨）可进入量化分支；quantity(100) 与 locked(60) 不得作为套保量",
+    "库存": "inventory_quantity 仅作风险解释，不自动并入敞口",
+    "若 locked 缺失": "locked/open 判 UNKNOWN，分支状态 UNKNOWN，禁止任何量化结论（不默认零）",
+    "若 locked+open != quantity": "差额进 unreconciled_quantity 并披露，差额未解释前分支停估",
+    "数据来源": "本例数字为演示假设（DEMO_ASSUMPTION 级别），仅验证契约行为"
+  }
+}

@@ -1,0 +1,51 @@
+# data/demo_form.yaml —— 欣旺达端到端演示表单（Task 11，已入版本库：.gitignore 以 **/data/** 豁免本文件（演示入口），其余 data/ 文件仍不入库）
+#
+# 真实字段转录自核验文档：
+#   03_外部报回/碳酸锂套保候选公司核验_电池厂_2026-11-27.md
+#   （欣旺达 300207.SZ：九家里最接近裕能——四门槛全过、2023-03-08 起年度套保
+#     公告 4 份（2023/2024/2025/2026）、2024 起明示"上海期货交易所、广州期货
+#     交易所"、2025-12 修订《套期保值内部控制制度》、2025 年报"碳酸锂原材料
+#     现金流量套期"）
+# 仿真字段逐字段标 demo_assumption: true——核验文档无该数值，为跑通演示管线
+# 以 test_analyze.base_form() 同值填充（Task 9 已钉三分流锚点：反面教材
+# 裕能/富临 + 正面参考德方/龙蟠/丰元/新宙邦），不得作为真实结论引用。
+# 仿真口径已在顶层 demo_assumptions 清单块机检（test_cli.py）。
+
+user_provided: true        # 顶层标记：企业自报口径（设计 §10-1，自报数据 = 真实口径）
+
+# ---- 真实字段（核验文档） ----
+company_id: 300207.SZ
+commodity: 碳酸锂                # 核验文档汇总表
+company_name: 深圳市欣旺达智能股份有限公司   # 核验文档用名"欣旺达"（控制器裁定全称）
+main_business: 锂离子电池            # 电池厂；核验文档：套保链条碳酸锂→正极→电芯，正极主要外购
+direction: 买入                      # 核验文档：买入（成本端）
+lithium_dependence: 主原料           # 核验文档：碳酸锂为主要原材料之一（与铜箔/铝箔/硫酸镍并存）
+hedge_years_disclosed: 3             # 真实推导：2023-03-08 起年度公告（2023/2024/2025 三年，as_of 2025）
+hedge_years_required: 3              # 制度要求口径（非数据字段，引擎默认 3 年）
+as_of: "2025"                        # 真实口径：最近完整会计年度（设计 §10-5 匹配粒度）
+
+# ---- 仿真字段（核验文档无数值，demo_assumption） ----
+lithium_cost_ratio: 0.35             # demo_assumption: true（核验文档无比率数值）
+revenue_100m: 130.0                  # demo_assumption: true（2025 营收未转录）
+cost_total_100m: 120.0               # demo_assumption: true
+procurement_mode: 混合               # demo_assumption: true（文档只写公告口径，未写采购模式）
+notional_end_100m: 5.0               # demo_assumption: true（文档披露商品衍生品期末 6.23 亿为
+                                     #   公允口径、非名义金额，不作 C1 分子，禁止混用）
+notional_purchased_100m: 20.0        # demo_assumption: true（报告期内购入名义金额未披露）
+futures_ratio: 0.85                  # demo_assumption: true
+debt_ratio: 0.58                     # demo_assumption: true
+gross_margin: 0.10                   # demo_assumption: true
+ocf_to_revenue: 0.05                 # demo_assumption: true
+
+# ---- 仿真字段清单（机检块，test_cli.py 校验与逐字段注释一致） ----
+demo_assumptions:
+  - lithium_cost_ratio
+  - revenue_100m
+  - cost_total_100m
+  - procurement_mode
+  - notional_end_100m
+  - notional_purchased_100m
+  - futures_ratio
+  - debt_ratio
+  - gross_margin
+  - ocf_to_revenue

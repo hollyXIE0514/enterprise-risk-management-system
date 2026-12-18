@@ -1,0 +1,9 @@
+{
+  "classification": "SYNTHETIC_TEST_ORACLE",
+  "basis": "Receive two period synthetic basis above 1000 CNY/tonne on 20 tonnes per period; base [1000,1000], up [1500,2000], down [500,0]. Credit 100 CNY/tonne and fee 5 CNY/lot. Business price exposure remains at July.",
+  "scenarios": {
+    "BASE": {"baseline_cny": -4000000, "strategy_cashflow_cny": 0, "adopted_cny": -4004200},
+    "UP": {"baseline_cny": -4800000, "strategy_cashflow_cny": 30000, "adopted_cny": -4774200},
+    "DOWN": {"baseline_cny": -3200000, "strategy_cashflow_cny": -30000, "adopted_cny": -3234200}
+  }
+}

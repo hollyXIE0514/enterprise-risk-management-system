@@ -1,0 +1,6 @@
+-r ../derivreport/requirements-app.txt
+python-dotenv>=1.0
+openpyxl>=3.1
+typst==0.15.2
+jsonschema>=4.26
+pypdfium2>=4.30

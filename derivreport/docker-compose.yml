@@ -1,0 +1,144 @@
+# ============================================================
+# DerivReport v5.0 基础设施
+#   Redis  —— 运行时（队列/锁/checkpoint/进度/预算/缓存）
+#   MongoDB —— 业务与审计（上游包/claims/provenance/报告/审核/trace）
+# 用法：docker compose up -d
+# ============================================================
+
+services:
+  redis:
+    # redis-stack-server 自带 RedisJSON 模块（langgraph-checkpoint-redis 依赖 JSON.SET）
+    image: redis/redis-stack-server:latest
+    container_name: derivreport-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo:
+    image: mongo:7.0
+    container_name: derivreport-mongo
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - mongo_config:/data/configdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # 单节点副本集初始化（只跑一次，幂等）
+  mongo-init:
+    image: mongo:7.0
+    container_name: derivreport-mongo-init
+    restart: "no"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint:
+      [
+        "mongosh",
+        "--host",
+        "mongo:27017",
+        "--eval",
+        "try { rs.initiate({_id:'rs0', members:[{_id:0, host:'mongo:27017'}]}) } catch(e) { if (e.codeName !== 'AlreadyInitialized') throw e }",
+      ]
+
+  api:
+    build:
+      context: .
+      target: runtime
+    container_name: derivreport-api
+    restart: unless-stopped
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    # .env 提供业务参数；environment 覆盖容器内连接串（优先级高于 env_file）
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: ${MONGO_DB:-derivreport}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+    # 上游数据集与出件目录持久化：宿主机可直接投递/取件
+    volumes:
+      - ./data/bundles:/app/data/bundles
+      - ./data/reports:/app/data/reports
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      target: runtime
+    container_name: derivreport-worker
+    restart: unless-stopped
+    command: ["python", "-m", "worker.main"]
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: ${MONGO_DB:-derivreport}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      WORKER_MODE: live
+    volumes:
+      - ./data/bundles:/app/data/bundles
+      - ./data/reports:/app/data/reports
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------
+  # CI / 本地容器化测试（profile: test）
+  #   docker compose --profile test run --rm --build test
+  # 只依赖基础设施，不启动 api/worker；退出码即测试结果。
+  # ---------------------------------------------------------------
+  test:
+    image: agent_mvp-test:latest
+    build:
+      context: .
+      target: test
+    profiles: ["test"]
+    command: ["python", "-m", "pytest", "-q"]
+    environment:
+      REDIS_URL: redis://redis:6379/15
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: derivreport_test
+      DEEPSEEK_API_KEY: ""
+      MPLBACKEND: Agg
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
+
+volumes:
+  redis_data:
+  mongo_data:
+  mongo_config:

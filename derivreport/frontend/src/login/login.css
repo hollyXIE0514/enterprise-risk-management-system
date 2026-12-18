@@ -1,0 +1,29 @@
+:root { --ink:#17212b; --muted:#6b7280; --line:#e5e7eb; --accent:#1f5fa8; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center;
+  background: #f4f6f9; color: var(--ink);
+  font: 14px/1.7 "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+.card {
+  width: 380px; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+  padding: 30px 28px; box-shadow: 0 8px 30px rgba(15, 23, 42, .06);
+}
+.kicker { color: var(--accent); letter-spacing: .22em; font-size: 11px; }
+h1 { margin: 6px 0 4px; font-size: 22px; }
+.sub { color: var(--muted); margin: 0 0 18px; font-size: 13px; }
+label { display: block; margin: 12px 0 5px; color: var(--muted); font-size: 12px; }
+input, select {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px;
+  font: inherit; outline: none;
+}
+select { background: white; color: var(--ink); }
+input:focus, select:focus { border-color: var(--accent); }
+button {
+  width: 100%; margin-top: 18px; padding: 10px; border: none; border-radius: 7px;
+  background: var(--accent); color: #fff; font: inherit; cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: default; }
+.err { color: #b42318; margin: 10px 0 0; font-size: 13px; }
+.hint { color: var(--muted); font-size: 12px; margin: 14px 0 0; }
+.hint a { color: var(--accent); }

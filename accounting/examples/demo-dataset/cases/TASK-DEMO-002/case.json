@@ -1,0 +1,83 @@
+{
+  "kind": "CaseAnalysisBundle",
+  "schema_version": "1.0",
+  "bundle_id": "CASE-DEMO-002",
+  "task_id": "TASK-DEMO-002",
+  "company_id": "TRADE-001",
+  "company_name": "合成外贸公司",
+  "as_of": "2026-12-31",
+  "generation_id": "GEN-DEMO-002",
+  "input_version": 1,
+  "input_hash": "demo",
+  "producer_node": "riskcase",
+  "reference_ids": [
+    "EV-TRADE-001"
+  ],
+  "outcome": "SUCCESS",
+  "identity_status": "CONFIRMED",
+  "risk_paths": [
+    {
+      "risk_path_id": "RP-TRADE-001",
+      "commodity": "美元",
+      "direction_code": "OUTPUT_REVENUE",
+      "business_link": {
+        "support_type": "DIRECT_SOURCE",
+        "company_id": "TRADE-001",
+        "period": "2026-12",
+        "reference_ids": [
+          "EV-TRADE-001"
+        ],
+        "unknown_conditions": [],
+        "allowed_wording": "该主体存在美元相关业务，有内部记录为证。"
+      },
+      "exposure_direction": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "TRADE-001",
+        "period": "2027-06",
+        "reference_ids": [
+          "EV-TRADE-001"
+        ],
+        "inference_conditions": [
+          "存在未来需求"
+        ],
+        "unknown_conditions": [
+          "锁价比例"
+        ],
+        "allowed_wording": "若美元价格波动且未锁价，成本或收入可能受影响。"
+      },
+      "transmission": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "TRADE-001",
+        "period": "2027-06",
+        "reference_ids": [
+          "EV-TRADE-001"
+        ],
+        "inference_conditions": [
+          "售价不能同步传导"
+        ],
+        "unknown_conditions": [
+          "转嫁能力"
+        ],
+        "allowed_wording": "若价格波动且无法转嫁，毛利可能变化。"
+      },
+      "business_impact": {
+        "support_type": "CONDITIONAL_INFERENCE",
+        "company_id": "TRADE-001",
+        "period": "2027-06",
+        "reference_ids": [
+          "EV-TRADE-001"
+        ],
+        "inference_conditions": [
+          "未做对冲"
+        ],
+        "unknown_conditions": [
+          "实际现金流"
+        ],
+        "allowed_wording": "若未对冲，经营现金流可能承压。"
+      }
+    }
+  ],
+  "fact_cards": [],
+  "case_records": [],
+  "data_gaps": []
+}

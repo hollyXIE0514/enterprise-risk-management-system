@@ -1,0 +1,37 @@
+{
+  "status": "TEST_ONLY_CALCULATED",
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "company_id": "HUNAN_YUNENG_SYNTHETIC_TEST_CASE",
+  "generation_id": "SYN_COMPLETE_GENERATION_001",
+  "option_term_id": "SYN_TERM_VANILLA_OPTION__EUROPEAN_CALL",
+  "residual_tonnes": 40.0,
+  "option_type": "CALL",
+  "theoretical_unit_value_cny_per_tonne": 5524.45382410763,
+  "premium_cny": 224000.0,
+  "fee_cny": 200.0,
+  "scenarios": {
+    "BASE": {
+      "future_cny_per_tonne": 100000,
+      "baseline_cny": -4000000.0,
+      "option_payoff_cny": 0.0,
+      "adopted_cny": -4224200.0
+    },
+    "UP": {
+      "future_cny_per_tonne": 120000,
+      "baseline_cny": -4800000.0,
+      "option_payoff_cny": 800000.0,
+      "adopted_cny": -4224200.0
+    },
+    "DOWN": {
+      "future_cny_per_tonne": 80000,
+      "baseline_cny": -3200000.0,
+      "option_payoff_cny": 0.0,
+      "adopted_cny": -3424200.0
+    }
+  },
+  "unverified_stages": [
+    "production_model_route",
+    "formal_ModelRun",
+    "quantified_DerivativesBundle"
+  ]
+}

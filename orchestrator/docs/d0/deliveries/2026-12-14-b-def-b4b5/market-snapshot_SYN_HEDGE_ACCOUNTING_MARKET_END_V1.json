@@ -1,0 +1,317 @@
+{
+  "snapshot_id": "SYN_HEDGE_ACCOUNTING_MARKET_END_V1",
+  "as_of": "2030-06-30",
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "spot": {
+    "value": null,
+    "unit": "CNY/吨"
+  },
+  "futures": [
+    {
+      "contract": "SYN_FUTURE_001",
+      "delivery_period": "2030-07",
+      "main_contract": null,
+      "price": 110000,
+      "unit": "CNY/吨"
+    }
+  ],
+  "implied_volatility": {
+    "value": null,
+    "unit": "vol"
+  },
+  "risk_free_rate": {
+    "value": null,
+    "unit": "%"
+  },
+  "hedged_item_price": {
+    "value": 110000,
+    "unit": "CNY/吨"
+  },
+  "discount_factor": 1,
+  "price_series": [
+    {
+      "date": "2030-01-02",
+      "close": 100000.0
+    },
+    {
+      "date": "2030-01-03",
+      "close": 100112.359551
+    },
+    {
+      "date": "2030-01-04",
+      "close": 100224.719101
+    },
+    {
+      "date": "2030-01-07",
+      "close": 100561.797753
+    },
+    {
+      "date": "2030-01-08",
+      "close": 100674.157303
+    },
+    {
+      "date": "2030-01-09",
+      "close": 100786.516854
+    },
+    {
+      "date": "2030-01-10",
+      "close": 100898.876404
+    },
+    {
+      "date": "2030-01-11",
+      "close": 101011.235955
+    },
+    {
+      "date": "2030-01-14",
+      "close": 101348.314607
+    },
+    {
+      "date": "2030-01-15",
+      "close": 101460.674157
+    },
+    {
+      "date": "2030-01-16",
+      "close": 101573.033708
+    },
+    {
+      "date": "2030-01-17",
+      "close": 101685.393258
+    },
+    {
+      "date": "2030-01-18",
+      "close": 101797.752809
+    },
+    {
+      "date": "2030-01-21",
+      "close": 102134.831461
+    },
+    {
+      "date": "2030-01-22",
+      "close": 102247.191011
+    },
+    {
+      "date": "2030-01-23",
+      "close": 102359.550562
+    },
+    {
+      "date": "2030-01-24",
+      "close": 102471.910112
+    },
+    {
+      "date": "2030-01-25",
+      "close": 102584.269663
+    },
+    {
+      "date": "2030-01-28",
+      "close": 102921.348315
+    },
+    {
+      "date": "2030-01-29",
+      "close": 103033.707865
+    },
+    {
+      "date": "2030-01-30",
+      "close": 103146.067416
+    },
+    {
+      "date": "2030-01-31",
+      "close": 103258.426966
+    },
+    {
+      "date": "2030-02-01",
+      "close": 103370.786517
+    },
+    {
+      "date": "2030-02-04",
+      "close": 103707.865169
+    },
+    {
+      "date": "2030-02-05",
+      "close": 103820.224719
+    },
+    {
+      "date": "2030-02-06",
+      "close": 103932.58427
+    },
+    {
+      "date": "2030-02-07",
+      "close": 104044.94382
+    },
+    {
+      "date": "2030-02-08",
+      "close": 104157.303371
+    },
+    {
+      "date": "2030-02-11",
+      "close": 104494.382022
+    },
+    {
+      "date": "2030-02-12",
+      "close": 104606.741573
+    },
+    {
+      "date": "2030-02-13",
+      "close": 104719.101124
+    },
+    {
+      "date": "2030-02-14",
+      "close": 104831.460674
+    },
+    {
+      "date": "2030-02-15",
+      "close": 104943.820225
+    },
+    {
+      "date": "2030-02-18",
+      "close": 105280.898876
+    },
+    {
+      "date": "2030-02-19",
+      "close": 105393.258427
+    },
+    {
+      "date": "2030-02-20",
+      "close": 105505.617978
+    },
+    {
+      "date": "2030-02-21",
+      "close": 105617.977528
+    },
+    {
+      "date": "2030-02-22",
+      "close": 105730.337079
+    },
+    {
+      "date": "2030-02-25",
+      "close": 106067.41573
+    },
+    {
+      "date": "2030-02-26",
+      "close": 106179.775281
+    },
+    {
+      "date": "2030-02-27",
+      "close": 106292.134831
+    },
+    {
+      "date": "2030-02-28",
+      "close": 106404.494382
+    },
+    {
+      "date": "2030-03-01",
+      "close": 106516.853933
+    },
+    {
+      "date": "2030-03-04",
+      "close": 106853.932584
+    },
+    {
+      "date": "2030-03-05",
+      "close": 106966.292135
+    },
+    {
+      "date": "2030-03-06",
+      "close": 107078.651685
+    },
+    {
+      "date": "2030-03-07",
+      "close": 107191.011236
+    },
+    {
+      "date": "2030-03-08",
+      "close": 107303.370787
+    },
+    {
+      "date": "2030-03-11",
+      "close": 107640.449438
+    },
+    {
+      "date": "2030-03-12",
+      "close": 107752.808989
+    },
+    {
+      "date": "2030-03-13",
+      "close": 107865.168539
+    },
+    {
+      "date": "2030-03-14",
+      "close": 107977.52809
+    },
+    {
+      "date": "2030-03-15",
+      "close": 108089.88764
+    },
+    {
+      "date": "2030-03-18",
+      "close": 108426.966292
+    },
+    {
+      "date": "2030-03-19",
+      "close": 108539.325843
+    },
+    {
+      "date": "2030-03-20",
+      "close": 108651.685393
+    },
+    {
+      "date": "2030-03-21",
+      "close": 108764.044944
+    },
+    {
+      "date": "2030-03-22",
+      "close": 108876.404494
+    },
+    {
+      "date": "2030-03-25",
+      "close": 109213.483146
+    },
+    {
+      "date": "2030-03-26",
+      "close": 109325.842697
+    },
+    {
+      "date": "2030-03-27",
+      "close": 109438.202247
+    },
+    {
+      "date": "2030-03-28",
+      "close": 109550.561798
+    },
+    {
+      "date": "2030-03-29",
+      "close": 109662.921348
+    },
+    {
+      "date": "2030-04-01",
+      "close": 110000.0
+    }
+  ],
+  "price_series_unit": "CNY/吨",
+  "price_series_basis": {
+    "type": "SYNTHETIC_DAILY_CLOSE_PROXY",
+    "scenario_id": "UP",
+    "calendar": "MON_FRI_SYNTHETIC",
+    "observation_time": "16:00:00+08:00",
+    "contract": "SYN_FUTURE_001",
+    "start": "2030-01-02",
+    "end": "2030-04-01",
+    "count": 64
+  },
+  "provenance": {
+    "source_type": "SYNTHETIC_TEST_ONLY",
+    "reference_id": "hedge_accounting_fixture.json",
+    "sha256": "078478c4a3d3f49994e2a20a0eca4d184d58238f739e68abf13a7699aa8b4943",
+    "source_ref": "SYN_HEDGE_ACCOUNTING_MARKS_V1",
+    "field": "measurement",
+    "observed_at": "2030-06-30T16:00:00+08:00",
+    "generation_id": "SYN_COMPLETE_GENERATION_001",
+    "term_id": "SYN_NEW_FUTURE_001",
+    "series_reference_id": "单企业业务基线.json",
+    "series_source_sha256": "9b94b0fd2dcac3b6f5d4c63cb3640831e4409606ae6b7b3fcc915cf9d2385ef8",
+    "series_field": "scenario_set.scenarios[scenario_id=UP].exercise_price_path",
+    "scenario_set_input_hash": "e89437311ce4cfc8289f46283a1d79cce5e68a0d778896ecd26826b94fc56e1e",
+    "calendar_reference_id": "VANILLA_OPTION__AMERICAN_CALL.json",
+    "calendar_sha256": "6cb2a0fa3ef4cebe9b4e89f3a5bc365572c04e9f45306f4ce1143ae0d1277250"
+  },
+  "data_note": "期货取计量日 instrument_price_end。合成标的代码来自条款，夹具未指定 LC 主力代码。被套期采购价跟随期货基准，不能替代独立现货报价。同期现货、隐含波动率和无风险利率缺失，均为 null。折现因子直接取夹具。price_series 逐点摘录 UP 压力路径首段的合成工作日 16 时观察价，作为日收盘代理。截止首个定盘节点 2030-04-01，与 6 月 30 日计量点分列，未插值或续接。仅限仿真展示，禁止作为实盘历史或 gen-002 的定价输入。"
+}
