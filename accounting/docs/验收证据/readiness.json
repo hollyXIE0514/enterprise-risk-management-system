@@ -1,18 +1,24 @@
 {
-  "generatedAt": "2026-12-01T14:43:52",
+  "generatedAt": "2026-12-26T14:38:28",
   "mode": "standalone",
   "counts": {
-    "relations": 6,
+    "relations": 5,
     "exposures": 7,
-    "attachments": 3,
+    "attachments": 0,
     "users": 4,
     "entities": 2,
     "journalEntries": 0
   },
   "quality": {
-    "relations": 5,
+    "relations": 4,
     "healthy": 0,
-    "issues": 5
+    "issues": 4,
+    "exceptions": 8,
+    "blocking": 7,
+    "warnings": 1,
+    "glExceptions": 1,
+    "glBalanced": false,
+    "scenarioAlerts": 1
   },
   "market": {
     "as_of": "2026-12-31",
@@ -20,7 +26,7 @@
   },
   "auditChain": {
     "ok": true,
-    "total": 12
+    "total": 8
   },
   "evaluation": {
     "passed": 30,
@@ -28,14 +34,14 @@
   },
   "backup": {
     "ok": true,
-    "file": "haa-20261201-144352.db",
-    "size": 315392
+    "file": "haa-20261226-143828.db",
+    "size": 417792
   },
   "tests": {
     "passed": true,
-    "count": 278,
+    "count": 375,
     "tail": [
-      "Ran 278 tests in 19.793s",
+      "Ran 375 tests in 29.739s",
       "",
       "OK (skipped=1)"
     ]
