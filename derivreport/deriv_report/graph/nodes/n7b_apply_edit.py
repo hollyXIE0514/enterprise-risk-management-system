@@ -78,8 +78,33 @@ def n7b_apply_edit(state: ReportState) -> dict:
     current_revision = state.get("edit_revision") or _revision_of(doc)
 
     # 2') 基线守卫：记录"编辑前就存在"的问题，之后只对新增违规负责
+    from ...report_spec import REPORT_EDITION_LITE, normalize_edition
+
+    is_lite = normalize_edition(state.get("report_edition")) == REPORT_EDITION_LITE
+
+    def _contract_findings(target_doc):
+        if not is_lite:
+            return []
+        from ...lite_facts import contract_mismatches_doc
+        from ...rules.edit_guard import Finding
+
+        out = []
+        for item in contract_mismatches_doc(view, target_doc):
+            out.append(
+                Finding(
+                    rule="E15",
+                    level="BLOCKING",
+                    message=f"主推方案与输入合约不一致：{item.get('reason', '')}",
+                    block_id=item.get("block_id"),
+                    claim_id=item.get("claim_id"),
+                    hint="请按实际合约的结构、方向、产品与期间修改正文，或撤回与事实不符的表述",
+                )
+            )
+        return out
+
     data = build_data(view, report_date=report_date, task_id=task_id)
     baseline = check_document(doc, state.get("claims"), data, publish=False)
+    baseline.findings.extend(_contract_findings(doc))
 
     # 2) 乐观锁：客户端必须基于当前版本提交
     payload = state.get("edit_payload") or {}
@@ -109,6 +134,7 @@ def n7b_apply_edit(state: ReportState) -> dict:
 
     # 5) 守卫（编辑期不升级悬空引用）；只对本次编辑新增的问题负责
     guard = check_document(doc, state.get("claims"), data, publish=False)
+    guard.findings.extend(_contract_findings(doc))
     effective = diff_findings(baseline, guard)
 
     patch: dict = {

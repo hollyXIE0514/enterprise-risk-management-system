@@ -185,10 +185,12 @@ def publish_stage(t):
             checkpoint = folder/("approve-"+uuid4().hex+".sqlite")
             shutil.copyfile("review.sqlite",checkpoint)
             with SqliteSaver.from_conn_string(str(checkpoint)) as store:
-                envelope,pdf = generate(case,bundle,a,b,checkpoint_store=store,reviewer=t["actor"],edition=edition)
+                envelope,pdf = generate(case,bundle,a,b,checkpoint_store=store,reviewer=t["actor"],
+                                        edition=edition,online=bool(t.get("online")))
             live = b["model_runs"][0]["parameters"].get("online_research")
             online = dict(**live["usage"],advice=live["advice"]) if live else None
-            finish(t["run"],case,bundle,result,envelope,pdf,online,task=t["id"],edition=edition)
+            finish(t["run"],case,bundle,result,envelope,pdf,online,task=t["id"],edition=edition,
+                   run_mode=bool(t.get("online")))
         summary = read("summary.json")
         require(summary["workbench_task"]==t["id"] and summary["source_run"]==t["run"],"报告任务错配")
         require((summary.get("report_edition") or "detailed")==edition,"报告类型与草稿不一致")

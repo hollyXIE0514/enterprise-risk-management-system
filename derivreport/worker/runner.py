@@ -50,6 +50,7 @@ def run_report(
     checkpointer=None,
     on_progress=None,
     report_edition: str = "detailed",
+    online_mode: bool = False,
 ) -> dict:
     """跑 N0→N6，在审核处挂起，返回草稿 state（含 result/html，无 output_paths）。"""
     from deriv_report.report_spec import normalize_edition
@@ -64,16 +65,19 @@ def run_report(
         if (task_id.startswith("REVIEW-") and directory.parent == Path(root).resolve()
                 and Path(case_path).resolve() == directory/"case-v3.json"
                 and Path(deriv_path).resolve() == directory/"derivative-v3.json"):
-            # 工作台复核稿沿用 research-v3 结构与成图，但正文由模型主链路写作。
-            writing = (os.environ.get("WORKBENCH_MAIN_CHAIN_AI") == "1"
-                       and bool(settings.DEEPSEEK_API_KEY or os.environ.get("WORKBENCH_RESEARCH_KEY")))
+            # 只有本轮任务明确在线且开关与密钥同时可用才允许主链路写作；离线复核保持零模型调用。
+            is_ai = task_id.endswith("-ai") and report_type == "SYNTHETIC_MULTIBATCH"
+            writing = (bool(online_mode) and os.environ.get("WORKBENCH_MAIN_CHAIN_AI") == "1"
+                       and bool(settings.DEEPSEEK_API_KEY or os.environ.get("WORKBENCH_MODEL_KEY")))
             overrides = dict(local_simulation=True, workspace_copy=True, debate_enabled=True,
+                             online_mode=bool(online_mode) or is_ai,
                              model_writing=writing,
-                             research_ai=task_id.endswith("-ai") and report_type=="SYNTHETIC_MULTIBATCH")
+                             research_ai=is_ai)
     return _invoke(
         app,
         {
             **overrides,
+            "online_mode": bool(online_mode) or bool(overrides.get("research_ai")),
             "task_id": task_id,
             "report_type": report_type,
             "report_edition": edition,

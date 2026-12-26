@@ -57,6 +57,22 @@ def n8_publish(state: ReportState) -> dict:
     raw_doc = state.get("doc_model")
     doc = DocModel.model_validate(raw_doc) if raw_doc else None
 
+    from ...report_spec import REPORT_EDITION_LITE, normalize_edition
+
+    if doc is not None and normalize_edition(state.get("report_edition")) == REPORT_EDITION_LITE:
+        from ...lite_facts import contract_mismatches_doc
+
+        mismatches = contract_mismatches_doc(view, doc)
+        if mismatches:
+            return {
+                "output_paths": {},
+                "publish_blocked": True,
+                "compile_log": [
+                    "发布被阻断：主推方案权利义务与实际合约不一致",
+                    *[f"{m.get('rule_id')} {m.get('reason')}" for m in mismatches[:5]],
+                ],
+            }
+
     sign = dict(state.get("signature") or {})
     reviewer = sign.get("reviewer") or "未署名"
     signed_at = sign.get("signed_at") or datetime.now(timezone.utc).isoformat()

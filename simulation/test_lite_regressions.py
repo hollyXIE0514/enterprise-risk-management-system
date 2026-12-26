@@ -1,0 +1,328 @@
+"""PR #2 四项评审问题回归测试（R-01 ~ R-04）。使用隔离仿真与本地夹具，不调用外部模型。"""
+from __future__ import annotations
+
+import copy
+import json
+import os
+from decimal import Decimal
+from pathlib import Path
+from types import SimpleNamespace
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from .prepare import ROOT, read
+
+
+def load(path):
+    return json.loads(read(path))
+
+
+def run(*args, env=None):
+    child = subprocess.run(
+        [sys.executable, "-B", "-X", "utf8", "run_simulation.py", "--comparison", *args],
+        cwd=ROOT, capture_output=True, encoding="utf-8", timeout=300,
+        env={**os.environ, **(env or {})},
+    )
+    if child.returncode:
+        raise AssertionError(child.stdout[-800:] + child.stderr[-1200:])
+    return Path(child.stdout.splitlines()[0].split("  ", 1)[1])
+
+
+class LiteRegressionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dir = run("--report-edition", "lite", "--select", "protection")
+        cls.case_v3 = load(cls.dir / "case-v3.json")
+        cls.deriv_v3 = load(cls.dir / "derivative-v3.json")
+        sys.path.insert(0, str(ROOT / "derivreport"))
+        from deriv_report.adapters.upstream_v3 import build_logical_view
+
+        cls.view = build_logical_view(cls.case_v3, cls.deriv_v3)
+
+    def _variants(self):
+        from deriv_report.adapters.upstream_v3 import build_logical_view
+
+        return build_logical_view(self.case_v3, self.deriv_v3)
+
+    # ------------------------------------------------------------------
+    # R-01 合约事实与发布前一致性
+    # ------------------------------------------------------------------
+    def _dual_buy_view(self):
+        view = self._variants()
+        params = view.pricing_result.parameters
+        params["periods"][0]["names"] = ["防跌美式看跌"]
+        params["periods"][1]["names"] = ["防涨美式看涨"]
+        row = next(r for r in params["rows"] if r["id"] == params["focus"])
+        row["parts"] = [
+            {"name": "防跌美式看跌", "quantity": "plan0_qty0", "period": "2026-07-10"},
+            {"name": "防涨美式看涨", "quantity": "plan0_qty1", "period": "2026-08-12"},
+        ]
+        row["label"] = "防跌美式看跌与防涨美式看涨"
+        params["contracts"] = [
+            dict(params["contracts"][0], name="买入看跌", product="防跌美式看跌", barrier=None),
+            dict(params["contracts"][1], name="买入看涨", product="防涨美式看涨", barrier=None),
+        ]
+        view.contract_terms.legs = view.contract_terms.legs[:2]
+        view.contract_terms.legs[0].notional = view.contract_terms.legs[0].notional.model_copy(
+            update={"value": Decimal("12")})
+        view.contract_terms.legs[0].exercise_style = "AMERICAN"
+        view.contract_terms.legs[1].notional = view.contract_terms.legs[1].notional.model_copy(
+            update={"value": Decimal("11")})
+        view.contract_terms.legs[1].exercise_style = "AMERICAN"
+        nf = view.pricing_result.numeric_fields
+        nf["plan0_qty0"] = nf["plan0_qty0"].model_copy(update={"value": Decimal("12")})
+        nf["plan0_qty1"] = nf["plan0_qty1"].model_copy(update={"value": Decimal("11")})
+        return view
+
+    def test_r01_dual_buy_no_collar_sell_or_barrier(self):
+        from deriv_report.claims import lite
+        from deriv_report.lite_facts import build_plan_facts, contract_mismatches_claims, contract_mismatches_doc
+        from deriv_report.render.placeholders import PlaceholderResolver
+
+        view = self._dual_buy_view()
+        facts = build_plan_facts(view)
+        self.assertFalse(facts.has_collar)
+        self.assertFalse(facts.has_sell_leg)
+        self.assertFalse(facts.has_barrier)
+        self.assertEqual(facts.role_keys(), {"BUY_PUT", "BUY_CALL"})
+        claims = lite.claims(view)
+        main_text = "\n".join(
+            c["claim_text"] for c in claims
+            if str(c.get("section", ""))[:3] in {"S01", "S05", "S06", "S07"}
+        )
+        for word in ("领口", "卖出腿", "卖出期权", "卖出收入", "障碍", "敲入"):
+            self.assertNotIn(word, main_text)
+        self.assertEqual(contract_mismatches_claims(view, claims), [])
+        resolver = PlaceholderResolver(view)
+        for claim in claims:
+            resolver.resolve(claim["claim_text"])
+        # 模拟模型补写或人工改写把双买写成远端领口、卖出腿与障碍看跌 -> 发布前阻断
+        bad = [{
+            "claim_id": "CLAIM-9999", "section": "S05.1",
+            "claim_text": "主推方案远端为防涨领口，写入卖出腿收入，并对近端安排障碍看跌。",
+        }]
+        mismatches = contract_mismatches_claims(view, bad)
+        dimensions = {m["dimension"] for m in mismatches}
+        self.assertTrue({"结构/期间", "方向/结构", "产品/期间"} <= dimensions, mismatches)
+        doc = SimpleNamespace(blocks=[SimpleNamespace(
+            type="paragraph", block_id="B9999", section_id="S05.1",
+            segments=[SimpleNamespace(v=bad[0]["claim_text"])],
+        )])
+        self.assertTrue(contract_mismatches_doc(view, doc))
+
+    def test_r01_publish_gate_blocks_wrong_contract_claim(self):
+        from deriv_report.claims import lite
+        from deriv_report.graph.nodes.n4_render import n4_render
+        from deriv_report.graph.nodes.n8_publish import n8_publish
+
+        view = self._dual_buy_view()
+        claims = lite.claims(view)
+        for idx, claim in enumerate(claims, start=1):
+            claim["claim_id"] = f"CLAIM-{idx:04d}"
+        state = {
+            "task_id": "SYN-LITE-MISMATCH", "report_type": "SYNTHETIC_MULTIBATCH",
+            "report_edition": "lite", "local_simulation": True, "workspace_copy": True,
+            "logical_view": view.model_dump_json(), "claims": claims,
+            "sections": [], "input_refs": {}, "run_id": view.pricing_result.run_id,
+            "report_date": view.market_snapshot.as_of.isoformat(),
+        }
+        state.update(n4_render(state))
+        blocks = state["doc_model"]["blocks"]
+        idx = next(i for i, bl in enumerate(blocks) if bl["type"] == "paragraph")
+        seg = dict(blocks[idx]["segments"][0])
+        seg["v"] = "主推方案远端为防涨领口，并写入卖出腿收入。"
+        blocks[idx]["segments"] = [seg]
+        result = n8_publish(state)
+        self.assertTrue(result.get("publish_blocked"), result)
+        self.assertFalse(result.get("output_paths"))
+
+    # ------------------------------------------------------------------
+    # R-02 单期/基准/仅比较与缺失校验
+    # ------------------------------------------------------------------
+    def _focused_view(self, kind: str):
+        view = self._variants()
+        params = view.pricing_result.parameters
+        rows = params["rows"]
+        if kind == "premium":
+            row = next(r for r in rows if r["id"].endswith(":FUTURE:1:11"))
+            params["focus"] = params["selected"] = row["id"]
+            params["periods"][1]["names"] = ["防涨期货"]
+            params["contracts"] = [{
+                "prefix": "leg0_", "name": "买入期货", "product": "防涨期货",
+                "period": "far", "expiry": "2026-08-12", "barrier": None,
+            }]
+            leg = view.contract_terms.legs[1].model_copy(deep=True)
+            leg.side, leg.option_type, leg.exercise_style = "BUY", "FUTURE", None
+            leg.notional = leg.notional.model_copy(update={"value": Decimal("11")})
+            view.contract_terms.legs = [leg]
+        elif kind == "liquidity":
+            row = next(r for r in rows if "ASIAN_PUT" in r["id"])
+            params["focus"] = params["selected"] = row["id"]
+            params["periods"][0]["names"] = ["防跌亚式看跌"]
+            params["contracts"] = [{
+                "prefix": "leg0_", "name": "买入看跌", "product": "防跌亚式看跌",
+                "period": "near", "expiry": "2026-07-10", "barrier": None,
+            }]
+            leg = view.contract_terms.legs[0].model_copy(deep=True)
+            leg.side, leg.option_type = "BUY", "PUT"
+            leg.notional = leg.notional.model_copy(update={"value": Decimal("12")})
+            view.contract_terms.legs = [leg]
+        elif kind == "baseline":
+            row = next(r for r in rows if r["id"] == "BASELINE")
+            params["focus"] = params["selected"] = row["id"]
+            params["contracts"] = []
+            view.contract_terms.legs = []
+        elif kind == "compare":
+            params["selected"] = None
+        else:
+            raise AssertionError(kind)
+        return view
+
+    def test_r02_single_period_baseline_and_compare_only_generate(self):
+        from deriv_report.claims import lite
+        from deriv_report.lite_facts import build_plan_facts, contract_mismatches_claims
+        from deriv_report.lite_metrics import build_lite_numeric
+        from deriv_report.render.placeholders import PlaceholderResolver
+
+        expected = {
+            "premium": ("far", "11"),
+            "liquidity": ("near", "12"),
+            "baseline": (None, "0"),
+            "compare": ("far", "22"),
+        }
+        for kind, (period, qty) in expected.items():
+            with self.subTest(kind=kind):
+                view = self._focused_view(kind)
+                facts = build_plan_facts(view)
+                lift = build_lite_numeric(view)
+                self.assertTrue(lift, kind)
+                if kind == "premium":
+                    self.assertEqual(lift["far_covered"].value, Decimal("11"))
+                    self.assertNotIn("near_covered", lift)
+                elif kind == "liquidity":
+                    self.assertEqual(lift["near_covered"].value, Decimal("12"))
+                    self.assertNotIn("far_covered", lift)
+                elif kind == "baseline":
+                    self.assertTrue(facts.is_baseline)
+                    self.assertNotIn("near_covered", lift)
+                    self.assertNotIn("far_covered", lift)
+                    self.assertEqual(lift["covered_quantity"].value, Decimal("0"))
+                else:
+                    self.assertTrue(facts.is_compare_only)
+                if period:
+                    self.assertEqual(lift[f"{period}_covered"].value, Decimal(qty))
+                claims = lite.claims(view)
+                if kind == "compare":
+                    self.assertIn("尚未指定主推方案", "".join(c["claim_text"] for c in claims))
+                resolver = PlaceholderResolver(view)
+                for claim in claims:
+                    resolver.resolve(claim["claim_text"])
+                self.assertEqual(contract_mismatches_claims(view, claims), [], kind)
+
+    def test_r02_missing_part_quantity_still_blocks(self):
+        from deriv_report.lite_facts import build_plan_facts
+
+        view = self._variants()
+        del view.pricing_result.numeric_fields["plan0_qty1"]
+        with self.assertRaisesRegex(ValueError, "缺少数量字段"):
+            build_plan_facts(view)
+
+    # ------------------------------------------------------------------
+    # R-03 归档版本与复核策略
+    # ------------------------------------------------------------------
+    def test_r03_archive_edition_resolution_and_review_modes(self):
+        from workbench.archive import resolve_archive_edition
+        from workbench import reports
+        from deriv_report.report_spec import LITE_SPEC, REPORT_SPEC
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "result-v3.json").write_text(json.dumps(
+                {"chapters": [{"chapter_id": ch.chapter_id} for ch in LITE_SPEC]},
+                ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(resolve_archive_edition(folder, {}), "lite")
+            self.assertEqual(resolve_archive_edition(folder, {"report_edition": "lite"}), "lite")
+            with self.assertRaisesRegex(ValueError, "冲突"):
+                resolve_archive_edition(folder, {"report_edition": "detailed"})
+            (folder / "result-v3.json").write_text(json.dumps(
+                {"chapters": [{"chapter_id": ch.chapter_id} for ch in REPORT_SPEC]},
+                ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(resolve_archive_edition(folder, {}), "detailed")
+
+        params = self.deriv_v3["model_runs"][0]["parameters"]
+        self.assertEqual(reports.review_task_name("20260101-000000-000000", params, "lite", False),
+                         "REVIEW-20260101-000000-000000-v3-lite")
+        self.assertEqual(reports.review_task_name("20260101-000000-000000", params, "lite", True),
+                         "REVIEW-20260101-000000-000000-lite-ai")
+        self.assertEqual(reports.review_task_name("20260101-000000-000000", params, "detailed", False),
+                         "REVIEW-20260101-000000-000000-v3")
+        offline_summary = {"run_mode": "offline"}
+        with patch.dict(os.environ, WORKBENCH_MAIN_CHAIN_AI="1", DEEPSEEK_API_KEY="fixture"):
+            self.assertEqual(reports.review_policy(offline_summary, False), (False, "offline"))
+            self.assertEqual(reports.review_policy(offline_summary, True), (True, "research-ai"))
+            self.assertEqual(reports.review_policy({"run_mode": "online"}, False), (True, reports.WRITER))
+
+    # ------------------------------------------------------------------
+    # R-04 离线零模型调用
+    # ------------------------------------------------------------------
+    def test_r04_offline_generation_has_zero_model_calls_with_fake_keys(self):
+        import importlib
+
+        from deriv_report.claims import lite_ai, research_ai
+        from deriv_report.graph.state import model_calls_allowed
+        from worker.main import _as_bool
+
+        self.assertFalse(_as_bool("False"))
+        self.assertFalse(_as_bool("0"))
+        self.assertTrue(_as_bool("True"))
+        self.assertTrue(_as_bool(True))
+
+        n2_module = importlib.import_module("deriv_report.graph.nodes.n2_build_claims")
+        n3_module = importlib.import_module("deriv_report.graph.nodes.n3_debate")
+        n5_module = importlib.import_module("deriv_report.graph.nodes.n5_verify")
+
+        state = {
+            "task_id": "SYN-LITE-OFFLINE", "report_type": "SYNTHETIC_MULTIBATCH",
+            "report_edition": "lite", "local_simulation": True, "workspace_copy": True,
+            "online_mode": False, "model_writing": True,
+            "logical_view": self.view.model_dump_json(),
+        }
+        with patch.dict(os.environ, DEEPSEEK_API_KEY="fixture-only", WORKBENCH_MODEL_KEY="fixture-only",
+                        WORKBENCH_MAIN_CHAIN_AI="1", WORKBENCH_RESEARCH_KEY="fixture-only"):
+            self.assertFalse(model_calls_allowed(state))
+            self.assertEqual(lite_ai.writing_key(state), "")
+            self.assertEqual(research_ai.writing_key(state), "")
+            with patch.object(lite_ai, "enhance", side_effect=AssertionError("离线不应调用精炼版写作")), \
+                 patch.object(n2_module, "build_claims_with_llm", side_effect=AssertionError("离线不应调用通用写作")):
+                patch_out = n2_module.n2_build_claims(state)
+                self.assertFalse(patch_out["llm_used"])
+            from deriv_report.claims import lite as lite_claims
+
+            claims = lite_claims.claims(self.view)
+            for idx, claim in enumerate(claims, start=1):
+                claim["claim_id"] = f"CLAIM-{idx:04d}"
+            state["claims"] = claims
+            state["debate_enabled"] = True
+            with patch.object(n3_module, "debate_with_llm", side_effect=AssertionError("离线不应调用模型辩论")):
+                debated = n3_module.n3_debate(state)
+                self.assertNotIn("llm_calls", debated)
+            with patch.object(n5_module, "verify_claims", side_effect=AssertionError("离线不应调用语义核验模型")):
+                state.update({"sections": [], "blocking": [], "verification_records": []})
+                verified = n5_module.n5_verify(state)
+                self.assertEqual(verified["semantic"]["total"], 0)
+
+    def test_r04_offline_cli_ignores_fake_key_defaults(self):
+        target = run("--report-edition", "lite", "--select", "protection",
+                     env={"DEEPSEEK_API_KEY": "fixture-only", "WORKBENCH_MAIN_CHAIN_AI": "1",
+                          "DEEPSEEK_BASE_URL": "http://127.0.0.1:9"})
+        summary = load(target / "summary.json")
+        self.assertEqual(summary.get("run_mode"), "offline")
+        self.assertFalse(summary.get("online"))
+        self.assertEqual(summary.get("report_edition"), "lite")
+
+
+if __name__ == "__main__":
+    unittest.main()

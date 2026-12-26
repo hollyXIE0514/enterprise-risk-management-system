@@ -37,6 +37,12 @@ HIGH_STREAM_TMPL = "dr:queue:reports:{mode}:high"
 CONFLICT_KEY = "dr:stat:lease_conflicts"
 
 
+def _as_bool(value) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
 def enqueue_task(
     task: dict, mode: str = "live", redis_url: str = settings.REDIS_URL, priority: str = "normal"
 ) -> str:
@@ -386,6 +392,7 @@ def _process_submit(r, db, checkpointer, stream, group, consumer, msg_id, fields
             {"task_id": task_id},
             {"$set": {"status": "RUNNING", "started_at": started}},
         )
+        online_mode = _as_bool(fields.get("online_mode", False))
         result = run_report(
             task_id,
             fields.get("case_bundle_path", ""),
@@ -394,6 +401,7 @@ def _process_submit(r, db, checkpointer, stream, group, consumer, msg_id, fields
             checkpointer=checkpointer,
             on_progress=lambda node: _record_progress(db, task_id, node),
             report_edition=fields.get("report_edition", "detailed"),
+            online_mode=online_mode,
         )
         finished = datetime.now(timezone.utc)
 
@@ -421,6 +429,7 @@ def _process_submit(r, db, checkpointer, stream, group, consumer, msg_id, fields
                         "outcome": result.get("outcome"),
                         "report_type": fields.get("report_type"),
                         "report_edition": result.get("report_edition") or fields.get("report_edition", "detailed"),
+                        "online_mode": bool(result.get("online_mode")) or online_mode,
                         "tenant": fields.get("tenant", "default"),
                         "worker_id": consumer, "finished_at": finished,
                         # ---- P4：编辑所需的状态 ----

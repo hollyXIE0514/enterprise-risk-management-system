@@ -177,6 +177,19 @@ def n2_build_claims(state: ReportState) -> dict:
         claims.append(disclaimer)
         return {"claims": _renumber(claims), "llm_used": ai, "claims_gap": [],
                 "review_feedback": "", "review_targets": []}
+    from ..state import model_calls_allowed
+
+    if not model_calls_allowed(state):
+        claims = _stub_claims()
+        return {
+            "claims": _renumber(claims),
+            "llm_used": False,
+            "claims_gap": [],
+            "claims_autofixed": [],
+            "review_feedback": "",
+            "review_targets": [],
+            "budget_exceeded": False,
+        }
     writing_guide = state.get("writing_guide", {})
     feedback = state.get("review_feedback", "")
     targets = state.get("review_targets") or []

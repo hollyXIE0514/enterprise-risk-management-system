@@ -29,7 +29,7 @@ def remap_report(result, case, selected, a, b, signature):
                 outcome=result["outcome"], chapters=result["chapters"])
 
 
-def generate(case, selected, a, b, *, checkpoint_store=None, reviewer=None, edition="detailed"):
+def generate(case, selected, a, b, *, checkpoint_store=None, reviewer=None, edition="detailed", online=False):
     from deriv_report.report_spec import REPORT_EDITION_LITE, normalize_edition
     from deriv_report.store.audit_package import verify_package
     from langgraph.checkpoint.memory import InMemorySaver
@@ -52,10 +52,12 @@ def generate(case, selected, a, b, *, checkpoint_store=None, reviewer=None, edit
               "derivative_bundle_path":str(save("derivative-v3.json",b))}
     hashes = {k:digest_file(v) for k,v in inputs.items()}
     if not reviewer:
-        graph.invoke({"local_simulation":True, "task_id":task, "report_type":"SYNTHETIC_MULTIBATCH" if multi else "SYNTHETIC_FUTURES",
+        online_mode = bool(online)
+        graph.invoke({"local_simulation":True, "online_mode":online_mode,
+                  "task_id":task, "report_type":"SYNTHETIC_MULTIBATCH" if multi else "SYNTHETIC_FUTURES",
                   "report_edition":edition,
                   "input_refs":inputs, "debate_enabled":True,
-                  "model_writing": os.environ.get("WORKBENCH_MAIN_CHAIN_AI") == "1"
+                  "model_writing": online_mode and os.environ.get("WORKBENCH_MAIN_CHAIN_AI") == "1"
                                     and bool(os.environ.get("DEEPSEEK_API_KEY"))}, config=cfg)
     checkpoint = graph.get_state(cfg)
     draft = checkpoint.values

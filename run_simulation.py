@@ -40,7 +40,7 @@ def main():
     sys.path[:0] = [str(ROOT), str(ROOT/"derivreport"), str(ROOT/"accounting")]
     print(f"仿真输出目录  {out}", flush=True)
     try:
-        writing = args.model_writing or os.environ.get("WORKBENCH_MAIN_CHAIN_AI") == "1"
+        writing = bool(args.model_writing)
         model_env = dict(DEEPSEEK_API_KEY="", WORKBENCH_MAIN_CHAIN_AI="0")
         if writing:
             from simulation.online import configuration
@@ -69,7 +69,8 @@ def main():
         print("[2/4] 校验配对，准备历史行情与采购压力情景", flush=True)
         a,b = report_inputs(case, selected, len(full["proposals"]))
         print("[3/4] 运行报告工作流、核验数值引用与仿真审核", flush=True)
-        envelope, pdf = generate(case,selected,a,b, edition=args.report_edition)
+        envelope, pdf = generate(case,selected,a,b, edition=args.report_edition,
+                                 online=bool(args.model_writing))
         print("[4/4] 建立测试套期关系，执行有效性测试、制证与复核", flush=True)
         from simulation.ledger import account
         summary = account(case,selected,envelope)
@@ -82,7 +83,10 @@ def main():
             audit_package=str(pdf.parent/"audit-package.json"), verify_sheet=str(pdf.parent/"verify-sheet.pdf"),
             case_bundle=case["bundle_id"], full_bundle=full["bundle_id"], selected_bundle=selected["bundle_id"],
             candidates=len(full["proposals"]), suspended=sum(p["branch_status"]=="VALUATION_SUSPENDED" for p in full["proposals"]),
-            report_bundle=envelope["bundle_id"], pdf=str(pdf), pdf_sha256=envelope["pdf_sha256"], accounting=summary))
+            report_bundle=envelope["bundle_id"], pdf=str(pdf), pdf_sha256=envelope["pdf_sha256"],
+            report_edition=args.report_edition,
+            run_mode="online" if args.model_writing else "offline",
+            online_mode=bool(args.model_writing), accounting=summary))
         print(f"仿真完成。凭证已复核，储备 {summary['reserve']:,.2f} 元。有效性结论为{summary['conclusion']}。")
         print(f"共 {len(full['proposals'])} 个候选，仅核算并指定期货分支。会计包状态 {summary['status']}。")
         print(f"报告  {out / pdf}")

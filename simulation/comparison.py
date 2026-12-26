@@ -99,16 +99,20 @@ def run(args, *, review=None, edition="detailed"):
         live = prepare(session,a,b,advice, revision=review and review.get("revision"))
         b["model_runs"][0]["parameters"]["online_research"] = live
         online = dict(**live["usage"],advice={k:v for k,v in advice.items() if k!="usage"})
+    run_mode_online = bool(getattr(args, "online", False) or getattr(args, "model_writing", False))
     if review:
-        return generate(case, bundle, a, b, checkpoint_store=review["store"], edition=edition)
-    envelope, pdf = generate(case,bundle,a,b, edition=edition)
-    finish(args.source_run, case, bundle, result, envelope, pdf, online, edition=edition)
+        return generate(case, bundle, a, b, checkpoint_store=review["store"], edition=edition,
+                        online=run_mode_online)
+    envelope, pdf = generate(case,bundle,a,b, edition=edition, online=run_mode_online)
+    finish(args.source_run, case, bundle, result, envelope, pdf, online, edition=edition,
+           run_mode=run_mode_online)
     if online:
         session.save_pending(finished=True)
     return 0
 
 
-def finish(source_run, case, bundle, result, envelope, pdf, online, *, task=None, edition="detailed"):
+def finish(source_run, case, bundle, result, envelope, pdf, online, *, task=None, edition="detailed",
+           run_mode=False):
     from orchestrator.backend.app.comparison import digest
     envelope.update(selected_id=bundle["selected_id"], comparison_hash=bundle["content_hash"])
     save("comparison-report.json", envelope)
@@ -133,7 +137,9 @@ def finish(source_run, case, bundle, result, envelope, pdf, online, *, task=None
         pdf=str(pdf), pdf_sha256=envelope["pdf_sha256"], chapters=checks["counts"]["chapters"],
         anchors=checks["anchors"], guard=checks["guard"], release_override=checks["release_override"],
         verify_sheet=str(pdf.parent/"verify-sheet.pdf"), audit_package=str(pdf.parent/"audit-package.json"),
-        accounting=ledger, report_edition=edition)
+        accounting=ledger, report_edition=edition,
+        run_mode="online" if (run_mode or online) else "offline",
+        online_mode=bool(run_mode or online))
     if online:
         summary["online"] = online
     if task:

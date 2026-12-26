@@ -138,6 +138,7 @@ class TaskCreateRequest(BaseModel):
     derivative_bundle_path: str
     report_type: str = "HEDGE_STRATEGY_EVAL"
     report_edition: str = "detailed"
+    online_mode: bool = False
     mode: str = "live"
     priority: str = "normal"
 
@@ -172,6 +173,7 @@ def create_task(
                 "outcome": None,
                 "report_type": req.report_type,
                 "report_edition": edition,
+                "online_mode": bool(req.online_mode),
                 "case_bundle_path": req.case_bundle_path,
                 "derivative_bundle_path": req.derivative_bundle_path,
                 "tenant": principal.user_id,
@@ -187,6 +189,7 @@ def create_task(
             "derivative_bundle_path": req.derivative_bundle_path,
             "report_type": req.report_type,
             "report_edition": edition,
+            "online_mode": bool(req.online_mode),
             "tenant": principal.user_id,
         },
         mode=req.mode,
@@ -228,6 +231,7 @@ def retry_task(
                 "outcome": None,
                 "report_type": doc.get("report_type") or "HEDGE_STRATEGY_EVAL",
                 "report_edition": doc.get("report_edition") or "detailed",
+                "online_mode": bool(doc.get("online_mode", False)),
                 "case_bundle_path": doc.get("case_bundle_path") or "",
                 "derivative_bundle_path": doc.get("derivative_bundle_path") or "",
                 "tenant": principal.user_id,
@@ -244,6 +248,7 @@ def retry_task(
             "derivative_bundle_path": doc.get("derivative_bundle_path") or "",
             "report_type": doc.get("report_type") or "HEDGE_STRATEGY_EVAL",
             "report_edition": doc.get("report_edition") or "detailed",
+            "online_mode": bool(doc.get("online_mode", False)),
             "tenant": principal.user_id,
         },
         mode="live",

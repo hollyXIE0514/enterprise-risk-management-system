@@ -17,6 +17,7 @@ from decimal import Decimal
 from typing import Any
 
 from .contracts.logical import DirectionCode, LogicalView, ValueWithMeta
+from .lite_facts import build_plan_facts
 
 LITE_RUN_ID = "LITE-001"
 GRID_SIZE = 5
@@ -216,6 +217,7 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
     nf = view.pricing_result.numeric_fields
     params = view.pricing_result.parameters or {}
     multi = _is_multi(view)
+    facts = build_plan_facts(view)
     as_of = view.market_snapshot.as_of.isoformat() if view.market_snapshot.as_of else None
     out: dict[str, ValueWithMeta] = {}
 
@@ -283,9 +285,11 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
         for name, key in (("near_exposure", "near"), ("far_exposure", "far"),
                           ("existing_protection", "existing")):
             put(name, _copy(nf.get(key)))
-        for name, suffix in (("near_covered", "qty0"), ("far_covered", "qty1"),
-                             ("worst_contribution", "worst"), ("liquidity_peak", "peak")):
-            put(name, _copy(nf.get(pre + suffix), ref=f"CALC-MULTI.{pre}{suffix}"))
+        # 按实际期间键映射覆盖数量，不再把 qty0/qty1 固定解释为近/远端
+        for key, vm in facts.covered_by_period.items():
+            out[f"{key}_covered"] = _copy(vm)
+        put("worst_contribution", _copy(nf.get(pre + "worst"), ref=f"CALC-MULTI.{pre}worst"))
+        put("liquidity_peak", _copy(nf.get(pre + "peak"), ref=f"CALC-MULTI.{pre}peak"))
         put("baseline_worst", _copy(nf.get(base + "worst"), ref=f"CALC-MULTI.{base}worst"))
         put("target", _copy(nf.get("target")))
         put("total_candidates", _copy(nf.get("total")))
@@ -294,26 +298,21 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
             put("premium_budget", _copy(nf["premium_cap"]))
         if nf.get("cap") is not None:
             put("liquidity_budget", _copy(nf["cap"]))
-        if nf.get("far") is not None and nf.get(pre + "qty1") is not None:
-            far_gap = max(nf["far"].value - nf[pre + "qty1"].value, Decimal(0))
+        far_exp = facts.exposure_for("far")
+        if far_exp is not None:
+            far_cov = facts.covered_by_period.get("far")
+            far_covered_qty = far_cov.value if far_cov is not None else Decimal(0)
+            far_gap = max(far_exp.value - far_covered_qty, Decimal(0))
             out["far_gap"] = _vm(far_gap, "吨", "吨", 0, source_ref=LITE_RUN_ID, as_of=as_of)
-        covered_qty = Decimal(0)
-        if nf.get(pre + "qty0") is not None:
-            covered_qty += nf[pre + "qty0"].value
-        if nf.get(pre + "qty1") is not None:
-            covered_qty += nf[pre + "qty1"].value
+            if far_cov is not None and far_exp.value:
+                out["far_cover_ratio"] = _vm(far_cov.value / far_exp.value, "ratio", "%", 2,
+                                             source_ref=LITE_RUN_ID, as_of=as_of)
+        covered_qty = facts.covered_quantity()
         out["covered_quantity"] = _vm(covered_qty, "吨", "吨", 0, source_ref=LITE_RUN_ID, as_of=as_of)
-        exposure_total = Decimal(0)
-        if nf.get("near") is not None:
-            exposure_total += nf["near"].value
-        if nf.get("far") is not None:
-            exposure_total += nf["far"].value
+        exposure_total = sum((vm.value for vm in facts.exposures.values()), Decimal(0))
         if exposure_total:
             out["hedge_ratio"] = _vm(covered_qty / exposure_total, "ratio", "%", 2,
                                      source_ref=LITE_RUN_ID, as_of=as_of)
-        if nf.get("far") is not None and nf.get(pre + "qty1") is not None and nf["far"].value:
-            out["far_cover_ratio"] = _vm(nf[pre + "qty1"].value / nf["far"].value, "ratio", "%", 2,
-                                         source_ref=LITE_RUN_ID, as_of=as_of)
         net_premium_vm = _copy(nf.get(pre + "premium"), ref=f"CALC-MULTI.{pre}premium")
     else:
         notional = nf.get("notional_quantity")
@@ -360,11 +359,29 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
 
     # ---- 结构腿：单位净权利金、有效成本带 ----
     legs = _procurement_legs(view)
+    if facts.multi and facts.parts:
+        part_periods = {part.period_key for part in facts.parts}
+        preferred = [leg for leg in view.contract_terms.legs
+                     if any((c.get("period") in part_periods)
+                            for c in (params.get("contracts") or [])[:len(view.contract_terms.legs)]
+                            if c is not None)]
+        # contracts 与 legs 等长时才可按期间过滤；否则保留全部实际展示腿
+        contracts = params.get("contracts") or []
+        if len(contracts) == len(view.contract_terms.legs):
+            far = [leg for leg, c in zip(view.contract_terms.legs, contracts)
+                   if c.get("period") == "far" and "far" in part_periods]
+            legs = far or list(view.contract_terms.legs)
+        elif preferred:
+            legs = preferred
     unit_net = Decimal(0)
     for leg in legs:
         unit_net += _signed_premium(leg)
     out["unit_net_cost"] = _vm(unit_net, "元/吨", "元/吨", 2, source_ref=LITE_RUN_ID, as_of=as_of)
-    lower, upper = _effective_band(view, legs, unit_net, direction, spot, futures)
+    if facts.is_baseline:
+        base_price = spot if spot is not None else futures
+        lower, upper = base_price, base_price
+    else:
+        lower, upper = _effective_band(view, legs, unit_net, direction, spot, futures)
     if lower is not None and upper is not None:
         out["effective_cost_lower"] = _vm(lower, "元/吨", "元/吨", 2, source_ref=LITE_RUN_ID, as_of=as_of)
         out["effective_cost_upper"] = _vm(upper, "元/吨", "元/吨", 2, source_ref=LITE_RUN_ID, as_of=as_of)
@@ -397,6 +414,7 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
     call_cost = Decimal(0)
     put_cost = Decimal(0)
     put_income = Decimal(0)
+    call_income = Decimal(0)
     for leg in all_legs:
         amount = abs(_signed_premium(leg)) * _leg_quantity(view, leg)
         side = str(leg.side).upper()
@@ -406,9 +424,14 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
             put_cost += amount
         elif leg.option_type == "PUT" and side == "SELL":
             put_income += amount
+        elif leg.option_type == "CALL" and side == "SELL":
+            call_income += amount
     out["call_cost_total"] = _vm(call_cost, "元", "万元", 2, source_ref=LITE_RUN_ID, as_of=as_of)
     out["put_cost_total"] = _vm(put_cost, "元", "万元", 2, source_ref=LITE_RUN_ID, as_of=as_of)
     out["put_income_total"] = _vm(put_income, "元", "万元", 2, source_ref=LITE_RUN_ID, as_of=as_of)
+    out["call_income_total"] = _vm(call_income, "元", "万元", 2, source_ref=LITE_RUN_ID, as_of=as_of)
+    out["buy_premium_total"] = _vm(call_cost + put_cost, "元", "万元", 2, source_ref=LITE_RUN_ID, as_of=as_of)
+    out["sell_premium_total"] = _vm(put_income + call_income, "元", "万元", 2, source_ref=LITE_RUN_ID, as_of=as_of)
     collar_call = Decimal(0)
     collar_income = Decimal(0)
     collar_qty = Decimal(0)

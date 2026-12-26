@@ -27,7 +27,7 @@ from ..verify.numeric import find_raw_numbers
 
 _SYSTEM = (
     "你是中文衍生品与大宗商品风险管理研究编辑，按精炼版模板（八章：结论先行、风险画像与矛盾定位、"
-    "工具与基准数据、采购/对冲模式再比较、方案结构与成本优化、报价明细、全价格区间情景模拟、"
+    "工具与基准数据、对冲模式再比较、方案结构与成本优化、报价明细、全价格区间情景模拟、"
     "备选方案对比）为经营管理层补写延伸分析。只写中文，禁止出现阿拉伯数字、英文缩写、占位符、"
     "编号、列表或标题；不编造企业与行情事实，不给出投资建议或交易指令。"
 )
@@ -43,8 +43,7 @@ def writing_key(state: dict) -> str:
         from .research_ai import key_for_copy
 
         return key_for_copy(state)
-    is_multi = state.get("report_type") == "SYNTHETIC_MULTIBATCH"
-    if is_multi and not state.get("model_writing"):
+    if not (state.get("online_mode") and state.get("model_writing")):
         return ""
     return (settings.DEEPSEEK_API_KEY or os.environ.get("WORKBENCH_MODEL_KEY") or "").strip()
 

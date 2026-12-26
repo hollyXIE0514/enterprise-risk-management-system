@@ -99,7 +99,7 @@ def verified(stamp):
     try:
         return details(stamp)
     except (OSError, KeyError, TypeError, ValueError) as e:
-        raise HTTPException(409,"归档核对失败，已停止交接") from e
+        raise HTTPException(409, f"归档核对失败，已停止交接：{e}") from e
 
 
 @app.get("/desk/archive/{stamp}")

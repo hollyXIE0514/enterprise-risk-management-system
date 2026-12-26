@@ -12,7 +12,7 @@ from .research import TITLES, enabled
 def key_for_copy(state):
     if not (state.get("local_simulation") and state.get("workspace_copy") and
             state.get("research_ai") and state.get("report_type") == TYPE and
-            re.fullmatch(r"REVIEW-\d{8}-\d{6}-\d{6}-ai", state.get("task_id", ""))):
+            re.fullmatch(r"REVIEW-\d{8}-\d{6}-\d{6}(?:-[a-z0-9]+)*-ai", state.get("task_id", ""))):
         raise ValueError("仅允许本人确认的独立研究稿使用模型")
     key = os.environ.get("WORKBENCH_RESEARCH_KEY", "")
     if not key:
@@ -24,7 +24,7 @@ def writing_key(state):
     """独立研究稿走工作台专用密钥，主链路写作走已配置的模型密钥，其余返回空串。"""
     if state.get("research_ai"):
         return key_for_copy(state)
-    if not state.get("model_writing"):
+    if not (state.get("online_mode") and state.get("model_writing")):
         return ""
     return (settings.DEEPSEEK_API_KEY or os.environ.get("WORKBENCH_MODEL_KEY") or "").strip()
 
