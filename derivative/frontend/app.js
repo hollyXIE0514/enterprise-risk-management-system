@@ -1,7 +1,7 @@
 "use strict";
 
 // Both entry points share the controls, validation, run polling and result rendering.
-export function mountAnalysis(root, { service = "", archived, initial, active = () => true } = {}) {
+export function mountAnalysis(root, { service = "", archived, initial, workflow, active = () => true } = {}) {
 let disposed = false;
 const byId = (id) => root.getElementById(id);
 const runButton = byId("run");
@@ -109,6 +109,7 @@ function inspect(result, option) {
   const excerpt = option.historical_excerpt;
   const rows = root.querySelectorAll("#comparison tbody tr");
   byId("inspect").value = option.id;
+  workflow?.inspect?.(option.id);
   byId("receipt").replaceChildren();
   byId("designation-note").textContent = "当前查看 · " + captionOf(option) + "。仅用于本机仿真，不会交易或写入正式账簿。";
   byId("designate").textContent = option.id === "BASELINE" ? "确认不新增并出报告" : "指定当前方案并演练会计";
@@ -189,7 +190,8 @@ function comparison(result) {
   picker.onchange = () => inspect(result, result.options.find((o) => o.id === picker.value));
   byId("method").textContent = "防护视角先比较最大亏损及极端情景平均亏损。低资金和低权利金视角要求改善基准最差贡献。未找到改善方案时保留基准。" +
     "GARCH 与期后回放不参与排序。切换仅用于查看，未采纳或记账。";
-  inspect(result, result.options.find((o) => o.id === result.reference));
+  const current = result.options.find(o => o.id === workflow?.viewed);
+  inspect(result, current || result.options.find((o) => o.id === result.reference));
 }
 
 function toggleExport(busy) {
@@ -787,6 +789,14 @@ byId("policy").addEventListener("submit", (event) => { event.preventDefault(); r
 runButton.addEventListener("click", () => {
   if (!byId("policy").reportValidity()) return;
   if (online() && !configured) { void connectionInfo(); return; }
+  if (workflow) {
+    if (online() && !usingTest && !window.confirm("将向 DeepSeek 发送仿真业务、预算和案例指标，风险识别预计 2 次请求，可能计费。完成后等待人工确认。继续吗？")) return;
+    runButton.disabled = true;
+    workflow.start(settings()).catch(error => {
+      byId("run-status").textContent = error.message;
+    }).finally(()=>{runButton.disabled = false;});
+    return;
+  }
   if (online() && !usingTest && !window.confirm("将向 DeepSeek 发送仿真业务、预算、冻结案例分类与指标、候选条款和测算结果。RiskCase 研判和 Derivative 方案设计预计共 5 次请求，校验重试另计。继续吗？")) return;
   showAdvice(null);
   runId = null;
@@ -800,6 +810,16 @@ if (service) {
   // Never load another task's most recent run into a fresh calculation.
   renderState({ status: "idle" });
   if (initial) showSettings(initial);
+  if (workflow) {
+    runButton.textContent = "开始风险识别";
+    byId("start-note").textContent = "先确认分期风险，再启动方案测算。每个阶段都会保存，离开后可从任务档案继续。";
+    byId("run-status").textContent = "第 1 步 · 提交风险识别";
+    if (workflow.result) {
+      renderState({status:"complete", result:workflow.result, id:workflow.run});
+      runButton.hidden = true;
+      byId("inputs").disabled = true;
+    }
+  }
 } else {
   runButton.disabled = true;
   void update("GET");

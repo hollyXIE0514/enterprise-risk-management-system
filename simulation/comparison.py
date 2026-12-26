@@ -60,7 +60,7 @@ def calculate(args):
     return source, result
 
 
-def run(args):
+def run(args, *, review=None):
     from orchestrator.backend.app.comparison import assemble, report_view, digest
     print("[1/4] 核对 RiskCase 来源与企业资料，重算分期净敞口和所有候选", flush=True)
     source, result = calculate(args)
@@ -86,27 +86,42 @@ def run(args):
         stages.extend(["Derivative · 候选组合设计","Derivative · 方案复核"])
         require(session.config.model==previous["model"] and session.config.test==previous["test"]
                 and [c["stage"] for c in session.calls if c["ok"]]==stages, "在线分析与报告模型不一致，请重新运行")
-        publication = digest([args.source_run,args.expect,bundle["content_hash"],session.config.model,session.config.test])
+        identity = [args.source_run,args.expect,bundle["content_hash"],session.config.model,session.config.test]
+        if review:
+            identity.append(review["job"])
+        publication = digest(identity)
         session.resume_report(DERIV/"runtime"/args.source_run/("pending-"+publication+".json"))
-        live = prepare(session,a,b,advice)
+        live = prepare(session,a,b,advice, revision=review and review.get("revision"))
         b["model_runs"][0]["parameters"]["online_research"] = live
         online = dict(**live["usage"],advice={k:v for k,v in advice.items() if k!="usage"})
+    if review:
+        return generate(case, bundle, a, b, checkpoint_store=review["store"])
     envelope, pdf = generate(case,bundle,a,b)
+    finish(args.source_run, case, bundle, result, envelope, pdf, online)
+    if online:
+        session.save_pending(finished=True)
+    return 0
+
+
+def finish(source_run, case, bundle, result, envelope, pdf, online, *, task=None):
+    from orchestrator.backend.app.comparison import digest
     envelope.update(selected_id=bundle["selected_id"], comparison_hash=bundle["content_hash"])
     save("comparison-report.json", envelope)
     print("[4/4] 校验指定范围，按需执行独立的期后会计回放", flush=True)
     checks = json.loads(read("verification-final.json"))
     if online:
         require(checks["debate"]["summary"]["engine"]=="llm" and checks["semantic"]["engine"]=="llm"
-                and checks["online_usage"]==live["usage"],"在线核查未完成")
+                and checks["online_usage"]=={k:v for k,v in online.items() if k!="advice"},"在线核查未完成")
     selected = bundle["selected_id"]
     ledger = dict(status="NOT_SELECTED" if selected is None else "NO_NEW_HEDGE")
     if selected not in (None, "BASELINE"):
+        ledger = dict(status="PENDING_DESIGNATION")
+    if selected not in (None, "BASELINE") and not task:
         from .settlement import settle
         require(digest(json.loads(read("calculation.json"))) == digest(result), "计算结果已更改")
         ledger = settle(case, bundle, envelope, result, pdf)
     summary = dict(classification=TEST, task_id=case["task_id"], generation_id=case["generation_id"],
-        input_hash=case["input_hash"], source_run=args.source_run, riskcase=case["riskcase_context"],
+        input_hash=case["input_hash"], source_run=source_run, riskcase=case["riskcase_context"],
         model_as_of=case["as_of"], model_status=bundle["model_status"], comparison_id=bundle["bundle_id"],
         report_bundle=envelope["bundle_id"], candidates=bundle["candidate_count"], eligible=bundle["eligible_count"],
         comparison_ids=[r["id"] for r in bundle["comparisons"]], selected_id=selected, focus_id=bundle["focus_id"],
@@ -116,9 +131,11 @@ def run(args):
         accounting=ledger)
     if online:
         summary["online"] = online
-    save("summary.json", summary)
-    if online:
-        session.save_pending(finished=True)
+    if task:
+        summary["workbench_task"] = task
+        save("summary.tmp", summary).replace("summary.json")
+    else:
+        save("summary.json", summary)
     print(f"当前指定 {selected or '无'}，仿真会计 {ledger['status']}")
     print(f"报告  {pdf.resolve()}")
     print(f"回执  {Path('summary.json').resolve()}")

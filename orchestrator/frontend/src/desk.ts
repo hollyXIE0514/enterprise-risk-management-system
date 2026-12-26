@@ -1,4 +1,5 @@
 export interface Archive {
+  online?:boolean; workbench?:string;
   stamp: string; task: string; date: string; company: string; multi: boolean;
   status: string; model: string; selected?: string; focus?: string; anchors: number; relations: number;
 }

@@ -1,3 +1,5 @@
+> V3 统一工作台请先阅读 [人工审核与任务恢复指南](workbench/V3.md)。下文保留早期交付与独立模块说明。
+
 # 企业智能套保风险系统 · 大智能体后端全家桶
 
 > 四智能体拼装产物：**RiskCase → Derivative → DerivReport → 套期会计**，基座（Orchestrator）连接。

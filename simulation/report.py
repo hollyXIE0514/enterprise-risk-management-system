@@ -28,7 +28,7 @@ def remap_report(result, case, selected, a, b, signature):
                 outcome=result["outcome"], chapters=result["chapters"])
 
 
-def generate(case, selected, a, b):
+def generate(case, selected, a, b, *, checkpoint_store=None, reviewer=None):
     from deriv_report.store.audit_package import verify_package
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.types import Command
@@ -44,11 +44,12 @@ def generate(case, selected, a, b):
     else:
         require(task == "SYN_TASK_001", "仅支持冻结测试任务")
     cfg = {"configurable":{"thread_id":task}}
-    graph = build_compiled(InMemorySaver())
+    graph = build_compiled(checkpoint_store or InMemorySaver())
     inputs = {"case_bundle_path":str(save("case-v3.json",a)),
               "derivative_bundle_path":str(save("derivative-v3.json",b))}
     hashes = {k:digest_file(v) for k,v in inputs.items()}
-    graph.invoke({"local_simulation":True, "task_id":task, "report_type":"SYNTHETIC_MULTIBATCH" if multi else "SYNTHETIC_FUTURES",
+    if not reviewer:
+        graph.invoke({"local_simulation":True, "task_id":task, "report_type":"SYNTHETIC_MULTIBATCH" if multi else "SYNTHETIC_FUTURES",
                   "input_refs":inputs, "debate_enabled":True}, config=cfg)
     checkpoint = graph.get_state(cfg)
     draft = checkpoint.values
@@ -66,7 +67,9 @@ def generate(case, selected, a, b):
             and draft.get("draft_pdf") and Path(draft["draft_pdf"]).is_file(),
             "草稿编译或核验未通过，请查看 verification-draft.json 与 checks.json")
     require(hashes == {k:digest_file(v) for k,v in inputs.items()}, "审核前输入已变更")
-    final = graph.invoke(Command(resume={"decision":"approve","reviewer":"仿真自动复核",
+    if checkpoint_store and not reviewer:
+        return draft
+    final = graph.invoke(Command(resume={"decision":"approve","reviewer":reviewer or "仿真自动复核",
                           "signed_at":datetime.now(timezone.utc).isoformat()}), config=cfg)
     paths = final.get("output_paths") or {}
     save("publication.json", {"paths":paths, "log":final.get("compile_log")})

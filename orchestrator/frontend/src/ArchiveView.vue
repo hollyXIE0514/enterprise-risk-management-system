@@ -108,7 +108,7 @@ function inspectRelation(i:number){period.value=i;emit('go','ledger')}
  <div class="actions"><a v-for="f in data.files" :key="f" class="line" :href="file(f)" target="_blank" rel="noopener">{{types[f]}}</a></div></section>
 </template>
 <template v-if="page==='ledger'">
- <section v-if="!data.files.includes('accounting')"><h2>未建立新增套期关系</h2><p>{{s.selected_id==='BASELINE'?'已明确保留原套保，不新增关系。':'本次仅生成比较报告，未指定方案。'}}</p><button class="link" @click="emit('go','plans')">查看方案 →</button></section>
+ <section v-if="!data.files.includes('accounting')"><h2>未建立新增套期关系</h2><p>{{account.status==='PENDING_DESIGNATION'?'该报告已选定方案，尚未归档凭证。请从所属任务查看处理状态。':s.selected_id==='BASELINE'?'已明确保留原套保，不新增关系。':'本次仅生成比较报告，未指定方案。'}}</p><button class="link" @click="emit('go','plans')">查看方案 →</button></section>
  <template v-else><section><div class="flex"><h2>套期关系 · 归档回执</h2><button class="primary" @click="emit('go','book')">进入本轮账簿 →</button></div><p class="sub">本轮账簿使用独立可写副本。每次进入同一任务复用已保存副本，归档凭证不随之更改。</p>
  <div class="actions"><a v-for="k in ['journal','memo','accounting']" :key="k" class="line" :href="file(k)">{{types[k]}}</a></div></section>
  <template v-if="active"><div class="tabs"><button v-for="(r,i) in relations" :key="r.relation_id" :aria-pressed="period===i" @click="period=i">{{r.expiry}} · {{r.tonnes}} 吨　{{r.conclusion}}</button></div>

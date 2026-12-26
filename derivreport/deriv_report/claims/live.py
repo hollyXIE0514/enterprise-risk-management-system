@@ -151,7 +151,7 @@ def _debate(client, pool):
     return records
 
 
-def prepare(client, a, b, advice):
+def prepare(client, a, b, advice, *, revision=None):
     from ..graph.nodes.n2_build_claims import _renumber
     view = build_logical_view(a,b)
     base = comparison.claims(view)
@@ -167,13 +167,24 @@ def prepare(client, a, b, advice):
                 raise ValueError("风险研判选取的案例分类与报告底稿不符")
         note["riskcase"] = risk
     note.update(模型候选=proposal["label"],是否本次展示=proposal["id"]==p["focus"])
-    additions = {}
+    additions = dict(revision["previous"]) if revision else {}
+    if revision:
+        for key, text in revision.get("edits", {}).items():
+            sid, position = key.split(":")
+            if (not 60 <= len(text) <= 360 or re.search(r"[A-Za-z0-9<>#{}\[\]【】]", text)
+                    or find_raw_numbers(text) or find_english_tokens(text)):
+                raise ValueError("人工研究段须为六十至三百六十个汉字，不可改写数值或引用")
+            check_direction(text)
+            additions[sid][int(position)]["text"] = text
     corrections = {}
     verified = {}
     for attempt in range(2):
         for ch in TITLES:
+            if not attempt and revision and ch not in revision["targets"]:
+                continue
             if not attempt or ch in corrections:
-                additions.update(_write(client,ch,guide,base,note,corrections.get(ch,[])))
+                feedback = [revision["note"]] if revision and not attempt else []
+                additions.update(_write(client,ch,guide,base,note,corrections.get(ch,feedback)))
         pool = [c for c in _renumber(combine(base,additions)) if c.get("research_ai")]
         changed = [c for c in pool if not attempt or c["section_id"] in corrections]
         revised = _verify(client,view,changed,guide["structure_note"])
@@ -187,6 +198,8 @@ def prepare(client, a, b, advice):
                 corrections.setdefault(claim["section_id"],[]).append(claim["subsection"]+"请紧扣底稿，明确假设。核验意见："+row["reason"])
         if not corrections:
             break
+        if revision and (revision["edits"] or not set(corrections).issubset(revision["targets"])):
+            raise ValueError("语义核验未通过，已保留原稿。请核对章节 "+", ".join(corrections))
     if corrections:
         raise ValueError("语义核验仍有证据不支持的章节 "+", ".join(corrections))
     debate = _debate(client,pool)

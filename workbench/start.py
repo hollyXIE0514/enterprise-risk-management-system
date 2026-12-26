@@ -176,6 +176,7 @@ def launch(open_browser=False):
         module("report","workbench.reports","api",cwd=HOME/"reports",WORKBENCH_AI_AVAILABLE="1" if research_key else "0")
         module("worker","workbench.reports","worker",cwd=HOME/"reports",WORKBENCH_RESEARCH_KEY=research_key,DEEPSEEK_MODEL=model_config.model,DEEPSEEK_BASE_URL=model_config.endpoint)
         model_env = dict(WORKBENCH_MODEL_KEY=model_config.key,DEEPSEEK_MODEL=model_config.model)
+        module("v3","workbench.tasks",**model_env)
         module("ledger","workbench.ledger","default","8792",cwd=HOME/"accounting",**model_env)
         module("derivative","derivative.frontend.serve","--port","8793","--workbench",WORKBENCH_MODEL_KEY=model_config.key,DEEPSEEK_MODEL=model_config.model)
         module("web","uvicorn","workbench.web:app","--host","127.0.0.1","--port","8790",**model_env)

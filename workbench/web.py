@@ -9,7 +9,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pymongo import MongoClient
 from orchestrator.backend.app.main import create_app
-from .archive import ROOT, checked, details, files, listing, load, read
+from .archive import ROOT, checked, details, files, listing, load, read, digest
+from . import tasks
 
 DIST = ROOT/"orchestrator/frontend/dist"
 app=create_app()
@@ -30,7 +31,48 @@ async def local(request: Request, call_next):
 
 @app.get("/desk/archive")
 def archive():
-    return listing()
+    return dict(**listing(),**tasks.catalog())
+
+
+@app.get("/desk/tasks/{key}")
+def task_detail(key:str, version:int|None=None):
+    try:
+        return tasks.view(tasks.get(key,version))
+    except (ValueError,KeyError,OSError,TypeError) as exc:
+        raise HTTPException(409,str(exc) if isinstance(exc,ValueError) else "任务资料不完整") from exc
+
+
+@app.get("/desk/tasks/{key}/draft")
+def task_draft(key:str, version:int|None=None):
+    try:
+        t=tasks.get(key,version)
+        path=checked(tasks.draft_dir(t),"draft.pdf")
+        if digest(path)!=t["draft"]["hashes"]["draft.pdf"]:
+            raise ValueError
+        return FileResponse(path,media_type="application/pdf")
+    except (ValueError,KeyError,OSError,TypeError) as exc:
+        raise HTTPException(409,"未找到可核验的本轮草稿") from exc
+
+
+@app.post("/desk/tasks")
+def task_action(request:Request,body:dict):
+    if request.headers.get("X-Workbench")!="v3":
+        raise HTTPException(403)
+    try:
+        action=body["action"]
+        if action=="create":
+            t=tasks.create(body.get("settings",{}),body.get("online",False))
+            key=tasks.record(t,"创建任务，提交风险识别",actor=t["actor"])
+        elif action=="restore":
+            key=tasks.restore(body["run"])
+        else:
+            if not isinstance(body.get("id"),str):
+                raise ValueError("任务编号错误")
+            t=tasks.decide(tasks.get(body["id"]),body)
+            key=tasks.record(t,tasks.DECISIONS[action],body.get("note","").strip(),body["actor"].strip())
+        return {"id":key}
+    except (ValueError,KeyError,OSError,TypeError,AttributeError) as exc:
+        raise HTTPException(409,str(exc) if isinstance(exc,ValueError) else "请核对提交内容或任务文件") from exc
 
 
 @app.get("/desk/research")

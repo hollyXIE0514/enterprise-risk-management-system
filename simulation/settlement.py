@@ -73,7 +73,11 @@ def settle(case, bundle, report, result, pdf):
     later, part, handoff = package(case, bundle, report, result, pdf)
     save("report-for-accounting.json", handoff)
     receipt, export = run_ledger(later, part, handoff)
-    notes = ["> " + LIMITS]
+    return summarize(case, part, receipt, export, later["as_of"])
+
+
+def summarize(case, part, receipt, export, cutoff, limits=LIMITS):
+    notes = ["> " + limits]
     rows, journals = [], []
     for proposal, model, imported in zip(part["proposals"], part["model_runs"], receipt["relations"], strict=True):
         rel = next(r for r in export["relations"] if r["relationId"] == imported["relationId"])
@@ -97,4 +101,4 @@ def settle(case, bundle, report, result, pdf):
     save("journal.json", dict(classification=TEST, task_id=case["task_id"], selected_id=part["selected_id"],
                               generation_id=part["generation_id"], relations=journals))
     return dict(status=export["status"], bundle_id=export["bundle_id"], generation_id=part["generation_id"],
-                cutoff=later["as_of"], relations=rows, limits=LIMITS)
+                cutoff=cutoff, relations=rows, limits=limits)

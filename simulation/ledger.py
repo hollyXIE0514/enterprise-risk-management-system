@@ -7,7 +7,7 @@ import secrets
 from .prepare import TEST, require, save
 
 
-def run_ledger(case, part, report):
+def run_ledger(case, part, report, *, designation=None):
     from server import auth, bundles, db, service
     from orchestrator.backend.app.accounting import accounting_input_report, build_accounting_payload
 
@@ -34,12 +34,18 @@ def run_ledger(case, part, report):
         ids = [item["relationId"] for item in receipt["relations"]]
         require(len(ids) == len(set(ids)) == len(part["proposals"]), "会计关系数量不匹配")
         for rid in ids:
-            service.approve(conn, rid, reviewer, "approved", "仅供本地仿真")
+            service.approve(conn, rid, reviewer, "approved", designation or "仅供本地仿真")
             service.run_test(conn, rid, actor=accountant["name"])
             service.generate_entries(conn,rid,accountant)
-            service.review_entries(conn,rid,reviewer)
+            if not designation:
+                service.review_entries(conn,rid,reviewer)
         export = bundles.export_bundle(conn,ids)
     export["classification"] = TEST
+    return checked_export(case, part, report, receipt, export)
+
+
+def checked_export(case, part, report, receipt, export):
+    ids = [item["relationId"] for item in receipt["relations"]]
     save("accounting.json",export)
     require(export["status"] == "READY_FOR_REVIEW" and not export["data_gaps"] and
             export["report_bundle_id"] == report["bundle_id"] and export["derivatives_bundle_id"] == part["bundle_id"]

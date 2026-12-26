@@ -11,7 +11,7 @@ STAMP = re.compile(r"\d{8}-\d{6}-\d{6}")
 
 
 def read(path):
-    return json.loads(path.read_text(encoding="utf-8-sig"))
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
 def checked(folder, name):
@@ -73,7 +73,7 @@ def listing():
             folder,s = load(f.name)
             case = read(checked(folder, "case-v1.json"))
             rows.append(dict(stamp=f.name, company=case["company_name"], task=s["task_id"],
-                date=case["as_of"], selected=s.get("selected_id"), focus=s.get("focus_id"),
+                online=bool(s.get("online")), workbench=s.get("workbench_task"), date=case["as_of"], selected=s.get("selected_id"), focus=s.get("focus_id"),
                 multi="comparison_ids" in s, model=s.get("model_status"), anchors=s["anchors"]["valid"],
                 status=s["accounting"]["status"], relations=len(s["accounting"].get("relations",[]))))
         except (ValueError, KeyError, OSError, TypeError):
