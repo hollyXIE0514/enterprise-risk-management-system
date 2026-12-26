@@ -1,15 +1,15 @@
 :root {
-  --bg: #f5f7fa;
+  --bg: #f3f6fa;
   --card: #ffffff;
-  --ink: #0f172a;
+  --ink: #142b46;
   --ink-2: #334155;
-  --muted: #64748b;
-  --muted-2: #94a3b8;
-  --line: #e2e8f0;
-  --line-soft: #eef2f6;
-  --accent: #0f766e;
-  --accent-2: #0d9488;
-  --accent-soft: #ccfbf1;
+  --muted: #5c7087;
+  --muted-2: #879ab0;
+  --line: #dde6ee;
+  --line-soft: #e9eff5;
+  --accent: #087d74;
+  --accent-2: #0c9186;
+  --accent-soft: #e5f6f2;
   --green: #067647;
   --green-soft: #ecfdf3;
   --amber: #b54708;
@@ -57,7 +57,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 22px; }
 .brand-mark {
   width: 34px; height: 34px; border-radius: 9px;
-  background: linear-gradient(145deg, #14b8a6, #0f766e);
+  background: linear-gradient(145deg, #0c9186, #087d74);
   color: #fff; font-weight: 700; font-size: 17px;
   display: grid; place-items: center;
   box-shadow: 0 2px 8px rgba(13, 148, 136, 0.35);

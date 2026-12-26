@@ -54,6 +54,12 @@ D 是**套期保值会计智能体**，前端只承载会计职责：敞口、�
 python3 scripts/haa_acceptance.py
 ```
 
+浏览器端到端验收：
+
+```bash
+node scripts/ui_smoke.mjs --book 'http://127.0.0.1:8790/#book/<报告时间戳>/'
+```
+
 ## 运行计算内核
 
 ```bash
