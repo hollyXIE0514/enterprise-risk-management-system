@@ -209,7 +209,7 @@ onUnmounted(()=>{clearTimeout(poll);revision++;window.removeEventListener('messa
 </script>
 <template>
 <div class="desk" :class="{compact}">
- <aside><div class="brand"><svg width="33" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1 33 7V17Q33 29 17 37 1 29 1 17V7Z" fill="#22bea7"/><path d="M17 5 29 10V17Q29 26 17 33Z" fill="#128d82"/><path d="M7 21 14 15 19 19 27 11M21 11H27V17" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg><span>企业智能风险<br>管理系统 · V3.1</span></div>
+ <aside><div class="brand"><svg width="33" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1 33 7V17Q33 29 17 37 1 29 1 17V7Z" fill="#22bea7"/><path d="M17 5 29 10V17Q29 26 17 33Z" fill="#128d82"/><path d="M7 21 14 15 19 19 27 11M21 11H27V17" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/></svg><span>企业智能风险<br>管理系统 · V3</span></div>
  <select class="mobile-nav" aria-label="切换工作页面" :value="group" @change="selectPage(($event.target as HTMLSelectElement).value)">
 
  <optgroup v-for="g in sections" :key="g.name" :label="g.name"><option v-for="k in g.items" :key="k" :value="k" :disabled="!!locked(task,k)">{{labels[k]}}</option></optgroup></select>

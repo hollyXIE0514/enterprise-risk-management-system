@@ -1,10 +1,10 @@
 # 企业智能风险管理系统
 
-**Enterprise Risk Management System** · **V3.1 任务工作台** · [V2 基线](https://github.com/hollyXIE0514/enterprise-risk-management-system/tree/V2) · Windows 本地演示 · 中文报告
+**Enterprise Risk Management System** · **V3 任务工作台** · [V2 基线](https://github.com/hollyXIE0514/enterprise-risk-management-system/tree/V2) · Windows 本地演示 · 中文报告
 
 一个面向企业商品价格风险管理的多智能体工作台。以湖南裕能碳酸锂仿真案例为例，从识别采购和销售敞口开始，比较套期保值方案，生成可编辑、可核查的风险管理报告，并把人工指定的方案交给套期会计模块演练。
 
-[三页项目图解（PDF）](交付物/企业智能风险管理系统_三页图解.pdf) · [离线生成报告](#离线生成报告) · [启动网页工作台](#启动网页工作台) · [配置大模型](#配置大模型) · [操作手册](workbench/README.md)
+[**V3 修改说明**](CHANGELOG.md) · [三页项目图解（PDF）](交付物/企业智能风险管理系统_三页图解.pdf) · [离线生成报告](#离线生成报告) · [启动网页工作台](#启动网页工作台) · [配置大模型](#配置大模型) · [操作手册](workbench/README.md)
 
 ![系统全景图。RiskCase 识别风险，Derivative 比较方案，DerivReport 生成并核验报告，套期会计接收指定方案。](交付物/预览/01_系统全景.png)
 
@@ -78,13 +78,13 @@ python -m venv .venv
 3. 在「风险管理报告」审核草稿。在线稿可退回指定章节或人工编辑研究段。通过后才归档。
 4. 如已指定新增保护，进入「套期会计」确认关系、查看草稿并人工复核凭证。可以从时间线查看历史快照和审核意见。
 
-[V3.1 操作、断点恢复及团队接口说明](workbench/V3.md) · 工作台为本机仿真，复核人由用户填写。命令行示例保留自动流程。
+[V3 操作、断点恢复及团队接口说明](workbench/V3.md) · 工作台为本机仿真，复核人由用户填写。命令行示例保留自动流程。
 
 关闭前先保存编辑内容，再在启动窗口按 **Ctrl+C**。遇到端口占用或登录问题，请查看[工作台说明](workbench/README.md)及 `runtime/workbench/logs/`。
 
 ## 配置大模型
 
-默认离线运行。要体验在线分析，在项目根目录将 [`.env.example`](.env.example) 复制为 `.env`，已有配置时直接编辑。填入自己的 `DEEPSEEK_API_KEY`，重启工作台，在新建任务时选择「AI 在线分析与报告」。
+默认离线运行。要体验在线分析，在项目根目录将 [`.env.example`](.env.example) 复制为 `.env`，已有配置时直接编辑。填入自己的 `DEEPSEEK_API_KEY`，重启工作台，在创建任务时选择「AI 在线分析与报告」。
 
 - RiskCase 解读风险传导与案例差异，Derivative 提出候选并复核，DerivReport 逐章写作和核验。套期会计助手可按需调用。
 - 敞口、定价、预算、合约方向与会计金额由程序计算。是否指定方案由用户决定。在线模式仍使用冻结案例，不实时检索行情。
