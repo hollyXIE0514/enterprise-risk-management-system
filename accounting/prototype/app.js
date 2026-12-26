@@ -1777,7 +1777,7 @@
     <div class="page-head">
       <div>
         <div style="display:flex;align-items:center;gap:10px"><h1>期末关账</h1><span class="pill ${pill[0]}">${pill[1]}</span></div>
-        <p>报告期 ${c.period} · ${DB.meta.entity} · 七项检查，前五项与总账对账阻断，行情仅提示</p>
+        <p>报告期 ${c.periodLabel || c.period} · ${DB.meta.entity} · 七项检查，前五项与总账对账阻断，行情仅提示</p>
       </div>
       <div class="actions">
         ${canApprove() ? `<button class="btn btn-primary" data-action="close-period" ${canClose ? "" : "disabled"} title="${canClose ? "执行关账" : "存在阻断项或已关账"}">执行关账</button>` : ""}
@@ -1991,7 +1991,7 @@
 
     return `
     <div class="page-head">
-      <div><h1>数据质量</h1><p>报告期 ${q.period} · ${DB.meta.entity} · 按关系计数</p></div>
+      <div><h1>数据质量</h1><p>报告期 ${q.periodLabel || q.period} · ${DB.meta.entity} · 按关系计数</p></div>
       <div class="actions">
         ${state.online && canWrite() ? `<button class="btn btn-primary" data-action="run-evaluation">运行评测</button>` : ""}
         <details class="action-menu"><summary class="btn btn-ghost">更多操作</summary><div class="menu-panel">
@@ -2079,6 +2079,18 @@
           独立运行：不接上游数据包、不联网刷新行情，使用本地快照。<br>
           联网运行：允许导入上游数据包和刷新行情。切换立即生效，历史数据不变。
         </div>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>报告期间</h2><span class="sub">${esc(DB.meta.period || "")}</span></div>
+      <div class="card-body">
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+          <label class="muted" style="font-size:12px">开始日期<input id="reporting-start" type="date" value="${esc(DB.meta.periodStart || (DB.meta.asOf ? DB.meta.asOf.slice(0, 8) + "01" : ""))}" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px"></label>
+          <label class="muted" style="font-size:12px">结束日期<input id="reporting-end" type="date" value="${esc(DB.meta.periodEnd || DB.meta.asOf || "")}" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px"></label>
+          <label class="muted" style="font-size:12px">显示名称<input id="reporting-label" type="text" value="${esc(DB.meta.period || "")}" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px;width:210px"></label>
+          <button class="btn btn-primary btn-sm" data-action="save-reporting-period">保存报告期间</button>
+        </div>
+        <div class="hint" style="margin-top:8px">数据质量、期末关账、待办和期间流水线按这个区间检查；asOf 自动取结束日期。</div>
       </div>
     </div>
     <div class="card mt-16">
@@ -2600,10 +2612,12 @@
     $$(".nav-item").forEach((a) => a.classList.toggle("active", a.dataset.view === navView));
     $$(".topbar-link").forEach((a) => a.classList.toggle("active", a.dataset.view === view));
     setCrumbs(view, id);
-    if (integrated && DB.meta) {
+    if (DB.meta) {
       const info = $(".period-card");
-      info.querySelector("strong").textContent = DB.meta.period || "—";
-      info.querySelector("em").textContent = DB.meta.asOf ? "截至 " + DB.meta.asOf : "";
+      if (info) {
+        info.querySelector("strong").textContent = DB.meta.period || "—";
+        info.querySelector("em").textContent = DB.meta.asOf ? "截至 " + DB.meta.asOf : "";
+      }
     }
   }
 
@@ -2711,6 +2725,13 @@
         translationAbs: Number($("#sc-translation").value),
       })
         .then(() => refreshFromApi().then(() => toast("情景阈值已保存")))
+        .catch((err) => toast(err.message));
+    } else if (action === "save-reporting-period") {
+      const periodStart = $("#reporting-start").value;
+      const periodEnd = $("#reporting-end").value;
+      const period = $("#reporting-label").value.trim();
+      window.HAAApi.post("/api/settings/period", { periodStart, periodEnd, period })
+        .then(() => refreshFromApi().then(() => toast("报告期间已保存")))
         .catch((err) => toast(err.message));
     } else if (action === "save-approval-threshold") {
       const value = Number($("#approval-threshold").value);

@@ -325,6 +325,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/settings/approval":
                 self._require(user, {"admin"})
                 return self._json(service.set_approval_threshold(conn, body.get("dualThreshold"), user))
+            if path == "/api/settings/period":
+                self._require(user, {"admin"})
+                return self._json(service.set_reporting_period(conn, body, user))
             if path == "/api/users":
                 self._require(user, {"admin"})
                 return self._json(service.create_user_admin(conn, body, user), 201)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import sqlite3
 
 from . import service
+from .reporting import reporting_window
 
 
 def _period(conn: sqlite3.Connection) -> str:
@@ -13,8 +14,12 @@ def _period(conn: sqlite3.Connection) -> str:
 
 
 def pipeline(conn: sqlite3.Connection, user: dict, execute: bool = False) -> dict:
-    period = _period(conn)
-    start = f"{period}-01"
+    window = reporting_window(conn)
+    period = window["period"]
+    start = window["start"]
+    end = window["end"]
+    start_month = window["startMonth"]
+    end_month = window["endMonth"]
     scope = service._scope_for(conn, user)
     rows = service._active_rows(conn, scope)
 
@@ -35,17 +40,18 @@ def pipeline(conn: sqlite3.Connection, user: dict, execute: bool = False) -> dic
         ).fetchone()
         val_ok = val is not None and (float(val["instrument_fv"]) != 0 or float(val["hedged_pv"]) != 0)
         test = conn.execute(
-            "SELECT * FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? LIMIT 1",
-            (rid, start),
+            "SELECT * FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? AND test_date <= ? LIMIT 1",
+            (rid, start, end),
         ).fetchone()
         entries = conn.execute(
-            "SELECT * FROM journal_entry WHERE relation_id = ? AND period = ? AND entry_type = 'period'",
-            (rid, period),
+            "SELECT * FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
+            (rid, start_month, end_month),
         ).fetchall()
         reviewed = bool(entries) and all(e["status"] in ("reviewed", "posted") for e in entries)
         needs_ledger = row["type"] in ("cash_flow", "net_investment")
         ledger = conn.execute(
-            "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period = ?", (rid, period)
+            "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period BETWEEN ? AND ?",
+            (rid, start_month, end_month),
         ).fetchone() if needs_ledger else True
 
         if execute:
@@ -57,15 +63,15 @@ def pipeline(conn: sqlite3.Connection, user: dict, execute: bool = False) -> dic
                     service.run_test(conn, rid)
                     executed.append({"relationId": rid, "step": "test", "status": "done"})
                     test = conn.execute(
-                        "SELECT * FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? LIMIT 1",
-                        (rid, start),
+                        "SELECT * FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? AND test_date <= ? LIMIT 1",
+                        (rid, start, end),
                     ).fetchone()
                 if not entries:
                     service.generate_entries(conn, rid, user)
                     executed.append({"relationId": rid, "step": "entries", "status": "done"})
                     entries = conn.execute(
-                        "SELECT * FROM journal_entry WHERE relation_id = ? AND period = ? AND entry_type = 'period'",
-                        (rid, period),
+                        "SELECT * FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
+                        (rid, start_month, end_month),
                     ).fetchall()
 
         stages["valuation"]["done"] += 1 if val_ok else 0
@@ -87,6 +93,7 @@ def pipeline(conn: sqlite3.Connection, user: dict, execute: bool = False) -> dic
 
     return {
         "period": period,
+        "periodLabel": window["label"],
         "stages": list(stages.values()),
         "relations": details,
         "executed": executed,

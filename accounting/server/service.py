@@ -43,6 +43,7 @@ from . import market_feed
 from .accounts import load_accounts
 
 from . import db
+from .reporting import reporting_window
 
 KIND_LABEL = {"forecast": "极可能发生的预期交易", "firm_commitment": "确定承诺",
               "asset": "已确认资产", "liability": "已确认负债", "net_investment": "境外经营净投资"}
@@ -2245,7 +2246,12 @@ WEAK_RATINGS = {"BBB", "BB", "B", "CCC", "CC", "C", "D"}
 
 def inbox(conn: sqlite3.Connection, user: dict) -> dict:
     meta = db.app_meta(conn, "meta") or {}
-    period = (meta.get("asOf") or "")[:7]
+    window = reporting_window(conn)
+    period = window["period"]
+    start = window["start"]
+    end = window["end"]
+    start_month = window["startMonth"]
+    end_month = window["endMonth"]
     role = user["role"]
     scope = _scope_for(conn, user)
     active = _active_rows(conn, scope)
@@ -2266,8 +2272,8 @@ def inbox(conn: sqlite3.Connection, user: dict) -> dict:
             if row["doc_status"] != "reviewed":
                 add("review", "document", row["id"], "文档待复核", "指定备忘录未复核")
             entries = conn.execute(
-                "SELECT status FROM journal_entry WHERE relation_id = ? AND period = ? AND entry_type = 'period'",
-                (row["id"], period),
+                "SELECT status FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
+                (row["id"], start_month, end_month),
             ).fetchall()
             if any(e["status"] == "draft" for e in entries):
                 add("review", "entries", row["id"], "凭证待复核", "本期凭证仍是草稿")
@@ -2277,25 +2283,27 @@ def inbox(conn: sqlite3.Connection, user: dict) -> dict:
     if role in ("accountant", "admin"):
         for row in active:
             test = conn.execute(
-                "SELECT 1 FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? LIMIT 1",
-                (row["id"], f"{period}-01"),
+                "SELECT 1 FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? AND test_date <= ? LIMIT 1",
+                (row["id"], start, end),
             ).fetchone()
             if test is None:
                 add("data", "test", row["id"], "本期未测试", "缺少有效性测试")
             entries = conn.execute(
-                "SELECT 1 FROM journal_entry WHERE relation_id = ? AND period = ? AND entry_type = 'period'",
-                (row["id"], period),
+                "SELECT 1 FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
+                (row["id"], start_month, end_month),
             ).fetchone()
             if entries is None:
                 add("data", "entries", row["id"], "缺少凭证", "本期尚未生成凭证")
             if row["type"] == "cash_flow" and not conn.execute(
-                "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period = ?", (row["id"], period)
+                "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period BETWEEN ? AND ?",
+                (row["id"], start_month, end_month),
             ).fetchone():
                 add("data", "reserve", row["id"], "缺少台账", "现金流量套期未写储备台账")
 
     return {
         "role": role,
         "period": period,
+        "periodLabel": window["label"],
         "items": items,
         "summary": {
             "total": len(items),
@@ -2857,8 +2865,12 @@ def reopen_period(conn: sqlite3.Connection, user: dict, reason: str = "") -> dic
 
 def data_quality(conn: sqlite3.Connection, user: dict | None = None) -> dict:
     meta = db.app_meta(conn, "meta") or {}
-    period = (meta.get("asOf") or "")[:7]
-    start = f"{period}-01"
+    window = reporting_window(conn)
+    period = window["period"]
+    start = window["start"]
+    end = window["end"]
+    start_month = window["startMonth"]
+    end_month = window["endMonth"]
     rows = _active_rows(conn, _scope_for(conn, user))
     total = len(rows)
 
@@ -2879,14 +2891,14 @@ def data_quality(conn: sqlite3.Connection, user: dict | None = None) -> dict:
             "SELECT as_of FROM valuation WHERE relation_id = ? AND is_primary = 1 ORDER BY as_of DESC LIMIT 1",
             (row["id"],),
         ).fetchone()
-        if val is None or val["as_of"] < start:
+        if val is None or val["as_of"] < start or val["as_of"] > end:
             missing.append("估值")
         else:
             counts["valuation"] += 1
 
         test = conn.execute(
-            "SELECT 1 FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? LIMIT 1",
-            (row["id"], start),
+            "SELECT 1 FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? AND test_date <= ? LIMIT 1",
+            (row["id"], start, end),
         ).fetchone()
         if test is None:
             missing.append("有效性测试")
@@ -2899,8 +2911,8 @@ def data_quality(conn: sqlite3.Connection, user: dict | None = None) -> dict:
             counts["document"] += 1
 
         entries = conn.execute(
-            "SELECT status FROM journal_entry WHERE relation_id = ? AND period = ? AND entry_type = 'period'",
-            (row["id"], period),
+            "SELECT status FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
+            (row["id"], start_month, end_month),
         ).fetchall()
         if not entries or any(e["status"] == "draft" for e in entries):
             missing.append("凭证")
@@ -2908,7 +2920,8 @@ def data_quality(conn: sqlite3.Connection, user: dict | None = None) -> dict:
             counts["entries"] += 1
 
         if row["type"] == "cash_flow" and not conn.execute(
-            "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period = ?", (row["id"], period)
+            "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period BETWEEN ? AND ?",
+            (row["id"], start_month, end_month),
         ).fetchone():
             missing.append("储备台账")
         else:
@@ -2980,6 +2993,7 @@ def data_quality(conn: sqlite3.Connection, user: dict | None = None) -> dict:
 
     return {
         "period": period,
+        "periodLabel": window["label"],
         "metrics": metrics,
         "market": {"as_of": market["as_of"] if market else None, "ok": market_ok},
         "issues": issues,
@@ -3010,8 +3024,12 @@ def quality_exceptions(conn: sqlite3.Connection, user: dict | None = None) -> di
 
 def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dict:
     meta = db.app_meta(conn, "meta") or {}
-    period = (meta.get("asOf") or "")[:7]
-    start = f"{period}-01"
+    window = reporting_window(conn)
+    period = window["period"]
+    start = window["start"]
+    end = window["end"]
+    start_month = window["startMonth"]
+    end_month = window["endMonth"]
     rows = _active_rows(conn, _scope_for(conn, user))
 
     # 1 估值
@@ -3022,7 +3040,7 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
         ).fetchone()
         if val is None:
             missing_val.append(row["id"])
-        elif val["as_of"] < start:
+        elif val["as_of"] < start or val["as_of"] > end:
             stale_val.append(row["id"])
     checks = [{
         "code": "valuation", "label": "估值数据", "level": "block",
@@ -3034,8 +3052,8 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
 
     # 2 有效性测试
     missing_test = [row["id"] for row in rows if not conn.execute(
-        "SELECT 1 FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? LIMIT 1",
-        (row["id"], start)).fetchone()]
+        "SELECT 1 FROM effectiveness_test WHERE relation_id = ? AND test_date >= ? AND test_date <= ? LIMIT 1",
+        (row["id"], start, end)).fetchone()]
     checks.append({
         "code": "effectiveness", "label": "有效性测试", "level": "block",
         "passed": not missing_test,
@@ -3056,8 +3074,8 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
     missing_entry, draft_entry = [], []
     for row in rows:
         entries = conn.execute(
-            "SELECT status FROM journal_entry WHERE relation_id = ? AND period = ? AND entry_type = 'period'",
-            (row["id"], period)).fetchall()
+            "SELECT status FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
+            (row["id"], start_month, end_month)).fetchall()
         if not entries:
             missing_entry.append(row["id"])
         elif any(e["status"] == "draft" for e in entries):
@@ -3072,7 +3090,8 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
 
     # 5 储备台账
     ledger_missing = [row["id"] for row in rows if row["type"] == "cash_flow" and not conn.execute(
-        "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period = ?", (row["id"], period)).fetchone()]
+        "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period BETWEEN ? AND ?",
+        (row["id"], start_month, end_month)).fetchone()]
     checks.append({
         "code": "reserve", "label": "储备台账", "level": "block",
         "passed": not ledger_missing,
@@ -3119,6 +3138,7 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
 
     return {
         "period": period,
+        "periodLabel": window["label"],
         "status": status,
         "checks": checks,
         "summary": {
@@ -4167,6 +4187,48 @@ def set_approval_threshold(conn: sqlite3.Connection, amount, user: dict) -> dict
     return approval_settings(conn)
 
 
+def set_reporting_period(conn: sqlite3.Connection, payload: dict, user: dict) -> dict:
+    """管理员设置报告期窗口。
+
+    periodStart / periodEnd 是实际检查区间；asOf 取区间结束日。
+    period 是前端显示名称。原本按 asOf 所在月份的披露模板同步移到新的期末月份，
+    避免下一次 db.init 自动补模板时重复插入。
+    """
+    from . import audit
+
+    if user.get("role") != "admin":
+        raise PermissionError("只有管理员可以修改报告期间")
+    start = str(payload.get("periodStart") or "").strip()
+    end = str(payload.get("periodEnd") or "").strip()
+    if not start or not end:
+        raise ValueError("开始日期和结束日期必填")
+    try:
+        start_day = _date_of(start)
+        end_day = _date_of(end)
+    except ValueError as exc:
+        raise ValueError("日期格式必须是 YYYY-MM-DD") from exc
+    if start_day > end_day:
+        raise ValueError("开始日期不能晚于结束日期")
+    meta = db.app_meta(conn, "meta") or {}
+    old_month = str(meta.get("asOf") or "")[:7]
+    meta["periodStart"] = start_day.isoformat()
+    meta["periodEnd"] = end_day.isoformat()
+    meta["asOf"] = end_day.isoformat()
+    meta["period"] = str(payload.get("period") or "").strip() or f"{start_day.isoformat()} 至 {end_day.isoformat()}"
+    conn.execute(
+        """INSERT INTO app_meta (key, value) VALUES ('meta', ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value""",
+        (json.dumps(meta, ensure_ascii=False),),
+    )
+    new_month = end_day.isoformat()[:7]
+    if old_month and old_month != new_month:
+        conn.execute("UPDATE disclosure_item SET period = ? WHERE period = ?", (new_month, old_month))
+    audit.append(conn, user["name"], "修改报告期间", "settings", "reportingPeriod",
+                 f"{meta['period']}（{meta['periodStart']} 至 {meta['periodEnd']}）")
+    conn.commit()
+    return {"meta": meta, "period": new_month, "window": reporting_window(conn)}
+
+
 def approval_policy(conn: sqlite3.Connection, relation_id: str, user: dict | None = None) -> dict:
     row = conn.execute("SELECT * FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone()
     if row is None:
@@ -4435,23 +4497,26 @@ def audit_package(conn: sqlite3.Connection, scope: str = "period", user: dict | 
     if scope not in ("period", "group"):
         raise ValueError("scope 只能是 period 或 group")
     meta = db.app_meta(conn, "meta") or {}
-    period = (meta.get("asOf") or "")[:7]
+    window = reporting_window(conn)
+    period = window["period"]
     relations = []
     for row in _relation_rows(conn, _scope_for(conn, user)):
         try:
             val = _load_valuation(conn, row["id"])
         except Exception:
             continue
-        if _period_of(val) != period:
+        if not (window["startMonth"] <= _period_of(val) <= window["endMonth"]):
             continue
         relations.append(relation_lineage(conn, row["id"]))
     data = bootstrap(conn, user)
-    audit_rows = [a for a in audit_log(conn) if str(a.get("time") or "").startswith(period)]
+    audit_rows = [a for a in audit_log(conn) if
+                  window["startMonth"] <= str(a.get("time") or "")[:7] <= window["endMonth"]]
     package = {
         "schemaVersion": "1.0",
         "generatedAt": datetime.now().isoformat(timespec="seconds"),
         "scope": scope,
         "period": period,
+        "periodLabel": window["label"],
         "meta": meta,
         "relations": relations,
         "closing": data.get("closing"),
