@@ -36,6 +36,8 @@ def run() -> list[dict]:
         reviewer = auth.authenticate(conn, "wangmin", "demo1234")
         data = service.bootstrap(conn)
         by_id = {r["id"]: r for r in data["relations"]}
+        check(results, "披露模板预置", len(data.get("disclosure") or []) == 9,
+              f"{len(data.get('disclosure') or [])} 条披露项目")
 
         # 案例一：有效关系
         effective = by_id["H-2026-031"]

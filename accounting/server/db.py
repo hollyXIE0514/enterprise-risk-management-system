@@ -142,6 +142,8 @@ def init(target: str | Path, demo: bool = True, admin_password: str | None = Non
             seed(conn)
     else:
         seed_minimal(conn, admin_password)
+    from .disclosure_template import seed_disclosure_template
+    seed_disclosure_template(conn)
     audit.ensure_chain(conn)
     conn.commit()
     return conn

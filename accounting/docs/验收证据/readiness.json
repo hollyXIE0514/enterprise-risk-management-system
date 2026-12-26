@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T14:38:28",
+  "generatedAt": "2026-12-26T18:19:00",
   "mode": "standalone",
   "counts": {
     "relations": 5,
@@ -34,14 +34,14 @@
   },
   "backup": {
     "ok": true,
-    "file": "haa-20261226-143828.db",
+    "file": "haa-20261226-181900.db",
     "size": 417792
   },
   "tests": {
     "passed": true,
-    "count": 375,
+    "count": 379,
     "tail": [
-      "Ran 375 tests in 29.739s",
+      "Ran 379 tests in 29.643s",
       "",
       "OK (skipped=1)"
     ]
