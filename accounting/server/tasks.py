@@ -7,6 +7,7 @@ import sqlite3
 from datetime import datetime
 
 from . import db, service, tools
+from .reporting import reporting_window
 
 
 def _record(conn: sqlite3.Connection, task: str, period: str, mode: str, status: str, payload: dict) -> None:
@@ -31,8 +32,10 @@ def last_run(conn: sqlite3.Connection) -> dict | None:
 
 
 def month_end(conn: sqlite3.Connection, user: dict, dry_run: bool = False) -> dict:
-    meta = db.app_meta(conn, "meta") or {}
-    period = (meta.get("asOf") or "")[:7]
+    window = reporting_window(conn)
+    period = window["period"]
+    start_month = window["startMonth"]
+    end_month = window["endMonth"]
     steps: list[dict] = []
     generated: list[dict] = []
 
@@ -50,8 +53,8 @@ def month_end(conn: sqlite3.Connection, user: dict, dry_run: bool = False) -> di
 
     for row in rows:
         entries = conn.execute(
-            "SELECT status FROM journal_entry WHERE relation_id = ? AND period = ? AND entry_type = 'period'",
-            (row["id"], period),
+            "SELECT status FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
+            (row["id"], start_month, end_month),
         ).fetchall()
         if entries:
             steps.append({
@@ -98,6 +101,7 @@ def month_end(conn: sqlite3.Connection, user: dict, dry_run: bool = False) -> di
     payload = {
         "task": "month_end",
         "period": period,
+        "periodLabel": window["label"],
         "mode": "dry_run" if dry_run else "run",
         "status": status,
         "steps": steps,
