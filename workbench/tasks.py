@@ -162,6 +162,12 @@ def restore(name):
     return record(t,"恢复 V2 测算","沿用既有结果，未补记人工审批")
 
 
+def recent():
+    fields = ("id", "updated", "model", "online", "phase", "status", "op", "rev")
+    return list(collection().find({"test": {"$ne": True}},
+                                  {"_id": 0, **dict.fromkeys(fields, 1)}).sort("updated", -1).limit(3))
+
+
 def catalog():
     rows=list(collection().find({},{"_id":0,**dict.fromkeys(
         ("id","created","updated","model","online","test","phase","status","op","run","archive","rev"),1)}).sort("updated",-1))

@@ -4,7 +4,7 @@ export interface Archive {
   status: string; model: string; selected?: string; focus?: string; anchors: number; relations: number;
 }
 export interface Study { task_id: string; run_mode: string; company_name: string; status: string }
-export interface Case { direction_code:string; company_id:string;company_name:string;commodity:string;main_business:string;source_type:string }
+export interface Case { period:string;direction_code:string; company_id:string;company_name:string;commodity:string;main_business:string;source_type:string }
 export interface Plan {
   id:string;label:string;views:string[];risk_status:string;peak_cny:number;worst_contribution_cny:number;
   net_paid_premium_budget_cny:number;p95_liquidity_cny:number|null;liquidity_over_budget_frequency:number|null;

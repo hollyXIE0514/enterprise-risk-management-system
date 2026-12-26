@@ -29,6 +29,11 @@ async def local(request: Request, call_next):
     return response
 
 
+@app.get("/desk/recent")
+def recent():
+    return tasks.recent()
+
+
 @app.get("/desk/archive")
 def archive():
     return dict(**listing(),**tasks.catalog())

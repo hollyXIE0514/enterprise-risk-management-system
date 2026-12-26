@@ -3,7 +3,7 @@ export interface TaskRow {
   created:string;updated:string;run?:string;archive?:string;op?:string;
 }
 export interface Legacy {run:string;stamp:string;model:string}
-interface Settings {
+export interface Settings {
   objective:string;coverage:number;premium:number;liquidity:number;garch:boolean;
   short_options:boolean;path_options:boolean;
 }
@@ -29,6 +29,15 @@ const ops:Record<string,string>={risk:'风险识别',plan:'方案测算',draft:'
 export function status(t:TaskRow){
   return t.status==='waiting'?phases[t.phase]:(ops[t.op||'']||'任务')+
     ({running:'中',queued:'排队中',failed:'未完成'} as Record<string,string>)[t.status];
+}
+export function locked(t:Task|undefined,key:string){
+  if(!t)return '';
+  if(['derivative','plans'].includes(key)&&!t.result&&['risk','start'].includes(t.phase))
+    return '风险审核通过并完成测算后开放';
+  if(key==='report'&&!t.archive&&!t.draft)return '审核方案并生成草稿后开放';
+  if(key==='ledger'&&!t.relations&&!['designation','entries'].includes(t.phase))
+    return t.phase==='done'?'本轮未开展会计演练':'指定新增方案并归档后开放';
+  return '';
 }
 export function nextPage(t:TaskRow){
   const pages:Record<string,string>={start:'risk',risk:'risk',plan:'derivative',report:'report',designation:'ledger',entries:'ledger',done:'report'};

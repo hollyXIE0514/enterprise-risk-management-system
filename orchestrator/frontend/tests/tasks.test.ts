@@ -25,7 +25,7 @@ test('unpublished report never uses a previous complete archive',async()=>{
     await flushPromises();
     expect(view.text()).toContain('本轮报告尚未生成');
     expect(view.text()).toContain(id);
-    expect(vi.mocked(fetch).mock.calls.map(c=>c[0])).toEqual(['/desk/archive','/desk/tasks/'+id]);
+    expect(vi.mocked(fetch).mock.calls.map(c=>c[0])).toEqual(['/desk/tasks/'+id]);
     expect(view.find('iframe').exists()).toBe(false);
     await view.get('nav button[aria-label="方案测算"]').trigger('click');
     expect(location.hash).toBe('#derivative/'+id+'/');
@@ -47,11 +47,13 @@ test('new simulation only submits risk identification and has no subview tabs',a
   const view=mountAt('#derivative//new-1');
   try{
     await flushPromises();
-    const root=view.get('.analysis-pane').element.shadowRoot!;
-    expect(root.querySelectorAll('[data-view]').length).toBe(0);
-    expect(root.getElementById('run')!.textContent).toBe('开始风险识别');
+    expect(view.find('.analysis-pane').exists()).toBe(false);
+    await view.get('.recommended').trigger('click');
+    await view.get('form').trigger('submit');
+    expect(view.get('.wizard .primary').text()).toBe('开始风险识别');
+    expect(fetch).not.toHaveBeenCalled();
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({id})));
-    root.getElementById('run')!.click();
+    await view.get('.wizard .primary').trigger('click');
     await flushPromises();
     const sent=vi.mocked(fetch).mock.calls.find(c=>c[0]==='/desk/tasks')!;
     expect(JSON.parse(String(sent[1]?.body))).toMatchObject({action:'create',online:false,settings:{premium:350000}});

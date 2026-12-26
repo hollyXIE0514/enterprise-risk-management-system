@@ -14,6 +14,17 @@ class WorkflowTest(unittest.TestCase):
         payload=dict(action=action,note="按意见调整",actor="复核",rev=4)
         return tasks.decide(deepcopy(self.t),dict(payload,**args))
 
+    def test_recent_only_fetches_three_non_test_summaries(self):
+        with patch.object(tasks, "collection") as db:
+            rows = db.return_value.find.return_value
+            rows.sort.return_value.limit.return_value = [{"id": "recent"}]
+            self.assertEqual(tasks.recent(), [{"id": "recent"}])
+            query, fields = db.return_value.find.call_args.args
+            self.assertEqual(query, {"test": {"$ne": True}})
+            self.assertFalse(set(fields) & {"risk", "settings", "events", "draft", "run", "book"})
+            rows.sort.assert_called_once_with("updated", -1)
+            rows.sort.return_value.limit.assert_called_once_with(3)
+
     def test_gates(self):
         for action in ("compare","select","edit","skip","returnPlan","retry"):
             with self.assertRaises(ValueError):

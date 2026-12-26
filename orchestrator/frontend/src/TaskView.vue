@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue';
 import AnalysisPane from './AnalysisPane.vue';
-import {caption,status,nextPage,submit,type Task} from './tasks';
+import {caption,status,nextPage,submit,locked,type Task} from './tasks';
 import {cny,pct,wan} from './desk';
 const props=defineProps<{t:Task;page:string}>();
 const emit=defineEmits<{go:[page:string,version?:number];reload:[where?:string];copy:[];open:[page:string,stamp:string]}>();
@@ -63,9 +63,9 @@ async function act(action:string){
  <div class="actions"><span class="badge" :class="{amber:t.phase!=='done'}">{{status(t)}}</span>
  <button class="line" @click="emit('copy')">复制条件新建</button></div></div>
  <section class="steps">
-  <button v-for="([key,title],i) in stages" :key="key" @click="emit('go',key)" :class="{here:page===key}">
+  <button v-for="([key,title],i) in stages" :key="key" @click="emit('go',key)" :disabled="!!locked(t,key)" :class="{here:page===key}">
     <i class="tile" :class="{grey:i>currentStep,amber:i===currentStep}">{{i<currentStep && (i!==3||t.relations)?'✓':'0'+(i+1)}}</i>
-    <span><b>{{title}}</b><small>{{i===currentStep?status(t):i>currentStep?'等待上游确认':i===0&&t.legacy?'V2 沿用':i===3&&!t.relations?'未演练':'已确认'}}</small></span>
+    <span><b>{{title}}</b><small>{{locked(t,key)||(i===currentStep?status(t):i===0&&t.legacy?'V2 沿用':i===3&&!t.relations?'未演练':'已确认')}}</small></span>
   </button>
  </section>
  <section v-if="t.readonly" class="flex"><b>历史快照 · 只读，后续修订请以当前任务为准</b><button class="primary" @click="emit('reload')">返回当前版本</button></section>
@@ -74,7 +74,7 @@ async function act(action:string){
  <div class="actions"><button class="primary" @click="act('retry')">重试本步</button><button v-if="t.phase!=='start'" class="line" @click="act('cancel')">返回上次审核</button>
  <button class="link" @click="emit('reload')">刷新状态</button></div></section>
  <section v-else-if="t.status!=='waiting'" role="status"><h2>{{status(t)}}…</h2>
- <p>{{t.progress?.stage||'任务已保存，可离开页面，稍后从任务档案继续。'}}</p>
+ <p>{{t.progress?.stage||'任务已保存，可离开页面，稍后从历史记录继续。'}}</p>
  <small v-if="t.progress">{{t.progress.attempts}} 次请求 · {{t.progress.tokens}} Token</small></section>
  <div v-else-if="!active&&t.phase!=='done'" class="flex callout">
   <b>{{status(t)}}</b><button class="primary" @click="emit('go',current)">继续处理 →</button>
@@ -86,8 +86,8 @@ async function act(action:string){
  <p v-if="error" role="alert">{{error}}</p>
 
  <section v-if="page==='home'&&t.archive&&!t.test" class="flex"><b>本轮已归档 · {{t.archive}}</b><div class="actions">
-   <button class="primary" @click="emit('open','report',t.archive)">打开本轮报告</button>
-   <button v-if="t.relations" class="line" @click="emit('open','ledger',t.archive)">本轮账簿</button>
+   <button class="primary" @click="emit('go','report')">打开本轮报告</button>
+   <button v-if="t.relations" class="line" @click="emit('go','ledger')">本轮账簿</button>
  </div></section>
  <section v-if="['home','trace'].includes(page)">
   <div class="flex"><h2>本轮业务条件</h2><button class="link" @click="emit('go','trace')">来源与调用记录 →</button></div>
@@ -130,7 +130,8 @@ async function act(action:string){
 
  <template v-if="page==='report'">
   <section v-if="t.archive" class="flex"><div><h2>本轮报告已归档</h2><p>{{t.archive}} · {{selected?caption(selected):'仅比较，不指定'}}</p></div>
-   <button v-if="!t.test" class="primary" @click="emit('open','report',t.archive)">阅读原件、编辑与复核 →</button></section>
+   <a v-if="!t.test&&t.readonly" class="link" :href="'/desk/archive/'+t.archive+'/file/report'" target="_blank" rel="noopener">只读查看归档原件 ↗</a>
+   <button v-else-if="!t.test" class="primary" @click="emit('open','report',t.archive)">阅读原件、编辑与复核 →</button></section>
   <section v-else-if="t.draft&&t.status==='waiting'">
    <div class="flex"><h2>报告草稿 · {{t.draft.titles.length}} 章 · 尚未发布</h2><a class="link" :href="path" target="_blank">新窗口阅读 ↗</a></div>
    <p>草稿通过程序校验，等待人工核对。{{selected?'已选 '+caption(selected):'仅比较，未指定方案。'}}</p>
@@ -144,7 +145,7 @@ async function act(action:string){
     <p>{{!t.archive?'等待报告完成审核归档。':!t.selected||t.selected==='BASELINE'?'本轮未指定新增套期关系。':t.phase==='done'&&!t.relations?'本轮暂不开展会计演练。':'指定方案 · '+caption(selected)}}</p>
     <p v-if="t.phase==='designation'">请核对指定合约的方向和数量。确认后将建立仿真关系、执行有效性测试并生成待复核凭证。</p>
     <button v-if="t.phase==='designation'" class="link" @click="emit('go','derivative')">核对原始合约 →</button>
-    <button v-if="t.phase==='done'&&t.relations&&!t.test" class="primary" @click="emit('open','ledger',t.archive!)">查看账簿与会计助手 →</button>
+    <button v-if="t.phase==='done'&&t.relations&&!t.test&&!t.readonly" class="primary" @click="emit('open','ledger',t.archive!)">查看账簿与会计助手 →</button>
     <button class="link" @click="emit('go','accounting')">独立演示库（与本轮无关）</button>
   </section>
   <section v-for="r in t.relations" :key="r.relationId">
@@ -206,7 +207,7 @@ async function act(action:string){
   <template v-for="src in t.sources"><dt>{{src.file}}</dt><dd>{{src.sha256}}</dd></template>
   <dt>输入摘要</dt><dd>{{t.risk?.checksum||'见原始运行'}}</dd><dt>测算编号</dt><dd>{{t.run||'待生成'}}</dd>
   <dt>测算摘要</dt><dd>{{t.expect||'待生成'}}</dd><dt>报告版本</dt><dd>{{t.archive||t.draft?.stamp||'待生成'}}</dd></dl>
-  <button v-if="t.archive&&!t.test" class="link" @click="emit('open','trace',t.archive)">查看报告来源与审计包 →</button>
+  <button v-if="t.archive&&!t.test&&!t.readonly" class="link" @click="emit('open','trace',t.archive)">查看报告来源与审计包 →</button>
  </section>
  <section v-if="usage?.calls?.length">
   <details :open="page==='trace'"><summary>{{t.model}} · 本版 {{usage.attempts}} 次请求 · {{usage.tokens??'未知'}} Token</summary>
