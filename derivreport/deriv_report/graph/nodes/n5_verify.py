@@ -122,6 +122,9 @@ def n5_verify(state: ReportState) -> dict:
             checked = [c for c in claims if c.get("research_ai")] if state.get("review_decision")!="edit" else []
             if checked:
                 options["api_key"] = key_for_copy(state)
+        elif state.get("model_writing") and not live:
+            # 主链路只把模型扩写的主张送入语义核验，确定性模板仍由锚点规则约束。
+            checked = [c for c in claims if c.get("research_ai")] or checked
         if checked:
             semantic = verify_claims(checked, view, task_id=state.get("task_id", ""), **options)
         threshold = settings.SEMANTIC_BLOCK_RATIO

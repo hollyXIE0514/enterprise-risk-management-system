@@ -203,9 +203,15 @@ def _decode_svg(data_uri: str) -> bytes | None:
         return None
 
 
-def write_assets(view: LogicalView, assets_dir: Path) -> dict[str, str]:
+def write_assets(view: LogicalView, assets_dir: Path, *, edition: str = "detailed") -> dict[str, str]:
     """生成图表 SVG，返回 {chart_id: 相对路径}。失败不阻断排版。"""
     assets_dir.mkdir(parents=True, exist_ok=True)
+    from ..report_spec import REPORT_EDITION_LITE, normalize_edition
+
+    if normalize_edition(edition) == REPORT_EDITION_LITE:
+        from .lite import write_lite_assets
+
+        return write_lite_assets(view, assets_dir)
     mapping: dict[str, str] = {}
     from ..claims.research import enabled
     if enabled(view):
@@ -246,11 +252,13 @@ def build_typ_source(
     assets: dict[str, str] | None = None,
     data: dict | None = None,
     doc: DocModel | None = None,
+    report_edition: str = "detailed",
 ) -> str:
     """组装完整 report.typ（从 Document Model 派生）。"""
     data = data or build_data(view, report_date=report_date, task_id=task_id)
     doc = doc or build_doc_model(
-        view, claims, task_id=task_id, report_date=report_date, data=data
+        view, claims, task_id=task_id, report_date=report_date, data=data,
+        report_edition=report_edition,
     )
     numbering = Numbering(labels=dict(doc.numbering))
     return emit_typst(doc, draft=draft, report_title=REPORT_TITLE, numbering=numbering)
@@ -295,7 +303,14 @@ def _epoch_for(report_date: str) -> int:
 
 def _cache_key(workdir: Path) -> str:
     digest = hashlib.sha256()
-    for rel in ("report.typ", "data.json", "theme.json", "template.typ", "components.typ"):
+    for rel in (
+        "report.typ",
+        "data.json",
+        "theme.json",
+        "template.typ",
+        "components.typ",
+        "lite_theme.typ",
+    ):
         path = workdir / rel
         if path.exists():
             digest.update(rel.encode())
@@ -388,7 +403,7 @@ def prepare_workdir(workdir: Path) -> None:
     if not tmpl_dir.is_absolute():
         candidates = [Path.cwd() / tmpl_dir, Path(__file__).resolve().parents[2] / tmpl_dir]
         tmpl_dir = next((c for c in candidates if c.is_dir()), candidates[0])
-    for name in ("template.typ", "components.typ", "theme.json"):
+    for name in ("template.typ", "components.typ", "lite_theme.typ", "theme.json"):
         src = tmpl_dir / name
         if not src.exists():
             raise FileNotFoundError(f"模板文件缺失: {src}")
@@ -406,6 +421,7 @@ def render_report(
     pdf_standard: str | None = None,
     doc: DocModel | None = None,
     sign: dict | None = None,
+    report_edition: str = "detailed",
 ) -> TypstRenderResult:
     """一次完成：数据 → 文档模型 → 源码 → 图表 → 编译 → 归档。
 
@@ -425,9 +441,10 @@ def render_report(
     prepare_workdir(workdir)
     data = build_data(view, report_date=report_date, task_id=task_id)
     doc = doc or build_doc_model(
-        view, claims, task_id=task_id, report_date=report_date, data=data
+        view, claims, task_id=task_id, report_date=report_date, data=data,
+        report_edition=report_edition,
     )
-    write_assets(view, workdir / "assets")
+    write_assets(view, workdir / "assets", edition=getattr(doc, "report_edition", report_edition))
     typ_source = emit_typst(
         doc,
         draft=draft,

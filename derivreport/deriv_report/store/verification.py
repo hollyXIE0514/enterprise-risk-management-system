@@ -176,6 +176,8 @@ def save_for_state(
     page_map: Optional[dict] = None,
 ) -> dict:
     """节点内调用：从图状态取核查素材并落库，返回快照（失败不抛出）。"""
+    from ..graph.state import live_record
+    live = live_record(state)
     snapshot = build_snapshot(
         task_id=state.get("task_id", ""),
         stage=stage,
@@ -191,10 +193,9 @@ def save_for_state(
         removed_claims=state.get("removed_claims") or [],
         page_map=page_map,
         release_override=state.get("release_override") or {},
-        cost={} if state.get("local_simulation") and not state.get("research_ai") else _cost_summary(state.get("task_id", "")),
+        cost={} if (state.get("local_simulation") and not state.get("research_ai") and not live)
+        else _cost_summary(state.get("task_id", "")),
     )
-    from ..graph.state import live_record
-    live = live_record(state)
     if live:
         snapshot["online_usage"] = live["usage"]
     snapshot["autofixed"] = list(state.get("claims_autofixed") or [])

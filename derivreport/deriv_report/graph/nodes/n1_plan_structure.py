@@ -14,13 +14,34 @@ from ..state import ReportState, get_view
 
 def n1_plan_structure(state: ReportState) -> dict:
     view = get_view(state)
+    from ...report_spec import (
+        LITE_CHAPTER_TITLES,
+        LITE_SECTION_TITLE,
+        LITE_SPEC,
+        REPORT_EDITION_LITE,
+        normalize_edition,
+    )
 
-    # 12 章映射（S01-S12 恒存）
-    from ...claims.futures_demo import titles
-    from ...claims.comparison import TITLES, TYPE
-    from ...claims.research import headings as research_headings
-    headings = research_headings(view, TITLES) if state.get("report_type") == TYPE and state.get("local_simulation") else (
-        titles() if state.get("local_simulation") else CHAPTER_TITLES)
+    edition = normalize_edition(state.get("report_edition"))
+
+    if edition == REPORT_EDITION_LITE:
+        headings = dict(LITE_CHAPTER_TITLES)
+        lite_guide = {
+            ch.chapter_id: {
+                "title": ch.title,
+                "question": ch.question,
+                "sections": [f"{ch.chapter_id}.{s.key.split('.')[-1]}" for s in ch.sections],
+                "section_titles": {f"{ch.chapter_id}.{s.key.split('.')[-1]}": s.title for s in ch.sections},
+            }
+            for ch in LITE_SPEC
+        }
+    else:
+        # 12 章映射（S01-S12 恒存）
+        from ...claims.futures_demo import titles
+        from ...claims.comparison import TITLES, TYPE
+        from ...claims.research import headings as research_headings
+        headings = research_headings(view, TITLES) if state.get("report_type") == TYPE and state.get("local_simulation") else (
+            titles() if state.get("local_simulation") else CHAPTER_TITLES)
     section_map = {
         cid: {"chapter_id": cid, "title": title, "status": "CONTENT"}
         for cid, title in headings.items()
@@ -51,24 +72,45 @@ def n1_plan_structure(state: ReportState) -> dict:
         "ctx": {eid: ["title", "publisher", "published_at"] for eid in resolver.ctx.keys()},
     }
 
-    writing_guide = {
-        "sections": list(CHAPTER_TITLES.keys()),
-        "field_catalog": field_catalog,
-        "matrix": matrix,
-        "risk_path_ids": [p.path_id for p in view.risk_paths],
-        "case_ids": [c.case_id for c in view.case_records],
-        "chapter_guide": CHAPTER_GUIDE,
-        "de_ai_rules": DE_AI_RULES,
-        "term_glossary": glossary(),
-        "structure_note": (
-            "本方案为买入看涨 + 卖出看跌的领式结构：卖出看跌腿是义务而非保护，"
-            "价格下行时企业须按看跌执行价承接采购，下行收益因此被让渡；"
-            "禁止把卖出看跌描述为买入看跌或下行保护。"
-        ),
-        "naming_rule": "正文只写中文专业名词（如“现货价”“历史波动率”“伽马”），不得出现 spot_price、HV、IV 等英文字段名或缩写；数值一律用占位符，不手写。",
-    }
+    if edition == REPORT_EDITION_LITE:
+        writing_guide = {
+            "sections": list(LITE_CHAPTER_TITLES.keys()),
+            "field_catalog": field_catalog,
+            "matrix": matrix,
+            "risk_path_ids": [p.path_id for p in view.risk_paths],
+            "case_ids": [c.case_id for c in view.case_records],
+            "chapter_guide": lite_guide,
+            "section_titles": LITE_SECTION_TITLE,
+            "de_ai_rules": DE_AI_RULES,
+            "term_glossary": glossary(),
+            "structure_note": (
+                "精炼版模板 v0.2：封面方案要素卡＋八章（结论先行、风险画像与矛盾定位、工具与基准数据、"
+                "采购/对冲模式再比较、方案结构与成本优化、报价明细、全价格区间情景模拟、备选方案对比）。"
+                "严格沿用模板原指标：月采购敞口、净权利金、月度管理成本、有效成本带、全价格区间单位有效采购成本。"
+                "卖出看跌腿是义务而非保护，禁止把卖出看跌描述为买入看跌或下行保护。"
+            ),
+            "naming_rule": "正文只写中文专业名词，不得出现英文字段名或缩写；数值一律用占位符，不手写。",
+        }
+    else:
+        writing_guide = {
+            "sections": list(CHAPTER_TITLES.keys()),
+            "field_catalog": field_catalog,
+            "matrix": matrix,
+            "risk_path_ids": [p.path_id for p in view.risk_paths],
+            "case_ids": [c.case_id for c in view.case_records],
+            "chapter_guide": CHAPTER_GUIDE,
+            "de_ai_rules": DE_AI_RULES,
+            "term_glossary": glossary(),
+            "structure_note": (
+                "本方案为买入看涨 + 卖出看跌的领式结构：卖出看跌腿是义务而非保护，"
+                "价格下行时企业须按看跌执行价承接采购，下行收益因此被让渡；"
+                "禁止把卖出看跌描述为买入看跌或下行保护。"
+            ),
+            "naming_rule": "正文只写中文专业名词（如“现货价”“历史波动率”“伽马”），不得出现 spot_price、HV、IV 等英文字段名或缩写；数值一律用占位符，不手写。",
+        }
 
-    if state.get("local_simulation") and state.get("report_type") == TYPE:
+    if (edition != REPORT_EDITION_LITE and state.get("local_simulation")
+            and state.get("report_type") == TYPE):
         from ...claims.research import enabled
         if enabled(view):
             from ...claims.research_ai import adapt_guide

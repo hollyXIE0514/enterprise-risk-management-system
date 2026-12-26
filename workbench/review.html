@@ -17,7 +17,7 @@ button.textContent=ai?'确认生成或打开 AI 研究稿':'继续到'+dest;
 if(ai){
  document.querySelector('h2').textContent='AI 研究稿';
  document.querySelector('h2 + p').textContent='从本轮核验材料生成独立草稿，保留原版图表和测算。首次生成、失败重试和驳回重写会向 DeepSeek 发送字段目录、仿真方案说明、AI 论述、对应仿真证据数值及审核反馈，可能产生费用。请勿填写敏感信息。已有稿件直接打开，归档和账簿保持不变。';
- message.textContent='默认关闭。需在启动工作台前配置 WORKBENCH_REPORT_AI=1 和 DEEPSEEK_API_KEY。';
+ message.textContent='已随主链路开启；需在根目录 .env 配置 DEEPSEEK_API_KEY 后重启工作台。';
 }
 async function openTask(){
  button.disabled=true;

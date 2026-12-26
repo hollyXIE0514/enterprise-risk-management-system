@@ -155,6 +155,32 @@
   ]
 ]
 
+// 精炼版封面“方案要素卡”：把主推结构、月采购敞口、期初价、方案日期与出品方放在封面
+#let cover-card(items) = {
+  v(10pt)
+  align(center)[
+    #block(
+      width: 84%,
+      inset: (x: 14pt, y: 11pt),
+      stroke: (left: 2.2pt + accent),
+      fill: rgb("#f7f9fc"),
+      radius: 2pt,
+    )[
+      #text(size: sz(theme.size.body), weight: 700, fill: ink)[方案要素卡]
+      #v(4pt)
+      #grid(
+        columns: (6.8em, 1fr),
+        row-gutter: 4pt,
+        column-gutter: 10pt,
+        ..items.map(p => (
+          text(fill: muted, size: sz(theme.size.table), p.at(0)),
+          text(fill: ink, size: sz(theme.size.table), p.at(1)),
+        )).flatten(),
+      )
+    ]
+  ]
+}
+
 #let toc() = [
   #heading(level: 1, outlined: false)[目　录]
   #v(6pt)

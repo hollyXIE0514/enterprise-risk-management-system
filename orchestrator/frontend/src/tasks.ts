@@ -1,7 +1,9 @@
 export interface TaskRow {
   id:string;rev:number;phase:string;status:string;model:string;online:boolean;test:boolean;
-  created:string;updated:string;run?:string;archive?:string;op?:string;
+  created:string;updated:string;run?:string;archive?:string;op?:string;report_edition?:string;
 }
+export const editions=[{value:'detailed',label:'详细版（12 章）'},{value:'lite',label:'精炼版（8 章）'}];
+export const editionLabel=(e?:string)=>e==='lite'?'精炼版':'详细版';
 export interface Legacy {run:string;stamp:string;model:string}
 export interface Settings {
   objective:string;coverage:number;premium:number;liquidity:number;garch:boolean;

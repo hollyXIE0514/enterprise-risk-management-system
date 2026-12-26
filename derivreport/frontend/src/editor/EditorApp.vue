@@ -374,7 +374,8 @@ async function load() {
     draft.value = d
     blocks.value = applyLabels(JSON.parse(JSON.stringify(d.doc_model.blocks)))
     // Simulation chapters differ from the general report specification.
-    if (d.doc_model.report_type?.startsWith('SYNTHETIC_') || taskId.startsWith('REVIEW-')) {
+    if (d.doc_model.report_type?.startsWith('SYNTHETIC_') || taskId.startsWith('REVIEW-')
+        || d.doc_model.report_edition === 'lite') {
       specChapters.value = blocks.value.filter(b => b.type === 'chapter').map(b => ({
         id: b.chapter_id, label: chapterLabel(b.chapter_id), title: chapterTitle(b), sections: [],
       }))

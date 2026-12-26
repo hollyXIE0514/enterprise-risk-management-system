@@ -72,6 +72,7 @@ def n7b_apply_edit(state: ReportState) -> dict:
             task_id=task_id,
             report_date=report_date,
             report_type=state.get("report_type", "HEDGE_STRATEGY_EVAL"),
+            report_edition=state.get("report_edition", "detailed"),
         )
 
     current_revision = state.get("edit_revision") or _revision_of(doc)

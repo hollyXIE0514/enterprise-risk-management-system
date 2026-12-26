@@ -90,7 +90,7 @@ def check():
     assert [b["chapter_id"] for b in blocks if b["type"]=="chapter"]==[f"S{i:02}" for i in range(1,13)]
     if draft["edit_round"]==0:
         assert sum(b["type"]=="paragraph" for b in blocks)==sum(len(c["body"]) for c in summary["chapters"])
-    if task.endswith("-v3") and draft["edit_round"]==0:
+    if "-v3" in task and draft["edit_round"]==0:
         assert len({b["section_id"] for b in blocks if b.get("section_id")})==33
         assert sum(b["type"]=="figure" for b in blocks)==10
         assert sum(b["type"]=="table" for b in blocks)>=7

@@ -12,6 +12,7 @@ from pathlib import Path
 
 from langgraph.types import Command
 
+from deriv_report.config import settings
 from deriv_report.graph.build import build_graph
 
 
@@ -48,8 +49,12 @@ def run_report(
     report_type: str = "HEDGE_STRATEGY_EVAL",
     checkpointer=None,
     on_progress=None,
+    report_edition: str = "detailed",
 ) -> dict:
     """跑 N0→N6，在审核处挂起，返回草稿 state（含 result/html，无 output_paths）。"""
+    from deriv_report.report_spec import normalize_edition
+
+    edition = normalize_edition(report_edition)
     app = build_compiled(checkpointer)
     overrides = {}
     root = os.environ.get("WORKBENCH_REPORT_ROOT")
@@ -59,7 +64,11 @@ def run_report(
         if (task_id.startswith("REVIEW-") and directory.parent == Path(root).resolve()
                 and Path(case_path).resolve() == directory/"case-v3.json"
                 and Path(deriv_path).resolve() == directory/"derivative-v3.json"):
+            # 工作台复核稿沿用 research-v3 结构与成图，但正文由模型主链路写作。
+            writing = (os.environ.get("WORKBENCH_MAIN_CHAIN_AI") == "1"
+                       and bool(settings.DEEPSEEK_API_KEY or os.environ.get("WORKBENCH_RESEARCH_KEY")))
             overrides = dict(local_simulation=True, workspace_copy=True, debate_enabled=True,
+                             model_writing=writing,
                              research_ai=task_id.endswith("-ai") and report_type=="SYNTHETIC_MULTIBATCH")
     return _invoke(
         app,
@@ -67,6 +76,7 @@ def run_report(
             **overrides,
             "task_id": task_id,
             "report_type": report_type,
+            "report_edition": edition,
             "input_refs": {
                 "case_bundle_path": str(case_path),
                 "derivative_bundle_path": str(deriv_path),

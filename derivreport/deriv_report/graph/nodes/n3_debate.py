@@ -107,6 +107,10 @@ def n3_debate(state: ReportState) -> dict:
         from ...claims.research_ai import key_for_copy
         options["api_key"] = key_for_copy(state)
         pool = [c for c in claims if c.get("research_ai")]
+    elif state.get("model_writing"):
+        authored = [c for c in claims if c.get("research_ai")]
+        if authored:
+            pool = authored
     candidates = select_candidates(pool, limit)
     if not candidates:
         return {

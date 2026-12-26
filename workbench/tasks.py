@@ -64,7 +64,7 @@ def create(raw, online):
     return dict(_id=key,id=key,schema=3,created=now(),rev=0,events=[],phase="start",
                 online=online,model=cfg.model if online else "离线",test=online and cfg.test,
                 settings=settings(raw),actor="本机操作员",op="risk",feedback="",job=uuid4().hex,
-                status="queued",error="",selected=None)
+                status="queued",error="",selected=None,report_edition="detailed")
 
 
 def snapshot(t):
@@ -170,13 +170,14 @@ def recent():
 
 def catalog():
     rows=list(collection().find({},{"_id":0,**dict.fromkeys(
-        ("id","created","updated","model","online","test","phase","status","op","run","archive","rev"),1)}).sort("updated",-1))
+        ("id","created","updated","model","online","test","phase","status","op","run","archive","rev","report_edition"),1)}).sort("updated",-1))
     imported={r.get("run") for r in rows}
     return dict(tasks=rows,legacy=[r for r in legacy_list() if r["run"] not in imported])
 
 
 def view(t):
     data=snapshot(t)
+    data.setdefault("report_edition","detailed")
     data["events"]=[dict(time=e["time"],label=e["label"],note=e["note"],actor=e["actor"],rev=e["rev"],
                          phase=e["phase"],available="file" in e) for e in t["events"]]
     if t.get("run"):
@@ -240,12 +241,23 @@ def decide(t,body):
     if action in ("compare","select"):
         selected=body.get("selected") if action=="select" else None
         require(action=="compare" or selected in [o["id"] for o in result(t)["options"]],"请选择本轮方案")
+        edition=body.get("report_edition")
+        if edition is not None:
+            try:
+                from deriv_report.report_spec import REPORT_EDITIONS
+            except ImportError:
+                REPORT_EDITIONS=("detailed","lite")
+            require(edition in REPORT_EDITIONS,"报告类型仅支持详细版或精炼版")
+            t["report_edition"]=edition
+        else:
+            t.setdefault("report_edition","detailed")
         t["selected"]=selected
     if action in ("rewrite","edit"):
         require(t["online"],"离线报告请退回调整条件，或归档后编辑工作副本")
         targets=body.get("targets",[])
         edits=body.get("edits",{})
-        require(isinstance(targets,list) and all(c in [f"S{i:02}" for i in range(1,13)] for c in targets),"章节无效")
+        chapters=8 if t.get("report_edition")=="lite" else 12
+        require(isinstance(targets,list) and all(c in [f"S{i:02}" for i in range(1,chapters+1)] for c in targets),"章节无效")
         require(isinstance(edits,dict) and all(k in view(t)["paragraphs"] and isinstance(v,str) and 60<=len(v)<=360
                 for k,v in edits.items()),"只允许修改本轮研究段，每段 60 至 360 字")
         require((action=="rewrite" and targets and not edits) or (action=="edit" and len(edits)==1 and not targets),

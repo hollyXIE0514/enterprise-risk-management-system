@@ -74,6 +74,7 @@ def listing():
             case = read(checked(folder, "case-v1.json"))
             rows.append(dict(stamp=f.name, company=case["company_name"], task=s["task_id"],
                 online=bool(s.get("online")), workbench=s.get("workbench_task"), date=case["as_of"], selected=s.get("selected_id"), focus=s.get("focus_id"),
+                edition=s.get("report_edition", "detailed"),
                 multi="comparison_ids" in s, model=s.get("model_status"), anchors=s["anchors"]["valid"],
                 status=s["accounting"]["status"], relations=len(s["accounting"].get("relations",[]))))
         except (ValueError, KeyError, OSError, TypeError):

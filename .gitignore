@@ -27,6 +27,7 @@ coverage/
 
 # Runtime and local OS files
 runtime/
+derivreport/data/reports/
 *.log
 *.sqlite3
 *.db

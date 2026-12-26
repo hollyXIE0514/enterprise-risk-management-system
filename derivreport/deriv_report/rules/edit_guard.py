@@ -17,6 +17,7 @@ from typing import Literal, Optional
 from ..contracts.compliance import is_canonical_disclaimer
 from ..contracts.doc_model import Block, DocModel, Segment
 from ..contracts.result import CHAPTER_TITLES
+from ..report_spec import chapter_titles_for, normalize_edition
 
 Level = Literal["BLOCKING", "RETRYABLE"]
 
@@ -228,14 +229,15 @@ def check_document(
                     claim_id=block.claim_id or block.owner_claim_id,
                 )
 
-    # ---- E03 章节骨架 ------------------------------------------------------
+    # ---- E03 章节骨架（按报告版本校验：详细版 12 章 / 精炼版 8 章）----------
+    expected_titles = chapter_titles_for(normalize_edition(getattr(doc, "report_edition", "detailed")))
     chapter_ids = [b.chapter_id for b in doc.blocks if b.type == "chapter"]
-    if chapter_ids != list(CHAPTER_TITLES):
+    if chapter_ids != list(expected_titles):
         report.add(
             "E03",
             "BLOCKING",
             f"章节骨架不完整或顺序不符：{chapter_ids}",
-            hint=f"{len(CHAPTER_TITLES)} 章必须齐全且按 S01–S{len(CHAPTER_TITLES):02d} 顺序排列",
+            hint=f"{len(expected_titles)} 章必须齐全且按 S01–S{len(expected_titles):02d} 顺序排列",
         )
 
     # ---- E04 免责声明 ------------------------------------------------------

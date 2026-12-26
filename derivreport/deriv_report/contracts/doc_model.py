@@ -87,16 +87,25 @@ class Block(BaseModel):
         return bool(self.owner_claim_id) and not self.writing_only
 
 
+class CoverItem(BaseModel):
+    """封面方案要素卡的一行（精炼版模板要求）。"""
+
+    label: str
+    segments: list[Segment] = Field(default_factory=list)
+
+
 class DocModel(BaseModel):
     """整份报告的文档模型。"""
 
     task_id: str
     report_date: str
     report_type: str = "HEDGE_STRATEGY_EVAL"
+    report_edition: str = "detailed"  # detailed（12章）/ lite（封面要素卡+8章）
     company: str = ""
     underlying: str = ""
     subtitle: str = ""  # 封面副标题（随品种与风险方向变化）
     blocks: list[Block] = Field(default_factory=list)
+    cover_items: list[CoverItem] = Field(default_factory=list)  # 精炼版封面方案要素卡
     numbering: dict[str, str] = Field(default_factory=dict)  # target_id → label
     notes: list[str] = Field(default_factory=list)           # 生成期的降级/跳过说明
 

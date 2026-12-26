@@ -112,6 +112,7 @@ async function loadTask() {
   }
   try {
     currentTask.value = await getTask(currentId.value)
+    chapters.value = (await getChapters(currentTask.value?.report_edition || 'detailed')).chapters || []
   } catch {
     currentTask.value = null
   }

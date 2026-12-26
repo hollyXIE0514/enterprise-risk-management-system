@@ -15,10 +15,12 @@ from ..contracts.result import DerivReportResultV1
 class ReportState(TypedDict, total=False):
     local_simulation: bool  # Deterministic synthetic claims and tables
     research_ai: bool  # Explicit opt-in for the separate paired report task
+    model_writing: bool  # Main-chain LLM writing on top of research-v3 base claims
     workspace_copy: bool  # Use normal persistence for a separate editable review task
     # ---- 标识 ----
     task_id: str
     report_type: str
+    report_edition: str  # detailed（12章）/ lite（精炼版：封面要素卡+8章）
     thread_id: str
 
     # ---- 输入 ----

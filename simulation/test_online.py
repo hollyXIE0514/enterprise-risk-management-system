@@ -34,6 +34,11 @@ def fixture(payload):
     if "测算结果" in payload:
         return dict(checks=["funding","path"])
     if "sections" in payload:
+        if "精炼版" in str(payload.get("structure", "")):
+            assert "149740" not in json.dumps(payload)
+            parts = {sid: ["本地接口测试。" + title + "需要结合原始记录逐项复核边界条件，明确适用前提与核实方法，若业务窗口或资金安排发生变化，应及时重算剩余数量与覆盖缺口，不宜把情景测算结果当作必然结论。"]
+                     for sid, title in payload["sections"].items()}
+            return dict(sections=parts)
         if payload["chapter"] in ("S02","S03","S04","S05"):
             assert payload["analysis"]["风险研判"]
         if payload["chapter"] == "S05":

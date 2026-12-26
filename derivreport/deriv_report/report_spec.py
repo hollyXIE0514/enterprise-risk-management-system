@@ -181,6 +181,124 @@ REPORT_SPEC: tuple[Chapter, ...] = (
 
 
 # ---------------------------------------------------------------------------
+# 报告版本（edition）：详细版（12 章）/ 精炼版（封面方案要素卡 + 8 章）
+# ---------------------------------------------------------------------------
+
+REPORT_EDITION_DETAILED = "detailed"
+REPORT_EDITION_LITE = "lite"
+REPORT_EDITIONS: tuple[str, ...] = (REPORT_EDITION_DETAILED, REPORT_EDITION_LITE)
+EDITION_LABELS: dict[str, str] = {
+    REPORT_EDITION_DETAILED: "详细版",
+    REPORT_EDITION_LITE: "精炼版",
+}
+#: 精炼版模板的版本与登记路径（模板资产见 derivreport/templates/）
+LITE_TEMPLATE_VERSION = "v0.2"
+LITE_TEMPLATE_FILE = "report-template-lite.md"
+
+
+def normalize_edition(value: str | None) -> str:
+    """规范化报告版本；缺省为详细版，未知值报错（fail-closed）。"""
+    if value in (None, ""):
+        return REPORT_EDITION_DETAILED
+    text = str(value).strip().lower()
+    if text in REPORT_EDITIONS:
+        return text
+    raise ValueError(f"未知报告版本: {value}")
+
+
+#: 精炼版规格（report-template-lite.md v0.2）：封面要素卡 + 8 章，无三级小节。
+#: 章节编号沿用 S01–S08，便于 HTML/编辑视图/审核链复用；章节序号 1–8 与详细版一致。
+LITE_SPEC: tuple[Chapter, ...] = (
+    Chapter(
+        "S01",
+        "结论先行",
+        "主推方案是什么、为什么是它、关键指标与成本口径如何",
+        (
+            Section("1.1", "核心建议与三点理由", ("主推方案是什么", "为什么选它而不是其他方案")),
+            Section("1.2", "关键指标与报价口径", ("月采购敞口、净权利金、月度管理成本与有效成本带是多少", "报价口径如何换算")),
+        ),
+        ("kpi_table",),
+    ),
+    Chapter(
+        "S02",
+        "风险画像与矛盾定位",
+        "风险的本质是什么、量级由什么决定、管理目标与前提是什么",
+        (
+            Section("2.1", "风险本质与威胁量化", ("风险从哪里来", "历史波动与极端情景的威胁有多大")),
+            Section("2.2", "矛盾锁定、目标与前提", ("锁价与保留有利波动的矛盾在哪里", "管理目标与成立前提是什么")),
+        ),
+        ("price_history_figure",),
+    ),
+    Chapter(
+        "S03",
+        "工具与基准数据",
+        "有哪些可用工具、规格与口径差异是什么、基准数据来自哪里",
+        (Section("3.1", "工具对照与基准数据", ("期货、期权、领口等工具如何对照", "基准数据的来源与口径是什么")),),
+        (),
+    ),
+    Chapter(
+        "S04",
+        "采购/对冲模式再比较",
+        "不新增套保、期货、单腿期权与组合结构之间如何取舍",
+        (Section("4.1", "模式横向比较与初判", ("各模式在下行保护、上行封顶、成本与复杂度上的差异", "初判倾向于哪类模式")),),
+        (),
+    ),
+    Chapter(
+        "S05",
+        "方案结构与成本优化",
+        "结构如何运作、成本如何被压低、结算口径是否对齐",
+        (
+            Section("5.1", "结构原理与三层节省", ("主推结构的收益与义务如何分布", "相对基准与单腿结构的成本节省来自哪里")),
+            Section("5.2", "结算口径对齐", ("合约月份、结算价与业务窗口如何对齐",)),
+        ),
+        ("payoff_figure",),
+    ),
+    Chapter(
+        "S06",
+        "报价明细",
+        "逐腿价格、权利金、资金占用与风险角色是什么",
+        (
+            Section("6.1", "逐腿报价与风险角色", ("每一条腿的方向、执行价、权利金与作用是什么",)),
+            Section("6.2", "成本换算与成交口径", ("净权利金与月度管理成本如何换算", "成交与结算口径有哪些前提")),
+        ),
+        (),
+    ),
+    Chapter(
+        "S07",
+        "全价格区间情景模拟",
+        "价格落在不同区间时，各结构的单位有效采购成本与经营贡献如何",
+        (
+            Section("7.1", "价格区间与情景设定", ("价格区间如何选取", "无对冲与主推结构的成本曲线如何")),
+            Section("7.2", "跨情景结论与剩余风险", ("哪些价格区间被保护", "还剩哪些风险")),
+        ),
+        ("scenario_heatmap_figure",),
+    ),
+    Chapter(
+        "S08",
+        "备选方案对比",
+        "主推方案与备选方案各项利弊如何，结论边界在哪里",
+        (
+            Section("8.1", "主推与备选逐项对比", ("主推与备选在成本、保护、资金与复杂度上的差异",)),
+            Section("8.2", "结论留白", ("结论止于评估，哪些实施事项留待内部决定",)),
+        ),
+        (),
+    ),
+)
+
+#: 精炼版章节问题（与模板一致，供写作/在线提示使用）
+LITE_CHAPTER_QUESTIONS: dict[str, str] = {
+    "S01": "主推方案是什么、优于备选的三点理由、关键指标与报价口径",
+    "S02": "风险本质、威胁量化、矛盾锁定、管理目标与前提确认",
+    "S03": "工具对照与基准数据",
+    "S04": "采购/对冲模式横向比较与初判",
+    "S05": "结构原理、三层节省与结算口径对齐",
+    "S06": "逐腿报价明细、风险角色对应与成本换算",
+    "S07": "全价格区间模拟、跨情景对比结论与剩余风险",
+    "S08": "主推与备选逐项对比、结论止于评估",
+}
+
+
+# ---------------------------------------------------------------------------
 # 派生索引（下游只读这些，不再各自解析 SPEC）
 # ---------------------------------------------------------------------------
 
@@ -204,6 +322,89 @@ for _chapter in REPORT_SPEC:
             SUB_TITLE[_sub_id] = _sub.title
 
 
+def _build_index(spec: tuple[Chapter, ...]):
+    chapters = {ch.chapter_id: ch for ch in spec}
+    titles = {ch.chapter_id: ch.title for ch in spec}
+    seq = {ch.chapter_id: idx + 1 for idx, ch in enumerate(spec)}
+    sections: dict[str, Section] = {}
+    subs: dict[str, SubSection] = {}
+    section_title: dict[str, str] = {}
+    sub_title: dict[str, str] = {}
+    for chapter in spec:
+        for section in chapter.sections:
+            sid = f"{chapter.chapter_id}.{section.key.split('.')[-1]}"
+            sections[sid] = section
+            section_title[sid] = section.title
+            for sub in section.subs:
+                sub_id = f"{sid}.{sub.key.split('.')[-1]}"
+                subs[sub_id] = sub
+                sub_title[sub_id] = sub.title
+    return chapters, titles, seq, sections, subs, section_title, sub_title
+
+
+(
+    LITE_CHAPTER_BY_ID,
+    LITE_CHAPTER_TITLES,
+    LITE_CHAPTER_SEQ,
+    LITE_SECTION_BY_ID,
+    LITE_SUB_BY_ID,
+    LITE_SECTION_TITLE,
+    LITE_SUB_TITLE,
+) = _build_index(LITE_SPEC)
+
+_EDITIONS = {
+    REPORT_EDITION_DETAILED: {
+        "spec": REPORT_SPEC,
+        "chapters": CHAPTER_BY_ID,
+        "titles": CHAPTER_TITLES,
+        "seq": CHAPTER_SEQ,
+        "sections": SECTION_BY_ID,
+        "subs": SUB_BY_ID,
+        "section_titles": SECTION_TITLE,
+        "sub_titles": SUB_TITLE,
+    },
+    REPORT_EDITION_LITE: {
+        "spec": LITE_SPEC,
+        "chapters": LITE_CHAPTER_BY_ID,
+        "titles": LITE_CHAPTER_TITLES,
+        "seq": LITE_CHAPTER_SEQ,
+        "sections": LITE_SECTION_BY_ID,
+        "subs": LITE_SUB_BY_ID,
+        "section_titles": LITE_SECTION_TITLE,
+        "sub_titles": LITE_SUB_TITLE,
+    },
+}
+
+
+def edition_index(edition: str | None = REPORT_EDITION_DETAILED) -> dict:
+    """按版本取规格索引（未知版本 fail-closed）。"""
+    return _EDITIONS[normalize_edition(edition)]
+
+
+def spec_for_edition(edition: str | None = REPORT_EDITION_DETAILED) -> tuple[Chapter, ...]:
+    return edition_index(edition)["spec"]
+
+
+def chapter_titles_for(edition: str | None = REPORT_EDITION_DETAILED) -> dict[str, str]:
+    return edition_index(edition)["titles"]
+
+
+def chapter_seq_for(edition: str | None = REPORT_EDITION_DETAILED) -> dict[str, int]:
+    return edition_index(edition)["seq"]
+
+
+def chapter_by_id_for(edition: str | None = REPORT_EDITION_DETAILED) -> dict[str, Chapter]:
+    return edition_index(edition)["chapters"]
+
+
+def section_titles_for(edition: str | None = REPORT_EDITION_DETAILED) -> dict[str, str]:
+    return edition_index(edition)["section_titles"]
+
+
+def sub_titles_for(edition: str | None = REPORT_EDITION_DETAILED) -> dict[str, str]:
+    return edition_index(edition)["sub_titles"]
+
+
 def chapter_label(chapter_id: str) -> str:
     """S03 → 第3章"""
     return f"第{CHAPTER_SEQ.get(chapter_id, 0)}章"
@@ -225,27 +426,44 @@ def sub_label(sub_id: str | None) -> str:
     return f"{CHAPTER_SEQ.get(chapter_id, 0)}.{rest}"
 
 
-def label_sections_in_order(chapter_id: str, titles: list[str]) -> dict[str, tuple[str, str]]:
+def section_label_for(section_id: str | None, edition: str | None = "detailed") -> str:
+    index = edition_index(edition)
+    if not section_id or section_id not in index["sections"]:
+        return ""
+    chapter_id, _, seq = section_id.partition(".")
+    return f"{index['seq'].get(chapter_id, 0)}.{seq}"
+
+
+def sub_label_for(sub_id: str | None, edition: str | None = "detailed") -> str:
+    index = edition_index(edition)
+    if not sub_id or sub_id not in index["subs"]:
+        return ""
+    chapter_id, _, rest = sub_id.partition(".")
+    return f"{index['seq'].get(chapter_id, 0)}.{rest}"
+
+
+def label_sections_in_order(chapter_id: str, titles: list[str], edition: str | None = "detailed") -> dict[str, tuple[str, str]]:
     """把自由文本小节名按出现顺序映射到 spec 小节：{原文: (编号, 标题)}。
 
     用于旧数据/HTML 预览的兼容：LLM 的 subsection 是自由文本，
     顺序与 spec 一致时映射准确；超出范围的原样返回（编号为空）。
     """
-    chapter = CHAPTER_BY_ID.get(chapter_id)
+    index = edition_index(edition)
+    chapter = index["chapters"].get(chapter_id)
     if chapter is None:
         return {t: ("", t) for t in titles}
 
     mapping: dict[str, tuple[str, str]] = {}
-    index = 0
+    index_i = 0
     for title in titles:
         key = (title or "").strip()
         if key in mapping:
             continue
-        if index < len(chapter.sections):
-            section = chapter.sections[index]
+        if index_i < len(chapter.sections):
+            section = chapter.sections[index_i]
             section_id = f"{chapter_id}.{section.key.split('.')[-1]}"
-            mapping[key] = (section_label(section_id), section.title)
-            index += 1
+            mapping[key] = (section_label_for(section_id, edition), section.title)
+            index_i += 1
         else:
             mapping[key] = ("", key)
     return mapping

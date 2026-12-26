@@ -36,16 +36,16 @@ export async function getReport(id) {
   return await (await request(`/api/tasks/${encodeURIComponent(id)}/report`)).text()
 }
 
-export async function getChapters() {
-  return (await request('/api/chapters')).json()
+export async function getChapters(edition = 'detailed') {
+  return (await request(`/api/chapters?edition=${encodeURIComponent(edition)}`)).json()
 }
 
 export async function listBundles() {
   return (await request('/api/bundles')).json()
 }
 
-export async function getReportSpec() {
-  return (await request('/api/report-spec')).json()
+export async function getReportSpec(edition = 'detailed') {
+  return (await request(`/api/report-spec?edition=${encodeURIComponent(edition)}`)).json()
 }
 
 export async function retryTask(id) {

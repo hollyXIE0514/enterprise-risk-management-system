@@ -2,6 +2,7 @@ export interface Archive {
   online?:boolean; workbench?:string;
   stamp: string; task: string; date: string; company: string; multi: boolean;
   status: string; model: string; selected?: string; focus?: string; anchors: number; relations: number;
+  edition?: string;
 }
 export interface Study { task_id: string; run_mode: string; company_name: string; status: string }
 export interface Case { period:string;direction_code:string; company_id:string;company_name:string;commodity:string;main_business:string;source_type:string }
@@ -30,6 +31,7 @@ export interface Detail {
     candidates:number;eligible?:number;focus_id?:string;selected_id?:string;source_run?:string;pdf_sha256:string;
     riskcase?:{source_date:string;source_id:string;c1:number;c2:number;status:string};
     guard:{blocking:number;warnings:number};anchors:{valid:number;total:number};report_bundle:string;
+    report_edition?:string;
     accounting:{status:string;relations?:Relation[];journal?:string;reserve?:number;conclusion?:string;limits?:string;generation_id?:string}};
 }
 export async function request<T>(path:string, post=false):Promise<T>{
@@ -38,6 +40,7 @@ export async function request<T>(path:string, post=false):Promise<T>{
   return res.json();
 }
 export const mode=(a:Archive)=>!a.multi?'期货回归':a.selected==='BASELINE'?'保留原套保':!a.selected?'仅报告':'已仿真指定';
+export const editionLabel=(e?:string)=>e==='lite'?'精炼版':'详细版';
 export const stampText=(s:string)=>s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)+' '+s.slice(9,11)+':'+s.slice(11,13)+':'+s.slice(13,15);
 export const wan=(n:number|null)=>n==null?'—':(n/10000).toFixed(2);
 export const pct=(n:number|null)=>n==null?'未计算':+(n*100).toFixed(2)+'%';

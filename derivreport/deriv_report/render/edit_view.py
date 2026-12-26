@@ -20,7 +20,18 @@ from typing import Any
 
 from ..config import settings
 from ..contracts.doc_model import Block, DocModel, Segment
-from ..report_spec import SECTION_TITLE, SUB_TITLE, chapter_label, section_label, sub_label
+from ..report_spec import (
+    REPORT_EDITION_LITE,
+    SECTION_TITLE,
+    SUB_TITLE,
+    chapter_label,
+    edition_index,
+    normalize_edition,
+    section_label,
+    section_label_for,
+    sub_label,
+    sub_label_for,
+)
 from .inline import segment_marks
 from .numbering import Numbering
 
@@ -189,6 +200,7 @@ def _segments_html(segments: list[Segment], data: dict | None, numbering: Number
 def _block_attrs(block: Block, pages: dict[str, int] | None) -> str:
     attrs = [
         f'data-block-id="{block.block_id}"',
+        f'id="blk-{block.block_id}"',
         f'data-block-type="{block.type}"',
         f'data-chapter="{block.chapter_id}"',
     ]
@@ -199,6 +211,108 @@ def _block_attrs(block: Block, pages: dict[str, int] | None) -> str:
     if pages and block.block_id in pages:
         attrs.append(f'data-page="{pages[block.block_id]}"')
     return " ".join(attrs)
+
+
+def _css_lite() -> str:
+    """精炼版编辑视图样式：与 PDF / HTML 预览保持同一套系统蓝视觉，同时保留编辑钩子。"""
+    return """
+    body { background: #e9eff6; font-family: "Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Source Han Sans SC",sans-serif; }
+    .viewport { padding: 26px 16px 60px; }
+    .page { width: auto; max-width: 1000px; margin: 0 auto; padding: 0; background: #fff;
+            border-radius: 14px; overflow: hidden; box-shadow: 0 22px 60px rgba(18,58,99,.12); }
+    .content { padding: 34px 58px 46px; }
+    .cover.lite-cover {
+      position: relative; overflow: hidden; text-align: left; color: #fff;
+      padding: 40px 58px 32px;
+      background: linear-gradient(155deg,#082746 0%,#0f3459 38%,#174f87 76%,#1b5e9e 100%);
+    }
+    .cover.lite-cover::before,.cover.lite-cover::after{content:"";position:absolute;border-radius:50%;pointer-events:none;}
+    .cover.lite-cover::before{width:460px;height:460px;right:-150px;top:-190px;border:1px solid rgba(255,255,255,.16);}
+    .cover.lite-cover::after{width:300px;height:300px;right:-70px;top:-110px;border:1px solid rgba(255,255,255,.10);}
+    .lite-cover .cover-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;}
+    .lite-cover .brand{font-size:12px;letter-spacing:.16em;font-weight:700;color:#cfe3f6;}
+    .lite-cover .tag{font-size:12px;font-weight:600;color:#d8ebfb;border:1px solid rgba(173,209,241,.55);
+      background:rgba(255,255,255,.08);border-radius:999px;padding:4px 14px;letter-spacing:.04em;}
+    .lite-cover .cover-rule{height:2px;background:linear-gradient(90deg,#7db7e8,rgba(125,183,232,.15));margin:16px 0 0;position:relative;z-index:2;}
+    .lite-cover .cover-main{position:relative;z-index:2;padding-top:38px;}
+    .lite-cover .eyebrow{font-size:13px;letter-spacing:.14em;color:#9cc9ef;font-weight:600;margin-bottom:12px;}
+    .lite-cover h1{font-size:34px;line-height:1.34;margin:0 0 12px;font-weight:700;letter-spacing:.01em;color:#fff;}
+    .lite-cover .subtitle{color:#c7dcee;font-size:14.5px;margin:0 0 24px;}
+    .lite-cover .hero-card{background:rgba(255,255,255,.085);border:1px solid rgba(173,209,241,.22);
+      border-left:4px solid #7db7e8;border-radius:10px;padding:17px 21px;max-width:780px;}
+    .lite-cover .hero-top{display:flex;justify-content:space-between;font-size:12px;color:#a9c8e4;letter-spacing:.06em;margin-bottom:10px;}
+    .lite-cover .hero-label{font-size:12.5px;color:#a9c8e4;margin-bottom:4px;}
+    .lite-cover .hero-val{font-size:20px;font-weight:700;color:#fff;line-height:1.5;}
+    .lite-cover .hero-div{height:1px;background:rgba(173,209,241,.22);margin:13px 0 11px;}
+    .lite-cover .band-row{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;}
+    .lite-cover .band-label{font-size:12.5px;color:#a9c8e4;min-width:72px;}
+    .lite-cover .band-val{font-size:19px;font-weight:700;color:#d9ecff;}
+    .lite-cover .stat-grid{display:grid;grid-template-columns:0.8fr 2fr;gap:12px;margin-top:14px;max-width:780px;}
+    .lite-cover .stat{background:rgba(255,255,255,.07);border:1px solid rgba(173,209,241,.18);border-radius:8px;padding:10px 15px;}
+    .lite-cover .stat span{display:block;font-size:11.5px;color:#a9c8e4;margin-bottom:3px;}
+    .lite-cover .stat b{font-size:13.5px;color:#f2f8fe;font-weight:600;line-height:1.6;}
+    .lite-cover .cover-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 30px;max-width:780px;margin-top:17px;}
+    .lite-cover .cover-meta div{display:flex;gap:12px;font-size:12.5px;align-items:baseline;margin:0;}
+    .lite-cover .cover-meta span{color:#9db8d1;min-width:62px;display:inline;}
+    .lite-cover .cover-meta b{color:#eaf4fd;font-weight:600;display:inline;width:auto;}
+    .lite-cover .cover-foot{margin-top:28px;padding-top:13px;border-top:1px solid rgba(255,255,255,.16);
+      display:flex;justify-content:space-between;gap:24px;align-items:flex-end;position:relative;z-index:2;}
+    .lite-cover .cover-foot p{margin:0;font-size:11.5px;color:#a9c4d9;line-height:1.7;max-width:640px;text-indent:0;}
+    .lite-cover .ids{font-size:11.5px;color:#a9bfd4;white-space:nowrap;}
+    .lite-cover .sim{display:inline-block;margin-top:8px;font-size:11px;color:#cfe6fa;
+      background:rgba(125,183,232,.14);border:1px solid rgba(173,209,241,.3);border-radius:999px;padding:2px 11px;}
+    .toc.lite-toc { background: #f4f8fc; border: 1px solid #d9e4ef; border-radius: 12px; padding: 22px 26px 18px; margin: 26px 0 10px; }
+    .toc.lite-toc h2 { font-size: 18px; color: #123a63; letter-spacing: .06em; border-bottom: 1px solid #d9e4ef; padding-bottom: 9px; margin: 0 0 12px; }
+    .toc.lite-toc .toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 30px; }
+    .toc.lite-toc .toc-item { display: flex; gap: 10px; align-items: flex-start; padding: 3px 0; }
+    .toc.lite-toc .toc-no { flex: 0 0 24px; height: 20px; line-height: 20px; text-align: center; background: #1b5e9e; color: #fff;
+      border-radius: 4px; font-size: 11.5px; font-weight: 700; margin-top: 3px; }
+    .toc.lite-toc .toc-body { min-width: 0; flex: 1; }
+    .toc.lite-toc .ch { color: #16324f; font-weight: 700; font-size: 14px; }
+    .toc.lite-toc .toc-subs { margin-top: 1px; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; color: #6b7c8f; }
+    .toc.lite-toc .toc-page { color: #1b5e9e; font-weight: 700; font-size: 12.5px; min-width: 18px; text-align: right; }
+    section[data-block-type="chapter"] { margin-top: 38px; }
+    .chap-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1b5e9e; padding-bottom: 10px; margin-bottom: 16px; }
+    .chap-kicker { font-size: 11.5px; letter-spacing: .12em; color: #3e86c9; font-weight: 700; margin-bottom: 4px; }
+    h1.chapter { border: none; padding: 0; margin: 0; font-size: 25px; line-height: 1.35; color: #123a63; }
+    .chap-no { font-size: 46px; line-height: 1; font-weight: 800; color: #e1edf8; letter-spacing: -.02em; }
+    h2.section { display: flex; align-items: center; gap: 9px; font-size: 16.5px; font-weight: 700; color: #123a63; margin: 24px 0 9px; }
+    h2.section::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: #3e86c9; flex: 0 0 auto; }
+    h3.subsection { font-size: 14.5px; font-weight: 700; color: #1b5e9e; margin: 16px 0 6px; }
+    p.lead { border: 1px solid #dbe8f5; border-left: 3px solid #3e86c9; background: #f4f8fc; border-radius: 8px;
+      padding: 12px 16px; color: #35536f; font-size: 13.8px; line-height: 1.88; margin: 6px 0 15px; text-indent: 0; }
+    p.body { text-indent: 2em; text-align: justify; margin: 0 0 13px; line-height: 1.92; color: #243a52; font-size: 14.6px; }
+    p.body:last-child { margin-bottom: 0; }
+    blockquote { margin: 18px 0 8px; padding: 12px 15px; background: #f5f8fc; border: 1px solid #d9e4ef; border-left: 3px solid #9fb2c5;
+      border-radius: 8px; font-size: 12.6px; color: #6b7c8f; line-height: 1.84; text-indent: 0; }
+    .block-cap { display: flex; align-items: center; gap: 8px; margin: 18px 0 7px; }
+    .block-cap .sq { width: 8px; height: 8px; background: #3e86c9; border-radius: 2px; }
+    .block-cap .no { color: #1b5e9e; font-weight: 700; font-size: 13px; }
+    .block-cap .ttl { color: #16324f; font-weight: 600; font-size: 13px; }
+    .tbl-wrap { border: 1px solid #d9e4ef; border-radius: 9px; overflow: hidden; background: #fff; }
+    table.lite-table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    table.lite-table thead th { background: #1b5e9e; color: #fff; font-weight: 600; padding: 8px 11px; text-align: left; border: none; }
+    table.lite-table tbody td { padding: 8px 11px; border-top: 1px solid #e7eff6; border-bottom: none; color: #243a52; line-height: 1.62; vertical-align: top; }
+    table.lite-table tbody tr:nth-child(even) { background: #f6f9fd; }
+    table.lite-table td.right, table.lite-table th.right { text-align: right; font-variant-numeric: tabular-nums; }
+    table.lite-table td.center, table.lite-table th.center { text-align: center; }
+    table.lite-table.kpi tbody td { font-size: 13.2px; }
+    table.lite-table.kpi tbody td.kpi-val .chip { color: #123a63; font-weight: 700; }
+    figure { margin: 0; text-align: left; }
+    .lite-figure .fig-box { border: 1px solid #d9e4ef; border-radius: 9px; background: #fff; padding: 12px 12px 6px; box-shadow: 0 8px 22px rgba(18,58,99,.05); }
+    .lite-figure .fig-box img { max-width: 100%; width: 100%; height: auto; display: block; }
+    .lite-figure figcaption { display: none; }
+    @media (max-width: 760px) {
+      .cover.lite-cover { padding: 24px 18px 22px; }
+      .lite-cover .cover-top { flex-wrap: wrap; gap: 8px; }
+      .lite-cover h1 { font-size: 24px; }
+      .lite-cover .stat-grid, .lite-cover .cover-meta { grid-template-columns: 1fr; }
+      .content { padding: 24px 18px 32px; }
+      .toc.lite-toc .toc-grid { grid-template-columns: 1fr; }
+      .tbl-wrap { overflow-x: auto; }
+      table.lite-table { font-size: 11.4px; }
+    }
+    """
 
 
 def _table_html(block: Block, data: dict | None, numbering: Numbering) -> str:
@@ -229,6 +343,45 @@ def _figure_html(block: Block) -> str:
     )
 
 
+def _lite_table_html(block: Block, data: dict | None, numbering: Numbering) -> str:
+    kpi = getattr(block, "table_id", "") == "lite_tab_s01_kpi"
+    head = "".join(
+        f'<th class="{col.align}">{html.escape(col.label)}</th>' for col in block.columns
+    )
+    rows = []
+    for row in block.rows:
+        cells = []
+        for ci, col in enumerate(block.columns):
+            extra = " kpi-val" if (kpi and ci == 1) else ""
+            cells.append(
+                f'<td class="{col.align}{extra}">'
+                f'{_segments_html(row.cells.get(col.key) or [], data, numbering)}</td>'
+            )
+        rows.append(f"<tr>{''.join(cells)}</tr>")
+    cls = "lite-table kpi" if kpi else "lite-table"
+    return (
+        f'<div class="block-cap"><span class="sq"></span>'
+        f'<span class="no">{html.escape(block.number or "")}</span>'
+        f'<span class="ttl">{html.escape(block.caption or "")}</span></div>'
+        f'<div class="tbl-wrap"><table class="{cls}"><thead><tr>{head}</tr></thead>'
+        f"<tbody>{''.join(rows)}</tbody></table></div>"
+    )
+
+
+def _lite_figure_html(block: Block) -> str:
+    src = html.escape(block.src or "")
+    return (
+        f'<figure class="lite-figure">'
+        f'<div class="block-cap"><span class="sq"></span>'
+        f'<span class="no">{html.escape(block.number or "")}</span>'
+        f'<span class="ttl">{html.escape(block.figure_caption or "")}</span></div>'
+        f'<div class="fig-box"><img src="{src}" alt="{html.escape(block.figure_caption or "")}" '
+        f'data-chart-id="{html.escape(block.chart_id or "")}"></div>'
+        f'<figcaption>{html.escape((block.number or "") + " " + (block.figure_caption or ""))}</figcaption>'
+        f"</figure>"
+    )
+
+
 def render_edit_html(
     doc: DocModel,
     data: dict | None = None,
@@ -241,30 +394,84 @@ def render_edit_html(
     theme = load_theme()
     numbering = Numbering(labels=dict(doc.numbering))
     subtitle = doc.subtitle or f"{doc.underlying}价格风险的对冲策略评估"
+    _edition = normalize_edition(getattr(doc, "report_edition", "detailed"))
+    _index = edition_index(_edition)
+    _is_lite = _edition == REPORT_EDITION_LITE
 
     chapters = [b for b in doc.blocks if b.type == "chapter"]
-    toc_items = []
+    chapter_titles: dict[str, str] = {}
+    chapter_numbers: dict[str, str] = {}
+    seq = 0
     for block in chapters:
-        title_text = block.segments[0].v if block.segments else block.chapter_id
-        page = pages.get(block.block_id) if pages else None
-        toc_items.append(
-            f'<li><span>{html.escape(chapter_label(block.chapter_id))}　{html.escape(title_text or "")}</span>'
-            f'<span class="dots"></span><span>{page if page else ""}</span></li>'
+        cid = block.chapter_id or ""
+        seq += 1
+        chapter_titles[cid] = block.segments[0].v if block.segments else cid
+        num = _index["seq"].get(cid)
+        chapter_numbers[cid] = f"{int(num):02d}" if isinstance(num, int) else f"{seq:02d}"
+
+    toc_items = []
+    if _is_lite:
+        present_sections = {b.section_id for b in doc.blocks if b.section_id}
+        for block in chapters:
+            cid = block.chapter_id or ""
+            page = pages.get(block.block_id) if pages else None
+            shown = str(max(int(page) - 2, 1)) if page else ""
+            subs_html = ""
+            for ch_spec in _index["spec"]:
+                if ch_spec.chapter_id != cid:
+                    continue
+                subs_html = "".join(
+                    f'<span>{html.escape(s.key)} {html.escape(_index["section_titles"].get(f"{cid}.{s.key.split(".")[-1]}", s.title))}</span>'
+                    for s in ch_spec.sections
+                    if f"{cid}.{s.key.split('.')[-1]}" in present_sections
+                )
+            toc_items.append(
+                f'<div class="toc-item"><div class="toc-no">{chapter_numbers[cid]}</div>'
+                f'<div class="toc-body"><span class="ch">{html.escape(chapter_titles[cid] or "")}</span>'
+                f'<div class="toc-subs">{subs_html}</div></div>'
+                f'<span class="toc-page">{shown}</span></div>'
+            )
+        toc_html = (
+            '<div class="toc lite-toc"><h2>目　录</h2>'
+            f'<div class="toc-grid">{"".join(toc_items)}</div></div>'
         )
+    else:
+        for block in chapters:
+            title_text = block.segments[0].v if block.segments else block.chapter_id
+            page = pages.get(block.block_id) if pages else None
+            toc_items.append(
+                f'<li><span>{html.escape(chapter_label(block.chapter_id))}　{html.escape(title_text or "")}</span>'
+                f'<span class="dots"></span><span>{page if page else ""}</span></li>'
+            )
+        toc_html = f'<div class="toc"><h2>目　录</h2><ol>{"".join(toc_items)}</ol></div>'
 
     body_parts: list[str] = []
     current_section: str | None = None
     current_sub: str | None = None
+    _lite_chapter_open = False
     for block in doc.blocks:
         attrs = _block_attrs(block, pages)
         if block.type == "chapter":
             current_section = None
             current_sub = None
             title_text = block.segments[0].v if block.segments else block.chapter_id
-            body_parts.append(
-                f'<section {attrs}><h1 class="chapter">{html.escape(chapter_label(block.chapter_id))}　'
-                f"{html.escape(title_text or '')}</h1>"
-            )
+            if _is_lite:
+                if _lite_chapter_open:
+                    body_parts.append("</section>")
+                _lite_chapter_open = True
+                cid = block.chapter_id or ""
+                num = chapter_numbers.get(cid, "01")
+                body_parts.append(
+                    f'<section {attrs}><div class="chap-head"><div>'
+                    f'<div class="chap-kicker">第 {int(num)} 章 / 共 {len(chapters)} 章</div>'
+                    f'<h1 class="chapter">{html.escape(title_text or "")}</h1></div>'
+                    f'<div class="chap-no">{num}</div></div>'
+                )
+            else:
+                body_parts.append(
+                    f'<section {attrs}><h1 class="chapter">{html.escape(chapter_label(block.chapter_id))}　'
+                    f"{html.escape(title_text or '')}</h1>"
+                )
             continue
 
         if block.type == "paragraph":
@@ -272,14 +479,14 @@ def render_edit_html(
             if block.section_id and block.section_id != current_section:
                 current_section = block.section_id
                 current_sub = None
-                label = section_label(block.section_id)
-                title = SECTION_TITLE.get(block.section_id, "")
-                prefix += f'<h2 class="section">{html.escape(label)}　{html.escape(title)}</h2>'
+                label = section_label_for(block.section_id, _edition) if _is_lite else section_label(block.section_id)
+                sec_title = _index["section_titles"].get(block.section_id, "")
+                prefix += f'<h2 class="section">{html.escape(label)}　{html.escape(sec_title)}</h2>'
             if block.sub_id and block.sub_id != current_sub:
                 current_sub = block.sub_id
-                label = sub_label(block.sub_id)
-                title = SUB_TITLE.get(block.sub_id, "")
-                prefix += f'<h3 class="subsection">{html.escape(label)}　{html.escape(title)}</h3>'
+                label = sub_label_for(block.sub_id, _edition) if _is_lite else sub_label(block.sub_id)
+                sub_title = _index["sub_titles"].get(block.sub_id, "")
+                prefix += f'<h3 class="subsection">{html.escape(label)}　{html.escape(sub_title)}</h3>'
             if not block.section_id and block.subsection and block.subsection != current_section:
                 current_section = block.subsection
                 prefix += f'<h2 class="section">{html.escape(block.subsection)}</h2>'
@@ -291,26 +498,97 @@ def render_edit_html(
             continue
 
         if block.type == "table":
-            body_parts.append(f"<div {attrs}>{_table_html(block, data, numbering)}</div>")
+            inner_tbl = _lite_table_html(block, data, numbering) if _is_lite else _table_html(block, data, numbering)
+            body_parts.append(f"<div {attrs}>{inner_tbl}</div>")
             continue
 
         if block.type == "figure":
-            body_parts.append(f"<div {attrs}>{_figure_html(block)}</div>")
+            inner_fig = _lite_figure_html(block) if _is_lite else _figure_html(block)
+            body_parts.append(f"<div {attrs}>{inner_fig}</div>")
             continue
+
+    if _is_lite and _lite_chapter_open:
+        body_parts.append("</section>")
 
     watermark = f'<div class="watermark"><span>{html.escape(str(theme.get("draft_mark", "草稿 · 待审")))}</span></div>' if draft else ""
 
-    return f"""<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<title>{html.escape(title)} · 编辑视图</title>
-<style>{_css(theme)}</style>
-</head>
-<body>
-{watermark}
-<div class="viewport">
-  <div class="page">
+    if _is_lite:
+        cover = {item.label: _segments_html(item.segments, data, numbering) for item in (doc.cover_items or [])}
+        sub = doc.subtitle or f"{doc.company} · {doc.underlying}价格风险管理方案（精炼版）"
+        if " · " in sub:
+            short_name, theme_title = sub.split(" · ", 1)
+        else:
+            short_name, theme_title = doc.company, sub
+        theme_title = theme_title.replace("（精炼版）", "").strip() or f"{doc.underlying}价格风险管理方案"
+        short_name = short_name.strip() or doc.company
+        hero_label = next((k for k in ("主推结构", "主推方案") if k in cover), "")
+        if not hero_label and cover:
+            hero_label = next(iter(cover))
+        hero_value = cover.get(hero_label, "—")
+        band_label = next((k for k in cover if "有效" in k and k.endswith("带")), "有效成本带")
+        band_value = cover.get(band_label, "—")
+        stat_labels = [k for k in ("月采购敞口", "标的与期初价") if k in cover]
+        used = {hero_label, band_label, *stat_labels, "方案日期", "出品方", "数据口径"}
+        for k in cover:
+            if k not in used:
+                stat_labels.append(k)
+                used.add(k)
+        simulated = doc.report_type in ("SYNTHETIC_FUTURES", "SYNTHETIC_MULTIBATCH")
+        meta_pairs = [
+            ("方案日期", cover.get("方案日期", html.escape(doc.report_date))),
+            ("出品方", cover.get("出品方", "DerivReport · 风险管理报告模块")),
+            ("数据口径", cover.get("数据口径", "合成数据演练" if simulated else "模型测算与情景推演")),
+            ("任务编号", html.escape(doc.task_id)),
+        ]
+        stats_html = "".join(
+            f'<div class="stat"><span>{html.escape(k)}</span><b>{cover[k]}</b></div>' for k in stat_labels
+        )
+        meta_html = "".join(
+            f"<div><span>{html.escape(k)}</span><b>{v}</b></div>" for k, v in meta_pairs
+        )
+        cover_note = (
+            "本报告基于风险案例与衍生品测算数据自动生成，全部金额、数量、合约与价格路径均为模拟假设，"
+            "结论止于方案评估，不构成任何投资或交易建议，不得据以作出真实决策。"
+            if simulated
+            else "本报告基于风险案例与衍生品测算数据自动生成，结论止于方案评估，"
+            "不构成任何投资或交易建议，不得据以作出真实决策。"
+        )
+        sim_pill = (
+            "合成数据演练 · 不用于交易或记账"
+            if simulated
+            else "精炼版 · 仅供内部风险管理决策使用"
+        )
+        cover_html = f"""
+    <div class="cover lite-cover" data-block-id="COVER" data-block-type="cover">
+      <div class="cover-top">
+        <span class="brand">DERIVREPORT · 风险管理报告</span>
+        <span class="tag">{html.escape(title)} · 精炼版</span>
+      </div>
+      <div class="cover-rule"></div>
+      <div class="cover-main">
+        <div class="eyebrow">企业商品价格风险管理方案</div>
+        <h1>{html.escape(short_name)}<br>{html.escape(theme_title)}</h1>
+        <div class="subtitle">{html.escape(doc.company)} · 估值日 {html.escape(doc.report_date)}</div>
+        <div class="hero-card">
+          <div class="hero-top"><span>方案要素卡</span><span>{"合成数据演练" if simulated else "模型测算"}</span></div>
+          <div class="hero-label">{html.escape(hero_label or "主推结构")}</div>
+          <div class="hero-val">{hero_value}</div>
+          <div class="hero-div"></div>
+          <div class="band-row"><span class="band-label">{html.escape(band_label)}</span><span class="band-val">{band_value}</span></div>
+        </div>
+        <div class="stat-grid">{stats_html}</div>
+        <div class="cover-meta">{meta_html}</div>
+      </div>
+      <div class="cover-foot">
+        <div>
+          <p>{html.escape(cover_note)}</p>
+          <span class="sim">{html.escape(sim_pill)}</span>
+        </div>
+        <span class="ids">{html.escape(doc.task_id)} · {html.escape(doc.report_date)}</span>
+      </div>
+    </div>"""
+    else:
+        cover_html = f"""
     <div class="cover" data-block-id="COVER" data-block-type="cover">
       <div class="kicker">DERIVATIVE RISK MANAGEMENT REPORT</div>
       <h1>{html.escape(title)}</h1>
@@ -321,11 +599,21 @@ def render_edit_html(
         <div><b>日期</b>{html.escape(doc.report_date)}</div>
       </div>
       <div class="badge">{html.escape(str(theme.get("draft_mark", "草稿 · 待审")))}</div>
-    </div>
-    <div class="toc">
-      <h2>目　录</h2>
-      <ol>{''.join(toc_items)}</ol>
-    </div>
+    </div>"""
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>{html.escape(title)} · 编辑视图</title>
+<style>{_css(theme)}{_css_lite() if _is_lite else ""}</style>
+</head>
+<body>
+{watermark}
+<div class="viewport">
+  <div class="page">
+{cover_html}
+{toc_html}
     <div class="content">
       {''.join(body_parts)}
     </div>

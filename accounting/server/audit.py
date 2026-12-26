@@ -30,10 +30,25 @@ def _last_hash(conn: sqlite3.Connection) -> str:
     return (row["hash"] if row and row["hash"] else GENESIS)
 
 
+_LAST_STAMP = ""
+
+
+def _next_stamp(conn: sqlite3.Connection) -> str:
+    """生成严格递增且不重复的审计编号（同一微秒内连续写入时自动顺延）。"""
+    global _LAST_STAMP
+    stamp = datetime.now().strftime("%Y%m%d%H%M%S%f")
+    if _LAST_STAMP and stamp <= _LAST_STAMP:
+        stamp = str(int(_LAST_STAMP) + 1)
+    while conn.execute("SELECT 1 FROM audit_log WHERE id=?", (f"L-{stamp}",)).fetchone():
+        stamp = str(int(stamp) + 1)
+    _LAST_STAMP = stamp
+    return stamp
+
+
 def append(conn: sqlite3.Connection, actor: str, action: str, object_type: str,
            object_id: str, detail: str = "", created_at: str | None = None) -> str:
     created_at = created_at or datetime.now().strftime("%Y-%m-%d %H:%M")
-    entry_id = f"L-{datetime.now().strftime('%Y%m%d%H%M%S%f')}"
+    entry_id = f"L-{_next_stamp(conn)}"
     if getattr(conn, "is_postgres", False):
         # 多用户并发写审计时串行化，避免哈希链分叉；事务结束时自动释放。
         conn.execute("SELECT pg_advisory_xact_lock(hashtext('haa_audit_chain'))")
