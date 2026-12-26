@@ -72,6 +72,22 @@ def _push(rows: list[dict], batch_id: str) -> tuple[bool, str]:
         return False, f"推送失败：{exc}"
 
 
+def _rows_for_ids(conn: sqlite3.Connection, entry_ids: list[str], batch_id: str) -> list[dict]:
+    rows: list[dict] = []
+    for entry_id in entry_ids:
+        entry = conn.execute("SELECT * FROM journal_entry WHERE id = ?", (entry_id,)).fetchone()
+        if entry is None:
+            continue
+        lines = conn.execute("SELECT * FROM journal_line WHERE entry_id = ? ORDER BY line_no", (entry_id,)).fetchall()
+        for line in lines:
+            rows.append({
+                "batch": batch_id, "no": entry["no"], "date": entry["entry_date"],
+                "summary": entry["summary"], "code": line["account_code"],
+                "account": line["account_name"], "debit": line["debit"], "credit": line["credit"],
+            })
+    return rows
+
+
 def create_batch(conn: sqlite3.Connection, period: str, user: dict) -> dict:
     from . import audit
 
@@ -127,6 +143,36 @@ def fail_batch(conn: sqlite3.Connection, batch_id: str, reason: str, user: dict)
     audit.append(conn, user["name"], "总账过账退回", "batch", batch_id, reason or "总账退回")
     conn.commit()
     return {"id": batch_id, "status": "failed"}
+
+
+def retry_batch(conn: sqlite3.Connection, batch_id: str, user: dict) -> dict:
+    """重试被总账退回的批次；同一批次号重放，不新建批次。"""
+    from . import audit
+
+    row = conn.execute("SELECT * FROM gl_posting_batch WHERE id = ?", (batch_id,)).fetchone()
+    if row is None:
+        raise KeyError(batch_id)
+    if row["status"] != "failed":
+        raise ValueError("只有被退回的批次可以重试")
+    ids = json.loads(row["entry_ids_json"] or "[]")
+    already_posted = conn.execute(
+        "SELECT COUNT(*) FROM journal_entry WHERE id IN (%s) AND status = 'posted'" % ",".join("?" for _ in ids),
+        ids,
+    ).fetchone()[0] if ids else 0
+    if already_posted:
+        raise ValueError("批次中已有凭证过账，不能整批重试")
+    rows = _rows_for_ids(conn, ids, batch_id)
+    if not rows:
+        raise ValueError("批次没有可重放的分录")
+    ok, response = _push(rows, batch_id)
+    status = "posted" if ok else "exported"
+    conn.execute("UPDATE gl_posting_batch SET status = ?, response = ? WHERE id = ?", (status, response, batch_id))
+    if ok:
+        conn.executemany("UPDATE journal_entry SET status = 'posted' WHERE id = ?", [(i,) for i in ids])
+    audit.append(conn, user["name"], "重试总账过账", "batch", batch_id,
+                 f"{len(ids)} 张凭证，状态 {status}")
+    conn.commit()
+    return {"id": batch_id, "status": status, "entries": len(ids), "lines": len(rows), "response": response}
 
 
 def list_batches(conn: sqlite3.Connection, limit: int = 20) -> list[dict]:

@@ -1,3 +1,6 @@
-# 本地 SQLite 演示不需要任何第三方依赖。
-# 只有连接 PostgreSQL 时才需要 psycopg。
+# 本地 SQLite 基础运行不需要第三方依赖。
+# 披露报告导出（Excel/Word）需要 openpyxl 和 python-docx。
+# 连接 PostgreSQL 时才需要 psycopg。
 psycopg[binary]>=3.1
+openpyxl>=3.1
+python-docx>=1.1

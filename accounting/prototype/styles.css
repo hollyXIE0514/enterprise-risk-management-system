@@ -152,9 +152,11 @@ h1 { font-size: 22px; }
 h2 { font-size: 15px; }
 h3 { font-size: 13.5px; }
 
-.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; flex-wrap: wrap; }
+.page-head > div:first-child { flex: 1 1 320px; min-width: 0; }
+.page-head h1 { white-space: nowrap; }
 .page-head p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
-.page-head .actions { display: flex; gap: 10px; flex-shrink: 0; }
+.page-head .actions { display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -663,3 +665,43 @@ html.desk-ledger{--bg:#f3f6fa;--ink:#142b46;--muted:#5c7087;--line:#dde6ee;--acc
  .desk-ledger .sidebar .nav{overflow-x:auto}
  .desk-ledger .nav-item svg{display:none}
 }
+
+/* Calm sidebar: lighter chrome that sits behind the task instead of competing with it. */
+:root { --sidebar: #fbfdfd; --shadow: 0 1px 2px rgba(16,24,40,.03); }
+.sidebar { color: #496275; border-right: 1px solid var(--line); }
+.brand-text strong { color: var(--ink); }
+.brand-text span { color: var(--muted); }
+.nav-item { color: #496275; }
+.nav-item:hover { background: #eff6f6; color: var(--accent); }
+.nav-item.active { background: #e7f5f2; color: #076d64; }
+.nav-item.active::before { background: var(--accent); }
+.nav-item.active svg { color: #0b8075; }
+.period-card { background: #fff; border-color: var(--line); }
+.period-card span, .period-card em { color: var(--muted); }
+.period-card strong { color: var(--ink); }
+.reset-btn { color: var(--muted); }
+.reset-btn:hover { color: var(--accent); }
+.user { border-top-color: var(--line); }
+.avatar { background: var(--accent-soft); color: var(--accent); }
+.user strong { color: var(--ink); }
+.user span { color: var(--muted); }
+
+/* Grouped primary navigation and one-action page heads. */
+.sidebar { overflow-y: auto; }
+.nav-group { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; }
+.nav-group:first-child { margin-top: 0; }
+.nav-group-label { padding: 0 12px 5px; font-size: 10.5px; font-weight: 600; letter-spacing: 1px; color: #98aabb; }
+.topbar-link { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 7px; color: var(--muted); font-size: 13px; transition: background .15s, color .15s; }
+.topbar-link:hover, .topbar-link.active { background: #e7f5f2; color: var(--accent); }
+.action-menu { position: relative; display: inline-flex; }
+.action-menu > summary { list-style: none; }
+.action-menu > summary::-webkit-details-marker { display: none; }
+.menu-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 70; min-width: 220px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 30px rgba(15, 23, 42, .14); }
+.menu-panel .btn { width: 100%; justify-content: flex-start; border: 0; height: 32px; padding: 0 10px; background: transparent; color: var(--ink-2); font-size: 12.5px; }
+.menu-panel .btn:hover { background: #f1f5f9; color: var(--accent); }
+.menu-title { padding: 7px 10px 3px; font-size: 10.5px; font-weight: 600; letter-spacing: 1px; color: var(--muted-2); }
+
+/* Relationship detail: next action cue and two offset bases. */
+.next-action { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 16px; margin: -6px 0 16px; border: 1px solid #cde8e2; border-radius: 10px; background: #f4fbf9; color: var(--ink-2); font-size: 13px; }
+.next-action > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.next-kicker { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; background: #dff3ee; color: #086d64; font-size: 11px; font-weight: 650; letter-spacing: .3px; }

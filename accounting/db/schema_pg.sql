@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS exposure (
     hedged_pct    NUMERIC(6,4) NOT NULL DEFAULT 0,
     status        TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','partial','hedged','closed')),
     display_json  TEXT,
+    counterparty_entity_id TEXT REFERENCES entity(id),
     created_at    TEXT NOT NULL DEFAULT (to_char(now(), 'YYYY-MM-DD HH24:MI:SS'))
 );
 
@@ -185,6 +186,19 @@ CREATE TABLE IF NOT EXISTS amortization_schedule (
 );
 
 -- 9. 储备台账（OCI 滚动）
+CREATE TABLE IF NOT EXISTS hedge_cost_ledger (
+    id                 TEXT PRIMARY KEY,
+    relation_id        TEXT NOT NULL REFERENCES hedge_relation(id),
+    period             TEXT NOT NULL,
+    opening_cents      INTEGER NOT NULL DEFAULT 0,
+    additions_cents    INTEGER NOT NULL DEFAULT 0,
+    reclassified_cents INTEGER NOT NULL DEFAULT 0,
+    closing_cents      INTEGER NOT NULL DEFAULT 0,
+    created_at         TEXT NOT NULL DEFAULT (to_char(now(), 'YYYY-MM-DD HH24:MI:SS')),
+    UNIQUE (relation_id, period),
+    CHECK (closing_cents = opening_cents + additions_cents - reclassified_cents)
+);
+
 CREATE TABLE IF NOT EXISTS reserve_ledger (
     id                 TEXT PRIMARY KEY,
     relation_id        TEXT NOT NULL REFERENCES hedge_relation(id),
@@ -221,7 +235,80 @@ CREATE TABLE IF NOT EXISTS approval (
     approver    TEXT NOT NULL,
     decision    TEXT NOT NULL CHECK (decision IN ('approved','rejected')),
     comment     TEXT,
+    version     INTEGER NOT NULL DEFAULT 1,
     decided_at  TEXT NOT NULL DEFAULT (to_char(now(), 'YYYY-MM-DD HH24:MI:SS'))
+);
+
+-- 12.0.1 审计包哈希存证
+CREATE TABLE IF NOT EXISTS audit_package_registry (
+    id            TEXT PRIMARY KEY,
+    package_hash  TEXT NOT NULL,
+    package_type  TEXT NOT NULL,
+    scope         TEXT,
+    period        TEXT,
+    relation_id   TEXT,
+    filename      TEXT,
+    created_by    TEXT NOT NULL,
+    created_at    TEXT NOT NULL DEFAULT (to_char(now(), 'YYYY-MM-DD HH24:MI:SS'))
+);
+CREATE INDEX IF NOT EXISTS idx_package_registry_hash ON audit_package_registry(package_hash);
+
+-- 12.0.2 审计包归档（导入恢复）
+CREATE TABLE IF NOT EXISTS audit_archive (
+    id            TEXT PRIMARY KEY,
+    package_hash  TEXT NOT NULL UNIQUE,
+    package_type  TEXT NOT NULL,
+    scope         TEXT,
+    period        TEXT,
+    relation_id   TEXT,
+    filename      TEXT,
+    package_json  TEXT NOT NULL,
+    manifest_json TEXT,
+    imported_by   TEXT NOT NULL,
+    imported_at   TEXT NOT NULL DEFAULT (to_char(now(), 'YYYY-MM-DD HH24:MI:SS'))
+);
+
+-- 12.0.3 合并报表版本留痕
+CREATE TABLE IF NOT EXISTS consolidation_report_version (
+    id            TEXT PRIMARY KEY,
+    period        TEXT NOT NULL,
+    version       INTEGER NOT NULL,
+    generated_by  TEXT NOT NULL,
+    generated_at  TEXT NOT NULL,
+    snapshot_hash TEXT NOT NULL,
+    snapshot_json TEXT NOT NULL,
+    note          TEXT,
+    UNIQUE (period, version)
+);
+
+-- 12.0.4 情景预警处理记录
+CREATE TABLE IF NOT EXISTS scenario_alert_state (
+    id          TEXT PRIMARY KEY,
+    period      TEXT NOT NULL,
+    alert_id    TEXT NOT NULL,
+    status      TEXT NOT NULL CHECK (status IN ('ack','ignored')),
+    note        TEXT,
+    acted_by    TEXT NOT NULL,
+    acted_at    TEXT NOT NULL DEFAULT (to_char(now(), 'YYYY-MM-DD HH24:MI:SS')),
+    UNIQUE (period, alert_id)
+);
+
+-- 12.0.5 审计包恢复记录
+CREATE TABLE IF NOT EXISTS audit_restore_record (
+    id            TEXT PRIMARY KEY,
+    archive_id    TEXT,
+    package_hash  TEXT,
+    period        TEXT,
+    created_by    TEXT NOT NULL,
+    created_at    TEXT NOT NULL DEFAULT (to_char(now(), 'YYYY-MM-DD HH24:MI:SS')),
+    relations     INTEGER NOT NULL DEFAULT 0,
+    tests         INTEGER NOT NULL DEFAULT 0,
+    entries       INTEGER NOT NULL DEFAULT 0,
+    journal_lines INTEGER NOT NULL DEFAULT 0,
+    reserve_rows  INTEGER NOT NULL DEFAULT 0,
+    attachments   INTEGER NOT NULL DEFAULT 0,
+    approvals     INTEGER NOT NULL DEFAULT 0,
+    note          TEXT
 );
 
 -- 12. 审计日志
@@ -259,6 +346,22 @@ CREATE TABLE IF NOT EXISTS period_close (
     closed_at TEXT,
     note      TEXT
 );
+
+-- 12.2.1 合并抵销台账
+CREATE TABLE IF NOT EXISTS consolidation_elimination (
+    id             TEXT PRIMARY KEY,
+    period         TEXT NOT NULL,
+    from_entity_id TEXT NOT NULL REFERENCES entity(id),
+    to_entity_id   TEXT NOT NULL REFERENCES entity(id),
+    effect         TEXT NOT NULL CHECK (effect IN ('reserve','exposure','none')),
+    amount         NUMERIC(18,2) NOT NULL CHECK (amount > 0),
+    currency       TEXT NOT NULL DEFAULT 'CNY',
+    reference      TEXT,
+    note           TEXT,
+    created_by     TEXT NOT NULL,
+    created_at     TEXT NOT NULL DEFAULT (to_char(now(), 'YYYY-MM-DD HH24:MI:SS'))
+);
+CREATE INDEX IF NOT EXISTS idx_elimination_period ON consolidation_elimination(period);
 
 -- 12.3 总账余额（按期间导入）
 CREATE TABLE IF NOT EXISTS gl_balance (

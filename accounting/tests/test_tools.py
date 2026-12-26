@@ -28,7 +28,7 @@ class ToolTests(unittest.TestCase):
 
     def test_registry(self):
         items = tools.list_tools()
-        self.assertEqual(len(items), 11)
+        self.assertEqual(len(items), 12)
         names = {i["name"] for i in items}
         self.assertIn("generate_entries", names)
         self.assertIn("export_audit_package", names)

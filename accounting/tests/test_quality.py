@@ -52,6 +52,23 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(report["issues"], [])
         self.assertEqual(report["summary"]["healthy"], 4)
 
+    def test_exception_queue_metadata(self):
+        report = service.data_quality(self.conn)
+        issues = [i for i in report["issueDetails"] if i["relationId"] == "H-2026-042"]
+        self.assertTrue(any(i["code"] == "DOCUMENT" and i["severity"] == "warn" for i in issues))
+        self.assertTrue(any(i["code"] == "ENTRIES" and i["severity"] == "block" for i in issues))
+
+    def test_quality_exceptions_wrapper(self):
+        data = service.quality_exceptions(self.conn)
+        self.assertEqual(data["summary"]["exceptions"], len(data["exceptions"]))
+        self.assertTrue(data["exceptions"])
+
+    def test_gl_not_imported_is_quality_exception(self):
+        report = service.data_quality(self.conn)
+        self.assertFalse(report["gl"]["imported"])
+        self.assertTrue(report["glExceptions"])
+        self.assertEqual(report["glExceptions"][0]["code"], "GL_NOT_IMPORTED")
+
     def test_issue_details(self):
         report = service.data_quality(self.conn)
         issue = next(i for i in report["issues"] if i["relationId"] == "H-2026-042")

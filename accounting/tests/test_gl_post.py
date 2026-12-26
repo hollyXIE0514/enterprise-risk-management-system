@@ -55,6 +55,14 @@ class GLPostTests(unittest.TestCase):
         again = gl_post.create_batch(self.conn, "2026-12", self.accountant)
         self.assertNotEqual(batch["id"], again["id"])
 
+    def test_retry_failed_batch_reuses_same_batch(self):
+        self._reviewed()
+        batch = gl_post.create_batch(self.conn, "2026-12", self.accountant)
+        gl_post.fail_batch(self.conn, batch["id"], "科目不符", self.accountant)
+        retried = gl_post.retry_batch(self.conn, batch["id"], self.accountant)
+        self.assertEqual(retried["id"], batch["id"])
+        self.assertEqual(retried["status"], "exported")
+
     def test_download_csv(self):
         self._reviewed()
         batch = gl_post.create_batch(self.conn, "2026-12", self.accountant)

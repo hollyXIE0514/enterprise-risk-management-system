@@ -20,6 +20,18 @@
     online: false,
     user: null,
     allowOffline: false,
+    lineage: null,
+    lineageFor: null,
+    lineageLoading: false,
+    lineageError: null,
+    scenario: null,
+    scenarioLoading: false,
+    scenarioError: null,
+    auditVerify: null,
+    auditArchiveResult: null,
+    groupScenario: null,
+    groupScenarioLoading: false,
+    groupScenarioError: null,
   };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -235,7 +247,7 @@
         <div class="card-body">
           ${sparkline(DB.trend)}
           <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted-2)">
-            ${DB.trendLabels.map((t) => `<span>${t}</span>`).join("")}
+            ${(DB.trendLabels || []).map((t) => `<span>${t}</span>`).join("")}
           </div>
         </div>
       </div>
@@ -399,6 +411,24 @@
     });
   }
 
+  function openHedgeCostReclassify(r) {
+    openFormModal("结转套期成本", `${r.relationId} · 当前套期成本 ¥${fmt0(r.closing)}`, `
+      <label class="modal-field">结转金额<input id="hc-amount" type="number" step="0.01" value="${Math.abs(r.closing)}"></label>
+      <label class="modal-field">结转去向<select id="hc-target">
+        <option value="pl">转当期损益</option>
+        <option value="inventory">转存货成本</option>
+      </select></label>
+      <label class="modal-field">说明<textarea id="hc-note">套期成本结转</textarea></label>
+    `, "确认结转", function (button) {
+      button.disabled = true;
+      window.HAAApi.post(`/api/relations/${r.relationId}/hedge-cost/reclassify`, {
+        amount: Number($("#hc-amount").value), target: $("#hc-target").value,
+      })
+        .then(() => refreshFromApi().then(() => { closeModal(); toast("套期成本已结转"); }))
+        .catch((err) => { button.disabled = false; toast(err.message); });
+    });
+  }
+
   function openTerminate(r) {
     const body = $("#modal-body");
     body.innerHTML = `
@@ -511,11 +541,15 @@
   }
 
   function sparkline(values) {
+    const vals = (Array.isArray(values) ? values : []).map(Number).filter(Number.isFinite);
+    if (vals.length < 2) {
+      return `<div class="hint" style="padding:22px 0">暂无历史储备趋势，待有多个期间数据后显示。</div>`;
+    }
     const w = 560;
     const h = 64;
-    const max = Math.max.apply(null, values);
-    const step = w / (values.length - 1);
-    const pts = values.map((v, i) => [i * step, h - 6 - (v / max) * (h - 14)]);
+    const max = Math.max.apply(null, vals) || 1;
+    const step = w / (vals.length - 1);
+    const pts = vals.map((v, i) => [i * step, h - 6 - (v / max) * (h - 14)]);
     const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
     const area = `${line} L${w} ${h} L0 ${h} Z`;
     const last = pts[pts.length - 1];
@@ -585,6 +619,7 @@
           </div>
         </td>
         <td>${e.status === "已套保" ? '<span class="pill green">已套保</span>' : e.status === "部分套保" ? '<span class="pill amber">部分套保</span>' : '<span class="pill gray">未套保</span>'}</td>
+        <td>${e.counterpartyEntityId ? `<span class="pill blue">${esc(e.counterpartyEntityName || e.counterpartyEntityId)}</span>` : (canWrite() ? `<button class="btn btn-ghost btn-sm" data-action="set-internal-counterparty" data-id="${e.id}">设为内部</button>` : "—")}</td>
       </tr>`
       )
       .join("");
@@ -593,8 +628,12 @@
     <div class="page-head">
       <div><h1>敞口池</h1><p>按主体、币种、期限归集的可套保敞口，未做内部交易抵销。</p></div>
       <div class="actions">
-        ${state.online && canWrite() ? `<label class="btn btn-ghost" style="cursor:pointer">导入敞口<input id="exp-file" type="file" accept=".csv,text/csv" hidden></label><button class="btn btn-ghost" data-action="exposure-template">下载模板</button>` : ""}
         ${canWrite() ? `<button class="btn btn-primary" data-action="new-relation">${ICON.plus}发起套保</button>` : ""}
+        ${state.online && canWrite() ? `<details class="action-menu"><summary class="btn btn-ghost">更多操作</summary><div class="menu-panel">
+          <div class="menu-title">敞口数据</div>
+          <label class="btn btn-ghost" style="cursor:pointer">导入敞口<input id="exp-file" type="file" accept=".csv,text/csv" hidden></label>
+          <button class="btn btn-ghost" data-action="exposure-template">下载模板</button>
+        </div></details>` : ""}
       </div>
     </div>
     ${(() => {
@@ -617,7 +656,7 @@
       <div class="card-head"><h2>敞口台账</h2><span class="sub">按到期日排序</span></div>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>敞口</th><th>项目性质</th><th>风险</th><th class="num">金额</th><th>到期日</th><th>套保比例</th><th>状态</th></tr></thead>
+          <thead><tr><th>敞口</th><th>项目性质</th><th>风险</th><th class="num">金额</th><th>到期日</th><th>套保比例</th><th>状态</th><th>内部对手方</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
@@ -627,7 +666,7 @@
       <div class="card-head"><h2>净敞口</h2><span class="sub">仅外汇，按币种与到期月归集</span></div>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>币种</th><th>到期月</th><th class="num">收入</th><th class="num">支出</th><th class="num">净额</th><th>笔数</th></tr></thead>
+          <thead><tr><th>币种</th><th>到期月</th><th class="num">收入</th><th class="num">支出</th><th class="num">抵销影响</th><th class="num">净额</th><th>笔数</th></tr></thead>
           <tbody>
             ${(DB.netExposures || []).map((n) => `
               <tr class="no-hover">
@@ -635,6 +674,7 @@
                 <td>${n.bucket}</td>
                 <td class="num">${fmt0(n.inflow)}</td>
                 <td class="num">${fmt0(n.outflow)}</td>
+                <td class="num muted">${n.eliminated ? fmt0(n.eliminated) : "—"}</td>
                 <td class="num strong">${n.net < 0 ? "−" : ""}${fmt0(Math.abs(n.net))}</td>
                 <td>${n.count}</td>
               </tr>`).join("") || `<tr class="no-hover"><td colspan="6" class="muted">暂无可归集的外汇敞口</td></tr>`}
@@ -687,10 +727,15 @@
           <option value="">全部主体</option>
           ${[...new Set(state.relations.map((r) => r.entity))].map((e) => `<option value="${e}" ${state.entityFilter === e ? "selected" : ""}>${e}</option>`).join("")}
         </select>
-        ${DB.mode !== "standalone" && state.online && canWrite() ? `<label class="btn btn-ghost" style="cursor:pointer">导入上游包<input id="bundle-file" type="file" accept=".json,application/json" hidden></label><button class="btn btn-ghost" data-action="bundle-sample">下载示例包</button>` : ""}
-        ${state.online && canWrite() ? `<label class="btn btn-ghost" style="cursor:pointer">导入合约<input id="ins-file" type="file" accept=".csv,text/csv" hidden></label><button class="btn btn-ghost" data-action="instrument-template">下载模板</button>` : ""}
-        ${canWrite() ? `<button class="btn btn-ghost" data-action="new-net-investment">新建净投资</button>` : ""}
         ${canWrite() ? `<button class="btn btn-primary" data-action="new-relation">${ICON.plus}新建关系</button>` : ""}
+        ${state.online ? `<details class="action-menu"><summary class="btn btn-ghost">更多操作</summary><div class="menu-panel">
+          <div class="menu-title">导入与模板</div>
+          ${DB.mode !== "standalone" && canWrite() ? `<label class="btn btn-ghost" style="cursor:pointer">导入上游包<input id="bundle-file" type="file" accept=".json,application/json" hidden></label><button class="btn btn-ghost" data-action="bundle-sample">下载示例包</button>` : ""}
+          ${canWrite() ? `<label class="btn btn-ghost" style="cursor:pointer">导入合约<input id="ins-file" type="file" accept=".csv,text/csv" hidden></label><button class="btn btn-ghost" data-action="instrument-template">下载模板</button>` : ""}
+          <div class="menu-title">其他</div>
+          <button class="btn btn-ghost" data-action="export-memo-batch">${ICON.down}批量备忘录</button>
+          ${canWrite() ? `<button class="btn btn-ghost" data-action="new-net-investment">新建净投资</button>` : ""}
+        </div></details>` : ""}
       </div>
     </div>
     <div class="card">
@@ -709,6 +754,22 @@
     </div>`;
   }
 
+  function relationNextStep(r) {
+    if (r.status === "pending") return { text: "关系待复核；复核通过后才能进入测试和计量。", action: null };
+    if (r.status === "terminated") return { text: "关系已终止；可查看终止记录、剩余储备和披露。", action: null };
+    if (!(r.tests || []).length) {
+      return { text: "尚未运行有效性测试；先完成测试，再生成会计凭证。", action: canWrite() ? { action: "run-test", label: "运行测试" } : null };
+    }
+    const meta = r.entriesMeta || {};
+    if (!meta.persisted || !(r.entries || []).length) {
+      return { text: "测试已就绪；下一步按本期估值生成会计凭证。", action: canWrite() ? { action: "generate-entries", label: "生成凭证" } : null };
+    }
+    if (meta.status === "draft") {
+      return { text: "凭证草稿待复核；复核后才能进入期末披露和关账。", action: canApprove() ? { action: "review-entries", label: "复核凭证" } : null };
+    }
+    return { text: "凭证已复核；可继续检查披露、期末关账和审计证据。", action: null };
+  }
+
   function renderRelation(id) {
     const r = byId(id);
     if (!r) return `<div class="empty"><strong>关系不存在</strong>它可能已被归档。</div>`;
@@ -718,6 +779,7 @@
       ["effectiveness", "有效性"],
       ["accounting", "会计处理"],
       ["docs", "文档与轨迹"],
+      ["lineage", "血缘与审计"],
     ];
     const tabHtml = tabs
       .map(([k, label]) => `<button class="tab ${state.tab === k ? "active" : ""}" data-action="tab" data-tab="${k}">${label}</button>`)
@@ -728,6 +790,7 @@
     if (state.tab === "effectiveness") body = effectivenessTab(r);
     if (state.tab === "accounting") body = accountingTab(r);
     if (state.tab === "docs") body = docsTab(r);
+    if (state.tab === "lineage") body = lineageTab(r);
 
     return `
     <div class="detail-head">
@@ -761,7 +824,8 @@
         <div class="item"><div class="k">被套期项目</div><div class="v">${r.hedged.amountLabel}</div></div>
         <div class="item"><div class="k">套期工具</div><div class="v">${r.instrument.kind} · ${r.instrument.ref}</div></div>
         <div class="item"><div class="k">套期比率</div><div class="v num">${r.ratio.toFixed(2)}</div></div>
-        <div class="item"><div class="k">抵销比率</div><div class="v num">${offsetText(r)}</div></div>
+        <div class="item"><div class="k">当前计量抵销比率</div><div class="v num">${offsetText(r)}</div></div>
+        <div class="item"><div class="k">最近测试抵销比率</div><div class="v num">${r.tests && r.tests[0] && r.tests[0].offset != null ? pct(r.tests[0].offset) : "—"}</div></div>
         <div class="item"><div class="k">工具到期日</div><div class="v num">${r.instrument.end}</div></div>
         <div class="item"><div class="k">本期无效部分</div><div class="v num">${r.valuation.ineffective < 0 ? "−" : ""}¥ ${fmt0(Math.abs(r.valuation.ineffective))}</div></div>
         <div class="item"><div class="k">储备余额</div><div class="v num">${r.valuation.reserve ? "¥ " + fmt0(r.valuation.reserve) : "—"}</div></div>
@@ -769,19 +833,30 @@
       </div>
     </div>
 
+    ${(() => {
+      const next = relationNextStep(r);
+      return `<div class="next-action"><div><span class="next-kicker">下一步</span><span>${esc(next.text)}</span></div>${next.action ? `<button class="btn btn-primary btn-sm" data-action="${next.action.action}" data-id="${r.id}">${next.action.label}</button>` : ""}</div>`;
+    })()}
     ${r.status === "pending" ? pendingBanner(r) : ""}
     <div class="tabs">${tabHtml}</div>
     <div id="tab-body">${body}</div>`;
   }
 
   function pendingBanner(r) {
+    const p = r.approvalPolicy || {};
+    const selfBlocked = !!(p.preparer && state.user && p.preparer === state.user.name);
+    const already = !!(state.user && (p.approvedBy || []).includes(state.user.username));
+    const blocked = selfBlocked || already;
+    const note = p.dualApproval
+      ? `大额关系 · 需 ${p.requiredApprovals} 人审批，已批 ${p.approvedCount} 人${p.approvedBy && p.approvedBy.length ? "（" + p.approvedBy.join("、") + "）" : ""} · 制单人：${esc(p.preparer || "")}`
+      : (p.preparer ? `制单人：${esc(p.preparer)} · 四眼原则：制单人不能审批自己提交的关系` : "指定备忘录尚未复核，暂不生成会计分录。");
     return `<div class="pending-banner">
-      <div><strong>待复核</strong><span>指定备忘录尚未复核，暂不生成会计分录。</span></div>
+      <div><strong>待复核</strong><span>${note}</span></div>
       ${
         canApprove()
           ? `<div class="actions">
-               <button class="btn btn-ghost btn-sm" data-action="approve" data-id="${r.id}" data-decision="rejected">驳回</button>
-               <button class="btn btn-primary btn-sm" data-action="approve" data-id="${r.id}" data-decision="approved">通过</button>
+               <button class="btn btn-ghost btn-sm" data-action="approve" data-id="${r.id}" data-decision="rejected" ${blocked ? "disabled title=\"请由另一位复核人处理\"" : ""}>驳回</button>
+               <button class="btn btn-primary btn-sm" data-action="approve" data-id="${r.id}" data-decision="approved" ${blocked ? "disabled title=\"请由另一位复核人处理\"" : ""}>通过</button>
              </div>`
           : ""
       }
@@ -1173,6 +1248,112 @@
     </div>`;
   }
 
+  function lineageTab(r) {
+    if (!state.online) {
+      return `<div class="check warn"><span class="dot">${ICON.alert}</span><div><div class="t">血缘与审计包需要在线模式</div><div class="d">请连接后端后查看数字来源、上游包和审计链。</div></div></div>`;
+    }
+    if (state.lineageFor !== r.id) {
+      if (state.lineageError) {
+        return `<div class="check warn"><span class="dot">${ICON.alert}</span><div><div class="t">血缘加载失败</div><div class="d">${esc(state.lineageError)}</div><button class="btn btn-ghost btn-sm" style="margin-top:8px" data-action="tab" data-tab="lineage">重试</button></div></div>`;
+      }
+      if (!state.lineageLoading) {
+        state.lineageLoading = true;
+        state.lineageError = null;
+        const rid = r.id;
+        window.HAAApi.get(`/api/relations/${rid}/lineage`)
+          .then((data) => {
+            if (state.relId === rid) {
+              state.lineage = data;
+              state.lineageFor = rid;
+            }
+          })
+          .catch((err) => { state.lineageError = err.message || "接口失败"; })
+          .finally(() => { state.lineageLoading = false; render(); });
+      }
+      return `<div class="card"><div class="card-body"><div class="t">正在读取数字血缘…</div><div class="muted" style="margin-top:6px">关系、上游原始包、估值、测试、凭证、储备和审计链。</div></div></div>`;
+    }
+
+    const d = state.lineage;
+    const bundles = d.upstreamBundles || [];
+    const integrity = d.auditIntegrity || {};
+    const val = (d.relation && d.relation.valuation) || {};
+    const tests = (d.relation && d.relation.tests) || [];
+    const entries = (d.relation && d.relation.entries) || [];
+    const reserve = (d.relation && d.relation.reserveRoll) || {};
+    const audits = d.audit || [];
+    const bundleRows = bundles.map((b) => `
+      <tr class="no-hover">
+        <td>${esc(b.bundleType)}</td>
+        <td class="mono" style="font-size:11px">${esc(b.bundleId)}</td>
+        <td>${esc(b.producer)}</td>
+        <td>${b.status === "imported" ? '<span class="pill green">已入库</span>' : `<span class="pill amber">${esc(b.status)}</span>`}</td>
+        <td class="mono" style="font-size:10px">${esc((b.sha256 || "").slice(0, 16))}…</td>
+      </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无上游原始包；这条关系可能是手工创建的。</td></tr>';
+
+    const auditRows = audits.slice(-20).reverse().map((a) => `
+      <div class="tl-item">
+        <div class="t">${esc(a.action)}</div>
+        <div class="m">${esc(a.createdAt)} · ${esc(a.actor)}</div>
+        <div class="d">${esc(a.detail)}</div>
+      </div>`).join("") || '<div class="muted">暂无关系审计记录</div>';
+
+    return `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <span class="pill ${integrity.ok ? "green" : "red"}">审计链 ${integrity.ok ? "完整" : "断裂"}</span>
+      <span class="muted" style="font-size:11px">检查 ${integrity.checked || 0} / ${integrity.total || 0} 条</span>
+      <span class="muted" style="font-size:11px">包哈希 ${esc((d.packageHash || "").slice(0, 16))}…</span>
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto" data-action="export-lineage-zip" data-id="${esc(r.id)}">导出审计包 ZIP</button>
+      <button class="btn btn-primary btn-sm" data-action="export-lineage" data-id="${esc(r.id)}">导出审计包 JSON</button>
+    </div>
+
+    <div class="grid-4">
+      <div class="card kpi"><div class="label">上游包</div><div class="value">${bundles.length}<small>个</small></div><div class="foot"><span>原始 JSON 已存档</span></div></div>
+      <div class="card kpi"><div class="label">估值</div><div class="value">¥ ${fmt0(val.instrumentFV || 0)}</div><div class="foot"><span>工具变动 · 项目 ¥ ${fmt0(val.hedgedPV || 0)}</span></div></div>
+      <div class="card kpi"><div class="label">测试</div><div class="value">${tests.length}<small>次</small></div><div class="foot"><span>${tests[0] ? "最近抵销 " + pct(tests[0].offset) : "尚未测试"}</span></div></div>
+      <div class="card kpi"><div class="label">凭证 / 储备</div><div class="value">${entries.length}<small>张</small></div><div class="foot"><span>期末储备 ¥ ${fmt0(reserve.closing || 0)}</span></div></div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>数字链路</h2><span class="sub">从上游包到凭证和储备</span></div>
+      <div class="card-body" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px">
+        <span class="pill blue">A/B 原始包</span><span>→</span>
+        <span class="pill blue">关系</span><span>→</span>
+        <span class="pill blue">估值</span><span>→</span>
+        <span class="pill blue">有效性测试</span><span>→</span>
+        <span class="pill blue">凭证</span><span>→</span>
+        <span class="pill blue">储备</span><span>→</span>
+        <span class="pill blue">披露/关账</span>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>上游原始包</h2><span class="sub">这里能追踪“收到的到底是什么”</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>包</th><th>bundle_id</th><th>生产者</th><th>状态</th><th>SHA-256</th></tr></thead>
+        <tbody>${bundleRows}</tbody>
+      </table></div>
+    </div>
+
+    <div class="grid-2 mt-16">
+      <div class="card">
+        <div class="card-head"><h2>链路编号</h2></div>
+        <div class="card-body" style="font-size:12px;line-height:1.8">
+          ${d.bundleLink ? `
+            <div><span class="muted">task_id</span>　<b>${esc(d.bundleLink.task_id)}</b></div>
+            <div><span class="muted">generation_id</span>　<b>${esc(d.bundleLink.generation_id)}</b></div>
+            <div><span class="muted">case_bundle_id</span>　<b>${esc(d.bundleLink.case_bundle_id)}</b></div>
+            <div><span class="muted">derivatives_bundle_id</span>　<b>${esc(d.bundleLink.derivatives_bundle_id)}</b></div>
+            <div><span class="muted">report_bundle_id</span>　<b>${esc(d.bundleLink.report_bundle_id || "—")}</b></div>
+          ` : '<div class="muted">这条关系没有上游链路编号，可能是手工创建的关系。</div>'}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>审计链</h2><span class="sub">${audits.length} 条关系记录</span></div>
+        <div class="card-body"><div class="timeline">${auditRows}</div></div>
+      </div>
+    </div>`;
+  }
+
   function memoHTML(r) {
     const pending = r.docStatus !== "已复核";
     return `
@@ -1203,6 +1384,331 @@
     </div>`;
   }
 
+  function openCustomScenario() {
+    const current = (state.view === "group-scenarios" ? state.groupScenario : state.scenario) || {};
+    const spec = current.scenario || {};
+    const fx = Number(spec.fx || 0) * 100;
+    const commodity = Number(spec.commodity || 0) * 100;
+    const rate = Number(spec.rateBps || 0);
+    openFormModal("自定义情景", "输入冲击幅度，系统按当前市场曲线重算；不会写入账面", `
+      <label class="modal-field">外币冲击（%）<input id="custom-fx" type="number" step="0.01" value="${fx}"></label>
+      <label class="modal-field">商品冲击（%）<input id="custom-commodity" type="number" step="0.01" value="${commodity}"></label>
+      <label class="modal-field">利率冲击（bp）<input id="custom-rate" type="number" step="1" value="${rate}"></label>
+      <div class="hint">例如外币 -3%、商品 +7%、利率 -25bp，表示对应的冲击方向；0 表示不变。</div>
+    `, "运行自定义情景", function (button) {
+      const payload = {
+        fx: Number($("#custom-fx").value) / 100,
+        commodity: Number($("#custom-commodity").value) / 100,
+        rateBps: Number($("#custom-rate").value),
+      };
+      const endpoint = state.view === "group-scenarios" ? "/api/scenarios/group" : "/api/scenarios";
+      button.disabled = true;
+      window.HAAApi.post(endpoint, payload)
+        .then((data) => {
+          if (state.view === "group-scenarios") state.groupScenario = data;
+          else state.scenario = data;
+          closeModal(); render(); toast("已按自定义情景重算");
+        })
+        .catch((err) => { button.disabled = false; toast(err.message); });
+    });
+  }
+
+  function renderGroupScenarios() {
+    if (!state.online) return `<div class="page-head"><div><h1>集团情景</h1><p>需要在线连接后按行情重算。</p></div></div>`;
+    if (!state.groupScenario && !state.groupScenarioLoading) {
+      state.groupScenarioLoading = true;
+      state.groupScenarioError = null;
+      window.HAAApi.post("/api/scenarios/group", { code: "stress" })
+        .then((data) => { state.groupScenario = data; })
+        .catch((err) => { state.groupScenarioError = err.message || "集团情景计算失败"; })
+        .finally(() => { state.groupScenarioLoading = false; render(); });
+      return `<div class="page-head"><div><h1>集团情景</h1><p>正在运行集团组合压力情景…</p></div></div>`;
+    }
+    const defs = DB.scenarios || [];
+    const buttons = defs.map((d) => `<button class="btn ${state.groupScenario && state.groupScenario.scenario.code === d.code ? "btn-primary" : "btn-ghost"} btn-sm" data-action="run-group-scenario" data-code="${d.code}">${d.label}</button>`).join("")
+      + `<button class="btn ${state.groupScenario && state.groupScenario.scenario.code === "custom" ? "btn-primary" : "btn-ghost"} btn-sm" data-action="custom-scenario">自定义情景</button>`;
+    if (state.groupScenarioError) return `<div class="page-head"><div><h1>集团情景</h1><p>${esc(state.groupScenarioError)}</p></div></div>`;
+    const r = state.groupScenario;
+    if (!r) return "";
+    return `
+    <div class="page-head">
+      <div><h1>集团情景</h1><p>${esc(r.scenario.label)} · ${esc(r.scenario.description)} · ${esc(r.period)}</p></div>
+      <div class="actions"><button class="btn btn-ghost" data-action="export-group-scenario-xlsx">${ICON.down}情景结果 Excel</button><button class="btn btn-ghost" data-action="export-group-scenario-docx">${ICON.down}情景结果 Word</button><button class="btn btn-ghost" data-action="export-alert-xlsx">${ICON.down}预警报表 Excel</button><button class="btn btn-ghost" data-action="export-alert-docx">${ICON.down}预警报表 Word</button></div>
+    </div>
+    <div class="card mb-16"><div class="card-body" style="display:flex;gap:8px;flex-wrap:wrap">${buttons}</div></div>
+    <div class="grid-4">
+      <div class="card kpi"><div class="label">合并净储备 · 基准</div><div class="value">¥ ${fmt0(r.base.netReserve)}</div></div>
+      <div class="card kpi"><div class="label">合并净储备 · 情景</div><div class="value">¥ ${fmt0(r.scenarioTotals.netReserve)}</div><div class="foot"><span>变动 ${fmt0(r.delta.netReserve)}</span></div></div>
+      <div class="card kpi"><div class="label">集团净敞口 · 基准</div><div class="value">¥ ${fmt0(r.base.exposure)}</div></div>
+      <div class="card kpi"><div class="label">集团净敞口 · 情景</div><div class="value">¥ ${fmt0(r.scenarioTotals.exposure)}</div><div class="foot"><span>变动 ${fmt0(r.delta.exposure)}</span></div></div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>按主体汇总</h2><span class="sub">${r.entities.length} 个主体 · 跳过 ${r.skipped} 条关系</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>主体</th><th>币种</th><th class="num">基准储备</th><th class="num">情景储备</th><th class="num">储备变动</th><th class="num">情景无效部分</th></tr></thead>
+        <tbody>${r.entities.map((e) => `
+          <tr class="no-hover">
+            <td class="strong">${esc(e.name)}</td><td>${esc(e.currency || "CNY")}</td>
+            <td class="num">${fmt0(e.baseReserve)}</td><td class="num">${fmt0(e.scenarioReserve)}</td>
+            <td class="num">${fmt0(e.reserveDelta)}</td><td class="num">${fmt0(e.scenarioIneffective)}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="6" class="muted">暂无主体数据</td></tr>'}</tbody>
+      </table></div>
+      <div class="card-body muted" style="font-size:12px">${esc(r.note)}</div>
+    </div>
+    ${(r.alerts || []).length ? `<div class="card mt-16">
+      <div class="card-head"><h2>情景压力预警</h2><span class="sub">${r.alerts.length} 条</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>预警</th><th>说明</th><th class="num">阈值</th><th>处理状态</th></tr></thead>
+        <tbody>${r.alerts.map((a) => `
+          <tr class="no-hover"><td>${esc(a.title)}</td><td class="muted">${esc(a.detail)}</td><td class="num">${fmt0(a.threshold)}</td>
+          <td>${a.status === "ack" ? '<span class="pill green">已确认</span>' : a.status === "ignored" ? '<span class="pill gray">已忽略</span>' : `<button class="btn btn-ghost btn-sm" data-action="ack-scenario-alert" data-id="${a.id}">确认</button><button class="btn btn-ghost btn-sm" data-action="ignore-scenario-alert" data-id="${a.id}">忽略</button>`}</td></tr>`).join("")}</tbody>
+      </table></div>
+    </div>` : ""}`;
+  }
+
+  function renderScenarios() {
+    if (!state.online) return `<div class="page-head"><div><h1>情景分析</h1><p>需要在线连接后按行情重算。</p></div></div>`;
+    if (!state.scenario && !state.scenarioLoading) {
+      state.scenarioLoading = true;
+      state.scenarioError = null;
+      window.HAAApi.post("/api/scenarios", { code: "stress" })
+        .then((data) => { state.scenario = data; })
+        .catch((err) => { state.scenarioError = err.message || "情景计算失败"; })
+        .finally(() => { state.scenarioLoading = false; render(); });
+      return `<div class="page-head"><div><h1>情景分析</h1><p>正在运行组合压力情景…</p></div></div><div class="card"><div class="card-body">按外币 +5%、商品 -10%、利率 +100bp 重算。</div></div>`;
+    }
+    const defs = DB.scenarios || [];
+    const buttons = defs.map((d) => `<button class="btn ${state.scenario && state.scenario.scenario.code === d.code ? "btn-primary" : "btn-ghost"} btn-sm" data-action="run-scenario" data-code="${d.code}">${d.label}</button>`).join("")
+      + `<button class="btn ${state.scenario && state.scenario.scenario.code === "custom" ? "btn-primary" : "btn-ghost"} btn-sm" data-action="custom-scenario">自定义情景</button>`;
+    if (state.scenarioError) return `<div class="page-head"><div><h1>情景分析</h1><p>${esc(state.scenarioError)}</p></div></div>`;
+    const r = state.scenario;
+    if (!r) return "";
+    const rows = r.rows.map((x) => x.error
+      ? `<tr class="no-hover"><td class="mono" style="font-size:11px">${x.relationId}</td><td colspan="7" class="muted">跳过：${esc(x.error)}</td></tr>`
+      : `<tr class="no-hover">
+          <td class="mono" style="font-size:11px">${x.relationId}</td>
+          <td>${x.name}</td>
+          <td class="num">${fmt0(x.baseReserve)}</td><td class="num">${fmt0(x.scenarioReserve)}</td>
+          <td class="num ${x.reserveDelta >= 0 ? "up" : "down"}">${x.reserveDelta >= 0 ? "+" : ""}${fmt0(x.reserveDelta)}</td>
+          <td class="num">${fmt0(x.baseIneffective)}</td><td class="num">${fmt0(x.scenarioIneffective)}</td>
+          <td>${esc(x.scenarioConclusion)}</td>
+        </tr>`).join("");
+    return `
+    <div class="page-head">
+      <div><h1>情景分析</h1><p>${esc(r.scenario.label)} · ${esc(r.scenario.description)} · ${r.asOf}</p></div>
+      <div class="actions"><button class="btn btn-ghost" data-action="export-scenario-xlsx">${ICON.down}情景结果 Excel</button><button class="btn btn-ghost" data-action="export-scenario-docx">${ICON.down}情景结果 Word</button></div>
+    </div>
+    <div class="card mb-16"><div class="card-body" style="display:flex;gap:8px;flex-wrap:wrap">${buttons}</div></div>
+    <div class="grid-4">
+      <div class="card kpi"><div class="label">基准储备</div><div class="value">¥ ${fmt0(r.base.reserve)}</div></div>
+      <div class="card kpi"><div class="label">情景储备</div><div class="value">¥ ${fmt0(r.summary.reserve)}</div><div class="foot"><span>变动 ${fmt0(r.summary.reserveDelta)}</span></div></div>
+      <div class="card kpi"><div class="label">基准无效部分</div><div class="value">¥ ${fmt0(r.base.ineffective)}</div></div>
+      <div class="card kpi"><div class="label">情景无效部分</div><div class="value">¥ ${fmt0(r.summary.ineffective)}</div><div class="foot"><span>变动 ${fmt0(r.summary.ineffectiveDelta)}</span></div></div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>按关系</h2><span class="sub">${r.rows.length} 条 · 跳过 ${r.skipped} 条</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>关系</th><th>名称</th><th class="num">基准储备</th><th class="num">情景储备</th><th class="num">储备变动</th><th class="num">基准无效</th><th class="num">情景无效</th><th>情景结论</th></tr></thead>
+        <tbody>${rows || '<tr class="no-hover"><td colspan="8" class="muted">没有可重算的关系</td></tr>'}</tbody>
+      </table></div>
+      <div class="card-body muted" style="font-size:12px">${esc(r.note)}</div>
+    </div>`;
+  }
+
+  function renderConsolidation() {
+    const c = DB.consolidation;
+    if (!c) return `<div class="page-head"><div><h1>主体汇总</h1><p>离线模式不提供主体汇总。</p></div></div>`;
+    return `
+    <div class="page-head">
+      <div><h1>主体汇总</h1><p>报告期 ${c.period} · 按功能货币折算为 ${c.groupCurrency || "CNY"}，登记合并抵销后得到净额</p></div>
+      <div class="actions">
+        ${canWrite() ? `<button class="btn btn-primary" data-action="add-elimination">${ICON.plus}登记合并抵销</button>` : ""}
+        ${state.online ? `<details class="action-menu"><summary class="btn btn-ghost">更多操作</summary><div class="menu-panel">
+          <div class="menu-title">报表版本</div>
+          <button class="btn btn-ghost" data-action="save-consolidation-report">生成报表版本</button>
+          <div class="menu-title">审计包</div>
+          <button class="btn btn-ghost" data-action="export-group-audit">${ICON.down}导出集团审计包</button>
+          <button class="btn btn-ghost" data-action="export-group-audit-zip">${ICON.down}集团审计包 ZIP</button>
+          <button class="btn btn-ghost" data-action="export-group-audit-split">${ICON.down}按主体拆分</button>
+          <div class="menu-title">合并报表</div>
+          <button class="btn btn-ghost" data-action="export-consolidation-xlsx">${ICON.down}合并报表 Excel</button>
+          <button class="btn btn-ghost" data-action="export-consolidation-docx">${ICON.down}合并报表 Word</button>
+          <button class="btn btn-ghost" data-action="export-elimination-xlsx">${ICON.down}抵销明细 Excel</button>
+          <button class="btn btn-ghost" data-action="export-elimination-docx">${ICON.down}抵销明细 Word</button>
+        </div></details>` : ""}
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="card kpi"><div class="label">主体</div><div class="value">${c.summary.entities}<small>个</small></div></div>
+      <div class="card kpi"><div class="label">关系</div><div class="value">${c.summary.relations}<small>条</small></div></div>
+      <div class="card kpi"><div class="label">抵销前储备（${c.groupCurrency || "CNY"}）</div><div class="value">¥ ${fmt0(c.grossSummary ? c.grossSummary.reserve : c.summary.reserve)}</div><div class="foot"><span>各主体直接相加</span></div></div>
+      <div class="card kpi"><div class="label">抵销后储备（${c.groupCurrency || "CNY"}）</div><div class="value">¥ ${fmt0(c.netSummary ? c.netSummary.reserve : c.summary.reserve)}</div><div class="foot"><span>已扣除抵销 ${fmt0(c.eliminationSummary ? c.eliminationSummary.reserve : 0)}</span></div></div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>自动抵销建议</h2><span class="sub">${(c.suggestions || []).length} 条 · 双方匹配 ${(c.suggestionSummary && c.suggestionSummary.paired) || 0} 条 · 金额不一致 ${(c.suggestionSummary && c.suggestionSummary.mismatch) || 0} 条</span>${canWrite() && (c.suggestions || []).some((x) => x.paired) ? `<button class="btn btn-primary btn-sm" data-action="accept-paired-suggestions">批量采纳双方匹配</button>` : ""}</div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>内部敞口</th><th>主体</th><th>匹配</th><th>层级关系</th><th class="num">金额</th><th>说明</th><th>操作</th></tr></thead>
+        <tbody>${(c.suggestions || []).map((x) => `
+          <tr class="no-hover">
+            <td class="mono" style="font-size:11px">${esc(x.sourceExposureId)}</td>
+            <td>${esc(x.fromEntityId)} → ${esc(x.toEntityId)}</td>
+            <td>${x.matchType === "mismatch" ? '<span class="pill amber">金额不一致</span>' : x.paired ? `<span class="pill green">${x.matchType === "group" ? "多笔匹配" : "双方匹配"}</span>` : '<span class="pill gray">单边</span>'}</td>
+            <td>${esc(x.relationship || "—")}</td>
+            <td class="num">${fmt0(x.amount)}</td>
+            <td class="muted">${esc(x.note || "")}</td>
+            <td>${x.matchType === "mismatch" ? `<button class="btn btn-primary btn-sm" data-action="adjust-elimination-suggestion" data-id="${x.id}">调整并确认</button>` : `<button class="btn btn-primary btn-sm" data-action="accept-elimination-suggestion" data-id="${x.id}">采纳</button>`}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无内部交易建议；请先在敞口池设置内部对手方</td></tr>'}</tbody>
+      </table></div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>合并抵销台账</h2><span class="sub">${(c.eliminations || []).length} 笔 · 只影响合并净额，不改变单体报表</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>主体</th><th>抵销类型</th><th class="num">金额</th><th>说明</th><th>登记人</th></tr></thead>
+        <tbody>${(c.eliminations || []).map((e) => `
+          <tr class="no-hover">
+            <td>${esc(e.fromEntityId)} → ${esc(e.toEntityId)}</td>
+            <td>${e.effect === "reserve" ? "抵销储备" : e.effect === "exposure" ? "抵销敞口" : "仅备查"}</td>
+            <td class="num">${fmt0(e.groupAmount || e.amount)}</td>
+            <td class="muted">${esc(e.note || e.reference || "")}</td>
+            <td>${esc(e.createdBy)}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无合并抵销记录</td></tr>'}</tbody>
+      </table></div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>按主体</h2><span class="sub">单体口径，未抵销内部交易</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>主体</th><th class="num">关系</th><th class="num">生效</th><th class="num">储备</th><th class="num">无效部分</th><th class="num">敞口笔数</th><th class="num">敞口金额</th><th>操作</th></tr></thead>
+        <tbody>${c.entities.map((e) => `
+          <tr class="no-hover">
+            <td class="strong">${e.name}<div class="muted" style="font-size:11px;margin-top:2px">功能货币 ${e.currency || "CNY"} · 汇率 ${e.fxRate || 1}</div></td>
+            <td class="num">${e.relations}</td><td class="num">${e.active}</td>
+            <td class="num">${fmt0(e.reserve)}</td><td class="num">${fmt0(e.ineffective)}</td>
+            <td class="num">${e.exposureCount}</td><td class="num">${fmt0(e.exposureAmount)}</td>
+            <td><button class="btn btn-ghost btn-sm" data-action="consolidation-entity-detail" data-id="${e.id}">明细</button></td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无主体数据</td></tr>'}</tbody>
+      </table></div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>集团净敞口（${(DB.consolidatedExposure && DB.consolidatedExposure.groupCurrency) || "CNY"}）</h2><span class="sub">抵销后按即期汇率折算</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>到期月</th><th>币种</th><th class="num">汇率</th><th class="num">折算收入</th><th class="num">折算支出</th><th class="num">抵销影响</th><th class="num">折算净额</th></tr></thead>
+        <tbody>${((DB.consolidatedExposure && DB.consolidatedExposure.rows) || []).map((r) => `
+          <tr class="no-hover">
+            <td>${esc(r.bucket)}</td><td>${esc(r.currency)}</td><td class="num">${r.fxRate}</td>
+            <td class="num">${fmt0(r.inflow)}</td><td class="num">${fmt0(r.outflow)}</td>
+            <td class="num muted">${r.eliminated ? fmt0(r.eliminated) : "—"}</td>
+            <td class="num strong">${fmt0(r.net)}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无外汇净敞口</td></tr>'}</tbody>
+      </table></div>
+      ${DB.consolidatedExposure ? `<div class="card-body muted" style="font-size:12px">折算合计：收入 ${fmt0(DB.consolidatedExposure.summary.inflow)} · 支出 ${fmt0(DB.consolidatedExposure.summary.outflow)} · 抵销 ${fmt0(DB.consolidatedExposure.summary.eliminated)} · 净额 ${fmt0(DB.consolidatedExposure.summary.net)}</div>` : ""}
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>外币报表折算差额</h2><span class="sub">净投资历史汇率与期末汇率</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>关系</th><th>主体</th><th>币种</th><th class="num">期初汇率</th><th class="num">期末汇率</th><th class="num">折算差额</th><th class="num">套期储备</th></tr></thead>
+        <tbody>${((DB.translationDifferences && DB.translationDifferences.rows) || []).map((r) => `
+          <tr class="no-hover">
+            <td>${esc(r.relationId)}<div class="muted" style="font-size:11px">${esc(r.name)}</div></td>
+            <td>${esc(r.entity)}</td><td>${esc(r.currency)}</td>
+            <td class="num">${r.inceptionRate}</td><td class="num">${r.currentRate}</td>
+            <td class="num strong">${fmt0(r.translationDifference)}</td>
+            <td class="num">${fmt0(r.hedgeReserve)}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无境外经营净投资</td></tr>'}</tbody>
+      </table></div>
+      ${DB.translationDifferences ? `<div class="card-body muted" style="font-size:12px">折算差额合计 ${fmt0(DB.translationDifferences.summary.translationDifference)} · 套期储备 ${fmt0(DB.translationDifferences.summary.hedgeReserve)}</div>` : ""}
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>折算差额勾稽</h2><span class="sub">折算差额 + 净投资套期储备</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>关系</th><th class="num">折算差额</th><th class="num">套期储备</th><th class="num">合计影响</th><th>勾稽状态</th></tr></thead>
+        <tbody>${((DB.translationReconciliation && DB.translationReconciliation.rows) || []).map((r) => `
+          <tr class="no-hover">
+            <td>${esc(r.relationId)}</td>
+            <td class="num">${fmt0(r.translationDifference)}</td>
+            <td class="num">${fmt0(r.hedgeReserve)}</td>
+            <td class="num strong">${fmt0(r.netOciImpact)}</td>
+            <td>${r.status === "balanced" ? '<span class="pill green">勾稽</span>' : '<span class="pill amber">待查</span>'}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无净投资折算差额</td></tr>'}</tbody>
+      </table></div>
+      ${DB.translationReconciliation ? `<div class="card-body muted" style="font-size:12px">勾稽 ${DB.translationReconciliation.summary.balanced} 条 · 待查 ${DB.translationReconciliation.summary.gaps} 条 · 合计影响 ${fmt0(DB.translationReconciliation.summary.netOciImpact)}</div>` : ""}
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>多币种套期成本</h2><span class="sub">远期点 / 期权时间价值折算为 CNY</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>关系</th><th>币种</th><th class="num">工具变动</th><th class="num">即期要素</th><th class="num">套期成本</th><th class="num">折算成本</th><th>来源</th></tr></thead>
+        <tbody>${((DB.hedgeCosts && DB.hedgeCosts.rows) || []).map((r) => r.error ? `<tr class="no-hover"><td>${esc(r.relationId)}</td><td colspan="6" class="muted">跳过：${esc(r.error)}</td></tr>` : `
+          <tr class="no-hover">
+            <td>${esc(r.relationId)}<div class="muted" style="font-size:11px">${esc(r.name)}</div></td>
+            <td>${esc(r.currency)}</td>
+            <td class="num">${fmt0(r.instrumentFV)}</td>
+            <td class="num">${fmt0(r.spotComponent)}</td>
+            <td class="num">${fmt0(r.costOfHedging)}</td>
+            <td class="num strong">${fmt0(r.costOfHedgingCny)}</td>
+            <td class="muted">${esc(r.source)}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无拆分套期成本的关系</td></tr>'}</tbody>
+      </table></div>
+      ${DB.hedgeCosts ? `<div class="card-body muted" style="font-size:12px">套期成本合计 ${fmt0(DB.hedgeCosts.summary.costOfHedging)} · 折算合计 ${fmt0(DB.hedgeCosts.summary.costOfHedgingCny)}</div>` : ""}
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>套期成本台账</h2><span class="sub">期初 + 本期增加 − 本期转出 = 期末</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>关系</th><th>期间</th><th class="num">期初</th><th class="num">本期增加</th><th class="num">本期转出</th><th class="num">期末</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>${((DB.hedgeCostLedger && DB.hedgeCostLedger.rows) || []).filter((r) => !r.error).map((r) => `
+          <tr class="no-hover">
+            <td>${esc(r.relationId)}</td><td>${esc(r.period)}</td>
+            <td class="num">${fmt0(r.opening)}</td><td class="num">${fmt0(r.additions)}</td>
+            <td class="num">${fmt0(r.reclassified)}</td><td class="num strong">${fmt0(r.closing)}</td>
+            <td>${r.persisted ? '<span class="pill green">已入账</span>' : '<span class="pill amber">待生成凭证</span>'}</td>
+            <td>${canWrite() && Math.abs(r.closing) > 0 ? `<button class="btn btn-ghost btn-sm" data-action="reclassify-hedge-cost" data-id="${r.relationId}">结转</button>` : "—"}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无套期成本台账</td></tr>'}</tbody>
+      </table></div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>主体层级</h2><span class="sub">母子关系与合并范围</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>主体</th><th>上级</th><th>层级</th><th class="num">下级数</th><th>功能货币</th></tr></thead>
+        <tbody>${((DB.entityHierarchy && DB.entityHierarchy.rows) || []).map((e) => `
+          <tr class="no-hover">
+            <td class="strong" style="padding-left:${10 + (e.level || 0) * 18}px">${esc(e.name)}</td>
+            <td>${esc(e.parentName || "—")}</td><td>${e.level}</td>
+            <td class="num">${e.childCount}</td><td>${esc(e.currency || "CNY")}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无主体</td></tr>'}</tbody>
+      </table></div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>层级抵销规则</h2><span class="sub">按母子关系识别内部交易抵销范围</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>上级主体</th><th>下级主体</th><th>规则</th><th class="num">内部敞口</th><th>说明</th></tr></thead>
+        <tbody>${((DB.consolidation && DB.consolidation.hierarchyRules) || []).map((r) => `
+          <tr class="no-hover"><td>${esc(r.parentName)}</td><td>${esc(r.childName)}</td><td>${esc(r.rule)}</td>
+            <td class="num">${r.internalExposureCount}</td><td class="muted">${esc(r.note)}</td></tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无母子关系规则</td></tr>'}</tbody>
+      </table></div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>合并报表版本</h2><span class="sub">${(DB.consolidationReports || []).length} 个版本</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>版本</th><th>生成时间</th><th>操作人</th><th>说明</th><th>快照哈希</th><th>操作</th></tr></thead>
+        <tbody>${(DB.consolidationReports || []).map((r) => `
+          <tr class="no-hover">
+            <td class="strong">v${r.version}</td><td>${esc(r.generatedAt)}</td><td>${esc(r.generatedBy)}</td>
+            <td class="muted">${esc(r.note || "")}</td>
+            <td class="mono" style="font-size:10px">${esc((r.snapshotHash || "").slice(0, 16))}…</td>
+            <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-action="download-consolidation-report" data-id="${r.id}">下载</button>${r.version > 1 ? `<button class="btn btn-ghost btn-sm" data-action="compare-consolidation-report" data-id="${r.id}" data-version="${r.version}">对比上一版</button>` : ""}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="6" class="muted">暂无合并报表版本</td></tr>'}</tbody>
+      </table></div>
+    </div>`;
+  }
+
   function renderDisclosure() {
     const rows = DB.disclosure
       .map(
@@ -1220,8 +1726,12 @@
     <div class="page-head">
       <div><h1>披露包</h1><p>按 CAS 37 金融工具列报组织，数据从关系档案、估值与分录自动取数。</p></div>
       <div class="actions">
-        <button class="btn btn-ghost" data-action="export-disclosure">${ICON.down}导出披露数据</button>
         <button class="btn btn-primary" data-action="toast" data-msg="披露包已提交复核">提交复核</button>
+        <details class="action-menu"><summary class="btn btn-ghost">更多操作</summary><div class="menu-panel">
+          <div class="menu-title">导出披露包</div>
+          ${state.online ? `<button class="btn btn-ghost" data-action="export-disclosure-xlsx">${ICON.down}导出 Excel</button><button class="btn btn-ghost" data-action="export-disclosure-docx">${ICON.down}导出 Word</button>` : ""}
+          <button class="btn btn-ghost" data-action="export-disclosure">${ICON.down}导出披露数据</button>
+        </div></details>
       </div>
     </div>
     <div class="grid-4">
@@ -1270,8 +1780,13 @@
         <p>报告期 ${c.period} · ${DB.meta.entity} · 七项检查，前五项与总账对账阻断，行情仅提示</p>
       </div>
       <div class="actions">
-        ${canWrite() ? `<button class="btn btn-ghost" data-action="export-period">导出本期凭证</button>` : ""}
         ${canApprove() ? `<button class="btn btn-primary" data-action="close-period" ${canClose ? "" : "disabled"} title="${canClose ? "执行关账" : "存在阻断项或已关账"}">执行关账</button>` : ""}
+        <details class="action-menu"><summary class="btn btn-ghost">更多操作</summary><div class="menu-panel">
+          ${state.online ? `<div class="menu-title">期间审计包</div><button class="btn btn-ghost" data-action="export-period-audit">${ICON.down}导出期间审计包</button><button class="btn btn-ghost" data-action="export-period-audit-zip">${ICON.down}期间审计包 ZIP</button><button class="btn btn-ghost" data-action="export-period-audit-split">${ICON.down}按主体拆分</button>` : ""}
+          <div class="menu-title">期间操作</div>
+          ${canWrite() ? `<button class="btn btn-ghost" data-action="export-period">导出本期凭证</button>` : ""}
+          ${canApprove() && c.status === "closed" ? `<button class="btn btn-ghost" data-action="reopen-period">重开期间</button>` : ""}
+        </div></details>
       </div>
     </div>
     ${c.status === "closed" ? `<div class="verdict"><div><div class="v-main">本期已关账</div><div class="v-sub">${c.closedAt || ""} · ${c.closedBy || ""}</div></div></div>` : ""}
@@ -1299,6 +1814,20 @@
         </div>
       </div>
     </div>` : ""}
+    <div class="card mt-16">
+      <div class="card-head"><h2>期间历史</h2><span class="sub">${DB.periods ? DB.periods.periods.length : 0} 个期间</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>期间</th><th>状态</th><th class="num">关系</th><th class="num">测试</th><th class="num">凭证</th><th class="num">总账科目</th><th>关账人</th><th>关账时间</th></tr></thead>
+        <tbody>${(DB.periods ? DB.periods.periods : []).map((p) => `
+          <tr class="no-hover">
+            <td class="strong">${p.period}${p.isCurrent ? ' <span class="pill blue">当前</span>' : ""}</td>
+            <td>${p.status === "closed" ? '<span class="pill green">已关账</span>' : '<span class="pill gray">开放</span>'}</td>
+            <td class="num">${p.relations}</td><td class="num">${p.tests}</td><td class="num">${p.entries}</td><td class="num">${p.glAccounts}</td>
+            <td>${p.closedBy || "—"}</td><td>${p.closedAt || "—"}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无期间记录</td></tr>'}</tbody>
+      </table></div>
+    </div>
+
     <div class="card mt-16">
       <div class="card-head"><h2>关账检查</h2><span class="sub">${c.summary.passed} / ${c.summary.total} 通过</span></div>
       <div class="card-body"><div class="cond-list">${items}</div></div>
@@ -1385,6 +1914,7 @@
               <td class="muted" style="font-size:11px">${b.response || ""}</td>
               <td style="white-space:nowrap">
                 <button class="btn btn-ghost btn-sm" data-action="download-gl-batch" data-id="${b.id}">CSV</button>
+                ${b.status === "failed" && canWrite() ? `<button class="btn btn-ghost btn-sm" data-action="retry-gl-batch" data-id="${b.id}">重试</button>` : ""}
                 ${b.status === "exported" && canWrite() ? `<button class="btn btn-ghost btn-sm" data-action="confirm-gl-batch" data-id="${b.id}">确认</button><button class="btn btn-ghost btn-sm" data-action="fail-gl-batch" data-id="${b.id}">退回</button>` : ""}
               </td>
             </tr>`).join("") || '<tr class="no-hover"><td colspan="6" class="muted">暂未生成过账包</td></tr>'}</tbody>
@@ -1442,14 +1972,19 @@
       })
       .join("");
 
-    const issues = q.issues.length
+    const exceptions = q.issueDetails || [];
+    const ownerLabel = { accountant: "会计", reviewer: "复核", auditor: "审计", admin: "管理员" };
+    const issues = exceptions.length
       ? `<div class="table-wrap"><table class="table">
-           <thead><tr><th>关系</th><th>名称</th><th>缺少什么</th></tr></thead>
-           <tbody>${q.issues.map((it) => `
+           <thead><tr><th>级别</th><th>关系</th><th>异常</th><th>负责人</th><th>建议动作</th><th>处理</th></tr></thead>
+           <tbody>${exceptions.map((it) => `
              <tr class="no-hover">
-               <td><a class="src-link" data-action="open-relation" data-id="${it.relationId}">${it.relationId}</a></td>
-               <td>${it.name}</td>
-               <td>${it.missing.join("、")}</td>
+               <td>${it.severity === "block" ? '<span class="pill red">阻断</span>' : '<span class="pill amber">提示</span>'}</td>
+               <td><a class="src-link" data-action="open-relation" data-id="${it.relationId}">${it.relationId}</a><div class="muted" style="font-size:11px">${it.relationName || ""}</div></td>
+               <td>${it.label}</td>
+               <td>${ownerLabel[it.owner] || it.owner}</td>
+               <td class="muted">${it.action}</td>
+               <td><button class="btn btn-ghost btn-sm" data-action="open-relation" data-id="${it.relationId}">去处理</button></td>
              </tr>`).join("")}</tbody>
          </table></div>`
       : `<div class="verdict"><div><div class="v-main">本期数据齐全</div><div class="v-sub">六项指标全部满足</div></div></div>`;
@@ -1458,15 +1993,30 @@
     <div class="page-head">
       <div><h1>数据质量</h1><p>报告期 ${q.period} · ${DB.meta.entity} · 按关系计数</p></div>
       <div class="actions">
-        ${state.online && canWrite() ? `<button class="btn btn-ghost" data-action="run-evaluation">运行评测</button>` : ""}
-        <button class="btn btn-ghost" data-action="export-quality">导出报告</button>
-        <button class="btn btn-ghost" data-action="refresh-quality">刷新</button>
+        ${state.online && canWrite() ? `<button class="btn btn-primary" data-action="run-evaluation">运行评测</button>` : ""}
+        <details class="action-menu"><summary class="btn btn-ghost">更多操作</summary><div class="menu-panel">
+          <button class="btn btn-ghost" data-action="export-quality">导出报告</button>
+          <button class="btn btn-ghost" data-action="refresh-quality">刷新</button>
+        </div></details>
       </div>
     </div>
     <div class="grid-3" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">${cards}</div>
     <div class="card mt-16">
-      <div class="card-head"><h2>异常清单</h2><span class="sub">${q.summary.issues} 个关系有待补事项</span></div>
-      <div class="card-body" style="padding:${q.issues.length ? "4px 0" : "18px 20px"}">${issues}</div>
+      <div class="card-head"><h2>异常队列</h2><span class="sub">${q.summary.issues} 个关系 · ${exceptions.length} 条异常（阻断 ${q.summary.blocking || 0} / 提示 ${q.summary.warnings || 0}）</span></div>
+      <div class="card-body" style="padding:${exceptions.length ? "4px 0" : "18px 20px"}">${issues}</div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>总账对账</h2><span class="sub">${q.gl && q.gl.imported ? `${q.gl.summary.matched} / ${q.gl.summary.accounts} 科目一致` : "未导入总账"}</span></div>
+      <div class="card-body" style="padding:${(q.glExceptions || []).length ? "4px 0" : "18px 20px"}">
+        ${(q.glExceptions || []).length ? `<div class="table-wrap"><table class="table">
+          <thead><tr><th>级别</th><th>异常</th><th>建议动作</th></tr></thead>
+          <tbody>${q.glExceptions.map((x) => `
+            <tr class="no-hover">
+              <td>${x.severity === "block" ? '<span class="pill red">阻断</span>' : '<span class="pill amber">提示</span>'}</td>
+              <td>${esc(x.label)}</td><td class="muted">${esc(x.action)}</td>
+            </tr>`).join("")}</tbody>
+        </table></div>` : `<div class="verdict"><div><div class="v-main">总账对账无异常</div><div class="v-sub">总账余额与系统汇总结转一致</div></div></div>`}
+      </div>
     </div>
     <div class="card mt-16">
       <div class="card-head"><h2>导入批次</h2><span class="sub">最近 20 次</span></div>
@@ -1508,7 +2058,7 @@
         </td>
       </tr>`).join("");
     const entityRows = entities.map((e) => `
-      <tr class="no-hover"><td class="strong">${e.id}</td><td>${e.name}</td><td>${e.currency}</td></tr>`).join("");
+      <tr class="no-hover"><td class="strong">${e.id}</td><td>${e.name}</td><td>${e.currency}</td><td>${e.parentId || "—"}</td><td><button class="btn btn-ghost btn-sm" data-action="set-entity-parent" data-id="${e.id}">设置上级</button></td></tr>`).join("");
 
     return `
     <div class="page-head">
@@ -1532,6 +2082,31 @@
       </div>
     </div>
     <div class="card mt-16">
+      <div class="card-head"><h2>审批阈值</h2><span class="sub">大额关系双人审批</span></div>
+      <div class="card-body">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <label class="muted" style="font-size:12px">大额阈值（元）</label>
+          <input id="approval-threshold" type="number" min="0" step="10000" value="${DB.approvalSettings ? DB.approvalSettings.dualThreshold : 5000000}" style="width:180px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px">
+          <button class="btn btn-primary btn-sm" data-action="save-approval-threshold">保存</button>
+          <span class="hint">达到该金额需要 2 位审批人；填 0 关闭双人审批</span>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>审批矩阵</h2><span class="sub">角色与四眼原则</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>动作</th><th>允许角色</th><th>需要复核</th><th>四眼原则</th><th class="num">审批人数</th></tr></thead>
+        <tbody>${(DB.approvalMatrix || []).map((a) => `
+          <tr class="no-hover">
+            <td>${a.action}</td>
+            <td>${a.roles.map((x) => roleLabel[x] || x).join("、")}</td>
+            <td>${a.review ? '<span class="pill amber">需要</span>' : '<span class="muted">—</span>'}</td>
+            <td>${a.fourEyes ? '<span class="pill red">强制</span>' : '<span class="muted">—</span>'}</td>
+            <td class="num">${a.approvals || 1}</td>
+          </tr>`).join("")}</tbody>
+      </table></div>
+    </div>
+    <div class="card mt-16">
       <div class="card-head"><h2>用户</h2><span class="sub">${users.length} 人</span></div>
       <div class="table-wrap"><table class="table">
         <thead><tr><th>用户名</th><th>姓名</th><th>角色</th><th>状态</th><th>数据范围</th><th>操作</th></tr></thead>
@@ -1541,7 +2116,7 @@
     <div class="card mt-16">
       <div class="card-head"><h2>会计主体</h2><span class="sub">${entities.length} 个</span></div>
       <div class="table-wrap"><table class="table">
-        <thead><tr><th>编码</th><th>名称</th><th>功能货币</th></tr></thead>
+        <thead><tr><th>编码</th><th>名称</th><th>功能货币</th><th>上级主体</th><th>操作</th></tr></thead>
         <tbody>${entityRows}</tbody>
       </table></div>
     </div>`;
@@ -1574,9 +2149,79 @@
     <div class="page-head">
       <div><h1>审计轨迹</h1><p>记录谁在什么时候改了什么，任何数字都能回溯到来源与版本。</p></div>
       <div class="actions">
-        <button class="btn btn-ghost" data-action="verify-audit">校验链</button>
-        <button class="btn btn-ghost" data-action="export-audit">${ICON.down}导出审计包</button>
+        <button class="btn btn-primary" data-action="verify-audit">校验链</button>
+        <details class="action-menu"><summary class="btn btn-ghost">更多操作</summary><div class="menu-panel">
+          <div class="menu-title">审计包</div>
+          <label class="btn btn-ghost" style="cursor:pointer">导入审计包<input id="audit-import-file" type="file" accept=".zip,.json,application/zip,application/json" hidden></label>
+          <label class="btn btn-ghost" style="cursor:pointer">验证审计包<input id="audit-verify-file" type="file" accept=".zip,.json,application/zip,application/json" hidden></label>
+          <button class="btn btn-ghost" data-action="export-audit">${ICON.down}导出审计包</button>
+          <div class="menu-title">恢复记录</div>
+          <button class="btn btn-ghost" data-action="export-restore-records-xlsx">恢复记录 Excel</button>
+          <button class="btn btn-ghost" data-action="export-restore-records-docx">恢复记录 Word</button>
+        </div></details>
       </div>
+    </div>
+    ${state.auditArchiveResult ? `<div class="card mb-16">
+      <div class="card-head"><h2>审计包导入结果</h2><span class="sub">${state.auditArchiveResult.duplicate ? "已归档" : "新归档"}</span></div>
+      <div class="card-body">
+        <div class="verdict"><div><div class="v-main">${state.auditArchiveResult.duplicate ? "该审计包已在归档中" : "审计包已校验并归档"}</div><div class="v-sub">${esc(state.auditArchiveResult.archiveId || "")} · ${esc(state.auditArchiveResult.packageHash || "")}</div></div></div>
+      </div>
+    </div>` : ""}
+    ${state.auditVerify ? `<div class="card mb-16">
+      <div class="card-head"><h2>审计包校验结果</h2><span class="sub">${state.auditVerify.ok ? "通过" : "未通过"}</span></div>
+      <div class="card-body">
+        <div class="verdict"><div><div class="v-main">${state.auditVerify.ok ? "审计包校验通过" : "审计包校验失败"}</div><div class="v-sub">${esc(state.auditVerify.message || "")}</div></div></div>
+        <div class="hint" style="margin-top:10px">包哈希：${esc(state.auditVerify.packageHash || "")}<br>重算哈希：${esc(state.auditVerify.computedHash || "")}<br>关系校验数：${state.auditVerify.relationsChecked || 0}</div>
+        ${state.auditVerify.errors && state.auditVerify.errors.length ? `<div class="hint" style="color:var(--red)">${state.auditVerify.errors.map((e) => esc(e)).join("；")}</div>` : ""}
+      </div>
+    </div>` : ""}
+    <div class="card mb-16">
+      <div class="card-head"><h2>恢复记录</h2><span class="sub">${(DB.restoreRecords || []).length} 条</span></div>
+      <div class="card-body" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+        <label class="modal-field" style="margin:0">归档<select id="rr-archive"><option value="">全部</option>${(DB.auditArchives || []).map((a) => `<option value="${a.id}" ${((state.restoreFilters || {}).archiveId === a.id) ? "selected" : ""}>${esc(a.id)}</option>`).join("")}</select></label>
+        <label class="modal-field" style="margin:0">期间<input id="rr-period" placeholder="2026-12" value="${esc((state.restoreFilters || {}).period || "")}"></label>
+        <label class="modal-field" style="margin:0">操作人<input id="rr-user" placeholder="操作人" value="${esc((state.restoreFilters || {}).createdBy || "")}"></label>
+        <label class="modal-field" style="margin:0">起始日期<input id="rr-from" type="date" value="${esc((state.restoreFilters || {}).dateFrom || "")}"></label>
+        <label class="modal-field" style="margin:0">结束日期<input id="rr-to" type="date" value="${esc((state.restoreFilters || {}).dateTo || "")}"></label>
+        <button class="btn btn-primary btn-sm" data-action="filter-restore-records">筛选</button>
+        <button class="btn btn-ghost btn-sm" data-action="reset-restore-records">重置</button>
+      </div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>时间</th><th>操作人</th><th>归档</th><th>期间</th><th class="num">关系</th><th class="num">测试</th><th class="num">凭证</th><th class="num">附件</th></tr></thead>
+        <tbody>${(DB.restoreRecords || []).map((r) => `
+          <tr class="no-hover">
+            <td class="muted">${esc(r.createdAt)}</td><td>${esc(r.createdBy)}</td><td class="mono" style="font-size:11px">${esc(r.archiveId || "")}</td>
+            <td>${esc(r.period || "")}</td><td class="num">${r.relations}</td><td class="num">${r.tests}</td>
+            <td class="num">${r.entries}</td><td class="num">${r.attachments}</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无恢复记录</td></tr>'}</tbody>
+      </table></div>
+    </div>
+    <div class="card mb-16">
+      <div class="card-head"><h2>审计包归档</h2><span class="sub">${(DB.auditArchives || []).length} 条</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>时间</th><th>类型</th><th>期间</th><th>关系</th><th>文件</th><th>操作人</th><th>操作</th></tr></thead>
+        <tbody>${(DB.auditArchives || []).map((r) => `
+          <tr class="no-hover">
+            <td class="muted">${esc(r.importedAt)}</td><td>${esc(r.packageType)}</td><td>${esc(r.period || "")}</td>
+            <td>${esc(r.relationId || "")}</td><td class="muted" style="font-size:11px">${esc(r.filename || "")}</td>
+            <td>${esc(r.importedBy)}</td>
+            <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-action="download-audit-archive" data-id="${r.id}">下载</button><button class="btn btn-ghost btn-sm" data-action="download-restore-diff-xlsx" data-id="${r.id}">差异 Excel</button><button class="btn btn-ghost btn-sm" data-action="download-restore-diff-docx" data-id="${r.id}">差异 Word</button><button class="btn btn-ghost btn-sm" data-action="download-restore-report-xlsx" data-id="${r.id}">报告 Excel</button><button class="btn btn-ghost btn-sm" data-action="download-restore-report-docx" data-id="${r.id}">报告 Word</button><button class="btn btn-primary btn-sm" data-action="restore-audit-archive" data-id="${r.id}">恢复</button></td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无审计包归档</td></tr>'}</tbody>
+      </table></div>
+    </div>
+    <div class="card mb-16">
+      <div class="card-head"><h2>审计包哈希存证</h2><span class="sub">${(DB.auditRegistry || []).length} 条</span></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>时间</th><th>类型</th><th>范围</th><th>期间</th><th>文件</th><th>操作人</th><th>哈希</th></tr></thead>
+        <tbody>${(DB.auditRegistry || []).map((r) => `
+          <tr class="no-hover">
+            <td class="muted">${esc(r.createdAt)}</td>
+            <td>${esc(r.packageType)}</td><td>${esc(r.scope || "")}</td><td>${esc(r.period || "")}</td>
+            <td class="muted" style="font-size:11px">${esc(r.filename || "")}</td>
+            <td>${esc(r.createdBy)}</td>
+            <td class="mono" style="font-size:10px">${esc((r.packageHash || "").slice(0, 16))}…</td>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无审计包存证</td></tr>'}</tbody>
+      </table></div>
     </div>
     <div class="card">
       <div class="card-head"><h2>操作日志</h2><span class="sub">${state.logs.length} 条 · 不可篡改</span></div>
@@ -1901,6 +2546,7 @@
       inbox: ["工作台", "待办"],
       exposures: ["工作台", "敞口池"],
       relations: ["工作台", "套期关系"],
+      consolidation: ["工作台", "主体汇总"],
       disclosure: ["工作台", "披露包"],
       close: ["工作台", "期末关账"],
       quality: ["工作台", "数据质量"],
@@ -1917,6 +2563,10 @@
 
   function render() {
     const { view, id, tab } = parseHash();
+    if (view === "scenarios" || view === "group-scenarios") {
+      location.replace("#/dashboard");
+      return;
+    }
     state.view = view;
     state.relId = id;
     if (view === "relation" && tab) state.tab = tab;
@@ -1927,6 +2577,9 @@
     else if (view === "exposures") html = renderExposures();
     else if (view === "relations") html = renderRelations();
     else if (view === "relation") html = renderRelation(id);
+    else if (view === "scenarios") html = renderScenarios();
+    else if (view === "group-scenarios") html = renderGroupScenarios();
+    else if (view === "consolidation") html = renderConsolidation();
     else if (view === "disclosure") html = renderDisclosure();
     else if (view === "close") html = renderClose();
     else if (view === "quality") html = renderQuality();
@@ -1945,6 +2598,7 @@
 
     const navView = view === "relation" ? "relations" : view;
     $$(".nav-item").forEach((a) => a.classList.toggle("active", a.dataset.view === navView));
+    $$(".topbar-link").forEach((a) => a.classList.toggle("active", a.dataset.view === view));
     setCrumbs(view, id);
     if (integrated && DB.meta) {
       const info = $(".period-card");
@@ -1977,6 +2631,9 @@
       location.hash = "#/relations";
     } else if (action === "tab") {
       state.tab = t.dataset.tab;
+      if (state.tab === "lineage" && state.online) {
+        state.lineage = null; state.lineageFor = null; state.lineageError = null;
+      }
       render();
     } else if (action === "filter") {
       state.filter = t.dataset.filter;
@@ -2030,6 +2687,29 @@
         .catch((err) => toast(err.message));
     } else if (action === "terminate") {
       openTerminate(byId(t.dataset.id));
+    } else if (action === "custom-scenario") {
+      openCustomScenario();
+    } else if (action === "run-scenario") {
+      window.HAAApi.post("/api/scenarios", { code: t.dataset.code })
+        .then((data) => { state.scenario = data; render(); })
+        .catch((err) => toast(err.message));
+    } else if (action === "run-group-scenario") {
+      window.HAAApi.post("/api/scenarios/group", { code: t.dataset.code })
+        .then((data) => { state.groupScenario = data; render(); })
+        .catch((err) => toast(err.message));
+    } else if (action === "save-scenario-settings") {
+      window.HAAApi.post("/api/settings/scenario", {
+        reservePct: Number($("#sc-reserve").value) / 100,
+        exposurePct: Number($("#sc-exposure").value) / 100,
+        translationAbs: Number($("#sc-translation").value),
+      })
+        .then(() => refreshFromApi().then(() => toast("情景阈值已保存")))
+        .catch((err) => toast(err.message));
+    } else if (action === "save-approval-threshold") {
+      const value = Number($("#approval-threshold").value);
+      window.HAAApi.post("/api/settings/approval", { dualThreshold: value })
+        .then(() => refreshFromApi().then(() => toast("审批阈值已保存")))
+        .catch((err) => toast(err.message));
     } else if (action === "set-mode") {
       const target = t.dataset.mode;
       if (target === DB.mode) return;
@@ -2148,10 +2828,132 @@
       window.HAAApi.download("/api/exposures/template", "敞口导入模板.csv").catch((err) => toast(err.message));
     } else if (action === "gl-template") {
       window.HAAApi.download("/api/gl/template", "总账导入模板.csv").catch((err) => toast(err.message));
+    } else if (action === "export-memo-batch") {
+      window.HAAApi.download("/api/memos/batch.zip", "指定备忘录批量.zip")
+        .then(() => toast("批量备忘录已导出"))
+        .catch((err) => toast(err.message));
+    } else if (action === "export-period-audit-split") {
+      window.HAAApi.download("/api/audit/period-package-by-entity.zip", `期间审计包_按主体_${DB.closing ? DB.closing.period : ""}.zip`)
+        .catch((err) => toast(err.message));
+    } else if (action === "export-group-audit-split") {
+      window.HAAApi.download("/api/audit/group-package-by-entity.zip", `集团审计包_按主体_${DB.consolidation ? DB.consolidation.period : ""}.zip`)
+        .catch((err) => toast(err.message));
+    } else if (action === "export-period-audit-zip") {
+      window.HAAApi.download("/api/audit/period-package.zip", `期间审计包_${DB.closing ? DB.closing.period : ""}.zip`)
+        .catch((err) => toast(err.message));
+    } else if (action === "compare-consolidation-report") {
+      const reports = DB.consolidationReports || [];
+      const right = reports.find((r) => r.id === t.dataset.id);
+      const left = reports.find((r) => r.version === (right ? right.version - 1 : -1));
+      if (!left) return;
+      window.HAAApi.post("/api/consolidation/reports/compare", { leftId: left.id, rightId: right.id })
+        .then((res) => {
+          const metrics = (res.metrics || []).map((m) => `<tr><td>${esc(m.label)}</td><td class="num">${fmt0(m.left)}</td><td class="num">${fmt0(m.right)}</td><td class="num">${fmt0(m.delta)}</td></tr>`).join("");
+          const entities = (res.entities || []).map((e) => `<tr><td>${esc(e.name)}</td><td class="num">${fmt0(e.reserveLeft)}</td><td class="num">${fmt0(e.reserveRight)}</td><td class="num">${fmt0(e.reserveDelta)}</td></tr>`).join("");
+          openFormModal("合并报表版本对比", `v${res.left.version} → v${res.right.version}`, `
+            <div class="table-wrap"><table class="table"><thead><tr><th>指标</th><th class="num">基准</th><th class="num">对比</th><th class="num">变动</th></tr></thead><tbody>${metrics}</tbody></table></div>
+            <div class="hint" style="margin-top:12px">按主体储备变动</div>
+            <div class="table-wrap"><table class="table"><thead><tr><th>主体</th><th class="num">基准</th><th class="num">对比</th><th class="num">变动</th></tr></thead><tbody>${entities}</tbody></table></div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-ghost btn-sm" data-action="download-consolidation-compare-xlsx" data-left="${left.id}" data-right="${right.id}">导出差异 Excel</button><button class="btn btn-ghost btn-sm" data-action="download-consolidation-compare-docx" data-left="${left.id}" data-right="${right.id}">导出差异 Word</button></div>
+          `, "关闭", function () { closeModal(); });
+        })
+        .catch((err) => toast(err.message));
+    } else if (action === "download-consolidation-compare-xlsx" || action === "download-consolidation-compare-docx") {
+      const suffix = action.endsWith("docx") ? "docx" : "xlsx";
+      window.HAAApi.download(`/api/consolidation/reports/compare/${t.dataset.left}/${t.dataset.right}/export.${suffix}`, `合并报表版本差异.${suffix}`)
+        .catch((err) => toast(err.message));
+    } else if (action === "save-consolidation-report") {
+      const note = window.prompt("版本说明", "月度合并报表") || "";
+      window.HAAApi.post("/api/consolidation/reports", { note: note })
+        .then((res) => refreshFromApi().then(() => toast(`已生成合并报表版本 v${res.version}`)))
+        .catch((err) => toast(err.message));
+    } else if (action === "download-consolidation-report") {
+      window.HAAApi.download(`/api/consolidation/reports/${t.dataset.id}/download`, `合并报表版本_${t.dataset.id}.json`)
+        .catch((err) => toast(err.message));
+    } else if (action === "export-elimination-xlsx") {
+      window.HAAApi.download("/api/consolidation/eliminations/export.xlsx", "多币种合并抵销明细.xlsx")
+        .catch((err) => toast(err.message));
+    } else if (action === "export-elimination-docx") {
+      window.HAAApi.download("/api/consolidation/eliminations/export.docx", "多币种合并抵销明细.docx")
+        .catch((err) => toast(err.message));
+    } else if (action === "export-consolidation-xlsx") {
+      window.HAAApi.download("/api/consolidation/export.xlsx", "合并报表.xlsx")
+        .catch((err) => toast(err.message));
+    } else if (action === "export-consolidation-docx") {
+      window.HAAApi.download("/api/consolidation/export.docx", "合并报表.docx")
+        .catch((err) => toast(err.message));
+    } else if (action === "export-group-audit-zip") {
+      window.HAAApi.download("/api/audit/group-package.zip", `集团审计包_${DB.consolidation ? DB.consolidation.period : ""}.zip`)
+        .catch((err) => toast(err.message));
+    } else if (action === "export-lineage-zip") {
+      window.HAAApi.download(`/api/relations/${t.dataset.id}/audit-package.zip`, `审计包_${t.dataset.id}.zip`)
+        .then(() => toast("审计包 ZIP 已导出"))
+        .catch((err) => toast(err.message));
+    } else if (action === "download-restore-diff-xlsx" || action === "download-restore-diff-docx") {
+      const suffix = action.endsWith("docx") ? "docx" : "xlsx";
+      window.HAAApi.download(`/api/audit/archives/${t.dataset.id}/restore-diff.${suffix}`, `恢复差异_${t.dataset.id}.${suffix}`)
+        .catch((err) => toast(err.message));
+    } else if (action === "download-restore-report-xlsx" || action === "download-restore-report-docx") {
+      const suffix = action.endsWith("docx") ? "docx" : "xlsx";
+      window.HAAApi.download(`/api/audit/archives/${t.dataset.id}/restore-report.${suffix}`, `审计包恢复报告_${t.dataset.id}.${suffix}`)
+        .catch((err) => toast(err.message));
+    } else if (action === "restore-audit-archive") {
+      const archiveId = t.dataset.id;
+      window.HAAApi.post(`/api/audit/archives/${archiveId}/restore`, { apply: false })
+        .then((preview) => {
+          const rows = (preview.items || []).map((x) => `<tr><td>${x.action === "create" ? `<input type="checkbox" class="restore-rel" value="${esc(x.relationId)}" checked>` : ""}</td><td>${esc(x.relationId)}</td><td>${esc(x.action)}</td><td>${esc(x.entity || "")}</td><td>${(x.differences || []).length ? `<span class="pill amber">${x.differences.length} 项</span>` : (x.action === "skip" ? '<span class="check-ok">一致</span>' : "—")}</td></tr>`).join("");
+          const diffRows = (preview.items || []).flatMap((x) => (x.differences || []).map((d) => `<tr><td>${esc(x.relationId)}</td><td>${esc(d.field)}</td><td>${esc(d.current)}</td><td>${esc(d.package)}</td></tr>`)).join("");
+          openFormModal("审计包恢复业务数据", `仅创建缺失关系，不覆盖现有数据 · 可恢复 ${preview.summary.create} 条 · 有差异 ${preview.summary.withDifferences || 0} 条`, `
+            <div class="table-wrap"><table class="table"><thead><tr><th>选择</th><th>关系</th><th>动作</th><th>主体</th><th>差异</th></tr></thead><tbody>${rows}</tbody></table></div>
+            <div class="hint" style="margin-top:8px">跳过 ${preview.summary.skip} 条 · 不支持 ${preview.summary.unsupported} 条</div>
+            ${diffRows ? `<div class="hint" style="margin-top:12px">差异明细（当前值 / 审计包值）</div><div class="table-wrap"><table class="table"><thead><tr><th>关系</th><th>字段</th><th>当前值</th><th>审计包值</th></tr></thead><tbody>${diffRows}</tbody></table></div>` : ""}
+          `, "确认恢复", function (button) {
+            const ids = $$(".restore-rel:checked").map((x) => x.value);
+            if (!ids.length) { toast("请至少选择一条关系"); return; }
+            button.disabled = true;
+            window.HAAApi.post(`/api/audit/archives/${archiveId}/restore`, { apply: true, relationIds: ids })
+              .then((res) => refreshFromApi().then(() => { closeModal(); toast(`已恢复 ${res.summary.created} 条关系，测试 ${res.summary.tests} 条，凭证 ${res.summary.entries} 张，储备 ${res.summary.reserveRows} 行，附件 ${res.summary.attachments} 个，审批 ${res.summary.approvals} 条`); }))
+              .catch((err) => { button.disabled = false; toast(err.message); });
+          });
+        })
+        .catch((err) => toast(err.message));
+    } else if (action === "filter-restore-records") {
+      const filters = { archiveId: $("#rr-archive").value, period: $("#rr-period").value.trim(),
+        createdBy: $("#rr-user").value.trim(), dateFrom: $("#rr-from").value, dateTo: $("#rr-to").value };
+      state.restoreFilters = filters;
+      const query = Object.entries(filters).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+      window.HAAApi.get(`/api/audit/restore-records${query ? "?" + query : ""}`)
+        .then((rows) => { DB.restoreRecords = rows; render(); toast(`已筛选 ${rows.length} 条恢复记录`); })
+        .catch((err) => toast(err.message));
+    } else if (action === "reset-restore-records") {
+      state.restoreFilters = {};
+      window.HAAApi.get("/api/audit/restore-records")
+        .then((rows) => { DB.restoreRecords = rows; render(); toast("已重置恢复记录筛选"); })
+        .catch((err) => toast(err.message));
+    } else if (action === "export-restore-records-xlsx" || action === "export-restore-records-docx") {
+      const suffix = action.endsWith("docx") ? "docx" : "xlsx";
+      const filters = state.restoreFilters || {};
+      const query = Object.entries(filters).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+      window.HAAApi.download(`/api/audit/restore-records/export.${suffix}${query ? "?" + query : ""}`, `审计包恢复记录.${suffix}`)
+        .catch((err) => toast(err.message));
+    } else if (action === "download-audit-archive") {
+      window.HAAApi.download(`/api/audit/archives/${t.dataset.id}/download`, `审计包归档_${t.dataset.id}.json`)
+        .catch((err) => toast(err.message));
+    } else if (action === "export-period-audit") {
+      window.HAAApi.download("/api/audit/period-package", `期间审计包_${DB.closing ? DB.closing.period : ""}.json`)
+        .catch((err) => toast(err.message));
+    } else if (action === "export-group-audit") {
+      window.HAAApi.download("/api/audit/group-package", `集团审计包_${DB.consolidation ? DB.consolidation.period : ""}.json`)
+        .catch((err) => toast(err.message));
     } else if (action === "export-period") {
       const period = DB.closing ? DB.closing.period : "";
       window.HAAApi.download(`/api/exports/entries?period=${encodeURIComponent(period)}`, `凭证_${period}.csv`)
         .then((res) => toast(res.warnings ? `已导出，${res.warnings} 行科目编码为空` : "已导出本期凭证"))
+        .catch((err) => toast(err.message));
+    } else if (action === "reopen-period") {
+      const reason = window.prompt("重开期间原因", "期末调整") || "";
+      window.HAAApi.post("/api/closing/reopen", { reason: reason })
+        .then(() => refreshFromApi().then(() => toast("期间已重开")))
         .catch((err) => toast(err.message));
     } else if (action === "close-period") {
       window.HAAApi.post("/api/closing/close")
@@ -2209,6 +3011,10 @@
       window.HAAApi.post(`/api/gl/post-batches/${t.dataset.id}/confirm`)
         .then(() => refreshFromApi().then(() => toast("已确认过账")))
         .catch((err) => toast(err.message));
+    } else if (action === "retry-gl-batch") {
+      window.HAAApi.post(`/api/gl/post-batches/${t.dataset.id}/retry`)
+        .then((res) => refreshFromApi().then(() => toast(res.status === "posted" ? "已重试并推送总账" : "已重试，等待人工确认")))
+        .catch((err) => toast(err.message));
     } else if (action === "fail-gl-batch") {
       const reason = window.prompt("总账退回原因", "科目或金额不符") || "";
       window.HAAApi.post(`/api/gl/post-batches/${t.dataset.id}/fail`, { reason: reason })
@@ -2219,6 +3025,9 @@
         .then((res) => refreshFromApi().then(() =>
           toast(res.executed.length ? `已补 ${res.executed.length} 项测试或凭证` : "没有需要补的测试或凭证")))
         .catch((err) => toast(err.message));
+    } else if (action === "reclassify-hedge-cost") {
+      const row = ((DB.hedgeCostLedger && DB.hedgeCostLedger.rows) || []).find((x) => x.relationId === t.dataset.id);
+      if (row) openHedgeCostReclassify(row);
     } else if (action === "reclassify-reserve") {
       openReclassify(byId(t.dataset.id));
     } else if (action === "set-final-attachment") {
@@ -2246,8 +3055,18 @@
         .catch((err) => toast(err.message));
     } else if (action === "export-audit") {
       download(`审计包_${DB.meta.asOf}.json`, { meta: DB.meta, relations: state.relations, alerts: DB.alerts, disclosure: DB.disclosure, logs: state.logs });
+    } else if (action === "export-lineage") {
+      window.HAAApi.download(`/api/relations/${t.dataset.id}/audit-package`, `审计包_${t.dataset.id}.json`)
+        .then(() => toast("审计包已导出"))
+        .catch((err) => toast("审计包导出失败：" + err.message));
     } else if (action === "export-relation") {
       download(`档案_${t.dataset.id}.json`, byId(t.dataset.id));
+    } else if (action === "export-disclosure-xlsx") {
+      window.HAAApi.download("/api/disclosure/export.xlsx", `披露报告_${DB.meta.period.replace(/[^0-9]/g, "-")}.xlsx`)
+        .catch((err) => toast(err.message));
+    } else if (action === "export-disclosure-docx") {
+      window.HAAApi.download("/api/disclosure/export.docx", `披露报告_${DB.meta.period.replace(/[^0-9]/g, "-")}.docx`)
+        .catch((err) => toast(err.message));
     } else if (action === "export-disclosure") {
       download("披露数据_2026-12.json", { meta: DB.meta, items: DB.disclosure });
     } else if (action === "pick-hedge-type") {
@@ -2572,6 +3391,30 @@
     }
     const input = e.target;
     if (!input || !input.files || !input.files[0]) return;
+    if (input.id === "audit-import-file") {
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = function () {
+        const base64 = String(reader.result || "").split(",")[1] || "";
+        window.HAAApi.post("/api/audit/import-package", { filename: file.name, contentBase64: base64 })
+          .then((res) => refreshFromApi().then(() => { state.auditArchiveResult = res; render(); toast(res.duplicate ? "审计包已归档" : "审计包已导入归档"); }))
+          .catch((err) => toast(err.message));
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+    if (input.id === "audit-verify-file") {
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = function () {
+        const base64 = String(reader.result || "").split(",")[1] || "";
+        window.HAAApi.post("/api/audit/verify-package", { filename: file.name, contentBase64: base64 })
+          .then((res) => { state.auditVerify = res; render(); toast(res.ok ? "审计包校验通过" : "审计包校验失败"); })
+          .catch((err) => toast(err.message));
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
     if (input.id === "att-file") {
       const relationId = input.dataset.id;
       const file = input.files[0];

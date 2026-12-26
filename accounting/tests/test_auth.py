@@ -55,6 +55,7 @@ class ApprovalTests(unittest.TestCase):
         self.conn = db.init(self.path)
         self.reviewer = auth.authenticate(self.conn, "wangmin", "demo1234")
         self.accountant = auth.authenticate(self.conn, "chenke", "demo1234")
+        self.admin = auth.authenticate(self.conn, "admin", "demo1234")
 
     def tearDown(self):
         self.conn.close()
@@ -105,6 +106,57 @@ class ApprovalTests(unittest.TestCase):
         service.approve(self.conn, relation_id, self.reviewer, "approved")
         with self.assertRaises(ValueError):
             service.approve(self.conn, relation_id, self.reviewer, "approved")
+
+    def test_four_eyes_blocks_self_approval(self):
+        created = service.create_relation(
+            self.conn,
+            {"exposureId": "EXP-2026-005", "type": "远期", "notional": 2400000, "rate": "7.0850"},
+            actor="王敏",
+        )
+        with self.assertRaises(ValueError):
+            service.approve(self.conn, created["id"], self.reviewer, "approved")
+
+    def test_approval_policy_identifies_preparer(self):
+        relation_id = self._pending_relation()
+        policy = service.approval_policy(self.conn, relation_id, self.accountant)
+        self.assertEqual(policy["preparer"], "陈可")
+        self.assertTrue(policy["selfApprovalBlocked"])
+        reviewer_policy = service.approval_policy(self.conn, relation_id, self.reviewer)
+        self.assertFalse(reviewer_policy["selfApprovalBlocked"])
+
+    def test_approval_matrix(self):
+        matrix = service.approval_matrix()
+        self.assertTrue(any(item["fourEyes"] for item in matrix))
+
+    def test_large_relation_requires_two_approvals(self):
+        created = service.create_relation(
+            self.conn,
+            {"exposureId": "EXP-2026-007", "type": "远期", "notional": 6000000},
+            actor="陈可",
+        )
+        rid = created["id"]
+        first = service.approve(self.conn, rid, self.reviewer, "approved", "一级审批")
+        self.assertEqual(first["status"], "pending")
+        self.assertEqual(first["approvalPolicy"]["approvedCount"], 1)
+        self.assertTrue(first["approvalPolicy"]["dualApproval"])
+        with self.assertRaises(ValueError):
+            service.approve(self.conn, rid, self.reviewer, "approved", "重复审批")
+        second = service.approve(self.conn, rid, self.admin, "approved", "二级审批")
+        self.assertNotEqual(second["status"], "pending")
+        self.assertEqual(second["approvalPolicy"]["approvedCount"], 2)
+
+    def test_approval_threshold_is_configurable(self):
+        created = service.create_relation(
+            self.conn,
+            {"exposureId": "EXP-2026-005", "type": "远期", "notional": 6000000},
+            actor="陈可",
+        )
+        rid = created["id"]
+        self.assertTrue(service.approval_policy(self.conn, rid)["dualApproval"])
+        service.set_approval_threshold(self.conn, 10000000, self.admin)
+        self.assertFalse(service.approval_policy(self.conn, rid)["dualApproval"])
+        service.set_approval_threshold(self.conn, 0, self.admin)
+        self.assertFalse(service.approval_policy(self.conn, rid)["dualApproval"])
 
     def test_invalid_decision(self):
         relation_id = self._pending_relation()

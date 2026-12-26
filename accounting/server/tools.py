@@ -139,6 +139,21 @@ TOOLS = {
         "requires_review": True,
         "handler": lambda conn, args, user: service.generate_entries(conn, args["id"], user),
     },
+    "price_option": {
+        "title": "期权估值与 Greeks",
+        "description": "按 Black-Scholes 计算欧式期权价格、内在价值、时间价值和 Greeks",
+        "method": "read",
+        "roles": READ_ROLES,
+        "input": {"option_type": "call/put", "spot": "标的现价", "strike": "执行价",
+                  "years": "剩余年限", "rate": "无风险利率", "volatility": "波动率"},
+        "output": "期权价格、内在价值、时间价值、Delta/Gamma/Vega/Theta/Rho",
+        "idempotent": True,
+        "requires_review": False,
+        "handler": lambda conn, args, user: __import__("engine.options", fromlist=["price_option"]).price_option(
+            args.get("option_type", "call"), float(args["spot"]), float(args["strike"]),
+            float(args["years"]), float(args["rate"]), float(args["volatility"]),
+            args.get("position", "long")),
+    },
     "revalue": {
         "title": "按市场数据重估",
         "description": "用当前行情重算工具和项目的公允价值变动",
