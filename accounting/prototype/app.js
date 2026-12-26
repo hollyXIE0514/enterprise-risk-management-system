@@ -749,7 +749,7 @@
               <thead><tr><th>编号</th><th>关系</th><th>类型</th><th>被套期风险</th><th class="num">比率</th><th class="num">抵销</th><th class="num">储备</th><th>状态</th></tr></thead>
               <tbody>${rows}</tbody>
             </table></div>`
-          : `<div class="empty"><strong>没有匹配的关系</strong>换个关键词，或调整筛选条件。</div>`
+          : `<div class="empty"><strong>没有匹配的关系</strong>换个关键词，或调整筛选条件。<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-action="clear-relation-filters">清除筛选</button></div></div>`
       }
     </div>`;
   }
@@ -2637,6 +2637,13 @@
       render();
     } else if (action === "filter") {
       state.filter = t.dataset.filter;
+      render();
+    } else if (action === "clear-relation-filters") {
+      state.filter = "all";
+      state.entityFilter = "";
+      state.search = "";
+      const search = $("#global-search");
+      if (search) search.value = "";
       render();
     } else if (action === "run-test") {
       const rid = t.dataset.id;
