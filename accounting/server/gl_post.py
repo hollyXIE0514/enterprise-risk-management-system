@@ -12,6 +12,57 @@ import urllib.request
 from datetime import datetime
 
 
+def _lock_postings(conn: sqlite3.Connection) -> None:
+    """Serialize batch creation/retry/confirm for this ledger.
+
+    SQLite uses a write lock before checking voucher ownership; PostgreSQL uses
+    an advisory transaction lock.  The lock covers the simulated push so two
+    callers cannot reserve or post the same voucher.
+    """
+    if getattr(conn, "is_postgres", False):
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext('haa_gl_postings'))")
+    else:
+        if getattr(conn, "in_transaction", False):
+            conn.commit()
+        conn.execute("PRAGMA busy_timeout = 30000")
+        conn.execute("BEGIN IMMEDIATE")
+
+
+def _overlapping_batches(conn: sqlite3.Connection, ids: list[str], exclude_batch: str | None = None) -> list[str]:
+    wanted = set(ids)
+    clashes: list[str] = []
+    for row in conn.execute(
+        "SELECT id, entry_ids_json FROM gl_posting_batch WHERE status IN ('exported','posted')"
+    ).fetchall():
+        if exclude_batch and row["id"] == exclude_batch:
+            continue
+        claimed = set(json.loads(row["entry_ids_json"] or "[]"))
+        if wanted & claimed:
+            clashes.append(row["id"])
+    return clashes
+
+
+def _ensure_available(conn: sqlite3.Connection, ids: list[str], exclude_batch: str | None = None) -> None:
+    """Reject an attempt to reuse a voucher already posted or reserved."""
+    if not ids:
+        return
+    marks = ",".join("?" for _ in ids)
+    rows = conn.execute(
+        f"SELECT id, status FROM journal_entry WHERE id IN ({marks})", tuple(ids)
+    ).fetchall()
+    if len(rows) != len(set(ids)):
+        raise ValueError("批次包含不存在的凭证")
+    posted = [row["id"] for row in rows if row["status"] == "posted"]
+    if posted:
+        raise ValueError("凭证已过账，不能重复入批")
+    invalid = [row["id"] for row in rows if row["status"] != "reviewed"]
+    if invalid:
+        raise ValueError("凭证不是已复核状态，不能入批")
+    clashes = _overlapping_batches(conn, ids, exclude_batch)
+    if clashes:
+        raise ValueError("凭证已被其他有效批次占用：" + "、".join(clashes))
+
+
 def _used_entry_ids(conn: sqlite3.Connection, period: str) -> set[str]:
     used: set[str] = set()
     for row in conn.execute(
@@ -91,88 +142,133 @@ def _rows_for_ids(conn: sqlite3.Connection, entry_ids: list[str], batch_id: str)
 def create_batch(conn: sqlite3.Connection, period: str, user: dict) -> dict:
     from . import audit
 
-    ids, rows = _payload(conn, period)
-    if not ids:
-        raise ValueError("没有可过账的已复核凭证")
+    _lock_postings(conn)
+    try:
+        ids, rows = _payload(conn, period)
+        if not ids:
+            raise ValueError("没有可过账的已复核凭证")
+        _ensure_available(conn, ids)
 
-    batch_id = f"GLB-{datetime.now().strftime('%Y%m%d%H%M%S%f')}"
-    for row in rows:
-        row["batch"] = batch_id
-    text = _csv(rows, batch_id)
-    ok, response = _push(rows, batch_id)
-    status = "posted" if ok else "exported"
-    conn.execute(
-        """INSERT INTO gl_posting_batch (id, period, entry_ids_json, csv_text, status, response, created_by)
-           VALUES (?, ?, ?, ?, ?, ?, ?)""",
-        (batch_id, period, json.dumps(ids), text, status, response, user["name"]),
-    )
-    if ok:
-        conn.executemany("UPDATE journal_entry SET status = 'posted' WHERE id = ?", [(i,) for i in ids])
-    audit.append(conn, user["name"], "生成总账过账包", "batch", batch_id,
-                 f"{len(ids)} 张凭证，{len(rows)} 行，状态 {status}")
-    conn.commit()
-    return {"id": batch_id, "period": period, "status": status, "entries": len(ids),
-            "lines": len(rows), "response": response, "csv": text}
+        batch_id = f"GLB-{datetime.now().strftime('%Y%m%d%H%M%S%f')}"
+        for row in rows:
+            row["batch"] = batch_id
+        text = _csv(rows, batch_id)
+        # Reserve the voucher ownership before the simulated push returns.
+        conn.execute(
+            """INSERT INTO gl_posting_batch (id, period, entry_ids_json, csv_text, status, response, created_by)
+               VALUES (?, ?, ?, ?, 'exported', '', ?)""",
+            (batch_id, period, json.dumps(ids), text, user["name"]),
+        )
+        ok, response = _push(rows, batch_id)
+        status = "posted" if ok else "exported"
+        if ok:
+            marks = ",".join("?" for _ in ids)
+            conn.execute(
+                f"UPDATE journal_entry SET status = 'posted' WHERE status = 'reviewed' AND id IN ({marks})",
+                tuple(ids),
+            )
+        conn.execute("UPDATE gl_posting_batch SET status = ?, response = ? WHERE id = ?",
+                     (status, response, batch_id))
+        audit.append(conn, user["name"], "生成总账过账包", "batch", batch_id,
+                     f"{len(ids)} 张凭证，{len(rows)} 行，状态 {status}")
+        conn.commit()
+        return {"id": batch_id, "period": period, "status": status, "entries": len(ids),
+                "lines": len(rows), "response": response, "csv": text}
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def confirm_batch(conn: sqlite3.Connection, batch_id: str, user: dict) -> dict:
     from . import audit
 
-    row = conn.execute("SELECT * FROM gl_posting_batch WHERE id = ?", (batch_id,)).fetchone()
-    if row is None:
-        raise KeyError(batch_id)
-    if row["status"] != "exported":
-        raise ValueError("只有待确认的批次可以确认")
-    ids = json.loads(row["entry_ids_json"])
-    conn.executemany("UPDATE journal_entry SET status = 'posted' WHERE id = ?", [(i,) for i in ids])
-    conn.execute("UPDATE gl_posting_batch SET status = 'posted', response = ? WHERE id = ?",
-                 ("人工确认已过账", batch_id))
-    audit.append(conn, user["name"], "确认总账过账", "batch", batch_id, f"{len(ids)} 张凭证")
-    conn.commit()
-    return {"id": batch_id, "status": "posted", "entries": len(ids)}
+    _lock_postings(conn)
+    try:
+        row = conn.execute("SELECT * FROM gl_posting_batch WHERE id = ?", (batch_id,)).fetchone()
+        if row is None:
+            raise KeyError(batch_id)
+        if row["status"] != "exported":
+            raise ValueError("只有待确认的批次可以确认")
+        ids = json.loads(row["entry_ids_json"] or "[]")
+        # Re-check ownership and status inside the write lock; another request
+        # may have reserved or posted these vouchers since the batch was made.
+        _ensure_available(conn, ids, exclude_batch=batch_id)
+        marks = ",".join("?" for _ in ids)
+        if ids:
+            cur = conn.execute(
+                f"UPDATE journal_entry SET status = 'posted' WHERE status = 'reviewed' AND id IN ({marks})",
+                tuple(ids),
+            )
+            if cur.rowcount != len(ids):
+                raise ValueError("凭证状态已变化，不能确认该批次")
+        cur = conn.execute(
+            "UPDATE gl_posting_batch SET status = 'posted', response = ? WHERE id = ? AND status = 'exported'",
+            ("人工确认已过账", batch_id),
+        )
+        if cur.rowcount != 1:
+            raise ValueError("批次状态已变化，不能重复确认")
+        audit.append(conn, user["name"], "确认总账过账", "batch", batch_id, f"{len(ids)} 张凭证")
+        conn.commit()
+        return {"id": batch_id, "status": "posted", "entries": len(ids)}
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def fail_batch(conn: sqlite3.Connection, batch_id: str, reason: str, user: dict) -> dict:
     from . import audit
 
-    row = conn.execute("SELECT * FROM gl_posting_batch WHERE id = ?", (batch_id,)).fetchone()
-    if row is None:
-        raise KeyError(batch_id)
-    conn.execute("UPDATE gl_posting_batch SET status = 'failed', response = ? WHERE id = ?",
-                 (reason or "总账退回", batch_id))
-    audit.append(conn, user["name"], "总账过账退回", "batch", batch_id, reason or "总账退回")
-    conn.commit()
-    return {"id": batch_id, "status": "failed"}
+    _lock_postings(conn)
+    try:
+        row = conn.execute("SELECT * FROM gl_posting_batch WHERE id = ?", (batch_id,)).fetchone()
+        if row is None:
+            raise KeyError(batch_id)
+        if row["status"] != "exported":
+            raise ValueError("只有待确认的批次可以退回")
+        conn.execute("UPDATE gl_posting_batch SET status = 'failed', response = ? WHERE id = ? AND status = 'exported'",
+                     (reason or "总账退回", batch_id))
+        audit.append(conn, user["name"], "总账过账退回", "batch", batch_id, reason or "总账退回")
+        conn.commit()
+        return {"id": batch_id, "status": "failed"}
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def retry_batch(conn: sqlite3.Connection, batch_id: str, user: dict) -> dict:
     """重试被总账退回的批次；同一批次号重放，不新建批次。"""
     from . import audit
 
-    row = conn.execute("SELECT * FROM gl_posting_batch WHERE id = ?", (batch_id,)).fetchone()
-    if row is None:
-        raise KeyError(batch_id)
-    if row["status"] != "failed":
-        raise ValueError("只有被退回的批次可以重试")
-    ids = json.loads(row["entry_ids_json"] or "[]")
-    already_posted = conn.execute(
-        "SELECT COUNT(*) FROM journal_entry WHERE id IN (%s) AND status = 'posted'" % ",".join("?" for _ in ids),
-        ids,
-    ).fetchone()[0] if ids else 0
-    if already_posted:
-        raise ValueError("批次中已有凭证过账，不能整批重试")
-    rows = _rows_for_ids(conn, ids, batch_id)
-    if not rows:
-        raise ValueError("批次没有可重放的分录")
-    ok, response = _push(rows, batch_id)
-    status = "posted" if ok else "exported"
-    conn.execute("UPDATE gl_posting_batch SET status = ?, response = ? WHERE id = ?", (status, response, batch_id))
-    if ok:
-        conn.executemany("UPDATE journal_entry SET status = 'posted' WHERE id = ?", [(i,) for i in ids])
-    audit.append(conn, user["name"], "重试总账过账", "batch", batch_id,
-                 f"{len(ids)} 张凭证，状态 {status}")
-    conn.commit()
-    return {"id": batch_id, "status": status, "entries": len(ids), "lines": len(rows), "response": response}
+    _lock_postings(conn)
+    try:
+        row = conn.execute("SELECT * FROM gl_posting_batch WHERE id = ?", (batch_id,)).fetchone()
+        if row is None:
+            raise KeyError(batch_id)
+        if row["status"] != "failed":
+            raise ValueError("只有被退回的批次可以重试")
+        ids = json.loads(row["entry_ids_json"] or "[]")
+        # A newer batch may have reserved these vouchers after this batch failed.
+        _ensure_available(conn, ids, exclude_batch=batch_id)
+        rows = _rows_for_ids(conn, ids, batch_id)
+        if not rows:
+            raise ValueError("批次没有可重放的分录")
+        ok, response = _push(rows, batch_id)
+        status = "posted" if ok else "exported"
+        if ok:
+            marks = ",".join("?" for _ in ids)
+            conn.execute(
+                f"UPDATE journal_entry SET status = 'posted' WHERE status = 'reviewed' AND id IN ({marks})",
+                tuple(ids),
+            )
+        conn.execute("UPDATE gl_posting_batch SET status = ?, response = ? WHERE id = ? AND status = 'failed'",
+                     (status, response, batch_id))
+        audit.append(conn, user["name"], "重试总账过账", "batch", batch_id,
+                     f"{len(ids)} 张凭证，状态 {status}")
+        conn.commit()
+        return {"id": batch_id, "status": status, "entries": len(ids), "lines": len(rows), "response": response}
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def list_batches(conn: sqlite3.Connection, limit: int = 20) -> list[dict]:

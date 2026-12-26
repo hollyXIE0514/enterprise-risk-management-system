@@ -452,6 +452,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/market/refresh":
                 self._require(user, WRITE_ROLES)
                 return self._json(service.refresh_market(conn, user))
+            if path == "/api/market/snapshot":
+                self._require(user, WRITE_ROLES)
+                return self._json(service.import_market_snapshot(conn, body, user))
 
             if path == "/api/valuations/import":
                 self._require(user, WRITE_ROLES)

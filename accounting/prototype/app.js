@@ -1757,7 +1757,10 @@
       return `<div class="page-head"><div><h1>期末关账</h1><p>离线模式不提供关账清单。</p></div></div>`;
     }
     const pill = c.status === "closed" ? ["green", "已关账"] : c.status === "blocked" ? ["red", "存在阻断"] : ["blue", "可以关账"];
-    const canClose = canApprove() && c.status === "ready";
+    const lockedPeriods = c.lockedPeriods || [];
+    const rangeValid = c.rangeValid !== false;
+    const periodConfirmed = c.periodConfirmed !== false;
+    const canClose = canApprove() && c.status === "ready" && rangeValid && periodConfirmed;
     const items = c.checks
       .map((item) => {
         const cls = item.passed ? "" : item.level === "block" ? "bad" : "warn";
@@ -1778,18 +1781,22 @@
       <div>
         <div style="display:flex;align-items:center;gap:10px"><h1>期末关账</h1><span class="pill ${pill[0]}">${pill[1]}</span></div>
         <p>报告期 ${c.periodLabel || c.period} · ${DB.meta.entity} · 七项检查，前五项与总账对账阻断，行情仅提示</p>
+        ${lockedPeriods.length ? `<p class="hint">已锁定月份：${lockedPeriods.join("、")}。当前区间检查结果见上方状态。</p>` : ""}
+        ${!rangeValid ? `<p class="hint">关账必须是完整自然月区间：开始日为当月 1 日，结束日为月末。</p>` : ""}
+        ${!periodConfirmed ? `<p class="hint">报告期间为系统按估值日期推定的候选范围，请管理员在系统设置中核对并确认后才能关账。</p>` : ""}
       </div>
       <div class="actions">
-        ${canApprove() ? `<button class="btn btn-primary" data-action="close-period" ${canClose ? "" : "disabled"} title="${canClose ? "执行关账" : "存在阻断项或已关账"}">执行关账</button>` : ""}
+        ${canApprove() ? `<button class="btn btn-primary" data-action="close-period" ${canClose ? "" : "disabled"} title="${canClose ? "执行关账" : (!rangeValid ? "当前区间不是完整自然月" : (!periodConfirmed ? "报告期间尚未由管理员确认" : "存在阻断项或已关账"))}">执行关账</button>` : ""}
         <details class="action-menu"><summary class="btn btn-ghost">更多操作</summary><div class="menu-panel">
           ${state.online ? `<div class="menu-title">期间审计包</div><button class="btn btn-ghost" data-action="export-period-audit">${ICON.down}导出期间审计包</button><button class="btn btn-ghost" data-action="export-period-audit-zip">${ICON.down}期间审计包 ZIP</button><button class="btn btn-ghost" data-action="export-period-audit-split">${ICON.down}按主体拆分</button>` : ""}
           <div class="menu-title">期间操作</div>
           ${canWrite() ? `<button class="btn btn-ghost" data-action="export-period">导出本期凭证</button>` : ""}
-          ${canApprove() && c.status === "closed" ? `<button class="btn btn-ghost" data-action="reopen-period">重开期间</button>` : ""}
+          ${canApprove() && lockedPeriods.length ? `<button class="btn btn-ghost" data-action="reopen-period">重开期间</button>` : ""}
         </div></details>
       </div>
     </div>
     ${c.status === "closed" ? `<div class="verdict"><div><div class="v-main">本期已关账</div><div class="v-sub">${c.closedAt || ""} · ${c.closedBy || ""}</div></div></div>` : ""}
+    ${lockedPeriods.length && c.status !== "closed" ? `<div class="verdict"><div><div class="v-main">历史锁定：${lockedPeriods.join("、")}</div><div class="v-sub">当前区间检查结果仍为“${pill[1]}”，不能只看历史锁定。</div></div></div>` : ""}
     <div class="grid-4">
       <div class="card kpi"><div class="label">检查项</div><div class="value">${c.summary.total}<small>项</small></div><div class="foot"><span>六项关账检查</span></div></div>
       <div class="card kpi"><div class="label">通过</div><div class="value">${c.summary.passed}<small>项</small></div><div class="foot"><span>满足条件</span></div></div>
@@ -2033,7 +2040,9 @@
     </div>
     <div class="card mt-16">
       <div class="card-head"><h2>行情时效</h2></div>
-      <div class="card-body"><div class="hint">最新行情 ${q.market.as_of || "—"} · ${q.market.ok ? "已更新到本期" : "未更新到本期"}</div></div>
+      <div class="card-body"><div class="hint">最新行情 ${q.market.as_of || "—"} · ${q.market.ok ? "已更新到本期" : "未更新到本期"}</div>
+        ${canWrite() ? `<div style="margin-top:10px"><label class="btn btn-ghost btn-sm" style="cursor:pointer">导入行情快照 JSON<input id="market-snapshot-file" type="file" accept=".json,application/json" hidden></label><span class="hint" style="margin-left:8px">估值日、来源和品种需与当前任务匹配；重复导入不会新增重复行。</span></div>` : ""}
+      </div>
     </div>`;
   }
 
@@ -2090,6 +2099,7 @@
           <label class="muted" style="font-size:12px">显示名称<input id="reporting-label" type="text" value="${esc(DB.meta.period || "")}" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px;width:210px"></label>
           <button class="btn btn-primary btn-sm" data-action="save-reporting-period">保存报告期间</button>
         </div>
+        ${DB.meta.periodConfirmed === false ? `<div class="hint" style="margin-top:8px;color:#9a6700">当前期间是系统按估值日期范围推定的候选区间，尚未确认。请核对开始/结束日期后点击“保存报告期间”，管理员确认后才能关账。</div>` : ""}
         <div class="hint" style="margin-top:8px">数据质量、期末关账、待办和期间流水线按这个区间检查；asOf 自动取结束日期。</div>
       </div>
     </div>

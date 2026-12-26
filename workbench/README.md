@@ -87,7 +87,7 @@ $env:WORKBENCH_REPORT_AI = "1"
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r simulation/requirements.txt langgraph-checkpoint-sqlite==3.0.3 aiosqlite==0.22.1 sqlite-vec==0.1.6
+.\.venv\Scripts\python.exe -m pip install -r simulation/requirements.txt -r accounting/requirements.txt langgraph-checkpoint-sqlite==3.0.3 aiosqlite==0.22.1 sqlite-vec==0.1.6
 .\run_workbench.cmd --prepare
 .\run_workbench.cmd
 ```

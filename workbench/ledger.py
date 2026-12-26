@@ -2,32 +2,9 @@
 import sqlite3
 import sys
 from uuid import uuid4
-from pathlib import Path
 from contextlib import closing
 
 from .archive import HOME, checked, load, read
-
-
-def _seed_market(conn):
-    """Ensure the task ledger has a local market snapshot for the accounting console."""
-    if conn.execute("SELECT COUNT(*) FROM market_data").fetchone()[0]:
-        return
-    for source in (HOME/"accounting/default.sqlite", HOME.parent/"accounting/server/haa.db"):
-        if not source.exists() or source.resolve() == Path(conn.execute("PRAGMA database_list").fetchone()[2]).resolve():
-            continue
-        try:
-            with closing(sqlite3.connect(source)) as src:
-                rows = src.execute(
-                    "SELECT kind, key, value, as_of, source, fetched_at FROM market_data"
-                ).fetchall()
-        except sqlite3.Error:
-            continue
-        if rows:
-            conn.executemany(
-                "INSERT OR REPLACE INTO market_data (kind, key, value, as_of, source, fetched_at) VALUES (?, ?, ?, ?, ?, ?)",
-                rows,
-            )
-            return
 
 
 def prepare(stamp):
@@ -60,7 +37,15 @@ def prepare(stamp):
             elif fresh:
                 auth.set_password(conn,row[0],password)
                 auth.set_entities(conn,row[0],ids)
-        _seed_market(conn)
+        # 任务没有显式期间时，用主估值日期范围生成待确认期间；已有设置永不覆盖。
+        from server.reporting import ensure_reporting_period, reporting_window
+        from server.disclosure_template import seed_disclosure_template
+        acct=s.get("accounting") or {}
+        hints={"periodStart":acct.get("periodStart") or s.get("periodStart"),
+               "periodEnd":acct.get("periodEnd") or s.get("periodEnd"),
+               "period":acct.get("period") or s.get("period")}
+        ensure_reporting_period(conn, hints)
+        seed_disclosure_template(conn, reporting_window(conn)["period"])
         conn.commit()
     if fresh:
         working.rename(target)

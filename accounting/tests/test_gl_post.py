@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from unittest.mock import patch  # noqa: E402
+
 from server import auth, db, gl_post, service  # noqa: E402
 
 
@@ -62,6 +64,43 @@ class GLPostTests(unittest.TestCase):
         retried = gl_post.retry_batch(self.conn, batch["id"], self.accountant)
         self.assertEqual(retried["id"], batch["id"])
         self.assertEqual(retried["status"], "exported")
+
+    def test_retry_failed_batch_is_rejected_when_newer_batch_reserved_same_entries(self):
+        self._reviewed()
+        with patch.object(gl_post, "_push", return_value=(False, "等待总账确认")) as push:
+            first = gl_post.create_batch(self.conn, "2026-12", self.accountant)
+            gl_post.fail_batch(self.conn, first["id"], "退回", self.accountant)
+            second = gl_post.create_batch(self.conn, "2026-12", self.accountant)
+            calls = push.call_count
+            with self.assertRaises(ValueError):
+                gl_post.retry_batch(self.conn, first["id"], self.accountant)
+            self.assertEqual(push.call_count, calls)
+            self.assertEqual(self.conn.execute(
+                "SELECT status FROM gl_posting_batch WHERE id = ?", (second["id"],)).fetchone()[0], "exported")
+
+    def test_confirm_is_single_use(self):
+        self._reviewed()
+        batch = gl_post.create_batch(self.conn, "2026-12", self.accountant)
+        gl_post.confirm_batch(self.conn, batch["id"], self.accountant)
+        with self.assertRaises(ValueError):
+            gl_post.confirm_batch(self.conn, batch["id"], self.accountant)
+        self.assertEqual(self.conn.execute(
+            "SELECT COUNT(*) FROM journal_entry WHERE relation_id = 'H-2026-031' AND status = 'posted'"
+        ).fetchone()[0], 1)
+
+    def test_confirm_rejects_batch_when_voucher_is_reserved_elsewhere(self):
+        self._reviewed()
+        with patch.object(gl_post, "_push", return_value=(False, "等待")):
+            first = gl_post.create_batch(self.conn, "2026-12", self.accountant)
+            gl_post.fail_batch(self.conn, first["id"], "退回", self.accountant)
+            second = gl_post.create_batch(self.conn, "2026-12", self.accountant)
+        # A stale/manual state must still be rejected on confirm.
+        self.conn.execute("UPDATE gl_posting_batch SET status = 'exported' WHERE id = ?", (first["id"],))
+        self.conn.commit()
+        with self.assertRaises(ValueError):
+            gl_post.confirm_batch(self.conn, first["id"], self.accountant)
+        self.assertEqual(self.conn.execute(
+            "SELECT status FROM gl_posting_batch WHERE id = ?", (second["id"],)).fetchone()[0], "exported")
 
     def test_download_csv(self):
         self._reviewed()

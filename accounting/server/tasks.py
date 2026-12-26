@@ -52,9 +52,22 @@ def month_end(conn: sqlite3.Connection, user: dict, dry_run: bool = False) -> di
     ).fetchall()
 
     for row in rows:
+        val = conn.execute(
+            "SELECT as_of FROM valuation WHERE relation_id = ? AND is_primary = 1 ORDER BY as_of DESC LIMIT 1",
+            (row["id"],),
+        ).fetchone()
+        val_as_of = str(val["as_of"]) if val is not None else ""
+        if not val_as_of or not (window["start"] <= val_as_of <= window["end"]):
+            steps.append({
+                "step": f"生成凭证 {row['id']}",
+                "tool": "generate_entries",
+                "status": "skipped",
+                "detail": f"主估值日 {val_as_of or '缺失'} 不在报告区间",
+            })
+            continue
         entries = conn.execute(
-            "SELECT status FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
-            (row["id"], start_month, end_month),
+            "SELECT status FROM journal_entry WHERE relation_id = ? AND entry_date BETWEEN ? AND ? AND entry_type = 'period'",
+            (row["id"], window["start"], window["end"]),
         ).fetchall()
         if entries:
             steps.append({
@@ -62,6 +75,14 @@ def month_end(conn: sqlite3.Connection, user: dict, dry_run: bool = False) -> di
                 "tool": "generate_entries",
                 "status": "skipped",
                 "detail": f"本期已有凭证（{entries[0]['status']}）",
+            })
+            continue
+        if service._period_closed(conn, val_as_of[:7]):
+            steps.append({
+                "step": f"生成凭证 {row['id']}",
+                "tool": "generate_entries",
+                "status": "skipped",
+                "detail": f"{val_as_of[:7]} 期间已关账",
             })
             continue
 
@@ -75,7 +96,8 @@ def month_end(conn: sqlite3.Connection, user: dict, dry_run: bool = False) -> di
             continue
 
         try:
-            result = tools.execute(conn, "generate_entries", {"id": row["id"]}, user)["result"]
+            result = service.generate_entries(conn, row["id"], user, commit=False)
+            conn.commit()
             generated.append({"relationId": row["id"], "version": result["entriesMeta"]["version"]})
             steps.append({
                 "step": f"生成凭证 {row['id']}",
@@ -84,6 +106,7 @@ def month_end(conn: sqlite3.Connection, user: dict, dry_run: bool = False) -> di
                 "detail": f"草稿 v{result['entriesMeta']['version']}",
             })
         except Exception as exc:  # 单步失败不影响其他关系
+            conn.rollback()
             steps.append({
                 "step": f"生成凭证 {row['id']}",
                 "tool": "generate_entries",

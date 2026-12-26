@@ -43,7 +43,7 @@ from . import market_feed
 from .accounts import load_accounts
 
 from . import db
-from .reporting import reporting_window
+from .reporting import is_full_month_window, reporting_window, window_months
 
 KIND_LABEL = {"forecast": "极可能发生的预期交易", "firm_commitment": "确定承诺",
               "asset": "已确认资产", "liability": "已确认负债", "net_investment": "境外经营净投资"}
@@ -555,7 +555,7 @@ def _book_amortization(conn: sqlite3.Connection, rel, period: str, as_of: date) 
     conn.execute("UPDATE amortization_schedule SET booked = 1 WHERE id = ?", (row["id"],))
 
 
-def generate_entries(conn: sqlite3.Connection, relation_id: str, user: dict) -> dict:
+def generate_entries(conn: sqlite3.Connection, relation_id: str, user: dict, commit: bool = True) -> dict:
     row = conn.execute("SELECT * FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone()
     if row is None:
         raise KeyError(relation_id)
@@ -638,7 +638,8 @@ def generate_entries(conn: sqlite3.Connection, relation_id: str, user: dict) -> 
 
     add_audit(conn, user["name"], "生成凭证", relation_id,
               f"版本 v{version}，{len(entries)} 张凭证")
-    conn.commit()
+    if commit:
+        conn.commit()
     return get_relation(conn, relation_id)
 
 
@@ -924,14 +925,15 @@ def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
     }
 
 
-def _disclosure(conn: sqlite3.Connection, relations: list[dict]) -> list[dict]:
+def _disclosure(conn: sqlite3.Connection, relations: list[dict], period: str | None = None) -> list[dict]:
     reserve = sum(r["valuation"]["reserve"] for r in relations if r["status"] != "terminated")
     ineffective = sum(r["valuation"]["ineffective"] for r in relations if r["status"] != "terminated")
     instrument_fv = sum(abs(r["valuation"]["instrumentFV"]) for r in relations if r["status"] != "terminated")
 
+    period = period or reporting_window(conn)["period"]
     overrides = {"D-05": round(instrument_fv, 2), "D-06": round(reserve, 2), "D-07": round(ineffective, 2)}
     items = []
-    for row in conn.execute("SELECT * FROM disclosure_item ORDER BY code").fetchall():
+    for row in conn.execute("SELECT * FROM disclosure_item WHERE period = ? ORDER BY code", (period,)).fetchall():
         is_text = row["value_text"] is not None
         value = row["value_text"] if is_text else float(row["value_num"] or 0)
         if row["code"] in overrides:
@@ -962,7 +964,7 @@ def add_audit(conn: sqlite3.Connection, actor: str, action: str, object_id: str,
     audit.append(conn, actor, action, "relation", object_id, detail)
 
 
-def run_test(conn: sqlite3.Connection, relation_id: str, actor: str = "陈可") -> dict:
+def run_test(conn: sqlite3.Connection, relation_id: str, actor: str = "陈可", commit: bool = True) -> dict:
     row = conn.execute("SELECT * FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone()
     if row is None:
         raise KeyError(relation_id)
@@ -992,7 +994,8 @@ def run_test(conn: sqlite3.Connection, relation_id: str, actor: str = "陈可") 
     )
     add_audit(conn, actor, "运行有效性测试", relation_id,
               f"抵销比率 {float(eff.offset):.2%}，结论{eff.conclusion.label}")
-    conn.commit()
+    if commit:
+        conn.commit()
     return get_relation(conn, relation_id)
 
 
@@ -1430,7 +1433,11 @@ def hedge_cost_report(conn: sqlite3.Connection, user: dict | None = None) -> dic
     meta = db.app_meta(conn, "meta") or {}
     period = (meta.get("asOf") or "")[:7]
     scope = _scope_for(conn, user)
-    mkt = market(conn)
+    try:
+        mkt = market(conn)
+    except ValueError:
+        # 任务账簿可能没有可用行情；页面仍需打开，缺失由数据质量页提示。
+        mkt = None
     rows = []
     for row in conn.execute("SELECT * FROM hedge_relation ORDER BY id").fetchall():
         if scope and row["entity_id"] not in scope:
@@ -2272,8 +2279,8 @@ def inbox(conn: sqlite3.Connection, user: dict) -> dict:
             if row["doc_status"] != "reviewed":
                 add("review", "document", row["id"], "文档待复核", "指定备忘录未复核")
             entries = conn.execute(
-                "SELECT status FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
-                (row["id"], start_month, end_month),
+                "SELECT status FROM journal_entry WHERE relation_id = ? AND entry_date BETWEEN ? AND ? AND entry_type = 'period'",
+                (row["id"], start, end),
             ).fetchall()
             if any(e["status"] == "draft" for e in entries):
                 add("review", "entries", row["id"], "凭证待复核", "本期凭证仍是草稿")
@@ -2289,14 +2296,17 @@ def inbox(conn: sqlite3.Connection, user: dict) -> dict:
             if test is None:
                 add("data", "test", row["id"], "本期未测试", "缺少有效性测试")
             entries = conn.execute(
-                "SELECT 1 FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
-                (row["id"], start_month, end_month),
+                "SELECT 1 FROM journal_entry WHERE relation_id = ? AND entry_date BETWEEN ? AND ? AND entry_type = 'period'",
+                (row["id"], start, end),
             ).fetchone()
             if entries is None:
                 add("data", "entries", row["id"], "缺少凭证", "本期尚未生成凭证")
             if row["type"] == "cash_flow" and not conn.execute(
-                "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period BETWEEN ? AND ?",
-                (row["id"], start_month, end_month),
+                "SELECT 1 FROM reserve_ledger r WHERE r.relation_id = ? AND EXISTS ("
+                "SELECT 1 FROM journal_entry j WHERE j.relation_id = r.relation_id "
+                "AND j.period = r.period AND j.entry_type = 'period' "
+                "AND j.entry_date BETWEEN ? AND ?)",
+                (row["id"], start, end),
             ).fetchone():
                 add("data", "reserve", row["id"], "缺少台账", "现金流量套期未写储备台账")
 
@@ -2849,16 +2859,23 @@ def periods(conn: sqlite3.Connection, user: dict | None = None) -> dict:
 
 
 def reopen_period(conn: sqlite3.Connection, user: dict, reason: str = "") -> dict:
-    meta = db.app_meta(conn, "meta") or {}
-    period = (meta.get("asOf") or "")[:7]
-    row = conn.execute("SELECT * FROM period_close WHERE period = ?", (period,)).fetchone()
-    if row is None or row["status"] != "closed":
+    window = reporting_window(conn)
+    months = window_months(window)
+    locked = [row["period"] for row in conn.execute(
+        f"SELECT period FROM period_close WHERE status = 'closed' AND period IN ({','.join('?' for _ in months)})"
+        if months else "SELECT 1 WHERE 0", tuple(months)
+    ).fetchall()]
+    if not locked:
         raise ValueError("当前期间未关账，无需重开")
-    conn.execute(
-        "UPDATE period_close SET status = 'open', closed_by = NULL, closed_at = NULL, note = ? WHERE period = ?",
-        (reason or "调整重开", period),
-    )
-    add_audit(conn, user["name"], "重开期间", period, reason or "调整重开")
+    now = datetime.now().isoformat(timespec="seconds")
+    for period in locked:
+        conn.execute(
+            """UPDATE period_close SET status = 'open', closed_by = NULL, closed_at = NULL, note = ?
+               WHERE period = ? AND status = 'closed'""",
+            (reason or "调整重开", period),
+        )
+        add_audit(conn, user["name"], "重开期间", period,
+                  f"{reason or '调整重开'}（{now}）")
     conn.commit()
     return closing_checklist(conn, user)
 
@@ -2911,8 +2928,8 @@ def data_quality(conn: sqlite3.Connection, user: dict | None = None) -> dict:
             counts["document"] += 1
 
         entries = conn.execute(
-            "SELECT status FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
-            (row["id"], start_month, end_month),
+            "SELECT status FROM journal_entry WHERE relation_id = ? AND entry_date BETWEEN ? AND ? AND entry_type = 'period'",
+            (row["id"], start, end),
         ).fetchall()
         if not entries or any(e["status"] == "draft" for e in entries):
             missing.append("凭证")
@@ -2920,8 +2937,11 @@ def data_quality(conn: sqlite3.Connection, user: dict | None = None) -> dict:
             counts["entries"] += 1
 
         if row["type"] == "cash_flow" and not conn.execute(
-            "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period BETWEEN ? AND ?",
-            (row["id"], start_month, end_month),
+            "SELECT 1 FROM reserve_ledger r WHERE r.relation_id = ? AND EXISTS ("
+            "SELECT 1 FROM journal_entry j WHERE j.relation_id = r.relation_id "
+            "AND j.period = r.period AND j.entry_type = 'period' "
+            "AND j.entry_date BETWEEN ? AND ?)",
+            (row["id"], start, end),
         ).fetchone():
             missing.append("储备台账")
         else:
@@ -3036,7 +3056,7 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
     missing_val, stale_val = [], []
     for row in rows:
         val = conn.execute(
-            "SELECT as_of FROM valuation WHERE relation_id = ? ORDER BY as_of DESC LIMIT 1", (row["id"],)
+            "SELECT as_of FROM valuation WHERE relation_id = ? AND is_primary = 1 ORDER BY as_of DESC LIMIT 1", (row["id"],)
         ).fetchone()
         if val is None:
             missing_val.append(row["id"])
@@ -3074,8 +3094,8 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
     missing_entry, draft_entry = [], []
     for row in rows:
         entries = conn.execute(
-            "SELECT status FROM journal_entry WHERE relation_id = ? AND period BETWEEN ? AND ? AND entry_type = 'period'",
-            (row["id"], start_month, end_month)).fetchall()
+            "SELECT status FROM journal_entry WHERE relation_id = ? AND entry_date BETWEEN ? AND ? AND entry_type = 'period'",
+            (row["id"], start, end)).fetchall()
         if not entries:
             missing_entry.append(row["id"])
         elif any(e["status"] == "draft" for e in entries):
@@ -3090,8 +3110,11 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
 
     # 5 储备台账
     ledger_missing = [row["id"] for row in rows if row["type"] == "cash_flow" and not conn.execute(
-        "SELECT 1 FROM reserve_ledger WHERE relation_id = ? AND period BETWEEN ? AND ?",
-        (row["id"], start_month, end_month)).fetchone()]
+        "SELECT 1 FROM reserve_ledger r WHERE r.relation_id = ? AND EXISTS ("
+        "SELECT 1 FROM journal_entry j WHERE j.relation_id = r.relation_id "
+        "AND j.period = r.period AND j.entry_type = 'period' "
+        "AND j.entry_date BETWEEN ? AND ?)",
+        (row["id"], start, end)).fetchone()]
     checks.append({
         "code": "reserve", "label": "储备台账", "level": "block",
         "passed": not ledger_missing,
@@ -3125,20 +3148,35 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
         "relations": [],
     })
 
-    close = conn.execute("SELECT * FROM period_close WHERE period = ?", (period,)).fetchone()
+    months = window_months(window)
+    closed_rows = conn.execute(
+        f"SELECT * FROM period_close WHERE status = 'closed' AND period IN ({','.join('?' for _ in months)})"
+        if months else "SELECT 1 WHERE 0", tuple(months)
+    ).fetchall()
+    locked = sorted(row["period"] for row in closed_rows)
+    all_locked = bool(months) and len(locked) == len(months)
     blocked = [c for c in checks if c["level"] == "block" and not c["passed"]]
     warned = [c for c in checks if c["level"] == "warn" and not c["passed"]]
 
-    if close and close["status"] == "closed":
-        status = "closed"
-    elif blocked:
+    # 当前检查优先；历史锁定单独返回，避免“月已锁但当前区间有阻断”被误读为可以关账。
+    if blocked:
         status = "blocked"
+    elif all_locked:
+        status = "closed"
     else:
         status = "ready"
+    last_close = closed_rows[-1] if closed_rows else None
 
     return {
         "period": period,
         "periodLabel": window["label"],
+        "periodStart": window["start"],
+        "periodEnd": window["end"],
+        "coveredMonths": months,
+        "lockedPeriods": locked,
+        "allLocked": all_locked,
+        "rangeValid": is_full_month_window(window),
+        "periodConfirmed": window.get("confirmed", True),
         "status": status,
         "checks": checks,
         "summary": {
@@ -3147,30 +3185,50 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
             "warned": len(warned),
             "total": len(checks),
         },
-        "closedBy": close["closed_by"] if close else None,
-        "closedAt": close["closed_at"] if close else None,
+        "closedBy": last_close["closed_by"] if last_close else None,
+        "closedAt": last_close["closed_at"] if last_close else None,
     }
 
 
 def close_period(conn: sqlite3.Connection, user: dict) -> dict:
-    checklist = closing_checklist(conn)
-    if checklist["status"] == "closed":
-        raise ValueError("本期已关账")
-    blocking = [c for c in checklist["checks"] if c["level"] == "block" and not c["passed"]]
-    if blocking:
-        raise ValueError("存在阻断项：" + "、".join(c["label"] for c in blocking))
+    if getattr(conn, "is_postgres", False):
+        pass
+    elif getattr(conn, "in_transaction", False):
+        conn.commit()
+    if not getattr(conn, "is_postgres", False):
+        conn.execute("BEGIN IMMEDIATE")
+    try:
+        checklist = closing_checklist(conn)
+        if checklist["status"] == "closed":
+            raise ValueError("本期已关账")
+        if not checklist.get("rangeValid"):
+            raise ValueError("关账必须是完整的自然月区间（开始日为当月 1 日，结束日为月末）")
+        if not checklist.get("periodConfirmed", True):
+            raise ValueError("报告期间为估值日期推定的待确认区间，请管理员先在系统设置中确认")
+        blocking = [c for c in checklist["checks"] if c["level"] == "block" and not c["passed"]]
+        if blocking:
+            raise ValueError("存在阻断项：" + "、".join(c["label"] for c in blocking))
 
-    period = checklist["period"]
-    conn.execute(
-        """INSERT INTO period_close (period, status, closed_by, closed_at)
-           VALUES (?, 'closed', ?, ?)
-           ON CONFLICT(period) DO UPDATE SET
-             status = 'closed', closed_by = excluded.closed_by, closed_at = excluded.closed_at""",
-        (period, user["username"], datetime.now().isoformat(timespec="seconds")),
-    )
-    add_audit(conn, user["name"], "期末关账", period, "六项检查通过")
-    conn.commit()
-    return closing_checklist(conn)
+        now = datetime.now().isoformat(timespec="seconds")
+        locked = set(checklist.get("lockedPeriods") or [])
+        months = checklist.get("coveredMonths") or []
+        for period in months:
+            if period in locked:
+                continue
+            conn.execute(
+                """INSERT INTO period_close (period, status, closed_by, closed_at)
+                   VALUES (?, 'closed', ?, ?)
+                   ON CONFLICT(period) DO UPDATE SET
+                     status = 'closed', closed_by = excluded.closed_by, closed_at = excluded.closed_at""",
+                (period, user["username"], now),
+            )
+        add_audit(conn, user["name"], "期末关账", checklist["period"],
+                  f"{checklist['periodLabel']} 期间已锁定（{len(months)} 个月）")
+        conn.commit()
+        return closing_checklist(conn)
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def review_document(conn: sqlite3.Connection, relation_id: str, user: dict) -> dict:
@@ -3188,10 +3246,67 @@ def review_document(conn: sqlite3.Connection, relation_id: str, user: dict) -> d
     return get_relation(conn, relation_id)
 
 
+def import_market_snapshot(conn: sqlite3.Connection, payload: dict, user: dict) -> dict:
+    """导入一份任务内行情快照。
+
+    日期必须落在当前报告期间，来源必填；快照按 (kind,key) 幂等覆盖，重复导入
+    不产生重复行，也不会影响其它任务的账簿。
+    """
+    as_of = str(payload.get("asOf") or payload.get("as_of") or "").strip()[:10]
+    source = str(payload.get("source") or "").strip()
+    if not as_of:
+        raise ValueError("行情快照缺少估值日")
+    if not source:
+        raise ValueError("行情快照缺少来源")
+    try:
+        d = date.fromisoformat(as_of)
+    except ValueError as exc:
+        raise ValueError("行情日期格式必须是 YYYY-MM-DD") from exc
+    window = reporting_window(conn)
+    if not (window["start"] <= d.isoformat() <= window["end"]):
+        raise ValueError(f"行情日期 {d.isoformat()} 不在当前报告区间 {window['start']} 至 {window['end']}")
+    values = payload.get("quotes") if isinstance(payload.get("quotes"), dict) else payload
+    kinds = ("fx_spot", "fx_forward", "commodity", "rates")
+    clean: list[tuple[str, str, str]] = []
+    for kind in kinds:
+        mapping = values.get(kind) or {}
+        if not isinstance(mapping, dict):
+            raise ValueError(f"{kind} 必须是品种到数值的映射")
+        for key, raw in mapping.items():
+            key = str(key).strip()
+            if not key:
+                raise ValueError("行情的品种/汇率代码不能为空")
+            try:
+                value = Decimal(str(raw))
+            except Exception as exc:
+                raise ValueError(f"行情 {kind}/{key} 的数值不合法") from exc
+            if not value.is_finite():
+                raise ValueError(f"行情 {kind}/{key} 的数值不合法")
+            clean.append((kind, key, str(value)))
+    if not clean:
+        raise ValueError("行情快照没有任何报价")
+    now = datetime.now().isoformat(timespec="seconds")
+    conn.execute("DELETE FROM market_data")
+    for kind, key, value in clean:
+        conn.execute(
+            """INSERT INTO market_data (kind, key, value, as_of, source, fetched_at)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (kind, key, value, d.isoformat(), source, now),
+        )
+    from . import audit as audit_log
+    audit_log.append(conn, user["name"], "导入行情快照", "market", "MARKET",
+                     f"{source}，{d.isoformat()}，{len(clean)} 条")
+    conn.commit()
+    return {"market": market_meta(conn), "count": len(clean)}
+
+
 def market(conn: sqlite3.Connection) -> MarketData:
     rows = conn.execute("SELECT kind, key, value, as_of FROM market_data").fetchall()
     if not rows:
         raise ValueError("没有市场数据")
+    dates = {str(r["as_of"]) for r in rows}
+    if len(dates) > 1:
+        raise ValueError("行情快照日期不一致，请重新导入同一估值日的匹配快照")
     data = {"as_of": max(r["as_of"] for r in rows), "fx_spot": {}, "fx_forward": {}, "commodity": {}, "rates": {}}
     for row in rows:
         data[row["kind"]][row["key"]] = str(row["value"])
@@ -3492,8 +3607,20 @@ def revalue(conn: sqlite3.Connection, relation_id: str, user: dict) -> dict:
         raise ValueError("待复核或已终止的关系不能重估")
 
     rel = _load_relation(row)
-    mkt = market(conn)
-    instrument_fv, hedged_pv = price_revalue(rel, mkt)
+    window = reporting_window(conn)
+    try:
+        mkt = market(conn)
+    except ValueError as exc:
+        raise ValueError("缺少本任务行情快照，无法重估；请先导入匹配行情，原估值未改动") from exc
+    if not (window["start"] <= mkt.as_of.isoformat() <= window["end"]):
+        raise ValueError(
+            f"行情日期 {mkt.as_of.isoformat()} 不在当前报告区间 {window['start']} 至 {window['end']}；"
+            "请导入匹配估值日的行情，原估值未改动"
+        )
+    try:
+        instrument_fv, hedged_pv = price_revalue(rel, mkt)
+    except ValueError as exc:
+        raise ValueError(f"缺少与当前关系匹配的行情快照：{exc}；请先导入匹配行情，原估值未改动") from exc
 
     conn.execute(
         """UPDATE valuation SET as_of = ?, instrument_fv = ?, hedged_pv = ?
@@ -4215,14 +4342,16 @@ def set_reporting_period(conn: sqlite3.Connection, payload: dict, user: dict) ->
     meta["periodEnd"] = end_day.isoformat()
     meta["asOf"] = end_day.isoformat()
     meta["period"] = str(payload.get("period") or "").strip() or f"{start_day.isoformat()} 至 {end_day.isoformat()}"
+    meta["periodConfirmed"] = True
     conn.execute(
         """INSERT INTO app_meta (key, value) VALUES ('meta', ?)
            ON CONFLICT(key) DO UPDATE SET value = excluded.value""",
         (json.dumps(meta, ensure_ascii=False),),
     )
     new_month = end_day.isoformat()[:7]
-    if old_month and old_month != new_month:
-        conn.execute("UPDATE disclosure_item SET period = ? WHERE period = ?", (new_month, old_month))
+    # 切换期间不清空、不迁移旧期间披露：按目标期间和编码补齐缺项即可。
+    from .disclosure_template import seed_disclosure_template
+    seed_disclosure_template(conn, new_month)
     audit.append(conn, user["name"], "修改报告期间", "settings", "reportingPeriod",
                  f"{meta['period']}（{meta['periodStart']} 至 {meta['periodEnd']}）")
     conn.commit()
@@ -4505,7 +4634,7 @@ def audit_package(conn: sqlite3.Connection, scope: str = "period", user: dict | 
             val = _load_valuation(conn, row["id"])
         except Exception:
             continue
-        if not (window["startMonth"] <= _period_of(val) <= window["endMonth"]):
+        if not (window["start"] <= val.as_of.isoformat() <= window["end"]):
             continue
         relations.append(relation_lineage(conn, row["id"]))
     data = bootstrap(conn, user)

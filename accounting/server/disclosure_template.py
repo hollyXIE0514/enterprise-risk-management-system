@@ -92,12 +92,11 @@ def seed_disclosure_template(conn: sqlite3.Connection, period: str | None = None
     period = period or _period(conn)
     if not period:
         return 0
-    if conn.execute(
-        "SELECT COUNT(*) FROM disclosure_item WHERE period = ?", (period,)
-    ).fetchone()[0]:
-        return 0
     if not conn.execute("SELECT COUNT(*) FROM hedge_relation").fetchone()[0]:
         return 0
+    before = conn.execute(
+        "SELECT COUNT(*) FROM disclosure_item WHERE period = ?", (period,)
+    ).fetchone()[0]
 
     data = _relation_snapshot(conn)
     grouped = data["grouped"]
@@ -138,6 +137,7 @@ def seed_disclosure_template(conn: sqlite3.Connection, period: str | None = None
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (f"{period}-{code}", period, code, label, standard, text_value, number_value, source, checked),
         )
-    return conn.execute(
+    after = conn.execute(
         "SELECT COUNT(*) FROM disclosure_item WHERE period = ?", (period,)
     ).fetchone()[0]
+    return after - before
