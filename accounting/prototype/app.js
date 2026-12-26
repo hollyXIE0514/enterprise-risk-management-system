@@ -677,7 +677,7 @@
                 <td class="num muted">${n.eliminated ? fmt0(n.eliminated) : "—"}</td>
                 <td class="num strong">${n.net < 0 ? "−" : ""}${fmt0(Math.abs(n.net))}</td>
                 <td>${n.count}</td>
-              </tr>`).join("") || `<tr class="no-hover"><td colspan="6" class="muted">暂无可归集的外汇敞口</td></tr>`}
+              </tr>`).join("") || `<tr class="no-hover"><td colspan="6" class="muted">暂无可归集的外汇敞口；先导入敞口 CSV 或从上游同步。</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -1103,7 +1103,7 @@
       <div class="table-wrap">
         <table class="table entry-table">
           <thead><tr><th style="width:64px">凭证</th><th>摘要</th><th>科目</th><th class="debit">借方</th><th class="credit">贷方</th></tr></thead>
-          <tbody>${rows || '<tr class="no-hover"><td colspan="5" class="muted">该关系暂无分录</td></tr>'}</tbody>
+          <tbody>${rows || '<tr class="no-hover"><td colspan="5" class="muted">该关系暂无分录；完成有效性测试后生成凭证。</td></tr>'}</tbody>
         </table>
       </div>
     </div>
@@ -1193,7 +1193,7 @@
         <div class="tl-item"><div class="t">${l.action}</div><div class="m">${l.time} · ${l.user}</div><div class="d">${l.detail}</div></div>`
           )
           .join("")
-      : '<div class="muted" style="font-size:12px">暂无轨迹记录</div>';
+      : '<div class="muted" style="font-size:12px">暂无轨迹记录；生成文档或审批后显示。</div>';
 
     const finalMemo = (r.attachments || []).find((a) => a.category === "memo" && a.isFinal);
     return `
@@ -1242,7 +1242,7 @@
               ${a.isFinal ? '<span class="check-ok">最终版</span>' : ""}
               <button class="btn btn-ghost btn-sm" style="margin-left:auto" data-action="download-attachment" data-id="${a.id}" data-filename="${a.filename}">下载</button>
               ${canWrite() && !a.isFinal ? `<button class="btn btn-ghost btn-sm" data-action="set-final-attachment" data-id="${a.id}">设为最终版</button>` : ""}
-            </div>`).join("") || '<div class="muted" style="font-size:12px">暂无附件</div>'}
+            </div>`).join("") || '<div class="muted" style="font-size:12px">暂无附件；在文档与轨迹上传合同或估值单。</div>'}
         </div>
       </div>
     </div>`;
@@ -1288,7 +1288,7 @@
         <td>${esc(b.producer)}</td>
         <td>${b.status === "imported" ? '<span class="pill green">已入库</span>' : `<span class="pill amber">${esc(b.status)}</span>`}</td>
         <td class="mono" style="font-size:10px">${esc((b.sha256 || "").slice(0, 16))}…</td>
-      </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无上游原始包；这条关系可能是手工创建的。</td></tr>';
+      </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无上游原始包；这条关系是手工创建，或尚未导入上游数据包。</td></tr>';
 
     const auditRows = audits.slice(-20).reverse().map((a) => `
       <div class="tl-item">
@@ -1572,7 +1572,7 @@
             <td class="num">${fmt0(e.groupAmount || e.amount)}</td>
             <td class="muted">${esc(e.note || e.reference || "")}</td>
             <td>${esc(e.createdBy)}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无合并抵销记录</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无合并抵销记录；登记合并抵销后显示。</td></tr>'}</tbody>
       </table></div>
     </div>
 
@@ -1601,7 +1601,7 @@
             <td class="num">${fmt0(r.inflow)}</td><td class="num">${fmt0(r.outflow)}</td>
             <td class="num muted">${r.eliminated ? fmt0(r.eliminated) : "—"}</td>
             <td class="num strong">${fmt0(r.net)}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无外汇净敞口</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无外汇净敞口；先在敞口池设置内部交易对手方。</td></tr>'}</tbody>
       </table></div>
       ${DB.consolidatedExposure ? `<div class="card-body muted" style="font-size:12px">折算合计：收入 ${fmt0(DB.consolidatedExposure.summary.inflow)} · 支出 ${fmt0(DB.consolidatedExposure.summary.outflow)} · 抵销 ${fmt0(DB.consolidatedExposure.summary.eliminated)} · 净额 ${fmt0(DB.consolidatedExposure.summary.net)}</div>` : ""}
     </div>
@@ -1617,7 +1617,7 @@
             <td class="num">${r.inceptionRate}</td><td class="num">${r.currentRate}</td>
             <td class="num strong">${fmt0(r.translationDifference)}</td>
             <td class="num">${fmt0(r.hedgeReserve)}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无境外经营净投资</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无境外经营净投资；可通过套期核算 → 新建净投资创建。</td></tr>'}</tbody>
       </table></div>
       ${DB.translationDifferences ? `<div class="card-body muted" style="font-size:12px">折算差额合计 ${fmt0(DB.translationDifferences.summary.translationDifference)} · 套期储备 ${fmt0(DB.translationDifferences.summary.hedgeReserve)}</div>` : ""}
     </div>
@@ -1633,7 +1633,7 @@
             <td class="num">${fmt0(r.hedgeReserve)}</td>
             <td class="num strong">${fmt0(r.netOciImpact)}</td>
             <td>${r.status === "balanced" ? '<span class="pill green">勾稽</span>' : '<span class="pill amber">待查</span>'}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无净投资折算差额</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无净投资折算差额；存在外币净投资后自动计算。</td></tr>'}</tbody>
       </table></div>
       ${DB.translationReconciliation ? `<div class="card-body muted" style="font-size:12px">勾稽 ${DB.translationReconciliation.summary.balanced} 条 · 待查 ${DB.translationReconciliation.summary.gaps} 条 · 合计影响 ${fmt0(DB.translationReconciliation.summary.netOciImpact)}</div>` : ""}
     </div>
@@ -1651,7 +1651,7 @@
             <td class="num">${fmt0(r.costOfHedging)}</td>
             <td class="num strong">${fmt0(r.costOfHedgingCny)}</td>
             <td class="muted">${esc(r.source)}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无拆分套期成本的关系</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无拆分套期成本的关系；先为相关关系登记套期成本。</td></tr>'}</tbody>
       </table></div>
       ${DB.hedgeCosts ? `<div class="card-body muted" style="font-size:12px">套期成本合计 ${fmt0(DB.hedgeCosts.summary.costOfHedging)} · 折算合计 ${fmt0(DB.hedgeCosts.summary.costOfHedgingCny)}</div>` : ""}
     </div>
@@ -1667,7 +1667,7 @@
             <td class="num">${fmt0(r.reclassified)}</td><td class="num strong">${fmt0(r.closing)}</td>
             <td>${r.persisted ? '<span class="pill green">已入账</span>' : '<span class="pill amber">待生成凭证</span>'}</td>
             <td>${canWrite() && Math.abs(r.closing) > 0 ? `<button class="btn btn-ghost btn-sm" data-action="reclassify-hedge-cost" data-id="${r.relationId}">结转</button>` : "—"}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无套期成本台账</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无套期成本台账；生成套期成本后自动汇总。</td></tr>'}</tbody>
       </table></div>
     </div>
 
@@ -1690,7 +1690,7 @@
         <thead><tr><th>上级主体</th><th>下级主体</th><th>规则</th><th class="num">内部敞口</th><th>说明</th></tr></thead>
         <tbody>${((DB.consolidation && DB.consolidation.hierarchyRules) || []).map((r) => `
           <tr class="no-hover"><td>${esc(r.parentName)}</td><td>${esc(r.childName)}</td><td>${esc(r.rule)}</td>
-            <td class="num">${r.internalExposureCount}</td><td class="muted">${esc(r.note)}</td></tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无母子关系规则</td></tr>'}</tbody>
+            <td class="num">${r.internalExposureCount}</td><td class="muted">${esc(r.note)}</td></tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无母子关系规则；在主体层级中维护。</td></tr>'}</tbody>
       </table></div>
     </div>
 
@@ -1704,7 +1704,7 @@
             <td class="muted">${esc(r.note || "")}</td>
             <td class="mono" style="font-size:10px">${esc((r.snapshotHash || "").slice(0, 16))}…</td>
             <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-action="download-consolidation-report" data-id="${r.id}">下载</button>${r.version > 1 ? `<button class="btn btn-ghost btn-sm" data-action="compare-consolidation-report" data-id="${r.id}" data-version="${r.version}">对比上一版</button>` : ""}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="6" class="muted">暂无合并报表版本</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="6" class="muted">暂无合并报表版本；在更多操作中生成报表版本。</td></tr>'}</tbody>
       </table></div>
     </div>`;
   }
@@ -1824,7 +1824,7 @@
             <td>${p.status === "closed" ? '<span class="pill green">已关账</span>' : '<span class="pill gray">开放</span>'}</td>
             <td class="num">${p.relations}</td><td class="num">${p.tests}</td><td class="num">${p.entries}</td><td class="num">${p.glAccounts}</td>
             <td>${p.closedBy || "—"}</td><td>${p.closedAt || "—"}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无期间记录</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无期间记录；完成首次关账后显示。</td></tr>'}</tbody>
       </table></div>
     </div>
 
@@ -2028,7 +2028,7 @@
             <td>${b.kind}</td><td>${b.createdBy}</td><td>${b.createdAt}</td>
             <td>${b.status === "active" ? '<span class="check-ok">有效</span>' : '<span class="muted">已撤销</span>'}</td>
             <td>${b.status === "active" && canWrite() ? `<button class="btn btn-ghost btn-sm" data-action="rollback-import" data-id="${b.id}">撤销</button>` : "—"}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="6" class="muted">暂无导入记录</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="6" class="muted">暂无导入记录；通过更多操作导入 CSV 或数据包。</td></tr>'}</tbody>
       </table></div>
     </div>
     <div class="card mt-16">
@@ -2193,7 +2193,7 @@
             <td class="muted">${esc(r.createdAt)}</td><td>${esc(r.createdBy)}</td><td class="mono" style="font-size:11px">${esc(r.archiveId || "")}</td>
             <td>${esc(r.period || "")}</td><td class="num">${r.relations}</td><td class="num">${r.tests}</td>
             <td class="num">${r.entries}</td><td class="num">${r.attachments}</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无恢复记录</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="8" class="muted">暂无恢复记录；导入审计包并执行恢复后显示。</td></tr>'}</tbody>
       </table></div>
     </div>
     <div class="card mb-16">
@@ -2206,7 +2206,7 @@
             <td>${esc(r.relationId || "")}</td><td class="muted" style="font-size:11px">${esc(r.filename || "")}</td>
             <td>${esc(r.importedBy)}</td>
             <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-action="download-audit-archive" data-id="${r.id}">下载</button><button class="btn btn-ghost btn-sm" data-action="download-restore-diff-xlsx" data-id="${r.id}">差异 Excel</button><button class="btn btn-ghost btn-sm" data-action="download-restore-diff-docx" data-id="${r.id}">差异 Word</button><button class="btn btn-ghost btn-sm" data-action="download-restore-report-xlsx" data-id="${r.id}">报告 Excel</button><button class="btn btn-ghost btn-sm" data-action="download-restore-report-docx" data-id="${r.id}">报告 Word</button><button class="btn btn-primary btn-sm" data-action="restore-audit-archive" data-id="${r.id}">恢复</button></td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无审计包归档</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无审计包归档；导入并校验审计包后留下记录。</td></tr>'}</tbody>
       </table></div>
     </div>
     <div class="card mb-16">
@@ -2220,7 +2220,7 @@
             <td class="muted" style="font-size:11px">${esc(r.filename || "")}</td>
             <td>${esc(r.createdBy)}</td>
             <td class="mono" style="font-size:10px">${esc((r.packageHash || "").slice(0, 16))}…</td>
-          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无审计包存证</td></tr>'}</tbody>
+          </tr>`).join("") || '<tr class="no-hover"><td colspan="7" class="muted">暂无审计包存证；导出或导入审计包后生成存证。</td></tr>'}</tbody>
       </table></div>
     </div>
     <div class="card">

@@ -145,7 +145,15 @@
       </div>
     </div>
     <h2>未连接到内核服务</h2>
-    <p class="login-hint">接口没有响应。可能是服务没启动，或者已经停止。</p>
+    <p class="login-hint">接口没有响应，HAA 内核服务可能尚未启动或已经停止。</p>
+    <div class="connect-help">
+      <strong>可以这样处理</strong>
+      <ul>
+        <li>独立运行：确认 HAA 服务已启动，地址为 <code>http://127.0.0.1:8792/</code>。</li>
+        <li>统一工作台：关闭本轮账簿窗口，回到套期会计，再点击“进入本轮账簿”。</li>
+        <li>服务刚重启时，等待几秒后点击“重试”。</li>
+      </ul>
+    </div>
     <button class="btn btn-primary login-submit" data-action="retry-connect">重试</button>
     <button class="btn btn-ghost login-submit" style="margin-top:8px" data-action="offline-mode">以离线演示继续</button>
   </div>

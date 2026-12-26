@@ -144,6 +144,36 @@ try {
   await reviewer.context().close();
   await auditor.context().close();
 
+  errors.length = 0;
+  const narrowContext = await browser.newContext({ viewport: { width: 760, height: 900 } });
+  const narrow = await narrowContext.newPage();
+  watch(narrow);
+  await narrow.goto(args.url, { waitUntil: 'domcontentloaded' });
+  await narrow.waitForTimeout(700);
+  if (await narrow.locator('#login-user').count()) {
+    await narrow.fill('#login-user', 'auditor');
+    await narrow.fill('#login-pass', 'demo1234');
+    await narrow.getByRole('button', { name: '登录', exact: true }).click();
+  }
+  await narrow.waitForTimeout(700);
+  await narrow.evaluate(() => { location.hash = '#/relation/H-2026-031'; });
+  await narrow.waitForTimeout(500);
+  check('窄屏审计员关系页无横向溢出',
+    (await narrow.locator('h1').first().innerText()).includes('出口收汇远期结汇') &&
+    await narrow.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1) &&
+    errors.length === 0,
+    errors.length ? errors[0] : '760px');
+  await narrowContext.close();
+
+  const errorContext = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  const errorPage = await errorContext.newPage();
+  await errorPage.route('**/api/**', (route) => route.abort());
+  await errorPage.goto(args.url, { waitUntil: 'domcontentloaded' });
+  await errorPage.waitForTimeout(900);
+  const connectText = await errorPage.locator('#connect-gate').innerText().catch(() => '');
+  check('服务不可用时显示排查指引', connectText.includes('可以这样处理') && connectText.includes('重试'));
+  await errorContext.close();
+
   if (args.book) {
     errors.length = 0;
     await page.goto(args.book, { waitUntil: 'domcontentloaded' });
