@@ -49,6 +49,35 @@ class NetExposureTests(unittest.TestCase):
         item = next(r for r in service.net_exposures(self.conn) if r["currency"] == "USD" and r["bucket"] == "2027-01")
         self.assertEqual(item["net"], 500000.0)
 
+    def test_elimination_reduces_net_exposure(self):
+        before = service.net_exposures(self.conn)
+        usd = next(r for r in before if r["currency"] == "USD" and r["bucket"] == "2027-01")
+        service.add_elimination(self.conn, {
+            "fromEntityId": "E-001", "toEntityId": "E-002", "effect": "exposure",
+            "amount": 1000000, "reference": "SO-8821",
+        }, {"name": "陈可"})
+        after = service.net_exposures(self.conn)
+        usd_after = next(r for r in after if r["currency"] == "USD" and r["bucket"] == "2027-01")
+        self.assertAlmostEqual(usd_after["net"], usd["net"] - 1000000, places=2)
+        self.assertAlmostEqual(usd_after["eliminated"], 1000000, places=2)
+
+    def test_consolidated_cny_exposure(self):
+        report = service.consolidated_net_exposures(self.conn)
+        self.assertEqual(report["groupCurrency"], "CNY")
+        usd = next(r for r in report["rows"] if r["currency"] == "USD" and r["bucket"] == "2027-01")
+        self.assertAlmostEqual(usd["net"], 7050000.0, places=2)
+        self.assertAlmostEqual(report["summary"]["net"], 17520000.0, places=2)
+
+    def test_consolidated_exposure_after_elimination(self):
+        service.add_elimination(self.conn, {
+            "fromEntityId": "E-001", "toEntityId": "E-002", "effect": "exposure",
+            "amount": 1000000, "reference": "SO-8821",
+        }, {"name": "陈可"})
+        report = service.consolidated_net_exposures(self.conn)
+        usd = next(r for r in report["rows"] if r["currency"] == "USD" and r["bucket"] == "2027-01")
+        self.assertAlmostEqual(usd["net"], 0.0, places=2)
+        self.assertAlmostEqual(usd["eliminated"], 7050000.0, places=2)
+
     def test_net_exposure_pnl_account(self):
         data = json.loads((CASES / "case_cf_export.json").read_text(encoding="utf-8"),
                           parse_float=Decimal, parse_int=Decimal)

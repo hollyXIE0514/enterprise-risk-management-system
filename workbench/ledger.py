@@ -37,6 +37,15 @@ def prepare(stamp):
             elif fresh:
                 auth.set_password(conn,row[0],password)
                 auth.set_entities(conn,row[0],ids)
+        # 任务没有显式期间时，用主估值日期范围生成待确认期间；已有设置永不覆盖。
+        from server.reporting import ensure_reporting_period, reporting_window
+        from server.disclosure_template import seed_disclosure_template
+        acct=s.get("accounting") or {}
+        hints={"periodStart":acct.get("periodStart") or s.get("periodStart"),
+               "periodEnd":acct.get("periodEnd") or s.get("periodEnd"),
+               "period":acct.get("period") or s.get("period")}
+        ensure_reporting_period(conn, hints)
+        seed_disclosure_template(conn, reporting_window(conn)["period"])
         conn.commit()
     if fresh:
         working.rename(target)

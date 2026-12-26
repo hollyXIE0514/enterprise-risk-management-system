@@ -193,3 +193,48 @@ def build_memo_docx(conn: sqlite3.Connection, relation_id: str) -> bytes:
         zf.writestr("_rels/.rels", rels)
         zf.writestr("word/document.xml", document)
     return buffer.getvalue()
+
+
+def memo_batch(conn: sqlite3.Connection, relation_ids: list[str] | None = None) -> dict:
+    """批量生成指定备忘录；单条失败不影响其他关系。"""
+    if relation_ids is None:
+        relation_ids = [r["id"] for r in conn.execute("SELECT id FROM hedge_relation ORDER BY id").fetchall()]
+    items = []
+    for relation_id in relation_ids:
+        try:
+            memo = build_memo(conn, relation_id)
+            items.append({
+                "relationId": relation_id, "period": memo["period"], "ok": True,
+                "validation": memo["validation"], "markdown": memo["markdown"],
+            })
+        except Exception as exc:
+            items.append({"relationId": relation_id, "ok": False, "error": str(exc)})
+    return {"items": items,
+            "summary": {"total": len(items), "ok": sum(1 for i in items if i["ok"]),
+                        "failed": sum(1 for i in items if not i["ok"])}}
+
+
+def memo_batch_zip(conn: sqlite3.Connection, relation_ids: list[str] | None = None) -> bytes:
+    """打包多条关系的 Markdown、Word 和清单。"""
+    from io import BytesIO
+    from zipfile import ZIP_DEFLATED, ZipFile
+
+    batch = memo_batch(conn, relation_ids)
+    out = BytesIO()
+    manifest = []
+    with ZipFile(out, "w", ZIP_DEFLATED) as zf:
+        for item in batch["items"]:
+            relation_id = item["relationId"]
+            if not item["ok"]:
+                manifest.append({"relationId": relation_id, "ok": False, "error": item["error"]})
+                continue
+            zf.writestr(f"{relation_id}.md", item["markdown"])
+            zf.writestr(f"{relation_id}.docx", build_memo_docx(conn, relation_id))
+            manifest.append({
+                "relationId": relation_id, "period": item["period"], "ok": True,
+                "validation": item["validation"],
+            })
+        zf.writestr("manifest.json", __import__("json").dumps(
+            {"generatedAt": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
+             "summary": batch["summary"], "items": manifest}, ensure_ascii=False, indent=2))
+    return out.getvalue()

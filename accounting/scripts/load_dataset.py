@@ -40,12 +40,14 @@ def validate_payload(payload: dict) -> None:
             raise bundles.BundleError("报告包 derivatives_bundle_id 不一致")
 
 
-def complete_relation(conn, relation_id: str, user: dict, errors: list[str]) -> None:
+def complete_relation(conn, relation_id: str, user: dict, errors: list[str],
+                      approver: dict | None = None) -> None:
+    approver = approver or user
     try:
-        service.approve(conn, relation_id, user, "approved", "演示数据集自动完成")
-        service.run_test(conn, relation_id)
+        service.approve(conn, relation_id, approver, "approved", "演示数据集自动完成")
+        service.run_test(conn, relation_id, actor=user["name"])
         service.generate_entries(conn, relation_id, user)
-        service.review_entries(conn, relation_id, user)
+        service.review_entries(conn, relation_id, approver)
     except Exception as exc:
         errors.append(f"{relation_id}：{exc}")
 
@@ -92,6 +94,13 @@ def main(argv=None) -> int:
         conn.close()
         return 1
 
+    # 四眼原则：数据集自动审批使用第二个账号，不能由导入人自己审批。
+    approver = auth.authenticate(conn, "dataset-reviewer", args.password)
+    if approver is None:
+        auth.create_user(conn, "U-DATASET-REVIEW", "dataset-reviewer", "数据集复核人", "reviewer", args.password)
+        conn.commit()
+        approver = auth.authenticate(conn, "dataset-reviewer", args.password)
+
     conn.execute(
         "INSERT OR REPLACE INTO app_meta (key, value) VALUES ('dataset', ?)",
         (json.dumps({"dataset_id": manifest.get("dataset_id"), "version": manifest.get("version"),
@@ -112,7 +121,7 @@ def main(argv=None) -> int:
             errors = []
             if args.complete:
                 for rid in rel_ids:
-                    complete_relation(conn, rid, user, errors)
+                    complete_relation(conn, rid, user, errors, approver)
             results.append({"taskId": item["taskId"], "ok": True, "batchId": result.get("batchId"),
                             "relations": rel_ids, "gaps": result.get("gaps", []), "errors": errors})
         except Exception as exc:

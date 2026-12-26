@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import mimetypes
 import os
@@ -121,6 +122,70 @@ class Handler(BaseHTTPRequestHandler):
                                    "uptimeSeconds": snap["uptimeSeconds"]})
             if user is None:
                 return self._error("未登录或会话已过期", 401)
+            if path == "/api/audit/restore-records":
+                query = parse_qs(urlparse(self.path).query)
+                return self._json(service.audit_restore_records(
+                    conn,
+                    archive_id=(query.get("archiveId") or [None])[0],
+                    period=(query.get("period") or [None])[0],
+                    created_by=(query.get("createdBy") or [None])[0],
+                    date_from=(query.get("dateFrom") or [None])[0],
+                    date_to=(query.get("dateTo") or [None])[0],
+                ))
+            if path == "/api/audit/restore-records/export.xlsx":
+                query = parse_qs(urlparse(self.path).query)
+                filters = {"archiveId": (query.get("archiveId") or [None])[0],
+                           "period": (query.get("period") or [None])[0],
+                           "createdBy": (query.get("createdBy") or [None])[0],
+                           "dateFrom": (query.get("dateFrom") or [None])[0],
+                           "dateTo": (query.get("dateTo") or [None])[0]}
+                from . import restore_record_export
+                payload = restore_record_export.xlsx(conn, filters)
+                return self._file(payload, "audit-restore-records.xlsx",
+                                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                  "审计包恢复记录.xlsx")
+            if path == "/api/audit/restore-records/export.docx":
+                query = parse_qs(urlparse(self.path).query)
+                filters = {"archiveId": (query.get("archiveId") or [None])[0],
+                           "period": (query.get("period") or [None])[0],
+                           "createdBy": (query.get("createdBy") or [None])[0],
+                           "dateFrom": (query.get("dateFrom") or [None])[0],
+                           "dateTo": (query.get("dateTo") or [None])[0]}
+                from . import restore_record_export
+                payload = restore_record_export.docx(conn, filters)
+                return self._file(payload, "audit-restore-records.docx",
+                                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                  "审计包恢复记录.docx")
+            if path == "/api/scenarios/export.xlsx" or path == "/api/scenarios/export.docx":
+                query = parse_qs(urlparse(self.path).query)
+                payload = {k: (query.get(k) or [None])[0] for k in ("code", "fx", "commodity", "rateBps") if query.get(k)}
+                if "code" not in payload:
+                    payload = {k: float(v) for k, v in payload.items() if v is not None}
+                from . import scenario_export
+                if path.endswith(".xlsx"):
+                    data = scenario_export.xlsx(conn, payload, user)
+                    return self._file(data, "scenario-analysis.xlsx",
+                                      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                      "情景分析结果.xlsx")
+                data = scenario_export.docx(conn, payload, user)
+                return self._file(data, "scenario-analysis.docx",
+                                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                  "情景分析结果.docx")
+            if path in ("/api/scenarios/group/export.xlsx", "/api/scenarios/group/export.docx"):
+                query = parse_qs(urlparse(self.path).query)
+                payload = {k: (query.get(k) or [None])[0] for k in ("code", "fx", "commodity", "rateBps") if query.get(k)}
+                if "code" not in payload:
+                    payload = {k: float(v) for k, v in payload.items() if v is not None}
+                from . import scenario_export
+                if path.endswith(".xlsx"):
+                    data = scenario_export.group_xlsx(conn, payload, user)
+                    return self._file(data, "group-scenario.xlsx",
+                                      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                      "集团情景结果.xlsx")
+                data = scenario_export.group_docx(conn, payload, user)
+                return self._file(data, "group-scenario.docx",
+                                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                  "集团情景结果.docx")
             if path == "/api/designation/recommend":
                 query = parse_qs(urlparse(self.path).query)
                 return self._json(designation.recommend(
@@ -166,6 +231,36 @@ class Handler(BaseHTTPRequestHandler):
                 auth.revoke(conn, self._token())
                 return self._json({"ok": True})
 
+            if path == "/api/audit/import-package":
+                raw = body.get("contentBase64", "")
+                if not raw:
+                    raise ValueError("请上传审计包 ZIP 或 JSON")
+                try:
+                    payload = base64.b64decode(raw)
+                except Exception as exc:
+                    raise ValueError("审计包文件解码失败") from exc
+                return self._json(service.import_audit_package(
+                    conn, payload, body.get("filename") or "upload", user), 201)
+
+            if path.startswith("/api/audit/archives/") and path.endswith("/restore"):
+                archive_id = path.split("/")[4]
+                return self._json(service.restore_audit_archive(
+                    conn, archive_id, user, bool(body.get("apply")), body.get("relationIds") or None))
+
+            if path == "/api/audit/verify-package":
+                raw = body.get("contentBase64", "")
+                if not raw:
+                    raise ValueError("请上传审计包 ZIP 或 JSON")
+                try:
+                    payload = base64.b64decode(raw)
+                except Exception as exc:
+                    raise ValueError("审计包文件解码失败") from exc
+                result = service.verify_audit_upload(payload, conn)
+                audit.append(conn, user["name"], "校验审计包", "audit", body.get("filename") or "upload",
+                             result.get("message", ""))
+                conn.commit()
+                return self._json(result)
+
             if path == "/api/assistant":
                 from . import assistant
                 if isinstance(body,dict) and body.get("online"):
@@ -206,6 +301,9 @@ class Handler(BaseHTTPRequestHandler):
                 period = body.get("period") or (db.app_meta(conn, "meta") or {}).get("asOf", "")[:7]
                 return self._json(gl_post.create_batch(conn, period, user), 201)
 
+            if path.startswith("/api/gl/post-batches/") and path.endswith("/retry"):
+                self._require(user, WRITE_ROLES)
+                return self._json(gl_post.retry_batch(conn, path.split("/")[4], user))
             if path.startswith("/api/gl/post-batches/") and path.endswith("/confirm"):
                 self._require(user, WRITE_ROLES)
                 return self._json(gl_post.confirm_batch(conn, path.split("/")[4], user))
@@ -221,6 +319,15 @@ class Handler(BaseHTTPRequestHandler):
                 self._require(user, WRITE_ROLES)
                 return self._json(batches.rollback(conn, path.split("/")[3], user))
 
+            if path == "/api/settings/scenario":
+                self._require(user, {"admin"})
+                return self._json(service.set_scenario_settings(conn, body, user))
+            if path == "/api/settings/approval":
+                self._require(user, {"admin"})
+                return self._json(service.set_approval_threshold(conn, body.get("dualThreshold"), user))
+            if path == "/api/settings/period":
+                self._require(user, {"admin"})
+                return self._json(service.set_reporting_period(conn, body, user))
             if path == "/api/users":
                 self._require(user, {"admin"})
                 return self._json(service.create_user_admin(conn, body, user), 201)
@@ -238,6 +345,9 @@ class Handler(BaseHTTPRequestHandler):
                 service.set_user_entities(conn, path.split("/")[3], body.get("entityIds") or [], user)
                 return self._json({"ok": True})
 
+            if path.startswith("/api/entities/") and path.endswith("/parent"):
+                self._require(user, {"admin"})
+                return self._json(service.set_entity_parent(conn, path.split("/")[3], body.get("parentId"), user))
             if path == "/api/entities":
                 self._require(user, {"admin"})
                 return self._json(service.create_entity(conn, body, user), 201)
@@ -282,6 +392,14 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/evaluation/run":
                 return self._json(evaluation.run_suite())
 
+            if path == "/api/scenarios":
+                return self._json(service.scenario_analysis(conn, body, user))
+            if path == "/api/scenarios/group":
+                return self._json(service.group_scenario_analysis(conn, body, user))
+            if path.startswith("/api/scenarios/alerts/") and path.endswith("/state"):
+                return self._json(service.set_scenario_alert_state(
+                    conn, path.split("/")[4], body.get("action", ""), body.get("note", ""), user))
+
             if path == "/api/tasks/month-end":
                 self._require(user, WRITE_ROLES)
                 return self._json(tasks.month_end(conn, user, bool(body.get("dryRun"))))
@@ -297,6 +415,26 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/api/tools/"):
                 name = path.split("/")[3]
                 return self._json(tools.execute(conn, name, body, user))
+
+            if path.startswith("/api/consolidation/suggestions/") and path.endswith("/accept") and path != "/api/consolidation/suggestions/accept":
+                self._require(user, WRITE_ROLES)
+                return self._json(service.accept_elimination(
+                    conn, path.split("/")[4], user, body.get("amount"), body.get("note", "")))
+
+            if path == "/api/consolidation/suggestions/accept":
+                self._require(user, WRITE_ROLES)
+                return self._json(service.accept_eliminations(conn, body.get("suggestionIds") or [], user))
+
+            if path == "/api/consolidation/reports/compare":
+                return self._json(service.compare_consolidation_reports(conn, body.get("leftId"), body.get("rightId")))
+
+            if path == "/api/consolidation/reports":
+                self._require(user, WRITE_ROLES)
+                return self._json(service.save_consolidation_report(conn, user, body.get("note", "")), 201)
+
+            if path == "/api/consolidation/eliminations":
+                self._require(user, WRITE_ROLES)
+                return self._json(service.add_elimination(conn, body, user), 201)
 
             if path == "/api/relations/net-investment":
                 self._require(user, WRITE_ROLES)
@@ -314,6 +452,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/market/refresh":
                 self._require(user, WRITE_ROLES)
                 return self._json(service.refresh_market(conn, user))
+            if path == "/api/market/snapshot":
+                self._require(user, WRITE_ROLES)
+                return self._json(service.import_market_snapshot(conn, body, user))
 
             if path == "/api/valuations/import":
                 self._require(user, WRITE_ROLES)
@@ -324,6 +465,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._require(user, WRITE_ROLES)
                 rows = service.parse_instrument_csv(body.get("csv", ""))
                 return self._json(service.import_instruments(conn, rows, user))
+
+            if path.startswith("/api/exposures/") and path.endswith("/counterparty"):
+                self._require(user, WRITE_ROLES)
+                return self._json(service.set_exposure_counterparty(conn, path.split("/")[3], body, user))
 
             if path == "/api/exposures/import":
                 self._require(user, WRITE_ROLES)
@@ -338,6 +483,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/closing/close":
                 self._require(user, APPROVE_ROLES)
                 return self._json(service.close_period(conn, user))
+            if path == "/api/closing/reopen":
+                self._require(user, APPROVE_ROLES)
+                return self._json(service.reopen_period(conn, user, body.get("reason", "")))
 
             if path.startswith("/api/relations/") and path.endswith("/edit"):
                 self._require(user, WRITE_ROLES)
@@ -382,6 +530,10 @@ class Handler(BaseHTTPRequestHandler):
                 relation_id = path.split("/")[3]
                 return self._json(service.review_document(conn, relation_id, user))
 
+            if path.startswith("/api/relations/") and path.endswith("/hedge-cost/reclassify"):
+                self._require(user, WRITE_ROLES)
+                return self._json(service.reclassify_hedge_cost(
+                    conn, path.split("/")[3], body.get("amount"), body.get("target", "pl"), user))
             if path.startswith("/api/relations/") and path.endswith("/reserve/reclassify"):
                 self._require(user, WRITE_ROLES)
                 relation_id = path.split("/")[3]
@@ -432,6 +584,36 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(dict(enabled=True,**configuration().public()))
         if path == "/api/me":
             return self._json({"user": user})
+        if path == "/api/disclosure/export.xlsx":
+            from . import disclosure_export
+            period = (db.app_meta(conn, "meta") or {}).get("asOf", "")[:7]
+            payload = disclosure_export.xlsx(conn)
+            return self._file(payload, f"disclosure-{period}.xlsx",
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                              f"披露报告_{period}.xlsx")
+        if path == "/api/disclosure/export.docx":
+            from . import disclosure_export
+            period = (db.app_meta(conn, "meta") or {}).get("asOf", "")[:7]
+            payload = disclosure_export.docx(conn)
+            return self._file(payload, f"disclosure-{period}.docx",
+                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                              f"披露报告_{period}.docx")
+        if path == "/api/scenarios/alerts/export.xlsx":
+            from . import alert_export
+            payload = alert_export.xlsx(conn, user)
+            return self._file(payload, "scenario-alerts.xlsx",
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                              "情景预警处理报表.xlsx")
+        if path == "/api/scenarios/alerts/export.docx":
+            from . import alert_export
+            payload = alert_export.docx(conn, user)
+            return self._file(payload, "scenario-alerts.docx",
+                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                              "情景预警处理报表.docx")
+        if path == "/api/scenarios":
+            return self._json({"scenarios": service.scenario_definitions()})
+        if path == "/api/periods":
+            return self._json(service.periods(conn, user))
         if path == "/api/period/pipeline":
             return self._json(period_flow.pipeline(conn, user))
 
@@ -444,6 +626,100 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(data)
         if path == "/api/relations":
             return self._json([service.relation_dict(conn, r) for r in service._relation_rows(conn)])
+        if path.startswith("/api/relations/") and path.endswith("/lineage"):
+            relation_id = path.split("/")[3]
+            return self._json(service.relation_lineage(conn, relation_id))
+        if path.startswith("/api/relations/") and path.endswith("/audit-package.zip"):
+            relation_id = path.split("/")[3]
+            payload = service.audit_zip(conn, user=user, relation_id=relation_id)
+            return self._file(payload, f"audit-package-{relation_id}.zip", "application/zip",
+                              f"审计包_{relation_id}.zip")
+        if path.startswith("/api/relations/") and path.endswith("/audit-package"):
+            relation_id = path.split("/")[3]
+            package = service.relation_lineage(conn, relation_id)
+            service.register_audit_package(conn, package, "relation", user, f"audit-package-{relation_id}.json")
+            payload = json.dumps(package, ensure_ascii=False, indent=2).encode("utf-8")
+            return self._file(payload, f"audit-package-{relation_id}.json",
+                              "application/json; charset=utf-8", f"审计包_{relation_id}.json")
+        if path == "/api/audit/period-package.zip":
+            payload = service.audit_zip(conn, "period", user)
+            return self._file(payload, "period-audit.zip", "application/zip", "期间审计包.zip")
+        if path == "/api/audit/period-package-by-entity.zip":
+            payload = service.audit_zip_by_entity(conn, "period", user)
+            return self._file(payload, "period-audit-by-entity.zip", "application/zip", "期间审计包_按主体.zip")
+        if path == "/api/audit/group-package-by-entity.zip":
+            payload = service.audit_zip_by_entity(conn, "group", user)
+            return self._file(payload, "group-audit-by-entity.zip", "application/zip", "集团审计包_按主体.zip")
+        if path == "/api/audit/group-package.zip":
+            payload = service.audit_zip(conn, "group", user)
+            return self._file(payload, "group-audit.zip", "application/zip", "集团审计包.zip")
+        if path == "/api/audit/period-package":
+            package = service.audit_package(conn, "period", user)
+            service.register_audit_package(conn, package, "period", user, f"audit-period-{package['period']}.json")
+            payload = json.dumps(package, ensure_ascii=False, indent=2).encode("utf-8")
+            return self._file(payload, f"audit-period-{package['period']}.json",
+                              "application/json; charset=utf-8", f"期间审计包_{package['period']}.json")
+        if path == "/api/audit/group-package":
+            package = service.audit_package(conn, "group", user)
+            service.register_audit_package(conn, package, "group", user, f"audit-group-{package['period']}.json")
+            payload = json.dumps(package, ensure_ascii=False, indent=2).encode("utf-8")
+            return self._file(payload, f"audit-group-{package['period']}.json",
+                              "application/json; charset=utf-8", f"集团审计包_{package['period']}.json")
+        if path == "/api/memos/batch.zip":
+            payload = documents.memo_batch_zip(conn)
+            return self._file(payload, "memos-batch.zip", "application/zip", "指定备忘录批量.zip")
+        if path == "/api/audit/restore-records":
+            return self._json(service.audit_restore_records(conn))
+        if path == "/api/audit/restore-records/export.xlsx":
+            from . import restore_record_export
+            payload = restore_record_export.xlsx(conn)
+            return self._file(payload, "audit-restore-records.xlsx",
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                              "审计包恢复记录.xlsx")
+        if path == "/api/audit/restore-records/export.docx":
+            from . import restore_record_export
+            payload = restore_record_export.docx(conn)
+            return self._file(payload, "audit-restore-records.docx",
+                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                              "审计包恢复记录.docx")
+        if path == "/api/audit/archives":
+            return self._json(service.audit_archives(conn))
+        if path.startswith("/api/audit/archives/") and path.endswith("/restore-report.xlsx"):
+            from . import audit_restore_report
+            archive_id = path.split("/")[4]
+            payload = audit_restore_report.xlsx(conn, archive_id, user)
+            return self._file(payload, f"restore-report-{archive_id}.xlsx",
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                              f"审计包恢复报告_{archive_id}.xlsx")
+        if path.startswith("/api/audit/archives/") and path.endswith("/restore-report.docx"):
+            from . import audit_restore_report
+            archive_id = path.split("/")[4]
+            payload = audit_restore_report.docx(conn, archive_id, user)
+            return self._file(payload, f"restore-report-{archive_id}.docx",
+                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                              f"审计包恢复报告_{archive_id}.docx")
+        if path.startswith("/api/audit/archives/") and path.endswith("/restore-diff.xlsx"):
+            from . import audit_restore_export
+            archive_id = path.split("/")[4]
+            payload = audit_restore_export.xlsx(conn, archive_id, user)
+            return self._file(payload, f"restore-diff-{archive_id}.xlsx",
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                              f"恢复差异_{archive_id}.xlsx")
+        if path.startswith("/api/audit/archives/") and path.endswith("/restore-diff.docx"):
+            from . import audit_restore_export
+            archive_id = path.split("/")[4]
+            payload = audit_restore_export.docx(conn, archive_id, user)
+            return self._file(payload, f"restore-diff-{archive_id}.docx",
+                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                              f"恢复差异_{archive_id}.docx")
+        if path.startswith("/api/audit/archives/") and path.endswith("/download"):
+            archive_id = path.split("/")[4]
+            archive = service.get_audit_archive(conn, archive_id)
+            payload = json.dumps(archive, ensure_ascii=False, indent=2).encode("utf-8")
+            return self._file(payload, f"audit-archive-{archive_id}.json",
+                              "application/json; charset=utf-8", f"审计包归档_{archive_id}.json")
+        if path == "/api/audit/registry":
+            return self._json(service.audit_registry(conn))
         if path == "/api/audit":
             return self._json(service.audit_log(conn))
         if path == "/api/closing":
@@ -451,8 +727,56 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/bundles/sample":
             sample = json.loads((ROOT / "examples" / "upstream-package.synthetic.json").read_text(encoding="utf-8"))
             return self._json(sample)
+        if path == "/api/consolidation/eliminations/export.xlsx":
+            from . import elimination_export
+            payload = elimination_export.xlsx(conn, user)
+            return self._file(payload, "eliminations.xlsx",
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                              "多币种合并抵销明细.xlsx")
+        if path == "/api/consolidation/eliminations/export.docx":
+            from . import elimination_export
+            payload = elimination_export.docx(conn, user)
+            return self._file(payload, "eliminations.docx",
+                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                              "多币种合并抵销明细.docx")
+        if path.startswith("/api/consolidation/reports/compare/") and path.endswith("/export.xlsx"):
+            parts = path.split("/")
+            from . import consolidation_compare_export
+            payload = consolidation_compare_export.xlsx(conn, parts[5], parts[6])
+            return self._file(payload, "consolidation-compare.xlsx",
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                              "合并报表版本差异.xlsx")
+        if path.startswith("/api/consolidation/reports/compare/") and path.endswith("/export.docx"):
+            parts = path.split("/")
+            from . import consolidation_compare_export
+            payload = consolidation_compare_export.docx(conn, parts[5], parts[6])
+            return self._file(payload, "consolidation-compare.docx",
+                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                              "合并报表版本差异.docx")
+        if path == "/api/consolidation/reports":
+            return self._json(service.consolidation_reports(conn))
+        if path.startswith("/api/consolidation/reports/") and path.endswith("/download"):
+            report_id = path.split("/")[4]
+            payload = json.dumps(service.get_consolidation_report(conn, report_id),
+                                 ensure_ascii=False, indent=2).encode("utf-8")
+            return self._file(payload, f"consolidation-{report_id}.json", "application/json; charset=utf-8",
+                              f"合并报表版本_{report_id}.json")
+        if path == "/api/consolidation/export.xlsx":
+            from . import consolidation_export
+            payload = consolidation_export.xlsx(conn)
+            return self._file(payload, "consolidated-report.xlsx",
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                              "合并报表.xlsx")
+        if path == "/api/consolidation/export.docx":
+            from . import consolidation_export
+            payload = consolidation_export.docx(conn)
+            return self._file(payload, "consolidated-report.docx",
+                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                              "合并报表.docx")
         if path == "/api/consolidation":
             return self._json(service.consolidation(conn, user))
+        if path.startswith("/api/consolidation/entities/") and len(path.split("/")) == 5:
+            return self._json(service.consolidation_entity_detail(conn, path.split("/")[4], user))
         if path == "/api/rule-packs":
             return self._json(service.list_rule_packs(conn))
         if path == "/api/metrics":
@@ -467,6 +791,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(tools.list_tools())
         if path == "/api/net-exposures":
             return self._json(service.net_exposures(conn))
+        if path == "/api/consolidated-exposures":
+            return self._json(service.consolidated_net_exposures(conn, user))
+        if path == "/api/translation-reserve":
+            return self._json(service.translation_differences(conn, user))
+        if path == "/api/translation-reconciliation":
+            return self._json(service.translation_reconciliation(conn, user))
+        if path == "/api/hedge-costs":
+            return self._json(service.hedge_cost_report(conn, user))
+        if path == "/api/hedge-cost-ledger":
+            return self._json(service.hedge_cost_ledger_report(conn, user))
         if path.startswith("/api/gl/post-batches/") and path.endswith("/csv"):
             batch_id = path.split("/")[4]
             filename, text = gl_post.get_csv(conn, batch_id)
@@ -503,6 +837,10 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/entities":
             self._require(user, {"admin"})
             return self._json(service.list_entities(conn))
+        if path == "/api/entity-hierarchy":
+            return self._json(service.entity_hierarchy(conn))
+        if path == "/api/quality/exceptions":
+            return self._json(service.quality_exceptions(conn, user))
         if path == "/api/data-quality/export":
             payload = json.dumps(service.data_quality(conn), ensure_ascii=False, indent=2).encode("utf-8")
             return self._file(payload, "data-quality.json", "application/json; charset=utf-8")
