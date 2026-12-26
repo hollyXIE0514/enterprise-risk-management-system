@@ -99,6 +99,51 @@ try {
   check('两种抵销口径分开显示', await page.getByText('当前计量抵销比率', { exact: true }).count() === 1 &&
     await page.getByText('最近测试抵销比率', { exact: true }).count() === 1);
 
+  // 角色视角：只读/复核按钮和接口权限。
+  const rolePages = {};
+  for (const name of ['wangmin', 'auditor']) {
+    const roleContext = await browser.newContext({ viewport: { width: 1600, height: 1100 } });
+    const rolePage = await roleContext.newPage();
+    watch(rolePage);
+    await rolePage.goto(args.url, { waitUntil: 'domcontentloaded' });
+    await rolePage.waitForTimeout(700);
+    if (await rolePage.locator('#login-user').count()) {
+      await rolePage.fill('#login-user', name);
+      await rolePage.fill('#login-pass', 'demo1234');
+      await rolePage.getByRole('button', { name: '登录', exact: true }).click();
+    }
+    await rolePage.waitForTimeout(700);
+    rolePages[name] = rolePage;
+  }
+  const reviewer = rolePages.wangmin;
+  const auditor = rolePages.auditor;
+  await reviewer.evaluate(() => { location.hash = '#/relation/H-2026-031'; });
+  await auditor.evaluate(() => { location.hash = '#/relation/H-2026-031'; });
+  await page.waitForTimeout(600);
+  const reviewerButtons = await reviewer.locator('.detail-head .actions button').allInnerTexts();
+  const auditorButtons = await auditor.locator('.detail-head .actions button').allInnerTexts();
+  check('复核员可见再平衡/终止', reviewerButtons.some((x) => x.includes('再平衡')) && reviewerButtons.some((x) => x.includes('终止')));
+  check('会计不可编辑复核员操作', !(await page.locator('.detail-head .actions button').allInnerTexts()).some((x) => x.includes('终止')));
+  check('审计员只读：无编辑和终止', !auditorButtons.some((x) => x === '编辑' || x.includes('终止')) &&
+    !(await auditor.locator('.next-action button').count()));
+
+  await reviewer.evaluate(() => { location.hash = '#/relation/H-2026-042'; });
+  await page.evaluate(() => { location.hash = '#/relation/H-2026-042'; });
+  await page.waitForTimeout(500);
+  check('复核员可见待复核文档', (await reviewer.locator('.detail-head .actions button').allInnerTexts()).some((x) => x.includes('复核文档')));
+  check('会计看不到复核文档按钮', !(await page.locator('.detail-head .actions button').allInnerTexts()).some((x) => x.includes('复核文档')));
+
+  const status = async (target, path) => target.evaluate(async (url) => {
+    const token = localStorage.getItem('haa_token');
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: '{}' });
+    return res.status;
+  }, path);
+  check('接口：会计不能审批关系', await status(page, '/api/relations/H-2026-031/approve') === 403);
+  check('接口：审计员不能重估', await status(auditor, '/api/relations/H-2026-031/revalue') === 403);
+
+  await reviewer.context().close();
+  await auditor.context().close();
+
   if (args.book) {
     errors.length = 0;
     await page.goto(args.book, { waitUntil: 'domcontentloaded' });
