@@ -7,10 +7,11 @@ import sqlite3
 from datetime import datetime
 
 
-def _data(conn: sqlite3.Connection) -> dict:
+def _data(conn: sqlite3.Connection, user: dict | None = None) -> dict:
     from . import service
 
-    return service.bootstrap(conn)
+    # JSON 审计包、Word 和 Excel 必须使用同一期间关系、披露和主体范围。
+    return service.period_export_dataset(conn, user)
 
 
 def _money(value) -> str:
@@ -20,12 +21,12 @@ def _money(value) -> str:
         return str(value or "")
 
 
-def xlsx(conn: sqlite3.Connection) -> bytes:
+def xlsx(conn: sqlite3.Connection, user: dict | None = None) -> bytes:
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
 
-    data = _data(conn)
+    data = _data(conn, user)
     meta = data.get("meta") or {}
     disclosure = data.get("disclosure") or []
     relations = data.get("relations") or []
@@ -109,13 +110,13 @@ def xlsx(conn: sqlite3.Connection) -> bytes:
     return out.getvalue()
 
 
-def docx(conn: sqlite3.Connection) -> bytes:
+def docx(conn: sqlite3.Connection, user: dict | None = None) -> bytes:
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml.ns import qn
     from docx.shared import Pt
 
-    data = _data(conn)
+    data = _data(conn, user)
     meta = data.get("meta") or {}
     disclosure = data.get("disclosure") or []
     relations = data.get("relations") or []

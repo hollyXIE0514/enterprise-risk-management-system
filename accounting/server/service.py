@@ -176,6 +176,8 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
         "type": row["type"],
         "typeLabel": {"cash_flow": "现金流量套期", "fair_value": "公允价值套期", "net_investment": "境外经营净投资套期"}[row["type"]],
         "risk": RISK_LABEL.get(row["risk"], row["risk"]),
+        "riskCode": row["risk"],
+        "valuationDate": val.as_of.isoformat(),
         "pair": row["pair"],
         "status": status,
         "hedged": {
@@ -866,7 +868,13 @@ def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
         for a in alert_rows
     ]
 
-    disclosure = _disclosure(conn, relations)
+    window = reporting_window(conn)
+    period_relations = [r for r in relations
+                        if r.get("valuationDate") and window["start"] <= r["valuationDate"] <= window["end"]]
+    disclosure = _disclosure(conn, period_relations)
+    saved_period = _load_period_snapshot(conn, window) if window["start"] and window["end"] else None
+    if saved_period:
+        disclosure = saved_period.get("disclosure") or disclosure
 
     logs = [
         {
@@ -926,28 +934,75 @@ def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
 
 
 def _disclosure(conn: sqlite3.Connection, relations: list[dict], period: str | None = None) -> list[dict]:
-    reserve = sum(r["valuation"]["reserve"] for r in relations if r["status"] != "terminated")
-    ineffective = sum(r["valuation"]["ineffective"] for r in relations if r["status"] != "terminated")
-    instrument_fv = sum(abs(r["valuation"]["instrumentFV"]) for r in relations if r["status"] != "terminated")
-
+    """按同一期间关系集合计算披露金额，不以工作台当前全部关系取数。"""
     period = period or reporting_window(conn)["period"]
-    overrides = {"D-05": round(instrument_fv, 2), "D-06": round(reserve, 2), "D-07": round(ineffective, 2)}
+    live = [r for r in relations if r.get("status") != "terminated"]
+    reserve = sum(float(r.get("valuation", {}).get("reserve") or 0) for r in live)
+    ineffective = sum(float(r.get("valuation", {}).get("ineffective") or 0) for r in live)
+    instrument_fv = sum(abs(float(r.get("valuation", {}).get("instrumentFV") or 0)) for r in live)
+
+    risk_amounts = {"fx": 0.0, "interest_rate": 0.0, "commodity": 0.0}
+    risk_ids = {"fx": [], "interest_rate": [], "commodity": []}
+    commodity_labels: list[str] = []
+    for r in live:
+        risk = r.get("riskCode") or ""
+        if risk not in risk_amounts:
+            continue
+        risk_ids[risk].append(str(r.get("id") or ""))
+        try:
+            risk_amounts[risk] += float((r.get("instrument") or {}).get("notional") or 0)
+        except (TypeError, ValueError):
+            pass
+        label = (r.get("instrument") or {}).get("notionalLabel")
+        if risk == "commodity" and label:
+            commodity_labels.append(str(label))
+
+    ids = [str(r.get("id")) for r in live if r.get("id")]
+    source_all = "、".join(ids) if ids else "本期无主估值关系"
+    overrides = {
+        "D-02": risk_amounts["fx"],
+        "D-03": risk_amounts["interest_rate"],
+        "D-04": round(risk_amounts["commodity"], 2),
+        "D-05": round(instrument_fv, 2),
+        "D-06": round(reserve, 2),
+        "D-07": round(ineffective, 2),
+    }
+    risk_sources = {
+        "D-02": "、".join(risk_ids["fx"]) if risk_ids["fx"] else "本期无外汇套期关系",
+        "D-03": "、".join(risk_ids["interest_rate"]) if risk_ids["interest_rate"] else "本期无利率套期关系",
+        "D-04": "、".join(risk_ids["commodity"]) if risk_ids["commodity"] else "本期无商品套期关系",
+    }
     items = []
     for row in conn.execute("SELECT * FROM disclosure_item WHERE period = ? ORDER BY code", (period,)).fetchall():
+        code = row["code"]
         is_text = row["value_text"] is not None
         value = row["value_text"] if is_text else float(row["value_num"] or 0)
-        if row["code"] in overrides:
-            value = overrides[row["code"]]
-        items.append(
-            {
-                "item": row["label"],
-                "standard": row["standard"],
-                "type": "text" if is_text else "money",
-                "value": value,
-                "source": row["source"],
-                "check": "ok" if row["checked"] else "warn",
-            }
-        )
+        source = row["source"]
+        value_type = "text" if is_text else "money"
+        if code in risk_sources:
+            source = risk_sources[code]
+            if code == "D-04" and commodity_labels:
+                value = " + ".join(commodity_labels) + "（名义数量）"
+                value_type = "text"
+            elif code == "D-04" and any(r.get("riskCode") == "commodity" for r in live):
+                value = overrides[code]
+                value_type = "money"
+            else:
+                value = overrides[code]
+                value_type = "money"
+        elif code in ("D-05", "D-06", "D-07"):
+            value = overrides[code]
+            value_type = "money"
+            source = source_all
+        items.append({
+            "code": code,
+            "item": row["label"],
+            "standard": row["standard"],
+            "type": value_type,
+            "value": value,
+            "source": source,
+            "check": "ok" if row["checked"] else "warn",
+        })
     return items
 
 
@@ -975,6 +1030,8 @@ def run_test(conn: sqlite3.Connection, relation_id: str, actor: str = "陈可", 
     val = _load_valuation(conn, relation_id)
     if float(val.instrument_fv) == 0 and float(val.hedged_pv) == 0:
         raise ValueError("本期估值为零，请先导入估值或按市场重估")
+    if _period_closed(conn, _period_of(val)):
+        raise ValueError("本期已关账，不能运行有效性测试")
 
     rel = _load_relation(row)
     val = _load_valuation(conn, relation_id)
@@ -1006,6 +1063,8 @@ def create_relation(conn: sqlite3.Connection, payload: dict, actor: str = "陈�
     display = json.loads(exposure["display_json"] or "{}")
 
     as_of = (db.app_meta(conn, "meta") or {}).get("asOf", date.today().isoformat())
+    if _period_closed(conn, str(as_of)[:7]):
+        raise ValueError("本期已关账，不能新增本期套期关系")
     rows = conn.execute("SELECT id FROM hedge_relation WHERE id LIKE 'H-2026-%'").fetchall()
     seq = max([int(r["id"].split("-")[-1]) for r in rows] + [50]) + 1
     rel_id = f"H-2026-{seq:03d}"
@@ -1966,6 +2025,10 @@ def import_valuations(conn: sqlite3.Connection, rows: list[dict], user: dict) ->
     missing = {r["relation_id"] for r in rows} - known
     if missing:
         raise ValueError("关系不存在：" + "、".join(sorted(missing)))
+    blocked_periods = sorted({row["as_of"].strftime("%Y-%m") for row in rows
+                              if _period_closed(conn, row["as_of"].strftime("%Y-%m"))})
+    if blocked_periods:
+        raise ValueError("期间已关账，不能导入或修改估值：" + "、".join(blocked_periods))
 
     created = updated = 0
     restores: list[dict] = []
@@ -2011,6 +2074,13 @@ def adopt_valuation(conn: sqlite3.Connection, relation_id: str, source: str, as_
     ).fetchone()
     if row is None:
         raise ValueError("找不到该来源和日期的估值")
+    current = conn.execute(
+        "SELECT as_of FROM valuation WHERE relation_id = ? AND is_primary = 1 ORDER BY as_of DESC LIMIT 1",
+        (relation_id,),
+    ).fetchone()
+    for locked_date in ([current["as_of"]] if current else []) + [row["as_of"]]:
+        if _period_closed(conn, str(locked_date)[:7]):
+            raise ValueError("期间已关账，不能采用或切换这项估值：" + str(locked_date)[:7])
     conn.execute("UPDATE valuation SET is_primary = 0 WHERE relation_id = ?", (relation_id,))
     conn.execute("UPDATE valuation SET is_primary = 1 WHERE id = ?", (row["id"],))
     add_audit(conn, user["name"], "采用外部估值", relation_id,
@@ -2231,6 +2301,36 @@ def reconcile_gl(conn: sqlite3.Connection, period: str | None = None) -> dict:
             "missing": sum(1 for r in rows if r["status"] == "missing_gl"),
         },
         "balanced": imported and not diffs,
+    }
+
+
+def _gl_difference_text(report: dict) -> str:
+    """人可读的月度总账异常摘要。"""
+    parts = []
+    for row in report.get("rows", []):
+        if row["status"] == "diff":
+            parts.append(f"{row['account']}（差异 {row['diff']:+,.2f}）")
+        elif row["status"] == "missing_gl":
+            parts.append(f"{row['account']}（缺少总账）")
+    return f"{report['period']}：" + ("、".join(parts) if parts else "已导入但不平衡")
+
+
+def reconcile_gl_months(conn: sqlite3.Connection, months: list[str]) -> dict:
+    """按报告覆盖月份逐月核对，任何已导入但不平的月份都进入 unbalanced。"""
+    reports = [reconcile_gl(conn, month) for month in months]
+    imported = [r for r in reports if r["imported"]]
+    unbalanced = [r for r in imported if not r["balanced"]]
+    missing = [r for r in reports if not r["imported"]]
+    return {
+        "months": reports,
+        "importedPeriods": [r["period"] for r in imported],
+        "missingPeriods": [r["period"] for r in missing],
+        "unbalanced": [
+            {"period": r["period"], "summary": r["summary"], "text": _gl_difference_text(r)}
+            for r in unbalanced
+        ],
+        "allImported": bool(reports) and not missing,
+        "balanced": bool(reports) and not unbalanced,
     }
 
 
@@ -2876,6 +2976,7 @@ def reopen_period(conn: sqlite3.Connection, user: dict, reason: str = "") -> dic
         )
         add_audit(conn, user["name"], "重开期间", period,
                   f"{reason or '调整重开'}（{now}）")
+    _delete_period_snapshots_for_months(conn, locked)
     conn.commit()
     return closing_checklist(conn, user)
 
@@ -3015,7 +3116,7 @@ def data_quality(conn: sqlite3.Connection, user: dict | None = None) -> dict:
         "period": period,
         "periodLabel": window["label"],
         "metrics": metrics,
-        "market": {"as_of": market["as_of"] if market else None, "ok": market_ok},
+        "market": {**(market_meta(conn) if market else {"as_of": None, "source": "", "count": 0}), "ok": market_ok},
         "issues": issues,
         "issueDetails": sorted(issue_details, key=lambda x: (0 if x["severity"] == "block" else 1, x["relationId"], x["code"])),
         "gl": gl,
@@ -3050,6 +3151,7 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
     end = window["end"]
     start_month = window["startMonth"]
     end_month = window["endMonth"]
+    months = window_months(window)
     rows = _active_rows(conn, _scope_for(conn, user))
 
     # 1 估值
@@ -3122,20 +3224,35 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
         "relations": ledger_missing,
     })
 
-    # 7 总账对账
-    gl = reconcile_gl(conn, period)
-    if not gl["imported"]:
+    # 7 总账对账：按关账将要锁定的同一组月份逐月核对，不能只看结束月。
+    gl_months = reconcile_gl_months(conn, months)
+    gl_month_meta = [{
+        "period": r["period"], "imported": r["imported"], "balanced": r["balanced"],
+        "summary": r["summary"], "rows": r["rows"],
+    } for r in gl_months["months"]]
+    if gl_months["unbalanced"]:
+        detail = "；".join(item["text"] for item in gl_months["unbalanced"])
+        if gl_months["missingPeriods"]:
+            detail += "；未导入月份：" + "、".join(gl_months["missingPeriods"])
+        checks.append({
+            "code": "gl", "label": "总账对账", "level": "block", "passed": False,
+            "detail": detail, "relations": [], "months": gl_month_meta,
+        })
+    elif not gl_months["importedPeriods"]:
         checks.append({
             "code": "gl", "label": "总账对账", "level": "warn", "passed": False,
-            "detail": "未导入总账，跳过对账", "relations": [],
+            "detail": "未导入总账，跳过对账", "relations": [], "months": gl_month_meta,
+        })
+    elif gl_months["missingPeriods"]:
+        checks.append({
+            "code": "gl", "label": "总账对账", "level": "warn", "passed": False,
+            "detail": "部分月份未导入总账：" + "、".join(gl_months["missingPeriods"]) + "；已导入月份一致",
+            "relations": [], "months": gl_month_meta,
         })
     else:
         checks.append({
-            "code": "gl", "label": "总账对账", "level": "block",
-            "passed": gl["balanced"],
-            "detail": "全部科目一致" if gl["balanced"]
-            else f"{gl['summary']['diff']} 个科目有差异，{gl['summary']['missing']} 个缺少总账",
-            "relations": [],
+            "code": "gl", "label": "总账对账", "level": "block", "passed": True,
+            "detail": "全部月份科目一致", "relations": [], "months": gl_month_meta,
         })
 
     # 6 行情
@@ -3148,7 +3265,6 @@ def closing_checklist(conn: sqlite3.Connection, user: dict | None = None) -> dic
         "relations": [],
     })
 
-    months = window_months(window)
     closed_rows = conn.execute(
         f"SELECT * FROM period_close WHERE status = 'closed' AND period IN ({','.join('?' for _ in months)})"
         if months else "SELECT 1 WHERE 0", tuple(months)
@@ -3224,6 +3340,9 @@ def close_period(conn: sqlite3.Connection, user: dict) -> dict:
             )
         add_audit(conn, user["name"], "期末关账", checklist["period"],
                   f"{checklist['periodLabel']} 期间已锁定（{len(months)} 个月）")
+        # 保存本期导出结果；之后修改后续开放月份，再导出原期间仍读取这一份。
+        snapshot = _build_audit_package(conn, "period", None)
+        _save_period_snapshot(conn, reporting_window(conn), snapshot)
         conn.commit()
         return closing_checklist(conn)
     except Exception:
@@ -3286,17 +3405,21 @@ def import_market_snapshot(conn: sqlite3.Connection, payload: dict, user: dict) 
     if not clean:
         raise ValueError("行情快照没有任何报价")
     now = datetime.now().isoformat(timespec="seconds")
-    conn.execute("DELETE FROM market_data")
-    for kind, key, value in clean:
-        conn.execute(
-            """INSERT INTO market_data (kind, key, value, as_of, source, fetched_at)
-               VALUES (?, ?, ?, ?, ?, ?)""",
-            (kind, key, value, d.isoformat(), source, now),
-        )
-    from . import audit as audit_log
-    audit_log.append(conn, user["name"], "导入行情快照", "market", "MARKET",
-                     f"{source}，{d.isoformat()}，{len(clean)} 条")
-    conn.commit()
+    try:
+        conn.execute("DELETE FROM market_data")
+        for kind, key, value in clean:
+            conn.execute(
+                """INSERT INTO market_data (kind, key, value, as_of, source, fetched_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (kind, key, value, d.isoformat(), source, now),
+            )
+        from . import audit as audit_log
+        audit_log.append(conn, user["name"], "导入行情快照", "market", "MARKET",
+                         f"{source}，{d.isoformat()}，{len(clean)} 条")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     return {"market": market_meta(conn), "count": len(clean)}
 
 
@@ -3319,7 +3442,9 @@ def market_meta(conn: sqlite3.Connection) -> dict:
     ).fetchone()
     if row is None:
         return {}
-    return {"as_of": row["as_of"], "source": row["source"] or "", "fetched_at": row["fetched_at"] or ""}
+    count = conn.execute("SELECT COUNT(*) FROM market_data").fetchone()[0]
+    return {"as_of": row["as_of"], "source": row["source"] or "", "fetched_at": row["fetched_at"] or "",
+            "count": int(count)}
 
 
 def refresh_market(conn: sqlite3.Connection, user: dict) -> dict:
@@ -3608,6 +3733,7 @@ def revalue(conn: sqlite3.Connection, relation_id: str, user: dict) -> dict:
 
     rel = _load_relation(row)
     window = reporting_window(conn)
+    old_val = _load_valuation(conn, relation_id)
     try:
         mkt = market(conn)
     except ValueError as exc:
@@ -3617,6 +3743,10 @@ def revalue(conn: sqlite3.Connection, relation_id: str, user: dict) -> dict:
             f"行情日期 {mkt.as_of.isoformat()} 不在当前报告区间 {window['start']} 至 {window['end']}；"
             "请导入匹配估值日的行情，原估值未改动"
         )
+    # 重估既会改原估值，也会把主估值日改为行情日；任一端落在已关账月份都拒绝。
+    for locked_period in {_period_of(old_val), mkt.as_of.strftime("%Y-%m")}:
+        if _period_closed(conn, locked_period):
+            raise ValueError(f"{locked_period} 期间已关账，不能重估或移动主估值，原估值未改动")
     try:
         instrument_fv, hedged_pv = price_revalue(rel, mkt)
     except ValueError as exc:
@@ -3648,6 +3778,8 @@ def create_net_investment(conn: sqlite3.Connection, payload: dict, user: dict) -
         raise ValueError("币种不合法")
 
     as_of = (db.app_meta(conn, "meta") or {}).get("asOf", date.today().isoformat())
+    if _period_closed(conn, str(as_of)[:7]):
+        raise ValueError("本期已关账，不能新增本期套期关系")
     end = f"{int(as_of[:4]) + 1}{as_of[4:]}"
     existing = conn.execute("SELECT COUNT(*) FROM hedge_relation WHERE id LIKE 'H-NI-%'").fetchone()[0]
     relation_id = f"H-NI-{existing + 1:03d}"
@@ -4618,8 +4750,43 @@ def relation_lineage(conn: sqlite3.Connection, relation_id: str) -> dict:
     return package
 
 
-def audit_package(conn: sqlite3.Connection, scope: str = "period", user: dict | None = None) -> dict:
-    """期间/集团审计包：关系血缘、关账、质量、总账、披露、抵销和审计链。"""
+def _period_snapshot_key(window: dict) -> str:
+    return f"periodAuditSnapshot:{window['start']}:{window['end']}"
+
+
+def _load_period_snapshot(conn: sqlite3.Connection, window: dict) -> dict | None:
+    value = db.app_meta(conn, _period_snapshot_key(window))
+    return value if isinstance(value, dict) else None
+
+
+def _save_period_snapshot(conn: sqlite3.Connection, window: dict, package: dict) -> None:
+    conn.execute(
+        """INSERT INTO app_meta (key, value) VALUES (?, ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value""",
+        (_period_snapshot_key(window), json.dumps(package, ensure_ascii=False)),
+    )
+
+
+def _delete_period_snapshots_for_months(conn: sqlite3.Connection, months: list[str]) -> None:
+    from .reporting import window_months
+
+    rows = conn.execute("SELECT key FROM app_meta WHERE key LIKE 'periodAuditSnapshot:%'").fetchall()
+    reopened = set(months)
+    for row in rows:
+        key = row["key"] if isinstance(row, sqlite3.Row) else row[0]
+        parts = key.split(":")
+        if len(parts) != 3:
+            continue
+        try:
+            covered = set(window_months({"startMonth": parts[1][:7], "endMonth": parts[2][:7]}))
+        except Exception:
+            continue
+        if covered & reopened:
+            conn.execute("DELETE FROM app_meta WHERE key = ?", (key,))
+
+
+def _build_audit_package(conn: sqlite3.Connection, scope: str, user: dict | None) -> dict:
+    """Build a period-scoped audit package without reading a saved snapshot."""
     import hashlib
     from . import audit
 
@@ -4628,15 +4795,16 @@ def audit_package(conn: sqlite3.Connection, scope: str = "period", user: dict | 
     meta = db.app_meta(conn, "meta") or {}
     window = reporting_window(conn)
     period = window["period"]
-    relations = []
+    selected_rows = []
     for row in _relation_rows(conn, _scope_for(conn, user)):
         try:
             val = _load_valuation(conn, row["id"])
         except Exception:
             continue
-        if not (window["start"] <= val.as_of.isoformat() <= window["end"]):
-            continue
-        relations.append(relation_lineage(conn, row["id"]))
+        if window["start"] <= val.as_of.isoformat() <= window["end"]:
+            selected_rows.append(row)
+    relations = [relation_lineage(conn, row["id"]) for row in selected_rows]
+    period_relations = [relation_dict(conn, row) for row in selected_rows]
     data = bootstrap(conn, user)
     audit_rows = [a for a in audit_log(conn) if
                   window["startMonth"] <= str(a.get("time") or "")[:7] <= window["endMonth"]]
@@ -4646,12 +4814,14 @@ def audit_package(conn: sqlite3.Connection, scope: str = "period", user: dict | 
         "scope": scope,
         "period": period,
         "periodLabel": window["label"],
+        "periodStart": window["start"],
+        "periodEnd": window["end"],
         "meta": meta,
         "relations": relations,
         "closing": data.get("closing"),
         "quality": data.get("quality"),
         "gl": data.get("gl"),
-        "disclosure": data.get("disclosure"),
+        "disclosure": _disclosure(conn, period_relations, period),
         "consolidation": data.get("consolidation"),
         "eliminations": (data.get("consolidation") or {}).get("eliminations", []),
         "suggestions": (data.get("consolidation") or {}).get("suggestions", []),
@@ -4663,6 +4833,34 @@ def audit_package(conn: sqlite3.Connection, scope: str = "period", user: dict | 
                       ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     package["packageHash"] = hashlib.sha256(body.encode("utf-8")).hexdigest()
     return package
+
+
+def audit_package(conn: sqlite3.Connection, scope: str = "period", user: dict | None = None) -> dict:
+    """期间审计包读取关账时保存的同一份结果；集团包按当前范围即时生成。"""
+    if scope not in ("period", "group"):
+        raise ValueError("scope 只能是 period 或 group")
+    if scope == "period":
+        saved = _load_period_snapshot(conn, reporting_window(conn))
+        if saved is not None:
+            return saved
+    return _build_audit_package(conn, scope, user)
+
+
+def period_export_dataset(conn: sqlite3.Connection, user: dict | None = None) -> dict:
+    """Word/Excel/JSON 共用：同一期间关系、披露项和主体范围的导出数据。"""
+    package = audit_package(conn, "period", user)
+    return {
+        "meta": package.get("meta") or {},
+        "period": package.get("period"),
+        "periodLabel": package.get("periodLabel"),
+        "periodStart": package.get("periodStart"),
+        "periodEnd": package.get("periodEnd"),
+        "disclosure": package.get("disclosure") or [],
+        "relations": [(item.get("relation") or {}) for item in package.get("relations", [])],
+        "consolidation": package.get("consolidation") or {},
+        "closing": package.get("closing") or {},
+        "disclosureSourceRelations": [item.get("relationId") for item in package.get("relations", [])],
+    }
 
 
 def audit_zip(conn: sqlite3.Connection, scope: str = "period", user: dict | None = None,
@@ -4709,10 +4907,10 @@ def audit_zip(conn: sqlite3.Connection, scope: str = "period", user: dict | None
             try:
                 from . import disclosure_export
                 xlsx_name = "disclosure.xlsx"
-                zf.writestr(xlsx_name, disclosure_export.xlsx(conn))
+                zf.writestr(xlsx_name, disclosure_export.xlsx(conn, user))
                 manifest["files"].append(xlsx_name)
                 docx_name = "disclosure.docx"
-                zf.writestr(docx_name, disclosure_export.docx(conn))
+                zf.writestr(docx_name, disclosure_export.docx(conn, user))
                 manifest["files"].append(docx_name)
             except Exception as exc:
                 manifest["disclosureSkipped"] = str(exc)
