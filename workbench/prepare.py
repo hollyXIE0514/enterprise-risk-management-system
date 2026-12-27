@@ -35,6 +35,7 @@ if __name__ == "__main__":
     sys.path.insert(0,str(HOME/"packages"))
     try:
         import pymongo, redis, typst, uvicorn
+        import docx, openpyxl  # 套期会计披露 Word / Excel 导出
         from langgraph.checkpoint.sqlite import SqliteSaver
     except ImportError as exc:
         raise SystemExit(f"{exc}，请按 workbench/README.md 安装工作台依赖") from exc

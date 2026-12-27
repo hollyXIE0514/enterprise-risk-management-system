@@ -18,6 +18,7 @@ from datetime import date
 from decimal import Decimal
 
 from .models import HedgeInstrument, HedgeRelation, HedgeType, InstrumentKind, RiskType, money
+from .options import price_option
 
 
 @dataclass(frozen=True)
@@ -108,6 +109,46 @@ def value_swap(relation: HedgeRelation, market: MarketData) -> tuple[Decimal, De
     return instrument_value, hedged_value
 
 
+def value_option(relation: HedgeRelation, market: MarketData) -> tuple[Decimal, Decimal]:
+    """简化欧式期权估值：价格变化 + 标的现货变化。"""
+    terms = relation.instrument.terms
+    pair = _pair(relation)
+    if relation.hedged.risk is RiskType.FX:
+        if pair not in market.fx_spot:
+            raise ValueError(f"缺少 {pair} 的即期行情")
+        spot = market.fx_spot[pair]
+    elif relation.hedged.risk is RiskType.COMMODITY:
+        key = terms.get("spot_key", relation.hedged.ref)
+        if key not in market.commodity:
+            raise ValueError(f"缺少 {key} 的行情")
+        spot = market.commodity[key]
+    else:
+        raise ValueError("期权估值目前只支持外汇或商品标的")
+
+    required = ("strike", "volatility", "risk_free_rate", "inception_spot", "initial_option_price")
+    missing = [k for k in required if k not in terms]
+    if missing:
+        raise ValueError("缺少期权条款：" + "、".join(missing))
+    years = (relation.instrument.end - market.as_of).days / 365.0
+    if years <= 0:
+        raise ValueError("期权已到期")
+    position = terms.get("position") or ("short" if relation.instrument.is_written_option else "long")
+    result = price_option(terms.get("option_type", "call"), float(spot),
+                          float(_d(terms["strike"])), years, float(_d(terms["risk_free_rate"])),
+                          float(_d(terms["volatility"])), position)
+    current = _d(result["price"])
+    initial = _d(terms["initial_option_price"])
+    multiplier = _d(terms.get("multiplier", "1"))
+    instrument_value = money((current - initial) * relation.instrument.notional * multiplier)
+
+    inception = _d(terms["inception_spot"])
+    spot_diff = spot - inception
+    if terms.get("hedged_direction", "inflow") == "outflow":
+        spot_diff = -spot_diff
+    hedged_value = money(relation.hedged.notional * spot_diff)
+    return instrument_value, hedged_value
+
+
 def revalue(relation: HedgeRelation, market: MarketData) -> tuple[Decimal, Decimal]:
     """返回 (工具公允价值变动, 被套期项目公允价值变动)。"""
     kind = relation.instrument.kind
@@ -119,5 +160,7 @@ def revalue(relation: HedgeRelation, market: MarketData) -> tuple[Decimal, Decim
         return value_futures(relation, market)
     if kind is InstrumentKind.SWAP and risk is RiskType.INTEREST_RATE:
         return value_swap(relation, market)
+    if kind is InstrumentKind.OPTION:
+        return value_option(relation, market)
 
     raise ValueError(f"{kind.label} + {risk.label} 暂未接入曲线估值，请使用录入估值")

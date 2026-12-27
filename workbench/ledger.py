@@ -27,6 +27,15 @@ def prepare(stamp):
                 raise ValueError("账簿关系不符")
             with closing(sqlite3.connect(working)) as dest:
                 src.backup(dest)
+    # 先确定任务期间，再 db.init：避免 db.init 先按运行当月补一次模板，随后才推到正确月份。
+    from server.reporting import ensure_reporting_period
+    acct=s.get("accounting") or {}
+    hints={"periodStart":acct.get("periodStart") or s.get("periodStart"),
+           "periodEnd":acct.get("periodEnd") or s.get("periodEnd"),
+           "period":acct.get("period") or s.get("period")}
+    with closing(sqlite3.connect(working)) as pre:
+        pre.row_factory=sqlite3.Row
+        ensure_reporting_period(pre, hints)
     with closing(db.init(working,demo=False)) as conn:
         password=(HOME/"local-access.txt").read_text(encoding="utf8")
         ids=[row[0] for row in conn.execute("SELECT id FROM entity")]
@@ -37,6 +46,7 @@ def prepare(stamp):
             elif fresh:
                 auth.set_password(conn,row[0],password)
                 auth.set_entities(conn,row[0],ids)
+        ensure_reporting_period(conn, hints)
         conn.commit()
     if fresh:
         working.rename(target)
