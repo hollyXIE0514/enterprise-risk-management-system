@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from engine.models import InstrumentKind, money, ratio
 
-from . import documents, ratio_policy, service
+from . import documents, instrument_terms, ratio_policy, service
 
 
 class BundleError(ValueError):
@@ -283,6 +283,8 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
                     "price": str(terms.get("price", "")),
                     "multiplier": str(terms.get("multiplier", "1")),
                     "settlement": terms.get("settlement", ""),
+                    "components": instrument_terms.compact_components(terms),
+                    "priceSummary": instrument_terms.price_summary(terms),
                 },
             },
             "ratio": float(cover),
@@ -330,7 +332,7 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
              json.dumps({"amountLabel": f"{eligible} {quantity_unit or unit}".strip(),
                          "quantityUnit": quantity_unit,
                          "notionalLabel": f"{instrument_notional} {quantity_unit or terms['currency']}",
-                         "rate": str(terms.get("price", "")), "instrumentKindLabel": InstrumentKind(kind).label,
+                         "rate": instrument_terms.price_summary(terms), "instrumentKindLabel": InstrumentKind(kind).label,
                          "creditRating": terms["credit_rating"]}, ensure_ascii=False)),
         )
         created_relations.append(relation_id)

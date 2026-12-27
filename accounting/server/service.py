@@ -39,7 +39,7 @@ from engine.pricing import MarketData, revalue as price_revalue
 from engine.hedge_cost import fx_spot_component, option_time_value
 from engine.scenarios import SCENARIOS as SCENARIO_DEFS, scenario as scenario_def, shock_market
 
-from . import market_feed, ratio_policy
+from . import instrument_terms, market_feed, ratio_policy
 from .accounts import load_accounts
 
 from . import db
@@ -366,7 +366,8 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
             "notionalLabel": display.get("notionalLabel", ""),
             "notional": float(payload["instrument"]["notional"]),
             "account": payload["hedged"].get("account", ""),
-            "rate": display.get("rate", ""),
+            "rate": display.get("rate", "") or (payload["instrument"].get("terms") or {}).get("priceSummary", "")
+                    or instrument_terms.price_summary(payload["instrument"].get("terms") or {}),
             "start": payload["instrument"]["start"],
             "end": payload["instrument"]["end"],
             "counterparty": payload["instrument"]["counterparty"],
