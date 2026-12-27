@@ -39,7 +39,7 @@ from engine.pricing import MarketData, revalue as price_revalue
 from engine.hedge_cost import fx_spot_component, option_time_value
 from engine.scenarios import SCENARIOS as SCENARIO_DEFS, scenario as scenario_def, shock_market
 
-from . import market_feed
+from . import market_feed, ratio_policy
 from .accounts import load_accounts
 
 from . import db
@@ -1062,6 +1062,7 @@ def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
         "scenarios": scenario_definitions(),
         "approvalMatrix": approval_matrix(approval_settings(conn)["dualThreshold"]),
         "approvalSettings": approval_settings(conn),
+        "ratioPolicy": ratio_policy.policy_view(conn),
         "auditRegistry": audit_registry(conn),
         "auditArchives": audit_archives(conn),
         "restoreRecords": audit_restore_records(conn),
@@ -1291,6 +1292,7 @@ def create_relation(conn: sqlite3.Connection, payload: dict, actor: str = "陈�
         "method": "美元抵销法 + 基差分析" if hedge_type == "fair_value" else "定性经济关系分析 + 美元抵销法",
         "correlation": 0.95,
     }
+    ratio_policy.snapshot_relation(conn, relation)
 
     conn.execute(
         """INSERT INTO instrument
@@ -3984,6 +3986,7 @@ def create_net_investment(conn: sqlite3.Connection, payload: dict, user: dict) -
         "method": "定性经济关系分析 + 美元抵销法",
         "correlation": 0.98,
     }
+    ratio_policy.snapshot_relation(conn, relation)
 
     conn.execute(
         """INSERT INTO instrument
@@ -4654,6 +4657,16 @@ def set_reporting_period(conn: sqlite3.Connection, payload: dict, user: dict) ->
                  f"{meta['period']}（{meta['periodStart']} 至 {meta['periodEnd']}）")
     conn.commit()
     return {"meta": meta, "period": new_month, "window": reporting_window(conn)}
+
+
+def ratio_control_policy(conn: sqlite3.Connection) -> dict:
+    return ratio_policy.policy_view(conn)
+
+
+def set_ratio_control_policy(conn: sqlite3.Connection, payload: dict, user: dict) -> dict:
+    if user.get("role") != "admin":
+        raise PermissionError("只有管理员可以修改套期比率内控区间")
+    return ratio_policy.set_policy(conn, payload, user)
 
 
 def approval_policy(conn: sqlite3.Connection, relation_id: str, user: dict | None = None) -> dict:
