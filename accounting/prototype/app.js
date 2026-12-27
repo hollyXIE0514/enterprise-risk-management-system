@@ -2111,6 +2111,8 @@
     }
     const users = DB.users || [];
     const entities = DB.entities || [];
+    const rp = DB.ratioPolicy || { floor: "0.8000", cap: "1.2500", version: 1, history: [], isDefault: true, relationCount: 0, legacyCount: 0 };
+    const rpHistory = (rp.history || []).slice().reverse().slice(0, 5);
     const roleLabel = { accountant: "会计", reviewer: "复核", auditor: "审计", admin: "管理员" };
     const userRows = users.map((u) => `
       <tr class="no-hover">
@@ -2160,6 +2162,22 @@
         </div>
         ${DB.meta.periodConfirmed === false ? `<div class="hint" style="margin-top:8px;color:#9a6700">当前期间是系统按估值日期范围推定的候选区间，尚未确认。请核对开始/结束日期后点击“保存报告期间”，管理员确认后才能关账。</div>` : ""}
         <div class="hint" style="margin-top:8px">数据质量、期末关账、待办和期间流水线按这个区间检查；asOf 自动取结束日期。</div>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-head"><h2>套期比率内控区间</h2><span class="sub">版本 v${rp.version || 1}${rp.isDefault ? " · 系统默认" : ""} · 仅内控预警</span></div>
+      <div class="card-body">
+        <div class="hint">当前区间 <b>${esc(rp.floor || "0.8000")}</b> 至 <b>${esc(rp.cap || "1.2500")}</b>。该区间只用于内控预警和再平衡评估，不是 CAS 24 套期有效的法定门槛。${rp.isDefault ? "当前仍是系统默认值，建议结合企业制度补充依据。" : ""}</div>
+        ${rp.reason ? `<div class="hint">当前依据：${esc(rp.reason)}</div>` : ""}
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:10px">
+          <label class="muted" style="font-size:12px">内控下限<input id="ratio-policy-floor" type="number" min="0.0001" max="0.9999" step="0.0001" value="${esc(rp.floor || "0.8000")}" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px;width:110px"></label>
+          <label class="muted" style="font-size:12px">内控上限<input id="ratio-policy-cap" type="number" min="1.0001" max="5" step="0.0001" value="${esc(rp.cap || "1.2500")}" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px;width:110px"></label>
+          <label class="muted" style="font-size:12px">生效日期<input id="ratio-policy-effective" type="date" value="${esc(rp.effectiveFrom || "")}" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px"></label>
+          <label class="muted" style="font-size:12px">设置依据 / 修改原因<input id="ratio-policy-reason" type="text" placeholder="例如：风险管理制度第 3.2 条" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px;width:260px"></label>
+          <button class="btn btn-primary btn-sm" data-action="save-ratio-policy">保存新版本</button>
+        </div>
+        <div class="hint" style="margin-top:8px">保存后修改只对新建关系生效；现有 ${rp.relationCount || 0} 条关系保留各自原区间，已关账快照和审计记录不会被改写。${rp.legacyCount ? `其中 ${rp.legacyCount} 条旧关系尚未显式保存区间，首次修改前会按旧值冻结。` : ""}</div>
+        ${rpHistory.length ? `<div class="table-wrap" style="margin-top:10px"><table class="table"><thead><tr><th>版本</th><th>区间</th><th>生效日</th><th>修改人</th><th>修改时间</th><th>原因</th></tr></thead><tbody>${rpHistory.map((h) => `<tr class="no-hover"><td>v${esc(h.version)}</td><td>${esc(h.floor)}–${esc(h.cap)}</td><td>${esc(h.effectiveFrom || "—")}</td><td>${esc(h.updatedBy || "—")}</td><td>${esc(h.updatedAt || "—")}</td><td>${esc(h.reason || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
       </div>
     </div>
     <div class="card mt-16">
@@ -2812,6 +2830,17 @@
       const period = $("#reporting-label").value.trim();
       window.HAAApi.post("/api/settings/period", { periodStart, periodEnd, period })
         .then(() => refreshFromApi().then(() => toast("报告期间已保存")))
+        .catch((err) => toast(err.message));
+    } else if (action === "save-ratio-policy") {
+      const floor = Number($("#ratio-policy-floor").value);
+      const cap = Number($("#ratio-policy-cap").value);
+      const effectiveFrom = $("#ratio-policy-effective").value || "";
+      const reason = $("#ratio-policy-reason").value.trim();
+      if (!Number.isFinite(floor) || !Number.isFinite(cap)) { toast("内控下限和上限必须是数字"); return; }
+      if (!(floor > 0 && floor < 1 && cap > 1 && cap > floor)) { toast("内控区间应满足 0 < 下限 < 1 < 上限"); return; }
+      if (!reason) { toast("请填写设置依据或修改原因"); return; }
+      window.HAAApi.post("/api/settings/ratio-policy", { floor, cap, effectiveFrom, reason })
+        .then(() => refreshFromApi().then(() => toast("套期比率内控区间已保存，新版本已生效")))
         .catch((err) => toast(err.message));
     } else if (action === "save-approval-threshold") {
       const value = Number($("#approval-threshold").value);

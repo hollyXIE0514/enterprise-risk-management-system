@@ -328,6 +328,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/settings/period":
                 self._require(user, {"admin"})
                 return self._json(service.set_reporting_period(conn, body, user))
+            if path == "/api/settings/ratio-policy":
+                self._require(user, {"admin"})
+                return self._json(service.set_ratio_control_policy(conn, body, user))
             if path == "/api/users":
                 self._require(user, {"admin"})
                 return self._json(service.create_user_admin(conn, body, user), 201)
