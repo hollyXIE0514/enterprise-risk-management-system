@@ -24,6 +24,7 @@ export interface Detail {
   summary:{task_id:string;generation_id:string;model_as_of:string;model_status?:string;comparison_id?:string;
     online?:{model:string;attempts:number;accepted:number;elapsed_ms:number;tokens:number|null;test:boolean;
       advice:{need:string;candidate:string;reason:string;review:string;
+        version?:string;backup?:string;rationale?:string;backup_when?:string;
         riskcase?:{transmission:string;labels:string[];requirement:string;lesson:string;warning:string;gap:string;
           reference:{name:string;score:number};caution:{name:string;score:number}}};
       calls:{stage:string;ok:boolean;ms:number;tokens:number|null;id?:string}[]};

@@ -109,6 +109,7 @@ def load_result(output):
         'rules': saved['evaluation_protocol'], 'model': saved['market_model'],
         'count': len(profile['candidates']), 'eligible': len(profile['ranking']),
         'sensitivity': profile['leave_one_out'], 'reference': profile['reference_id'],
+        'recommendation': profile.get('recommendation_id'), 'backup': profile.get('backup_id'),
         'options': options, 'run_record': {
             'elapsed_ms': record['elapsed_ms'],
             'stages': [{field: stage[field] for field in ('stage', 'label', 'status', 'elapsed_ms')}

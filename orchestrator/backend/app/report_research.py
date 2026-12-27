@@ -64,6 +64,11 @@ def _pricing_disclosure(review, focus, p, put, primary):
     if len(premiums)>1:
         for name, value in (("min",min(premiums)),("max",max(premiums))):
             put("focus_premium_"+name,value,"元",source=root+"comparisons/BASE")
+        spread = max(premiums)-min(premiums)
+        put("focus_premium_spread",spread,"元",source=root+"comparisons/BASE")
+        put("focus_swap_count",len(premiums)-1,precision=0,source=root+"comparisons/BASE")
+        if premiums[0]>=0.01:
+            put("focus_premium_ratio",spread/premiums[0],"ratio",3,"%",root+"comparisons/BASE")
 
 
 def enrich(case, bundle, result, a, b, val):
@@ -129,6 +134,30 @@ def enrich(case, bundle, result, a, b, val):
         raise ValueError("展示方案条款与编号不符")
     if review:
         _pricing_disclosure(review,focus,p,put,result["profiles"]["BASE"]["candidates"][p["focus"]])
+    profile = result["profiles"]["BASE"]
+    if profile.get("recommendation_id"):
+        advice = result["advice"]
+        if not (profile["recommendation_id"]==advice["candidate"] and
+                profile["backup_id"]==advice["backup"] and
+                p["focus"]==(p["selected"] or advice["candidate"])):
+            raise ValueError("展示方案与推荐、人工指定不一致")
+        main = advice["audit"][advice["candidate"]]
+        if advice["version"]=="CONSTRAINED_PORTFOLIO_V3":
+            option_ids = {k for k in profile["comparison_ids"] if any(
+                leg["product"]!="FUTURE" for leg in profile["candidates"][k]["legs"])}
+            if set(advice["pricing_views"])!=option_ids:
+                raise ValueError("定价研判与展示方案不匹配")
+            if p["focus"] in option_ids:
+                p["pricing_disclosure"]["assessment"] = advice["pricing_views"][p["focus"]]
+                p["pricing_disclosure"]["test"] = bool(advice["usage"].get("test"))
+        p["recommendation"] = dict(primary=advice["candidate"],backup=advice["backup"],
+            reference=profile["reference_id"],priority=advice["priority"],source=main["source"],
+            dominated=bool(main["dominated_by"]),breached=bool(main["metrics"]["breaches"]),
+            revised=bool(advice["previous"]))
+        for key,value in (("structures",len(advice["designs"])), ("passes",advice["coverage"]["designed"]),
+                          ("extras",advice["coverage"]["extra"]),("stronger",len(main["dominated_by"])),
+                          ("rank",main["rank"])):
+            put("ai_"+key,value,precision=0,source="calculation.json#advice")
     mapping = []
     for index, exposure in enumerate(bundle["exposures"]):
         period = exposure["maturity"]

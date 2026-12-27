@@ -167,6 +167,12 @@ def prepare(client, a, b, advice, *, revision=None):
                 raise ValueError("风险研判选取的案例分类与报告底稿不符")
         note["riskcase"] = risk
     note.update(模型候选=proposal["label"],是否本次展示=proposal["id"]==p["focus"])
+    if "recommendation" in p:
+        note.update(推荐侧重=advice["priority"],备选=next((r["label"] for r in p["rows"]
+                    if r["id"]==advice["backup"]),"无其他可行方案"))
+    assessment = p.get("pricing_disclosure",{}).get("assessment")
+    if assessment:
+        note["本次展示方案定价研判"] = assessment
     additions = dict(revision["previous"]) if revision else {}
     if revision:
         for key, text in revision.get("edits", {}).items():

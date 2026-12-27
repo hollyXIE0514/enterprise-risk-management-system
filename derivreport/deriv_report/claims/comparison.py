@@ -49,12 +49,20 @@ def claims(view):
     chosen = ("未指定会计方案，仅生成比较报告。" if p["selected"] is None else
               "本轮明确保留基准，不新增套期关系。" if p["selected"] == "BASELINE" else
               "本轮明确指定该方案参与隔离账簿演练。完成报告核验后，另按期后资料核算。")
-    overview = "。".join(("、".join(VIEWS[v] for v in r["views"]) or
-                         ("比较基准" if r["id"] == "BASELINE" else "敏感性对照")) + "对应" + description(r)
+    recommendation = p.get("recommendation", {})
+    def roles(r):
+        labels = [VIEWS[v] for v in r["views"]]
+        if r["id"]=="BASELINE":
+            labels.append("比较基准")
+        for k,label in (("primary","模型首选"),("backup","模型备选"),("reference","程序参照")):
+            if recommendation.get(k)==r["id"]:
+                labels.append(label)
+        return "、".join(labels) or "敏感性对照"
+    overview = "。".join(roles(r) + "对应" + description(r)
                          for r in p["rows"])
     sensitivity = ("逐条移出评分情景，移出" + "、".join(NAMES[s] for s in p["sensitivity"]) +
-                   "会改变默认参考项。" if p["sensitivity"] else "逐条移出评分情景后，默认参考项保持不变。")
-    model = ("随机样本不决定方案顺序。以【target】为目标，最差【tail】路径的平均缺口为" + ref("gap") +
+                   "会改变程序参照。" if p["sensitivity"] else "逐条移出评分情景后，程序参照保持不变。")
+    model = ("随机样本不改变程序参照排序。以【target】为目标，最差【tail】路径的平均缺口为" + ref("gap") +
              "，新增资金需求的第九十五百分位为" + ref("pctl") + "，主样本资金超限频率为" + ref("frequency") +
              "。同一历史样本换种子复测，频率不能当作实际概率。" +
              ("样本出现资金超限，需复核资金安排。" if row["risk"] == "REVIEW" else "样本内未观察到资金超限。")

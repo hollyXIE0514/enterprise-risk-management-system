@@ -83,11 +83,19 @@
               <label>查看明细 <select id="inspect"></select></label>
             </div>
             <div id="comparison"></div>
-            <div class="pricing-strip" id="pricing-strip" hidden>
-              <strong>定价模型风险</strong>
-              <span id="pricing-summary" aria-live="polite"></span>
-              <button class="detail-button" type="button" data-detail="pricing-dialog" aria-haspopup="dialog">查看估值与换模影响</button>
-            </div>
+            <section class="pricing-strip" id="pricing-strip" aria-labelledby="risk-title" hidden>
+              <div class="risk-head">
+                <h3 id="risk-title">定价模型与模型风险评估</h3>
+                <button class="detail-button" type="button" data-detail="pricing-dialog" aria-haspopup="dialog">查看估值与换模影响</button>
+              </div>
+              <div id="risk-plan" aria-live="polite"></div>
+              <div id="risk-methods" aria-label="最终采用的定价方法"></div>
+              <div id="risk-metrics"></div>
+              <div id="risk-review" aria-live="polite"></div>
+              <div id="risk-charts"></div>
+              <div id="risk-notes"></div>
+              <p id="pricing-summary"></p>
+            </section>
             <p class="table-note" id="method"></p>
             <div class="handoff">
               <div class="handoff-actions">

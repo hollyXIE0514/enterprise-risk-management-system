@@ -82,7 +82,17 @@ def assemble(source, result, selection=None):
           and profile["adopted_id"] is None, "比较集合异常")
     selected = profile["perspectives"].get(selection, selection)
     check(selection is None or selected in ids, "必须明确指定本轮可行的比较方案")
-    focus = selected or profile["reference_id"]
+    recommendation = profile.get("recommendation_id")
+    advice = result.get("advice") or {}
+    if recommendation or "version" in advice:
+        check(advice.get("version") in ("CONSTRAINED_PORTFOLIO_V2","CONSTRAINED_PORTFOLIO_V3") and recommendation in ids
+              and recommendation==advice.get("candidate") and profile.get("backup_id")==advice.get("backup"),
+              "推荐与复核记录不匹配")
+        choices = [recommendation] + ([advice["backup"]] if len(profile["ranking"])>1 else [])
+        check(len(set(choices))==len(choices) and set(choices)==set(advice["audit"])
+              and all(k in ids and k in profile["ranking"] and advice["audit"][k]["verified"] for k in choices),
+              "推荐或备选未通过资格复核")
+    focus = selected or recommendation or profile["reference_id"]
     check(focus in ids and set(rules["scenarios"]) == set(SCENARIOS), "缺失参考方案或压力情景")
     risk = risks(source)
     check(risk == inputs["riskcase_context"], "风险输入与计算快照不一致")

@@ -45,7 +45,7 @@ onMounted(()=>{
   const rules=props.source?.policy;
   dispose=mountAnalysis(root,{
     initial:rules ? {rules,model:{status:props.source?.summary.model_status}} : undefined,
-    workflow:{viewed:props.viewed,run:props.task?.run,result:props.task?.result,inspect:id=>emit('inspect',id),
+    workflow:{viewed:props.viewed,selected:props.task?.selected,run:props.task?.run,result:props.task?.result,inspect:id=>emit('inspect',id),
       async start({online=false,...settings}){
         const id=await submit({action:'create',online,settings});
         emit('created',id);

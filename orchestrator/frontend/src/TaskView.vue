@@ -8,7 +8,7 @@ const emit=defineEmits<{go:[page:string,version?:number];reload:[where?:string];
 const actor=ref('本机复核员'),note=ref(''),error=ref(''),sending=ref(false);
 const cfg=ref({...props.t.settings});
 const viewKey='v3:inspect:'+props.t.id+':'+props.t.run;
-const picked=ref(sessionStorage.getItem(viewKey)||props.t.selected||props.t.result?.reference||'');
+const picked=ref(props.t.selected||sessionStorage.getItem(viewKey)||props.t.result?.recommendation||props.t.result?.reference||'');
 function inspect(id:string){
   picked.value=id;
   sessionStorage.setItem(viewKey,id);
@@ -119,7 +119,8 @@ async function act(action:string){
   <template v-if="t.result">
    <section class="roles">
     <div><small>程序参照</small><b>{{caption(t.result.options.find(o=>o.id===t.result?.reference))}}</b></div>
-    <div><small>AI 候选</small><b>{{t.result.advice?caption(t.result.options.find(o=>o.id===t.result?.advice?.candidate)):'本轮无模型候选'}}</b></div>
+    <div><small>{{t.result.recommendation?'AI 首选':'AI 候选'}}</small><b>{{t.result.advice?caption(t.result.options.find(o=>o.id===t.result?.advice?.candidate)):'离线模式，仅提供量化参照'}}</b>
+      <template v-if="t.result.backup"><small>AI 备选</small><b>{{caption(t.result.options.find(o=>o.id===t.result?.backup))}}</b></template></div>
     <div><small>人工指定</small><b>{{selected?caption(selected):'未指定'}}</b></div>
    </section>
    <AnalysisPane class="review-result" :task="t" :compare="page==='plans'" :viewed="picked" @inspect="inspect"/>
@@ -159,7 +160,7 @@ async function act(action:string){
 
  <section v-if="t.status==='waiting'&&!t.readonly&&active&&t.phase!=='done'" class="audit" ref="audit">
   <div class="flex"><h2>人工审核 · {{status(t)}}</h2><span class="badge">本机仿真</span></div>
-  <p v-if="t.phase==='plan'">当前查看　<b>{{caption(t.result?.options.find(o=>o.id===picked))}}</b>　仅在确认指定后采用。</p>
+  <p v-if="t.phase==='plan'">当前查看　<b>{{caption(t.result?.options.find(o=>o.id===picked))}}</b>　仅在确认指定后采用。仅生成比较报告时展示{{t.result?.recommendation?'AI 首选':'程序参照'}}。</p>
   <label>复核人<input v-model.trim="actor" maxlength="24"></label>
   <label>审核意见（退回或修改时必填）<textarea v-model.trim="note" rows="3" maxlength="600" placeholder="请写明需调整的依据、限制或章节。在线处理时请勿输入敏感信息。"></textarea></label>
   <details v-if="['risk','plan'].includes(t.phase)"><summary>补充或调整条件 · 变更后重新审核风险</summary>

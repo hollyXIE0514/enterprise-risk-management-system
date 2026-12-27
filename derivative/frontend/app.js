@@ -19,8 +19,14 @@ const products = {
 };
 const names = { CALL: "看涨期权", PUT: "看跌期权", FUTURE: "期货", LONG: "买入", SHORT: "卖出" };
 const models = {
-  LINEAR_FUTURE: "期货线性估值", BLACK76: "Black–76", AMERICAN_FUTURES_TREE_300_STEPS: "美式期权树模型",
-  CONDITIONAL_PATH_MONTE_CARLO: "条件路径蒙特卡洛",
+  LINEAR_FUTURE: "期货线性估值", BLACK76: "Black-76 模型", AMERICAN_FUTURES_TREE_300_STEPS: "CRR 二叉树模型",
+  CONDITIONAL_PATH_MONTE_CARLO: "条件蒙特卡洛法",
+};
+const methodGuide = {
+  AMERICAN_FUTURES_TREE_300_STEPS:["Cox–Ross–Rubinstein · 300 步","逐步比较立即行权与继续持有的价值，计入美式期权的提前行权权利。"],
+  BLACK76:["Black-76 · 欧式期货期权","按各自执行价计算欧式买卖腿的价值，两腿相抵得到领口净价。"],
+  CONDITIONAL_PATH_MONTE_CARLO:["Conditional Monte Carlo","按合约观察日模拟价格路径，对末次观察的收益做条件估值。"],
+  LINEAR_FUTURE:["按建仓价与结算价的差额核算","按持仓方向和数量计算盈亏，核对逐日盯市现金流。"],
 };
 const greekNames = [
   ["delta", "Delta", "价格敏感度", "标的价格变动时，头寸相当于多少吨期货敞口。"],
@@ -35,6 +41,7 @@ const metricStatuses = {
 };
 const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
 const decimals = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
+const fixedMoney = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const precise = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 6 });
 const signed = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2, signDisplay: "exceptZero" });
 const signedMoney = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero" });
@@ -93,7 +100,10 @@ const scenarioNames = {
   DOWN_THEN_UP: "先跌后涨", SPOT_BASIS_UP: "现货基差上升", SPOT_BASIS_DOWN: "现货基差下降",
 };
 const priorities = { protection: "控制极端亏损", liquidity: "降低资金峰值", premium: "降低权利金" };
-const labelOf = (option) => [
+const labelOf = (option, result) => [
+  ...(result.recommendation===option.id ? ["AI 首选"] : result.backup===option.id ? ["AI 备选"] :
+    !result.recommendation && result.advice?.candidate===option.id ? ["模型候选"] : []),
+  ...(result.reference===option.id ? ["程序参照"] : []),
   ...option.views.map((name) => priorities[name]), ...(option.id === "BASELINE" ? ["比较基准"] : []),
 ].join(" / ") || "敏感性对照";
 const captionOf = (option) => option.positions.map((p) =>
@@ -130,7 +140,7 @@ function inspect(result, option) {
     day.slice(5) + (qty === 0 ? " 无敞口" : (qty > 0 ? " 怕跌 " : " 怕涨 ") + format(Math.abs(qty), "吨")));
   byId("summary").replaceChildren(
     stat("分期剩余敏感量", exposure.join(" / "), "已扣除原有保护"),
-    stat("当前查看 · " + labelOf(option), captionOf(option), "平价情景成本 " + tenThousands(m.flat_cost_cny), true),
+    stat("当前查看 · " + labelOf(option,result), captionOf(option), "平价情景成本 " + tenThousands(m.flat_cost_cny), true),
     stat("补充评估 · 最差 " + frequency(result.tail_fraction) + " 路径平均目标缺口",
       result.model.status === "READY" ? tenThousands(base.tail_shortfall_cny) + " → " + tenThousands(m.tail_shortfall_cny) : "未计算",
       "经营贡献目标 " + tenThousands(rules.minimum_contribution_cny)));
@@ -145,8 +155,8 @@ function inspect(result, option) {
   const changed = Object.entries(result.sensitivity).filter(([, k]) => k !== result.reference);
   byId("sensitivity").textContent = changed.length ?
     "固定资格集合，逐条移出评分情景。" + changed.map(([s, k]) =>
-      "移出「" + scenarioNames[s] + "」后，本轮默认展示变为" + captionOf(result.options.find((o) => o.id === k))).join("。") + "。" :
-    "固定资格集合，逐条移出评分情景后，默认展示方案保持一致。";
+      "移出「" + scenarioNames[s] + "」后，程序参照变为" + captionOf(result.options.find((o) => o.id === k))).join("。") + "。" :
+    "固定资格集合，逐条移出评分情景后，程序参照保持一致。";
   byId("stress-table").replaceChildren(table(["情景 · 万元", "基准贡献", "方案贡献", "变化", "资金峰值"],
     Object.entries(m.stress_contributions_cny).map(([s, v]) => [scenarioNames[s], inWan(base.stress_contributions_cny[s]),
       inWan(v), inWan(v - base.stress_contributions_cny[s]), inWan(m.stress_peak_liquidity_cny[s])])));
@@ -165,13 +175,13 @@ function comparison(result) {
   const rules = result.rules;
   byId("valuation").textContent = "碳酸锂 · 估值日 " + result.valuation_date;
   byId("scope").textContent = rules.objective_label + " · " + result.eligible + " / " + result.count +
-    " 个方案通过约束 · 金额单位为万元 · 点击方案查看详情";
+    " 个方案通过约束 · 表内金额单位为万元 · 点击方案查看详情";
   const ready = result.model.status === "READY";
   const headers = ["比较视角", "产品与数量", "最差贡献", "权利金占用", "资金峰值"];
   if (ready) headers.push("模拟资金 P95", "超限频率", "资金提示");
   const rows = result.options.map((o) => {
     const m = o.metrics;
-    const cells = [(result.advice?.candidate===o.id ? "模型候选 · " : "")+labelOf(o), captionOf(o), inWan(m.worst_contribution_cny), inWan(m.net_paid_premium_budget_cny), inWan(m.peak_cny)];
+    const cells = [labelOf(o,result), captionOf(o), inWan(m.worst_contribution_cny), inWan(m.net_paid_premium_budget_cny), inWan(m.peak_cny)];
     if (ready) cells.push(inWan(m.p95_liquidity_cny), frequency(m.liquidity_over_budget_frequency),
       m.risk_status === "REVIEW" ? "需复核" : "样本内未超限");
     return cells;
@@ -187,12 +197,13 @@ function comparison(result) {
   });
   byId("comparison").replaceChildren(grid);
   const picker = byId("inspect");
-  picker.replaceChildren(...result.options.map((o) => new Option((result.advice?.candidate===o.id ? "模型候选 · " : "")+labelOf(o) + " · " + captionOf(o), o.id)));
+  picker.replaceChildren(...result.options.map((o) => new Option(labelOf(o,result) + " · " + captionOf(o), o.id)));
   picker.onchange = () => inspect(result, result.options.find((o) => o.id === picker.value));
   byId("method").textContent = "防护视角先比较最大亏损及极端情景平均亏损。低资金和低权利金视角要求改善基准最差贡献。未找到改善方案时保留基准。" +
-    "GARCH 与期后回放不参与排序。切换仅用于查看，未采纳或记账。";
-  const current = result.options.find(o => o.id === workflow?.viewed);
-  inspect(result, current || result.options.find((o) => o.id === result.reference));
+    "GARCH 与期后回放不参与程序排序。切换仅用于查看，未采纳或记账。" +
+    (result.recommendation?"仅生成比较报告时按 AI 首选展示。人工另选须确认指定。":"");
+  const current = result.options.find(o => o.id === (workflow?.selected || workflow?.viewed));
+  inspect(result, current || result.options.find((o) => o.id === (result.recommendation||result.reference)));
 }
 
 function toggleExport(busy) {
@@ -277,6 +288,56 @@ function showAdvice(result) {
   }
   paragraphs.forEach(paragraph);
   if (risk) body.append(element("h3","Derivative · 方案设计"));
+  if (result.recommendation) {
+    const backup=result.options.find(o=>o.id===result.backup);
+    const counts=advice.coverage;
+    const issues={premium_budget_exceeded:"权利金超限",stress_liquidity_budget_exceeded:"压力资金超限",
+      short_options_not_permitted:"禁用卖出腿",path_options_not_permitted:"禁用路径期权",valuation_suspended:"定价停估"};
+    const aims={liquidity:"资金",premium:"成本",protection:"防护",balance:"综合",terms:"条款",robustness:"稳健性"};
+    paragraph(["设计约束",advice.need]);
+    paragraph(["覆盖检查","全空间 "+counts.total+" 个，"+counts.eligible+" 个通过硬约束。模型设计覆盖 "+counts.designed+
+      " 个可行新增方案，另有 "+counts.extra+" 个可供补选，保留不新增基准。"]);
+    const details=element("details");
+    details.append(element("summary","查看 "+advice.designs.length+" 组结构与淘汰原因"+(advice.previous.length?"（含一次调整）":"")));
+    const rows=(plans,stage)=>plans.map(d=>[stage+" · "+aims[d.aim],d.legs.map(k=>{
+      const r=result.pricing.records[k];
+      return r.month+" "+products[r.product];
+    }).join(" ＋ "),d.expanded,d.eligible,Object.entries(d.failures).map(([k,v])=>issues[k]+" "+v).join("、")||"—"]);
+    details.append(table(["目标","工具组合","展开","通过","未通过原因（可重叠）"],
+      [...rows(advice.previous,"初稿"),...rows(advice.designs,"设计")]));
+    body.append(details);
+    const review=(o,label)=>{
+      const a=advice.audit[o.id], m=a.metrics;
+      const line=element("div",undefined,"choice-card");
+      const btn=element("button","查看"+label,"detail-button");
+      btn.type="button";
+      btn.onclick=()=>{if(!byId("inspect").disabled&&!byId("dirty").textContent)inspect(result,o);};
+      line.append(element("strong",label+" · "+({DESIGN:"模型设计",COVERAGE:"核漏补选",BASELINE:"保留基准"})[a.source]),
+        element("p",captionOf(o)),element("p","通过硬约束 · 防护排名 "+a.rank+" / "+counts.eligible+
+          " · 最差贡献 "+tenThousands(m.worst)+" · 权利金 "+tenThousands(m.premium)+" · 资金峰值 "+tenThousands(m.peak)));
+      if(m.repriced) line.append(element("p","实际换模 "+m.repriced+" 组，权利金含原估值 "+yuan(m.premium_min)+" 至 "+yuan(m.premium_max)+
+        "，其中 "+m.breaches.length+" 组超限。"));
+      else line.append(element("p","该方案没有可替换的期权报价。"));
+      const warnings=[];
+      if(a.dominated_by.length)warnings.push("有 "+a.dominated_by.length+" 个方案在最差贡献、权利金、峰值三项上均不差且至少一项更好");
+      if(m.breaches.length)warnings.push("换模后有预算超限");
+      if(m.over_frequency>0)warnings.push("模拟资金超限频率 "+frequency(m.over_frequency));
+      if(warnings.length)line.append(element("p",warnings.join("。")+"。请在指定前复核。","decision-warning"));
+      line.append(btn);
+      return line;
+    };
+    const grid=element("div",undefined,"choice-grid");
+    grid.append(review(candidate,"AI 首选"));
+    if(backup)grid.append(review(backup,"AI 备选"));
+    body.append(grid);
+    paragraph(["模型取舍 · "+advice.priority+"　",advice.rationale]);
+    if(advice.exception)paragraph(["仍保留首选的理由",advice.exception]);
+    if(advice.supplement)paragraph(["补选理由",advice.supplement]);
+    if(backup)paragraph(["备选适用条件",advice.backup_when]);
+    paragraph(["程序独立复核",advice.review]);
+    paragraph(["人工确认","本页仅为仿真建议，切换展示不会采纳方案或生成会计指定。"]);
+    return;
+  }
   [[risk?"设计约束":"需求分析",advice.need],["模型候选",captionOf(candidate)+"。"+advice.reason],["方案复核",advice.review]].forEach(paragraph);
   const choose = element("button","查看模型候选","detail-button");
   choose.type = "button";
@@ -320,6 +381,10 @@ async function exportReport(selected) {
     let data = await response.json();
     if (!response.ok) throw new Error(data.error);
     if (data.pending) data = await waitForReport(receipt);
+    if (selected) {
+      designatedId = selected;
+      showRiskPlan(activeResult, activeResult.options.find(o=>o.id===byId("inspect").value));
+    }
     const rows = data.accounting.relations || [];
     const note = rows.length ? rows.length + " 笔仿真凭证已复核" :
       selected === null ? "未指定，未建账" : "不新增套保，未建账";
@@ -403,6 +468,180 @@ function table(headers, rows, { caption, footer, className = "" } = {}) {
   return wrapper;
 }
 
+let designatedId;
+let activeResult;
+function showRiskPlan(result, option) {
+  const target = byId("risk-plan");
+  const designated = result.options.find(o=>o.id===designatedId);
+  target.replaceChildren(element("strong", designated===option ? "人工指定" : "当前查看"),
+    element("span",captionOf(option)));
+  if (designated && designated!==option) {
+    const back = element("button","返回人工指定方案","detail-button");
+    back.type = "button";
+    back.onclick = () => { if (!byId("inspect").disabled) inspect(result,designated); };
+    target.append(back);
+  }
+}
+
+function adoptedName(record, methods) {
+  const leg = record.models[record.selected]?.legs[0];
+  return methods[leg?.method] || leg?.method || methods[record.selected] || record.selected;
+}
+
+function showMethods(contracts,methods,productName) {
+  const pane = byId("risk-methods");
+  pane.replaceChildren();
+  const groups = new Map();
+  for (const [record,qty] of contracts) {
+    const legs = record.models[record.selected]?.legs || [];
+    const keys = new Set(legs.map(leg=>leg.method));
+    if (record.product==="FUTURE") keys.add(record.selected);
+    for (const key of keys) {
+      if (!groups.has(key)) groups.set(key,{titles:[],legs:[]});
+      const group=groups.get(key);
+      group.titles.push(productName(record)+" "+qty+" 吨");
+      group.legs.push(...legs.filter(leg=>leg.method===key));
+    }
+  }
+  for (const [key,{titles,legs}] of groups) {
+    const card=element("section",null,"adopted-method");
+    const head=element("div",null,"method-heading");
+    head.append(element("span","最终采用的定价方法"));
+    const refs=[...new Set(legs.map(x=>methods[x.reference_method]||x.reference_method).filter(Boolean))];
+    if (refs.length && legs.every(x=>x.reference_method && isNumber(x.difference) && isNumber(x.tolerance) && x.difference<=x.tolerance)) {
+      head.append(element("span",refs.join("、")+"复核通过","method-verified"));
+    }
+    card.append(head,element("h4",methods[key]||key));
+    const guide=methodGuide[key];
+    if (guide) card.append(element("div",guide[0],"method-name"));
+    card.append(element("strong",titles.join(" · ")));
+    if (guide) card.append(element("p",guide[1]));
+    pane.append(card);
+  }
+}
+
+function riskReview(result,option,{changed,partial,breaches,level,spread,high,noise}) {
+  const review = byId("risk-review");
+  const analysis = result.advice?.pricing_views?.[option.id];
+  const test = result.advice?.usage?.test;
+  const heading = analysis ? (test ? "模拟接口研判" : "AI 模型风险研判") : "测算结果解读";
+  const alert = breaches || partial || !changed.length;
+  const verdict = breaches ? "换模可能突破预算" : !changed.length ? "缺少换模依据" :
+    partial ? "仅有部分对照结果" : level;
+  review.classList.toggle("review-needed",!!alert);
+  const head = element("div",null,"review-heading");
+  head.append(element("strong",heading),element("span",verdict));
+  review.append(head);
+  const explanation = !changed.length ? "没有其他模型实际替换本方案报价，无法判断换模会如何影响预算。" :
+    "在已测范围内，组合权利金最高与最低相差 "+yuan(spread)+"。"+
+    (breaches ? "有 "+breaches+" 组重算后超出权利金或资金峰值上限，需重新核定额度和覆盖量。" :
+      "按最高权利金 "+yuan(high)+" 计算，预算还剩 "+yuan(result.rules.premium_budget_cny-high)+
+      "。已测各组均满足权利金与压力资金约束。");
+  review.append(element("p",explanation));
+  if (analysis) {
+    review.append(element("p",analysis.driver+analysis.action));
+  } else if (changed.length && !breaches) {
+    review.append(element("p",noise ? "部分价差可能来自抽样波动，建议增加模拟路径再判断差异。" :
+      "建议核对相同日期与条款的独立报价，再确认实际保护成本。"));
+  }
+  if (result.pricing.market?.status==="NO_INDEPENDENT_QUOTES") {
+    review.append(element("p","尚无同期独立报价。模型间价差只反映本次仿真中的敏感性，无法据此判断哪种模型最接近市场。","review-limit"));
+  }
+}
+
+// Each bar is a signed deviation from the adopted price, on a shared scale in CNY/t.
+function quoteChart(record, qty, scale, labels, methods, productName) {
+  const card = element("figure",null,"risk-quote");
+  const main = record.models[record.selected];
+  const title = element("figcaption",productName(record)+" · "+qty+" 吨");
+  card.append(title);
+  if (!main) {
+    card.append(element("p",record.product==="FUTURE" ? "采用期货线性估值，按建仓价和逐日盯市现金流核对。" : "本档无可用主估值。"));
+    return card;
+  }
+  const rows = Object.entries(record.models).sort((a,b)=>a[1].net-b[1].net);
+  title.append(element("small",rows.length+" 种估值"));
+  const adopted = adoptedName(record,methods);
+  card.append(element("p","采用 "+adopted+" · "+(record.selected==="LOGNORMAL_FUTURES"?"对数正态期货模型":labels[record.selected]||record.selected),"risk-method"));
+  const head = element("div",null,"quote-line quote-head");
+  for (const label of ["定价模型","净价","相对采用价","差额"]) head.append(element("span",label));
+  card.append(head);
+  for (const [key,m] of rows) {
+    const chosen = key===record.selected;
+    const diff = m.net-main.net;
+    const line = element("div",null,"quote-line"+(chosen?" adopted":""));
+    const track = element("span",null,"quote-track");
+    track.setAttribute("aria-hidden","true");
+    const bar = element("i",null,diff<0?"lower":"higher");
+    bar.style.width = (scale ? 50*Math.abs(diff)/scale : 0)+"%";
+    track.append(bar);
+    line.append(element("span",chosen?adopted:labels[key]||key),element("span",format(m.net,"",fixedMoney)),track,
+      element("span",chosen?"采用":format(diff,"",signedMoney)));
+    card.append(line);
+  }
+  const stats=record.dispersion;
+  if (stats) card.append(element("p","极差 "+perTonne(stats.spread)+" · 标准差 "+perTonne(stats.std),"quote-foot"));
+  if (record.within_sampling_noise) card.append(element("p","抽样误差可能掩盖模型差异。","risk-caution"));
+  if (stats && stats.min<0 && stats.max>=0) card.append(element("p","理论净价跨零，需核对买卖腿和点差。","risk-caution"));
+  return card;
+}
+
+function riskOverview(result, option, focus, affected, labels, methods, productName) {
+  const {records,market,trials} = result.pricing;
+  const metrics = byId("risk-metrics"), charts = byId("risk-charts"), notes = byId("risk-notes");
+  showRiskPlan(result,option);
+  metrics.replaceChildren();
+  charts.replaceChildren();
+  notes.replaceChildren();
+  const contracts = [...focus].map(([id,qty])=>[records[id],qty]);
+  showMethods(contracts,methods,productName);
+  byId("risk-review").replaceChildren();
+  const options = contracts.map(([record])=>record).filter(r=>r.product!=="FUTURE");
+  if (!options.length) {
+    notes.append(element("p",contracts.length ? "仅持有期货，期权模型比较不适用。" :
+      "保留原有保护，本方案没有新增合约，期权定价与换模比较不适用。"));
+    return;
+  }
+  const base = option.metrics.net_paid_premium_budget_cny;
+  const changed = affected.map(t=>t.options[option.id]);
+  const costs = [base,...changed.map(x=>x.premium)];
+  const low = Math.min(...costs), high = Math.max(...costs);
+  const spread = high-low;
+  const partial = options.some(r=>Object.keys(r.models).length<2 || Object.keys(r.excluded).length) ||
+    Object.values(trials).some(t=>t.unavailable.some(id=>focus.has(id)));
+  const breaches = changed.filter(x=>x.issues.length).length;
+  const ratio = changed.length && base>=0.01 ? spread/base : null;
+  const warning = breaches>0 || partial || !changed.length;
+  const level = !changed.length ? "暂无换模对照" : partial ? "对照不完整" : ratio===null ? "基数过小，未分档" :
+    "权利金敏感性"+(ratio<.01?"低":ratio<.05?"中等":"高");
+  const share = ratio===null ? "—" : (ratio*100).toFixed(3)+"%";
+  function metric(name, value, hint, caution=false) {
+    const cell = element("div",null,caution?"caution":"");
+    cell.append(element("span",name),element("strong",value),element("small",hint));
+    metrics.append(cell);
+  }
+  metric("主模型权利金占用",yuan(base), "含点差 · 组合合计");
+  metric("换模区间（含主模型）",changed.length ? yuan(low)+" 至 "+yuan(high) : "—",
+    changed.length ? "组合极差 "+yuan(spread) : "无可替换报价");
+  metric("极差占主模型权利金",share,level,partial || ratio>=.05);
+  metric("换模后预算",breaches ? breaches+" 组超限" : changed.length ? "已测组均未超限" : "未评估",
+    "本方案实际换模 "+changed.length+" 组",warning);
+  riskReview(result,option,{changed,partial,breaches,level,spread,high,noise:options.some(r=>r.within_sampling_noise)});
+  if (breaches) {
+    const failed = Object.entries(trials).filter(([,t])=>t.options[option.id].issues.length);
+    notes.append(element("p","请复核预算。超限组为 "+failed.map(([k])=>labels[k]||k).join("、")+"。","risk-caution"));
+  }
+  if (partial) notes.append(element("p","部分合约缺少有效对照，区间只覆盖已完成的测算。","risk-caution"));
+  const differences = options.flatMap(r=>Object.values(r.models).map(m=>Math.abs(m.net-r.models[r.selected].net)));
+  const scale = Math.max(0,...differences);
+  for (const [r,qty] of contracts) charts.append(quoteChart(r,qty,scale,labels,methods,productName));
+  const reasons = [...new Set(options.map(r=>r.reason).filter(Boolean))];
+  notes.append(element("p","选模依据　"+reasons.join("。")+"。"+
+    (market?.status==="NO_INDEPENDENT_QUOTES"?"缺少同期独立报价，无法检验市场 RMSE 和 MAE。":"")));
+  notes.append(element("p","图中为每吨理论净价（元），不含点差。柱长表示与采用价的差额，向左更低，向右更高。组合区间按实际换模重算。"));
+  if (ratio!==null && !partial) notes.append(element("p","权利金敏感性按仿真口径分档。低于 1% 为低，1% 至不足 5% 为中等，5% 及以上为高。分档不参与选模或推荐。"));
+}
+
 function pricingPanel(result, option) {
   const strip = byId("pricing-strip");
   const {pricing} = result;
@@ -421,15 +660,11 @@ function pricingPanel(result, option) {
   const switches = results.filter(t=>t.switched.length).length;
   const skipped = Object.values(records).filter(r => r.status === "VALUATION_SUSPENDED").length;
   const summary = groups.length ? groups.length + " 组换模 · " +
-    (switches ? switches + " 组改变首选" : "三个视角首选不变") +
-    " · 原可行 " + result.eligible + " 个，换模后 " + Math.min(...counts) + " 至 " + Math.max(...counts) + " 个" +
-    (results.some(t=>t.options[option.id].issues.length) ? " · 当前方案有超限风险" : "") : "本轮无可对照的期权";
-  strip.classList.toggle("flagged", !!(skipped || errors || results.some(t=>t.status==="REVIEW_REQUIRED")));
+    (switches ? switches + " 组改变程序参照视角的首选" : "三个程序参照视角的首选不变") +
+    " · 原可行 " + result.eligible + " 个，换模后 " + Math.min(...counts) + " 至 " + Math.max(...counts) + " 个" :
+    "本轮无可对照的期权";
   const affected = results.filter(t=>t.options[option.id].replaced_positions);
-  const costs = [option.metrics.net_paid_premium_budget_cny,...affected.map(t=>t.options[option.id].premium)];
-  const range = affected.length ? " · 本方案含原估值的权利金占用 " + yuan(Math.min(...costs)) + " 至 " + yuan(Math.max(...costs)) :
-    " · 本方案无可替换期权";
-  byId("pricing-summary").textContent = summary + range + (skipped ? " · " + skipped + " 档停估" : "") +
+  byId("pricing-summary").textContent = "全部候选方案 · " + summary + (skipped ? " · " + skipped + " 档停估" : "") +
     (errors ? " · " + errors + " 档对照不完整" : "");
   byId("pricing-current").textContent = "当前方案 · " + captionOf(option);
   const impact = byId("pricing-impact");
@@ -452,6 +687,8 @@ function pricingPanel(result, option) {
   const choice = element("select");
   choice.setAttribute("aria-label", "对照组范围");
   for (const key of groups) choice.add(new Option(labels[key] || key, key));
+  const firstAffected = groups.find(key=>trials[key].options[option.id].replaced_positions);
+  if (firstAffected) choice.value=firstAffected;
   const details = element("div");
   details.setAttribute("aria-live","polite");
   const paint = () => {
@@ -523,6 +760,7 @@ function pricingPanel(result, option) {
     AMERICAN_FD_320:"美式有限差分", AMERICAN_FD_200_128:"两档粗网格", BLACK76_SMILE:"分执行价隐波",
     LOGNORMAL_MIXTURE:"对数正态混合", FOURIER_420:"傅里叶积分",FOURIER_260:"粗网格积分",
     FIXING_MC_CV:"观察日路径模拟", INDEPENDENT_MC_CV:"独立路径模拟"};
+  riskOverview(result,option,focus,affected,labels,methods,productName);
   const paramNames = {diffusion:"扩散波动率",low_vol:"低波动率",high_vol:"高波动率",low_weight:"低波动权重",
     v0:"初始方差",theta:"长期方差",rho:"价格与方差冲击相关系数",vol_of_vol:"方差扩散系数",reversion:"方差回归速度",
     intensity:"年跳跃强度",jump_mean:"对数跳幅均值",jump_sd:"对数跳幅标准差",short_vol:"短期波动率",
@@ -553,7 +791,7 @@ function pricingPanel(result, option) {
     }
     const rows=Object.entries(r.models).sort((a,b)=>a[1].net-b[1].net);
     const base=r.models[r.selected];
-    const name=key=>labels[key]||key;
+    const name=key=>key===r.selected?adoptedName(r,methods):labels[key]||key;
     if (stats) {
       const grid=element("div",undefined,"price-range");
       grid.append(metric("最低净价",perTonne(stats.min),name(rows[0][0])),
@@ -601,7 +839,7 @@ function pricingPanel(result, option) {
     const excluded=Object.entries(r.out_of_scope||{});
     if (excluded.length) panel.append(group("其余模型为何跳过",...excluded.map(([k,v])=>note(name(k)+" · "+v))));
   };
-  values.replaceChildren(title("逐档比较定价"),note("仿真采用对数正态期货模型。对照模型匹配同期限的仿真平值价格，曲面形状和动态参数为研究假设。缺少同期独立报价，市场 RMSE、MAE 和偏差暂不可评估。"),
+  values.replaceChildren(title("逐档比较定价"),note("各合约的主方法标为“采用”，期权主估值使用对数正态期货价格假设。对照模型匹配同期限的仿真平值价格，曲面形状和动态参数为研究假设。缺少同期独立报价，市场 RMSE、MAE 和偏差暂不可评估。"),
     inspect,panel,group("全部报价与估值区间（" + quotes.length + "）",
       table(["产品","估值数","采用价 / 吨","最低 / 吨","最高 / 吨","极差 / 吨","状态"],quotes.map(id=>{
         const r=records[id], s=r.dispersion;
@@ -638,7 +876,7 @@ function contractTable(contract) {
     ["障碍类型", (leg) => ({ UP_IN: "向上敲入", UP_OUT: "向上敲出", DOWN_IN: "向下敲入", DOWN_OUT: "向下敲出" })[leg.barrier_type]],
     ["触碰规则", (leg) => ({ AT_OR_BEYOND: "到达或越过障碍价", STRICT_BEYOND: "严格越过障碍价" })[leg.touch_rule]],
     ["结算方式", (leg) => leg.settlement],
-    ["估值模型", (leg) => models[leg.model] || leg.model],
+    ["定价方法", (leg) => models[leg.model] || leg.model],
   ];
   const rows = fields.map(([label, read]) => [label, ...legs.map(read)])
     .filter(([, ...values]) => values.some((value) => value != null))
@@ -926,6 +1164,8 @@ function renderState(state) {
       const record = state.result.run_record;
       message = record ? `已完成 · ${duration(record.elapsed_ms)}` : "已完成";
       showSettings(state.result);
+      designatedId = workflow?.selected;
+      activeResult = state.result;
       comparison(state.result);
       showAdvice(state.result);
       byId("run-id").textContent = `运行编号 ${state.id}`;

@@ -24,6 +24,10 @@ PRICE_NAMES = {"LOGNORMAL_FUTURES":"对数正态期货", "BACHELIER":"Bachelier 
                "MERTON":"Merton 跳跃扩散", "BATES":"Bates 随机波动与跳跃",
                "SCHWARTZ_SMITH":"Schwartz–Smith 双因子", "DUPIRE":"Dupire 局部波动率"}
 
+METHOD_NAMES = {"AMERICAN_FUTURES_TREE_300_STEPS":"CRR 二叉树模型",
+                "BLACK76":"Black-76 模型", "CONDITIONAL_PATH_MONTE_CARLO":"条件蒙特卡洛法",
+                "LINEAR_FUTURE":"期货线性估值"}
+
 
 def _model_risk(p, nums, add):
     data = p["pricing_disclosure"]
@@ -37,7 +41,8 @@ def _model_risk(p, nums, add):
             "对照模型匹配同月欧式平值价格，曲面形状和价格动态采用研究假设。理论净价扣除卖出腿价值，未含买卖点差。")
         for q in quotes:
             k = q["prefix"]
-            text = q["label"]+"的采用净价为【"+k+q["selected"]+"】。"
+            methods = "、".join(METHOD_NAMES[m] for m in q["methods"][q["selected"]])
+            text = q["label"]+"采用"+methods+"，理论净价为【"+k+q["selected"]+"】。"
             if "low" in q:
                 text += ("最低为"+PRICE_NAMES[q["low"]]+"的【"+k+"min】，最高为"+PRICE_NAMES[q["high"]]+"的【"+k+"max】。"
                          "每吨极差为【"+k+"spread】，跨模型标准差为【"+k+"std】，按本档数量折算的估值差为【"+k+"impact】。")
@@ -54,6 +59,20 @@ def _model_risk(p, nums, add):
             if q["excluded"] and data["version"]=="SYNTHETIC_MODEL_REVIEW_V2":
                 text += "部分对照未通过复核，区间仅覆盖有效估值。"
             add("8.2",text,kind="MODEL_RESULT")
+        if "focus_swap_count" in nums:
+            text = "实际替换本方案报价的有【focus_swap_count】组。计入原估值后，组合权利金极差为【focus_premium_spread】"
+            if "focus_premium_ratio" in nums:
+                text += "，占原权利金的【focus_premium_ratio】"
+            text += "。"
+            if any(t["affected"] and t["issues"] for t in trials):
+                text += "换模可能使方案超出预算，需复核额度或覆盖数量。"
+            else:
+                text += "在已测范围内，换模没有改变该方案的预算资格。"
+            add("8.2",text,kind="MODEL_RESULT")
+        if "assessment" in data:
+            source = "模拟接口研判" if data["test"] else "智能体研判"
+            add("8.2",source+"认为，"+data["assessment"]["driver"]+data["assessment"]["action"],
+                refs=["CALC-MULTI."+q["prefix"]+q["selected"] for q in quotes])
     if not trials:
         add("8.2","候选集没有可执行的期权换模组，无法评估换模对排序和预算的影响。")
         return
@@ -230,6 +249,26 @@ def claims(view, base, extras):
     add("11.6","业务人员负责证实订单和定价方式，交易经办人员保留询价与确认记录，风险岗位独立复核模型、方向和额度，会计岗位核对指定文件与有效性测试。审批记录应能区分方案提出人和最终复核人。工作台中的仿真账号只用于演练，不授予真实业务权限。")
     add("12.1","本次研究以冻结年报和历史行情说明企业背景，以合成购销合同、已有期货和模拟报价衡量经营效果。所有预算、数量与业务窗口均属于试验条件。缺少真实订单、可成交报价或完整担保条款时，不能把表内金额列作企业实际持仓、可用额度或正式公允价值。")
     add("12.2","固定情景没有概率权重，样本内最差值不是最大可能损失。若出现跳空、涨跌停、保证金标准突变或对手方违约，实际资金压力可能超过表中峰值。核验引用只能证明数字能回到本轮材料，不能证明输入假设一定成立。后续使用应保留原始合同、行情时间、计算版本和复核轨迹。")
+    rec = p.get("recommendation")
+    if rec:
+        def position(key):
+            row = next(r for r in p["rows"] if r["id"]==rec[key])
+            return "、".join(x["name"]+"【"+x["quantity"]+"】" for x in row["parts"]) or "保留原有保护"
+        backup = "备选为"+position("backup")+"。" if rec["backup"] else "本轮只有基准可行。"
+        status = ("未作人工指定，按模型首选展示，不建立套期关系。" if p["selected"] is None else
+                  "人工指定与模型首选一致。" if p["selected"]==rec["primary"] else
+                  "人工指定与模型首选不同，后续合约与情景按人工指定展示。")
+        add("1.2","模型侧重"+rec["priority"]+"，首选为"+position("primary")+"。"+backup+status)
+        warning = ("另有【ai_stronger】个可行方案在最差经营贡献、权利金和资金峰值上均不差且至少一项更好。"
+                   "应核对额外的期限、覆盖与条款要求能否支持这一取舍。" if rec["dominated"] else "")
+        if rec["breached"]:
+            warning += "首选在部分换模组下超限，采纳前需重核预算。"
+        origin = {"DESIGN":"首选来自模型设计。","COVERAGE":"首选由模型从覆盖检查发现的遗漏项中补选。",
+                  "BASELINE":"模型建议不新增保护。"}[rec["source"]]
+        add("6.3",("初稿未产生可行新增组合，模型已根据淘汰原因调整。" if rec["revised"] else "")+
+            "模型提交【ai_structures】组结构。按数量展开、定价和检查约束后，覆盖【ai_passes】个可行新增组合，"
+            "全空间核对另发现【ai_extras】个可行新增组合。"+origin+"首选在固定情景防护排序中列第【ai_rank】位。"
+            "程序参照为"+position("reference")+"。"+warning)
     _diagnostics(p, nums, add)
     if set(groups) != set(SECTION_TITLE) or any(len(rows)<2 for rows in groups.values()):
         raise ValueError("研究小节覆盖不足")

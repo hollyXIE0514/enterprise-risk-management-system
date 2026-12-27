@@ -1,6 +1,6 @@
 """Portfolio exhibits shared by the editable document, HTML and print."""
 from ..claims.comparison import NAMES
-from ..claims.research import PRICE_NAMES
+from ..claims.research import PRICE_NAMES, METHOD_NAMES
 from ..contracts.doc_model import Block, Column, Row
 from .doc_builder import mr_ref, text_segment, _comparison_table
 
@@ -17,8 +17,6 @@ CAPTIONS = {
     "S11":"各压力情景的资金峰值与预算上限",
 }
 USE = {"REFERENCEABLE":"方法可借鉴","NOT_REFERENCEABLE":"警示对照","BACKGROUND":"背景参考"}
-MODELS = {"BLACK76":"Black 期货期权解析式","CONDITIONAL_PATH_MONTE_CARLO":"条件路径模拟",
-          "AMERICAN_FUTURES_TREE_300_STEPS":"美式期货树模型","LINEAR_FUTURE":"期货线性估值"}
 
 
 def caption(view,ch):
@@ -81,7 +79,7 @@ def add_exhibits(view, ch, owner, next_id, blocks):
               ["1.65fr","1.22fr","0.6fr","1.24fr","1fr","1fr"])
     elif ch=="S08":
         table("模型与观察日历（仿真）",["工具","估值方法","合同观察日或结算安排"],
-              [[x["product"]+" · "+x["name"],MODELS[x["model"]],"、".join(x["observations"]) or x["settlement"]] for x in legs],
+              [[x["product"]+" · "+x["name"],METHOD_NAMES[x["model"]],"、".join(x["observations"]) or x["settlement"]] for x in legs],
               ["1.25fr","1fr","2fr"])
         review = p.get("pricing_disclosure", {})
         quotes = review.get("contracts", [])

@@ -43,8 +43,12 @@ def calculate(args):
     inputs["riskcase_context"] = context
     advice = (expected or {}).get("advice")
     require(bool(advice)==bool(getattr(args,"online",False)), "网页模式与复算模式不匹配")
-    from backend.app.derivative.portfolio_ai import replay, checked_review, checked_design
-    result = run_multibatch(inputs,propose=replay(advice) if advice else None)
+    from backend.app.derivative.portfolio_ai import replay, checked_review, checked_design, FrozenAdvisor, VERSION, LEGACY_VERSION
+    modern = advice and advice.get("version") in (LEGACY_VERSION,VERSION)
+    if advice and "version" in advice and not modern:
+        raise ValueError("不支持的推荐版本")
+    result = run_multibatch(inputs,advisor=FrozenAdvisor(advice) if modern else None,
+                            propose=replay(advice) if advice and not modern else None)
     if advice:
         if "riskcase" in advice:
             from src.lib.workbench_analysis import verify
@@ -97,8 +101,12 @@ def run(args, *, review=None):
         previous = advice["usage"]
         session = Session(previous=previous["calls"])
         from src.lib.workbench_analysis import STAGES
-        stages = [*STAGES,"Derivative · 方案设计约束"] if "riskcase" in advice else ["Derivative · 需求分析"]
-        stages.extend(["Derivative · 候选组合设计","Derivative · 方案复核"])
+        stages = list(STAGES) if "riskcase" in advice else []
+        if "trace" in advice:
+            stages.extend(entry["stage"] for entry in advice["trace"])
+        else:
+            stages.extend(["Derivative · 方案设计约束" if "riskcase" in advice else "Derivative · 需求分析",
+                           "Derivative · 候选组合设计","Derivative · 方案复核"])
         require(session.config.model==previous["model"] and session.config.test==previous["test"]
                 and [c["stage"] for c in session.calls if c["ok"]]==stages, "在线分析与报告模型不一致，请重新运行")
         identity = [args.source_run,args.expect,bundle["content_hash"],session.config.model,session.config.test]

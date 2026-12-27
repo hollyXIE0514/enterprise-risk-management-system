@@ -363,7 +363,7 @@ def _metrics(actions, samples, baseline, policy):
                                                    for x in liquidity) / len(liquidity)}
 
 
-def _evaluate_profile(legs, series, quotes, indices, stress, windows, cash_stress, cash_windows, policy, rules, propose=None):
+def _evaluate_profile(legs, series, quotes, indices, stress, windows, cash_stress, cash_windows, policy, rules, propose=None, recommend=None):
     spot, futures_business, existing, residual = _exposure(legs, series)
     by_window = []
     for key, contract in series.items():
@@ -388,6 +388,23 @@ def _evaluate_profile(legs, series, quotes, indices, stress, windows, cash_stres
     candidates = {key: deterministic(plan) for key, plan in plans.items()}
     decision = comparison.compare(candidates, rules)
     picks = decision['comparison_ids']
+    # Freeze eligibility and reference before computing optional simulation diagnostics.
+    if 'DECISION' in windows:
+        baseline = [_margin(legs,path,indices) for path in windows['DECISION']]
+        for key, row in candidates.items():
+            row.update(_metrics(plans[key],cash_windows['DECISION'],baseline,policy))
+    else:
+        for row in candidates.values():
+            row.update(tail_shortfall_cny=None, contribution_shortfall_frequency=None, expected_cost_cny=None,
+                       p95_liquidity_cny=None, liquidity_over_budget_frequency=None)
+    if recommend:
+        choices = recommend(dict(**decision,candidates=candidates))
+        for key in choices:
+            if key not in decision['ranking'] or candidates[key]['issues']:
+                raise ValueError('推荐不在通过硬约束的集合内')
+            if key not in picks:
+                picks.append(key)
+        decision.update(recommendation_id=choices[0],backup_id=choices[1] if len(choices)>1 else None)
     if propose:
         candidate = propose(legs, residual, candidates, decision, rules)
         if candidate not in decision['ranking'] or candidates[candidate]['issues']:
@@ -412,19 +429,14 @@ def _evaluate_profile(legs, series, quotes, indices, stress, windows, cash_stres
                                   issues=row['issues'], worst_cny=row['worst_contribution_cny'], peak_cny=row['peak_cny']))
         neighbours[key] = moves
 
-    # Only now attach model diagnostics. Neither window may change eligibility or ranking.
+    # Holdouts remain invisible to both the advisor and the reference calculation.
     holdouts = {}
     for label, paths in windows.items():
+        if label == 'DECISION':
+            continue
         baseline = [_margin(legs, path, indices) for path in paths]
-        if label == 'DECISION':  # archived input name, retained for seed reproducibility
-            for key, row in candidates.items():
-                row.update(_metrics(plans[key], cash_windows[label], baseline, policy))
-        else:
-            holdouts[label] = {key: _metrics(plans[key], cash_windows[label], baseline, policy) for key in picks}
+        holdouts[label] = {key: _metrics(plans[key], cash_windows[label], baseline, policy) for key in picks}
     for key, row in candidates.items():
-        if not windows:
-            row.update(tail_shortfall_cny=None, contribution_shortfall_frequency=None, expected_cost_cny=None,
-                       p95_liquidity_cny=None, liquidity_over_budget_frequency=None)
         samples = [row, *(values[key] for values in holdouts.values() if key in values)]
         row['review_windows'] = [name for name, sample in zip(['PRIMARY', *holdouts], samples)
                                  if sample['liquidity_over_budget_frequency']]
@@ -512,7 +524,7 @@ def _replay_candidate(profile, selected, cash, path, indices, dates, anchor, rel
         'cost_cny': cost, 'peak_liquidity_cny': liquidity, 'settlements': settlements, 'daily': daily}
 
 
-def run_multibatch(case, *, progress=None, propose=None, assess=None):
+def run_multibatch(case, *, progress=None, propose=None, assess=None, advisor=None):
     """Return candidate terms, deterministic selections and independent synthetic comparisons."""
     emit = progress or (lambda *_: None)
     emit('EXPOSURE', 'START', '核对业务腿、定价日、期货月份与预算')
@@ -563,6 +575,10 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
     terms = _quote_terms(case, series)
     input_hash = _digest(case)
     routes = pricing_routes(case, series, terms, input_hash)
+    if advisor:
+        if propose:
+            raise ValueError("旧版候选回放与新版推荐不能混用")
+        advisor.design(ledgers["BASE"],_exposure(ledgers["BASE"],series)[-1],terms,rules)
     quotes, alternatives, records = pricing.evaluate_book(case, series, terms, routes)
     pricing_extensions.extend(case, records)
     for key, record in records.items():
@@ -581,9 +597,6 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
     emit('RANK', 'START', '计算套保现金流，检查权利金与压力资金门槛后排序')
     cash_stress = {key: per_unit(path) for key, path in stress.items()}
     cash_windows = {key: [per_unit(path) for path in paths] for key, paths in windows.items()}
-    results = {key: {'label': profiles[key]['label'], **_evaluate_profile(
-        legs, series, quotes, indices, stress, windows, cash_stress, cash_windows, policy, rules, propose if key=="BASE" else None)}
-        for key, legs in ledgers.items()}
     # Retain the full original candidate grid; do not resample business or market paths.
     def comparison_run(legs, overrides):
         trial_cash = {name: {**cash_stress[name], **{
@@ -592,8 +605,24 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
         return _evaluate_profile(legs, series, {**quotes, **overrides}, indices, stress, {},
                                  trial_cash, {}, policy, rules)
 
-    trials = {key: model_robustness.assess(results[key], alternatives, records,
-              lambda overrides, legs=legs: comparison_run(legs, overrides)) for key, legs in ledgers.items()}
+    results, trials = {}, {}
+    def recommend(book):
+        expanded = dict(book,comparison_ids=book["ranking"])
+        trials["BASE"] = model_robustness.assess(expanded,alternatives,records,
+                          lambda overrides: comparison_run(ledgers["BASE"],overrides))
+        return advisor.recommend(book,trials["BASE"],records)
+
+    for key,legs in ledgers.items():
+        row = _evaluate_profile(legs,series,quotes,indices,stress,windows,cash_stress,cash_windows,policy,rules,
+            propose if key=="BASE" else None, recommend if key=="BASE" and advisor else None)
+        results[key] = dict(label=profiles[key]['label'], **row)
+        if key in trials:
+            # Persist only the comparison rows consumed by the viewer and report.
+            for t in trials[key].values():
+                t["options"] = {k:t["options"][k] for k in row["comparison_ids"]}
+        else:
+            trials[key] = model_robustness.assess(row,alternatives,records,
+                          lambda overrides: comparison_run(legs,overrides))
     # No independent quote sample exists in this case. Never score synthetic asks.
     market_check = market_errors([], (pricing.BASE,pricing.NORMAL,*pricing_extensions.MODELS),
                                  calibration_ids=(), minimum_count=1)
@@ -616,6 +645,7 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
         complete = sum(row['historical_proxy_replay']['status'] == 'COMPLETE' for row in results.values())
         emit('REPLAY', 'DONE', f'{complete}/{len(results)} 个场景完成 {dates[0]} 至 {dates[-1]} 的历史代理回放与逐日对账')
     return {'status': 'SYNTHETIC_MULTIBATCH_COMPLETE', 'classification': TEST_ONLY, 'input_hash': input_hash,
+            **({'advice':advisor.finish()} if advisor else {}),
             'pricing_routes': routes,
             'pricing_assessment': review, 'pricing_hash': _digest(review),
             'inputs': case, 'quotes': quotes, 'dates': dates, 'stress_paths': stress, 'market_model': market_model,
