@@ -49,6 +49,19 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(link["case_bundle_id"], "CASE-DEMO-0001")
         self.assertEqual(link["derivatives_bundle_id"], "DERIV-DEMO-0001")
 
+    def test_imported_instrument_kind_is_chinese(self):
+        result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        relation_id = result["relations"][0]["relationId"]
+        self.assertEqual(service.get_relation(self.conn, relation_id)["instrument"]["kind"], "期货")
+        # Simulate an older imported row that still carries the English display label.
+        row = self.conn.execute("SELECT display_json FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone()
+        display = json.loads(row["display_json"])
+        display["instrumentKindLabel"] = "futures"
+        self.conn.execute("UPDATE hedge_relation SET display_json = ? WHERE id = ?",
+                          (json.dumps(display, ensure_ascii=False), relation_id))
+        self.conn.commit()
+        self.assertEqual(service.get_relation(self.conn, relation_id)["instrument"]["kind"], "期货")
+
     def test_full_chain_and_export(self):
         result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
         relation_id = result["relations"][0]["relationId"]

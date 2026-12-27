@@ -50,6 +50,8 @@ KIND_LABEL = {"forecast": "极可能发生的预期交易", "firm_commitment": "
 RISK_LABEL = {"fx": "外汇风险", "interest_rate": "利率风险", "commodity": "商品价格风险", "credit": "信用风险"}
 STATUS_LABEL = {"open": "未套保", "partial": "部分套保", "hedged": "已套保", "closed": "已关闭"}
 INSTRUMENT_CODE = {"远期": "forward", "买入期权": "option", "互换": "swap", "期货": "futures"}
+INSTRUMENT_KIND_LABEL = {"forward": "远期", "option": "期权", "swap": "互换", "futures": "期货",
+                         "non_derivative": "非衍生工具"}
 CONCLUSION_LABEL = {"effective": "有效", "rebalance": "需再平衡", "terminate": "应终止"}
 
 
@@ -355,7 +357,12 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
         "instrument": {
             "desc": payload["instrument"].get("description", ""),
             "ref": payload["instrument"]["ref"],
-            "kind": display.get("instrumentKindLabel", ""),
+            # 历史导入包/上游数据曾把 instrumentKindLabel 存为英文代码；
+            # API 统一输出中文，中文自定义标签（如“买入期权”）原样保留。
+            "kind": INSTRUMENT_KIND_LABEL.get(
+                str(display.get("instrumentKindLabel") or "").strip().lower(),
+                display.get("instrumentKindLabel") or rel.instrument.kind.label,
+            ),
             "notionalLabel": display.get("notionalLabel", ""),
             "notional": float(payload["instrument"]["notional"]),
             "account": payload["hedged"].get("account", ""),

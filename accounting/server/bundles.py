@@ -11,7 +11,7 @@ import sqlite3
 from datetime import date
 from decimal import Decimal
 
-from engine.models import money, ratio
+from engine.models import InstrumentKind, money, ratio
 
 from . import documents, ratio_policy, service
 
@@ -330,7 +330,7 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
              json.dumps({"amountLabel": f"{eligible} {quantity_unit or unit}".strip(),
                          "quantityUnit": quantity_unit,
                          "notionalLabel": f"{instrument_notional} {quantity_unit or terms['currency']}",
-                         "rate": str(terms.get("price", "")), "instrumentKindLabel": kind,
+                         "rate": str(terms.get("price", "")), "instrumentKindLabel": InstrumentKind(kind).label,
                          "creditRating": terms["credit_rating"]}, ensure_ascii=False)),
         )
         created_relations.append(relation_id)
