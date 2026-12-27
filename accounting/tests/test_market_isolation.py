@@ -75,7 +75,7 @@ class MarketIsolationTests(unittest.TestCase):
         result = service.import_market_snapshot(self.conn, payload, self.accountant)
         self.assertEqual(result["count"], count)
         meta = service.market_meta(self.conn)
-        self.assertEqual((meta["as_of"], meta["source"]), ("2026-12-31", "任务行情导入"))
+        self.assertEqual((meta["as_of"], meta["source"], meta["count"]), ("2026-12-31", "任务行情导入", count))
         service.import_market_snapshot(self.conn, payload, self.accountant)
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM market_data").fetchone()[0], count)
 

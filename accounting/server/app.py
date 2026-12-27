@@ -587,14 +587,14 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/disclosure/export.xlsx":
             from . import disclosure_export
             period = (db.app_meta(conn, "meta") or {}).get("asOf", "")[:7]
-            payload = disclosure_export.xlsx(conn)
+            payload = disclosure_export.xlsx(conn, user)
             return self._file(payload, f"disclosure-{period}.xlsx",
                               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                               f"披露报告_{period}.xlsx")
         if path == "/api/disclosure/export.docx":
             from . import disclosure_export
             period = (db.app_meta(conn, "meta") or {}).get("asOf", "")[:7]
-            payload = disclosure_export.docx(conn)
+            payload = disclosure_export.docx(conn, user)
             return self._file(payload, f"disclosure-{period}.docx",
                               "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                               f"披露报告_{period}.docx")

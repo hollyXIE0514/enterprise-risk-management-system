@@ -2040,7 +2040,7 @@
     </div>
     <div class="card mt-16">
       <div class="card-head"><h2>行情时效</h2></div>
-      <div class="card-body"><div class="hint">最新行情 ${q.market.as_of || "—"} · ${q.market.ok ? "已更新到本期" : "未更新到本期"}</div>
+      <div class="card-body"><div class="hint">最新行情 ${q.market.as_of || "—"} · ${q.market.source || "未记录来源"} · ${q.market.count || 0} 条报价 · ${q.market.ok ? "已更新到本期" : "未更新到本期"}</div>
         ${canWrite() ? `<div style="margin-top:10px"><label class="btn btn-ghost btn-sm" style="cursor:pointer">导入行情快照 JSON<input id="market-snapshot-file" type="file" accept=".json,application/json" hidden></label><span class="hint" style="margin-left:8px">估值日、来源和品种需与当前任务匹配；重复导入不会新增重复行。</span></div>` : ""}
       </div>
     </div>`;
@@ -2989,8 +2989,11 @@
         .then((res) => toast(res.warnings ? `已导出，${res.warnings} 行科目编码为空` : "已导出本期凭证"))
         .catch((err) => toast(err.message));
     } else if (action === "reopen-period") {
-      const reason = window.prompt("重开期间原因", "期末调整") || "";
-      window.HAAApi.post("/api/closing/reopen", { reason: reason })
+      const months = (DB.closing && DB.closing.lockedPeriods) || [];
+      const label = months.length ? months.join("、") : (DB.closing && DB.closing.period) || "";
+      const reason = window.prompt(`将重开已锁定月份：${label}\n请输入重开原因（留空使用默认原因）`, "期末调整");
+      if (reason === null) return;
+      window.HAAApi.post("/api/closing/reopen", { reason: reason.trim() })
         .then(() => refreshFromApi().then(() => toast("期间已重开")))
         .catch((err) => toast(err.message));
     } else if (action === "close-period") {
@@ -3429,6 +3432,23 @@
     }
     const input = e.target;
     if (!input || !input.files || !input.files[0]) return;
+    if (input.id === "market-snapshot-file") {
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = function () {
+        let payload;
+        try { payload = JSON.parse(String(reader.result || "")); }
+        catch (err) { toast("行情快照 JSON 格式不正确"); input.value = ""; return; }
+        if (!window.confirm("导入行情快照将替换当前任务的全部行情快照，是否继续？")) { input.value = ""; return; }
+        window.HAAApi.post("/api/market/snapshot", payload)
+          .then((res) => refreshFromApi().then(() =>
+            toast(`行情快照已导入：${res.market.source}，${res.market.as_of}，${res.count} 条`)))
+          .catch((err) => toast(err.message));
+        input.value = "";
+      };
+      reader.readAsText(file, "utf-8");
+      return;
+    }
     if (input.id === "audit-import-file") {
       const file = input.files[0];
       const reader = new FileReader();
