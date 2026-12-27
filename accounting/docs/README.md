@@ -55,7 +55,7 @@ Word 版与 Markdown 版同目录同名，内容以对应 Markdown 为准。
 | `tests/` | 423 条单元与集成测试（1 条跳过） |
 | `cases/` | 6 个演示案例的 JSON 输入 |
 | `scripts/` | 备份脚本、HAA 验收脚本、浏览器冒烟脚本 |
-| `scripts/ui_smoke.mjs` | HAA 浏览器端到端验收，29 项检查 |
+| `scripts/ui_smoke.mjs` | HAA 浏览器端到端验收，30 项检查 |
 
 ## 四、快速开始
 

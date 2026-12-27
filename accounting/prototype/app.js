@@ -63,6 +63,34 @@
   const reserveTotal = () => activeRelations().reduce((s, r) => s + r.valuation.reserve, 0);
   const ineffectiveTotal = () => activeRelations().reduce((s, r) => s + r.valuation.ineffective, 0);
 
+  const hasGroupConsolidationContext = () => {
+    if (!window.DB) return false;
+    const c = DB.consolidation || {};
+    const operatingEntities = (c.entities || []).filter((e) => Number(e.relations || 0) > 0).length;
+    return operatingEntities > 1
+      || (c.suggestions || []).length > 0
+      || (c.eliminations || []).length > 0
+      || ((DB.translationDifferences || {}).rows || []).length > 0
+      || (DB.exposures || []).some((e) => e.counterpartyEntityId);
+  };
+
+  function syncGroupConsolidationNav() {
+    const nav = document.getElementById("nav");
+    if (!nav) return;
+    const existing = nav.querySelector('[data-group-consolidation]');
+    if (!hasGroupConsolidationContext()) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) return;
+    const group = document.createElement("div");
+    group.className = "nav-group";
+    group.setAttribute("data-group-consolidation", "1");
+    group.innerHTML = `<div class="nav-group-label">高级功能 · 集团合并</div>
+      <a class="nav-item" href="#/consolidation" data-view="consolidation"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h5v5H4zM11 4h5v5h-5zM4 11h5v5H4zM11 11h5v5h-5z"/></svg><span>主体汇总</span></a>`;
+    nav.appendChild(group);
+  }
+
   const ICON = {
     check: '<svg viewBox="0 0 20 20"><path d="m4 10.5 3.5 3.5L16 5.5"/></svg>',
     alert: '<svg viewBox="0 0 20 20"><path d="M10 3 18 17H2L10 3Z"/><path d="M10 8v4M10 14.5v.5"/></svg>',
@@ -1768,6 +1796,39 @@
     </div>`;
   }
 
+  function simplifyConsolidationView() {
+    const view = $("#view");
+    if (!view) return;
+    const children = Array.from(view.children);
+    const pageHead = children.find((el) => el.querySelector("h1"));
+    const kpi = children.find((el) => el.classList && el.classList.contains("grid-4"));
+    const byTitle = (prefix) => children.find((el) => {
+      const h = el.querySelector && el.querySelector("h2");
+      return h && h.textContent.trim().startsWith(prefix);
+    });
+    const byEntity = byTitle("按主体");
+    const elimination = byTitle("合并抵销台账");
+    const translation = byTitle("外币报表折算差额");
+    const advancedTitles = ["自动抵销建议", "集团净敞口", "折算差额勾稽", "多币种套期成本", "套期成本台账", "主体层级", "层级抵销规则", "合并报表版本"];
+    const advanced = advancedTitles.map(byTitle).filter(Boolean);
+    if (!pageHead || !byEntity || !elimination || !translation) return;
+
+    const banner = document.createElement("div");
+    banner.className = "card mt-16";
+    banner.innerHTML = `<div class="card-body"><div class="hint">${hasGroupConsolidationContext()
+      ? "本页是集团合并口径的辅助视图，不是套期会计主流程。按主体、抵销台账和折算差额是核心；集团净敞口、自动匹配、层级和报表版本等放在下方更多明细。"
+      : "当前账簿只有一个有套期关系的主体，也没有内部交易或净投资套期。本页是集团合并扩展，通常无需使用；主流程请继续处理套期关系、有效性、会计处理、期末关账和披露。"} <a href="#/relations" style="color:var(--teal)">返回套期关系 →</a></div></div>`;
+
+    const details = document.createElement("details");
+    details.className = "card mt-16";
+    details.id = "consolidation-advanced";
+    details.innerHTML = `<summary style="cursor:pointer;padding:14px 20px;font-weight:600">更多明细 · 集团合并（${advanced.length} 块）</summary><div style="padding:0 20px 16px" class="advanced-body"></div>`;
+    const target = details.querySelector(".advanced-body");
+    advanced.forEach((el) => target.appendChild(el));
+
+    view.replaceChildren(...[pageHead, kpi, banner, byEntity, elimination, translation, details].filter(Boolean));
+  }
+
   function renderDisclosure() {
     const rows = DB.disclosure
       .map(
@@ -2688,6 +2749,11 @@
     else html = renderDashboard();
 
     $("#view").innerHTML = html;
+    if (view === "consolidation") simplifyConsolidationView();
+    if (view === "dashboard" && !hasGroupConsolidationContext()) {
+      $$("#view .card").filter((el) => (el.querySelector("h2")?.textContent || "").trim() === "主体汇总").forEach((el) => el.remove());
+    }
+    syncGroupConsolidationNav();
 
     const routeKey = view + "/" + (id || "");
     if (state.routeKey !== routeKey) {

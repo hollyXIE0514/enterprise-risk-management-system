@@ -78,7 +78,14 @@ try {
       errors.length ? errors[0] : heading);
   }
 
-  check('导航分组', JSON.stringify(await page.locator('.nav-group-label').allInnerTexts()) === JSON.stringify(['套期核算', '期末与报告', '审计与控制']));
+  const navGroups = await page.locator('.nav-group-label').allInnerTexts();
+  check('导航分组',
+    JSON.stringify(navGroups.slice(0, 3)) === JSON.stringify(['套期核算', '期末与报告', '审计与控制']) &&
+    (navGroups.length === 3 || (navGroups.length === 4 && navGroups[3] === '高级功能 · 集团合并')),
+    navGroups.join(' / '));
+  check('集团合并菜单按场景显示',
+    (await page.locator('.nav-item[data-view="consolidation"]').count() === 1) ===
+    (navGroups.includes('高级功能 · 集团合并')));
   check('顶栏待办入口', (await page.locator('.topbar-link').innerText()).trim() === '待办');
 
   await page.evaluate(() => { location.hash = '#/relations'; });
