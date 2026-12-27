@@ -42,7 +42,17 @@
 
   const fmt = (n) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmt0 = (n) => Number(n).toLocaleString("zh-CN", { maximumFractionDigits: 0 });
+  const signed = (n) => { const v = Number(n) || 0; return (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v)); };
   const pct = (n) => (Number(n) * 100).toFixed(1) + "%";
+  const INEFFECTIVE_CAUSES = [
+    ["basis", "基差变化"], ["term", "期限不匹配"], ["quantity", "数量不匹配"],
+    ["spec", "商品规格差异"], ["timing", "定价时间差"], ["credit", "信用风险"],
+    ["valuation", "估值假设变化"], ["design", "套期设计问题"], ["other", "其他"],
+  ];
+  const INEFFECTIVE_DECISIONS = [
+    ["", "待定"], ["continue", "继续观察"], ["rebalance", "评估再平衡"], ["terminate", "评估终止"],
+  ];
+  const INEFFECTIVE_LABELS = Object.fromEntries(INEFFECTIVE_CAUSES);
   const offsetText = (r) => (r.status === "terminated" || (r.valuation.instrumentFV === 0 && r.valuation.hedgedPV === 0) ? "—" : pct(r.valuation.offset));
 
   const byId = (id) => state.relations.find((r) => r.id === id);
@@ -942,6 +952,12 @@
       )
       .join("");
 
+    const bridge = r.gainLossBridge || null;
+    const timing = r.designationTiming || null;
+    const ineff = r.ineffectiveAnalysis || { causeCodes: [], note: "", decision: "", evidence: "", updatedAt: null, updatedBy: null };
+    const ineffHasWarning = (r.diagnosis?.causes || []).some((c) => c.code === "ineffective");
+    const canEditAnalysis = state.online && !!state.user && state.user.role !== "auditor";
+
     const awaiting = r.status === "pending";
     const noTests = !r.tests.length;
     const verdictText = awaiting ? "待复核" : terminated ? "套期关系已终止" : noTests ? "待首次测试" : esc(verdict);
@@ -978,6 +994,33 @@
       </div>
     </div>
 
+    ${bridge ? `<div class="card mt-16">
+      <div class="card-head"><h2>期现损益桥</h2><span class="sub">套期工具 ↔ 被套期项目 · ${esc(bridge.equation)}</span></div>
+      <div class="card-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${bridge.components.map((c) => `<div style="flex:1;min-width:155px;border:1px solid var(--line-soft);border-radius:10px;padding:10px">
+            <div class="label" style="font-size:11px;color:var(--muted)">${esc(c.label)}</div>
+            <div style="font-size:18px;font-weight:600;font-variant-numeric:tabular-nums">${signed(c.amount)}</div>
+            <div class="hint">${esc(c.treatment)}</div>
+          </div>`).join("")}
+        </div>
+        <div class="hint" style="margin-top:10px">${esc(bridge.note)}</div>
+        <div class="hint" style="margin-top:4px">${bridge.reconciled ? "勾稽通过：期现变动与会计处理金额一致。" : "勾稽不一致：请检查估值和计量口径。"}</div>
+      </div>
+    </div>` : ""}
+
+    ${timing ? `<div class="card mt-16">
+      <div class="card-head"><h2>指定时点</h2><span class="sub">${timing.status === "late" ? "时点不合规" : timing.status === "warning" ? "需核对" : "检查通过"}</span></div>
+      <div class="card-body">
+        <div class="hint">指定日 ${esc(timing.designatedOn || "—")} · 套期工具开始日 ${esc(timing.instrumentStart || "—")} · 最早估值日 ${esc(timing.earliestValuation || "—")} · 最早测试日 ${esc(timing.earliestTest || "—")}</div>
+        <div class="cond-list" style="margin-top:10px">
+          ${(timing.blockers || []).map((x) => `<div class="cond bad"><span class="ico">${ICON.alert}</span><div><div class="t">时点不合规</div><div class="d">${esc(x)}</div></div></div>`).join("")}
+          ${(timing.warnings || []).map((x) => `<div class="cond warn"><span class="ico">${ICON.alert}</span><div><div class="t">时点需核对</div><div class="d">${esc(x)}</div></div></div>`).join("")}
+        </div>
+        ${timing.status === "ok" ? `<div class="hint" style="margin-top:8px">指定日不晚于套期工具开始日。</div>` : ""}
+      </div>
+    </div>` : ""}
+
     ${
       r.diagnosis && r.diagnosis.causes.length
         ? `<div class="card mt-16">
@@ -993,6 +1036,22 @@
            </div>`
         : ""
     }
+
+    <div class="card mt-16">
+      <div class="card-head"><h2>无效原因分析</h2><span class="sub">${ineffHasWarning ? "本期无效部分超过监控线" : "结构化原因与处理建议"}</span></div>
+      <div class="card-body">
+        <div style="display:flex;flex-wrap:wrap;gap:8px 14px">
+          ${INEFFECTIVE_CAUSES.map(([code, label]) => `<label style="white-space:nowrap;font-size:12px"><input type="checkbox" class="ineff-cause" value="${code}" ${(ineff.causeCodes || []).includes(code) ? "checked" : ""} ${canEditAnalysis ? "" : "disabled"}> ${label}</label>`).join("")}
+        </div>
+        <label style="display:block;margin-top:10px;font-size:12px">分析说明<textarea id="ineffective-note" rows="2" style="display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:6px 8px" ${canEditAnalysis ? "" : "readonly"}>${esc(ineff.note || "")}</textarea></label>
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px">
+          <label class="muted" style="font-size:12px">处理建议<select id="ineffective-decision" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px" ${canEditAnalysis ? "" : "disabled"}>${INEFFECTIVE_DECISIONS.map(([value, label]) => `<option value="${value}" ${ineff.decision === value ? "selected" : ""}>${label}</option>`).join("")}</select></label>
+          <label class="muted" style="font-size:12px">证据说明<input id="ineffective-evidence" type="text" value="${esc(ineff.evidence || "")}" placeholder="例如：附件中的套期有效性分析表" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px;width:260px" ${canEditAnalysis ? "" : "disabled"}></label>
+          ${canEditAnalysis ? `<button class="btn btn-primary btn-sm" data-action="save-ineffective-analysis" data-id="${r.id}">保存原因分析</button>` : ""}
+        </div>
+        <div class="hint" style="margin-top:8px">${ineff.updatedAt ? `最近由 ${esc(ineff.updatedBy || "")} 于 ${esc(ineff.updatedAt)} 保存` : "尚未记录；请选择原因、填写分析说明，并注明证据所在附件。"}</div>
+      </div>
+    </div>
 
     <div class="card mt-16">
       <div class="card-head"><h2>测试历史</h2><span class="sub">按资产负债表日持续评估</span></div>
@@ -2669,6 +2728,17 @@
       const search = $("#global-search");
       if (search) search.value = "";
       render();
+    } else if (action === "save-ineffective-analysis") {
+      const rid = t.dataset.id;
+      const causeCodes = $$(".ineff-cause:checked").map((el) => el.value);
+      const note = ($("#ineffective-note")?.value || "").trim();
+      const decision = $("#ineffective-decision")?.value || "";
+      const evidence = ($("#ineffective-evidence")?.value || "").trim();
+      if (!causeCodes.length) { toast("请至少选择一项无效原因"); return; }
+      if (!note) { toast("请填写无效原因分析说明"); return; }
+      window.HAAApi.post(`/api/relations/${rid}/ineffective-analysis`, { causeCodes, note, decision, evidence })
+        .then(() => refreshFromApi().then(() => toast("无效原因分析已保存")))
+        .catch((err) => toast(err.message));
     } else if (action === "run-test") {
       const rid = t.dataset.id;
       if (state.online) {
