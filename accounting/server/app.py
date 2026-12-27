@@ -540,6 +540,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(service.reclassify_reserve(
                     conn, relation_id, body.get("amount"), body.get("target", "pl"), user))
 
+            if path.startswith("/api/relations/") and path.endswith("/ineffective-analysis"):
+                self._require(user, WRITE_ROLES | APPROVE_ROLES)
+                relation_id = path.split("/")[3]
+                return self._json(service.set_ineffective_analysis(conn, relation_id, body, user))
+
             if path.startswith("/api/relations/") and path.endswith("/entries/review"):
                 self._require(user, APPROVE_ROLES)
                 relation_id = path.split("/")[3]

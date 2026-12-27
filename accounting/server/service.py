@@ -72,6 +72,165 @@ def _load_valuation(conn: sqlite3.Connection, relation_id: str) -> Valuation:
     )
 
 
+INEFFECTIVE_CAUSE_OPTIONS = [
+    ("basis", "基差变化"),
+    ("term", "期限不匹配"),
+    ("quantity", "数量不匹配"),
+    ("spec", "商品规格差异"),
+    ("timing", "定价时间差"),
+    ("credit", "信用风险"),
+    ("valuation", "估值假设变化"),
+    ("design", "套期设计问题"),
+    ("other", "其他"),
+]
+INEFFECTIVE_CAUSE_LABELS = dict(INEFFECTIVE_CAUSE_OPTIONS)
+
+
+def _gain_loss_bridge(rel, measurement) -> dict:
+    """Return a checked bridge between instrument and hedged-item changes."""
+    is_fair_value = rel.type.value == "fair_value"
+    if is_fair_value:
+        reconciled = measurement.instrument_pnl + measurement.hedged_pnl == measurement.ineffective_pnl
+        components = [
+            {"key": "instrument", "label": "套期工具变动", "amount": float(measurement.instrument_pnl),
+             "treatment": "计入当期损益"},
+            {"key": "hedged", "label": "被套期项目变动", "amount": float(measurement.hedged_pnl),
+             "treatment": "调整账面价值并计入当期损益"},
+            {"key": "ineffective", "label": "无效部分", "amount": float(measurement.ineffective_pnl),
+             "treatment": "计入当期损益"},
+        ]
+        equation = "套期工具变动 + 被套期项目变动 = 无效部分"
+        note = "两者变动方向相反时相互抵销；合计净额是计入当期损益的无效部分。"
+    else:
+        reconciled = measurement.instrument_pnl == (
+            measurement.deferred_oci + measurement.ineffective_pnl + measurement.cost_of_hedging_oci
+        )
+        components = [
+            {"key": "instrument", "label": "套期工具变动", "amount": float(measurement.instrument_pnl),
+             "treatment": "工具公允价值变动"},
+            {"key": "effective", "label": "有效部分", "amount": float(measurement.deferred_oci),
+             "treatment": "计入其他综合收益 / 套期储备"},
+            {"key": "ineffective", "label": "无效部分", "amount": float(measurement.ineffective_pnl),
+             "treatment": "计入当期损益"},
+            {"key": "costOfHedging", "label": "套期成本", "amount": float(measurement.cost_of_hedging_oci),
+             "treatment": "按套期成本处理"},
+            {"key": "hedged", "label": "被套期项目变动", "amount": float(measurement.hedged_pnl),
+             "treatment": "用于有效性评估，不直接计入损益"},
+        ]
+        equation = "套期工具变动 = 有效部分 + 无效部分 + 套期成本"
+        note = ("有效部分先计入其他综合收益中的套期储备，待被套期交易影响损益时转出；"
+                "无效部分计入当期损益；被套期项目变动用于评估抵销效果。")
+    return {
+        "type": rel.type.value,
+        "components": components,
+        "equation": equation,
+        "note": note,
+        "reconciled": bool(reconciled),
+    }
+
+
+def _designation_timing(conn: sqlite3.Connection, row: sqlite3.Row, rel) -> dict:
+    """Validate designation timing against instrument start and earlier evidence dates."""
+    designated_text = str(row["designated_on"] or "")
+    blockers: list[str] = []
+    warnings: list[str] = []
+    try:
+        designated = _date_of(designated_text)
+    except Exception:
+        designated = None
+    start = rel.instrument.start
+    if designated is None:
+        blockers.append("指定日缺失或格式不正确")
+    elif designated > start:
+        blockers.append(f"指定日 {designated.isoformat()} 晚于套期工具开始日 {start.isoformat()}")
+
+    latest = conn.execute(
+        "SELECT MIN(as_of) AS d FROM valuation WHERE relation_id = ?", (row["id"],)
+    ).fetchone()
+    first_val = str(latest["d"]) if latest and latest["d"] else None
+    latest_test = conn.execute(
+        "SELECT MIN(test_date) AS d FROM effectiveness_test WHERE relation_id = ?", (row["id"],)
+    ).fetchone()
+    first_test = str(latest_test["d"]) if latest_test and latest_test["d"] else None
+    if designated and first_val and first_val[:10] < designated.isoformat():
+        warnings.append(f"最早估值日 {first_val[:10]} 早于指定日 {designated.isoformat()}，请核对指定是否在套期开始时完成")
+    if designated and first_test and first_test[:10] < designated.isoformat():
+        warnings.append(f"最早有效性测试日 {first_test[:10]} 早于指定日 {designated.isoformat()}，请核对指定时点")
+
+    if blockers:
+        status = "late"
+    elif warnings:
+        status = "warning"
+    else:
+        status = "ok"
+    return {
+        "designatedOn": designated_text,
+        "instrumentStart": start.isoformat(),
+        "earliestValuation": first_val[:10] if first_val else None,
+        "earliestTest": first_test[:10] if first_test else None,
+        "blockers": blockers,
+        "warnings": warnings,
+        "status": status,
+    }
+
+
+def _ineffective_key(relation_id: str) -> str:
+    return "ineffectiveAnalysis:" + relation_id
+
+
+def get_ineffective_analysis(conn: sqlite3.Connection, relation_id: str) -> dict:
+    value = db.app_meta(conn, _ineffective_key(relation_id)) or {}
+    return {
+        "causeCodes": list(value.get("causeCodes") or []),
+        "note": str(value.get("note") or ""),
+        "decision": str(value.get("decision") or ""),
+        "evidence": str(value.get("evidence") or ""),
+        "updatedBy": value.get("updatedBy"),
+        "updatedAt": value.get("updatedAt"),
+    }
+
+
+def set_ineffective_analysis(conn: sqlite3.Connection, relation_id: str, payload: dict, user: dict) -> dict:
+    if conn.execute("SELECT 1 FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone() is None:
+        raise KeyError(relation_id)
+    raw_codes = payload.get("causeCodes") or payload.get("codes") or []
+    if not isinstance(raw_codes, list):
+        raise ValueError("原因代码必须是列表")
+    codes = list(dict.fromkeys(str(code) for code in raw_codes))
+    unknown = [code for code in codes if code not in INEFFECTIVE_CAUSE_LABELS]
+    if unknown:
+        raise ValueError("无效原因不在可选范围：" + "、".join(unknown))
+    if not codes:
+        raise ValueError("请至少选择一项无效原因")
+    note = str(payload.get("note") or "").strip()
+    if not note:
+        raise ValueError("请填写无效原因分析说明")
+    if "other" in codes and len(codes) == 1 and not note:
+        raise ValueError("选择“其他”时请详细说明原因")
+    decision = str(payload.get("decision") or "").strip()
+    if decision not in ("", "continue", "rebalance", "terminate"):
+        raise ValueError("处理建议只能是继续、再平衡或终止")
+    evidence = str(payload.get("evidence") or "").strip()[:1000]
+    record = {
+        "causeCodes": codes,
+        "note": note[:2000],
+        "decision": decision,
+        "evidence": evidence,
+        "updatedBy": user.get("name") or user.get("username"),
+        "updatedAt": datetime.now().isoformat(timespec="seconds"),
+    }
+    conn.execute(
+        """INSERT INTO app_meta (key, value) VALUES (?, ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value""",
+        (_ineffective_key(relation_id), json.dumps(record, ensure_ascii=False)),
+    )
+    labels = "、".join(INEFFECTIVE_CAUSE_LABELS[c] for c in codes)
+    add_audit(conn, user["name"], "记录无效原因分析", relation_id,
+              f"{labels}；处理建议：{decision or '待定'}；{note[:120]}")
+    conn.commit()
+    return get_ineffective_analysis(conn, relation_id)
+
+
 def _scale_label(old: str, value, currency: str) -> str:
     text = old or ""
     if re.match(r"^[A-Z]{3}\b", text):
@@ -171,6 +330,9 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
         reserve_value = float(reserve_balance(conn, row["id"], period, m.deferred_oci))
     return {
         "id": row["id"],
+        "gainLossBridge": _gain_loss_bridge(rel, m),
+        "designationTiming": _designation_timing(conn, row, rel),
+        "ineffectiveAnalysis": get_ineffective_analysis(conn, row["id"]),
         "name": row["name"],
         "entity": dict(conn.execute("SELECT name FROM entity WHERE id = ?", (row["entity_id"],)).fetchone() or {"name": ""})["name"],
         "type": row["type"],
@@ -4383,6 +4545,10 @@ def inception_gate(conn: sqlite3.Connection, row: sqlite3.Row) -> tuple[list[str
     rel = _load_relation(row)
     blockers: list[str] = []
     warnings: list[str] = []
+
+    timing = _designation_timing(conn, row, rel)
+    blockers.extend(timing["blockers"])
+    warnings.extend(timing["warnings"])
 
     if rel.instrument.is_written_option:
         blockers.append("签出期权不能作为套期工具")
