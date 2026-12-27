@@ -83,7 +83,7 @@ def _summary(result):
     lines = []
     tail = inputs['policy']['tail_fraction']
     profiles = result['profiles']
-    for profile in profiles.values():
+    for profile_id, profile in profiles.items():
         catalog = profile['candidates']
         chosen = catalog[profile['reference_id']]
         if len(profiles) > 1:
@@ -107,6 +107,25 @@ def _summary(result):
                          f"变为 {_money(chosen['tail_shortfall_cny'])}。")
         if chosen['review_windows']:
             lines.append('资金需复核。部分模拟路径超过新增资金预算。')
+        trials = result.get('pricing_assessment', {}).get('comparisons', {}).get(profile_id, {})
+        if trials:
+            lines.extend(['', '### 定价模型复核', '',
+                          '主估值沿用对数正态期货模型。各组匹配同期限仿真平值价格，只替换适用且通过复核的报价。曲面、因子、随机波动和跳跃参数均为研究假设。'
+                          '没有同期独立期权报价，无法评价市场 RMSE。'])
+            for key, title in [('OTC_COLLAR','正态 · 仅场外领口'), ('ALL_OPTIONS','正态 · 全部可对照期权'),
+                               ('BLACK_SMILE','Black-76 微笑'), ('HESTON','Heston'), ('MERTON','Merton'),
+                               ('BATES','Bates'), ('SCHWARTZ_SMITH','Schwartz–Smith'), ('DUPIRE','Dupire')]:
+                if key not in trials:
+                    continue
+                item = trials[key]
+                lines.append(f"- {title} · 换模 {len(item['replaced'])} 档，缺失 {len(item['unavailable'])} 档。可行 {item['eligible']} 个，新增 {len(item['added'])} 个，"
+                             f"退出 {len(item['removed'])} 个，共同可行方案中 {item['changed']} 个防护名次变化。"
+                             + ('有视角首选改变。' if item['switched'] else '三个视角首选不变。'))
+                if item.get("barrier_check"):
+                    audit = item["barrier_check"]
+                    lines.append(f"  - 障碍腿改用离散积分后，两组可行方案分别为 {audit['primary_eligible']}、"
+                                 f"{audit['eligible']} 个。")
+            lines.append('路径估值存在抽样误差，接近限额的方案需复核。')
     model = result['market_model']
     counts = model['path_counts']
     if not counts:

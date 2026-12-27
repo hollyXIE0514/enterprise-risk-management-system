@@ -69,6 +69,17 @@ def load_result(output):
     profile = saved['profiles']['BASE']
     if record['input_snapshot_sha256'] != saved['input_file_sha256']:
         raise ValueError('运行记录与输入摘要不一致')
+    review = saved.get('pricing_assessment')
+    pricing = None
+    if review is not None or 'pricing_hash' in saved:
+        digest = sha256(json.dumps(review, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+        if (not isinstance(review, dict) or digest != saved.get('pricing_hash')
+                or review.get('input_hash') != saved['input_hash']
+                or review.get('protocol_hash') != saved['protocol_hash']
+                or review.get('version') not in ('SYNTHETIC_MODEL_REVIEW_V1','SYNTHETIC_MODEL_REVIEW_V2')):
+            raise ValueError('定价复核记录与本轮输入或规则不符')
+        pricing = {'records': review['by_quote'], 'trials': review['comparisons']['BASE'],
+                   'market': review['market_validation']}
     options = []
     for key in profile['comparison_ids']:
         row = profile['candidates'][key]
@@ -91,6 +102,7 @@ def load_result(output):
         })
     return {
         'advice': saved.get('advice'),
+        'pricing': pricing,
         'snapshot_sha256': sha256(raw).hexdigest(),
         'valuation_date': saved['inputs']['as_of'], 'exposure': profile['residual_tonnes'],
         'tail_fraction': saved['inputs']['policy']['tail_fraction'],

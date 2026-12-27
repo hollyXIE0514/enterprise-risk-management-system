@@ -7,7 +7,7 @@ from ..report_spec import SECTION_TITLE
 from .comparison import NAMES
 
 VERSION = "research-v3"
-TITLES = {**CHAPTER_TITLES, "S07":"分期工具与合约结构设计",
+TITLES = {**CHAPTER_TITLES, "S07":"分期工具与合约结构设计", "S08":"定价模型、校准与模型风险",
           "S09":"工具估值与风险规避效果评估", "S10":"头寸风险特征与指标敏感性"}
 
 
@@ -17,6 +17,63 @@ def enabled(view):
 
 def headings(view, fallback):
     return TITLES if enabled(view) else fallback
+
+
+PRICE_NAMES = {"LOGNORMAL_FUTURES":"对数正态期货", "BACHELIER":"Bachelier 正态",
+               "BLACK_SMILE":"Black 期货期权微笑", "HESTON":"Heston 随机波动率",
+               "MERTON":"Merton 跳跃扩散", "BATES":"Bates 随机波动与跳跃",
+               "SCHWARTZ_SMITH":"Schwartz–Smith 双因子", "DUPIRE":"Dupire 局部波动率"}
+
+
+def _model_risk(p, nums, add):
+    data = p["pricing_disclosure"]
+    quotes, trials = data["contracts"], data["groups"]
+    if data["has_futures"]:
+        add("8.2","展示方案中的期货采用线性核算，以建仓价和逐日盯市现金流核对，不参与期权模型换算。")
+    if not quotes and not data["has_futures"]:
+        add("8.2","本次展示保留原有保护，没有新增衍生品合约，无需为展示方案选取期权定价模型。")
+    if quotes:
+        add("8.2","展示方案的期权最终采用对数正态期货模型，沿用仿真合约的隐含波动率口径，逐腿通过数值复核后用于预算和排序。"
+            "对照模型匹配同月欧式平值价格，曲面形状和价格动态采用研究假设。理论净价扣除卖出腿价值，未含买卖点差。")
+        for q in quotes:
+            k = q["prefix"]
+            text = q["label"]+"的采用净价为【"+k+q["selected"]+"】。"
+            if "low" in q:
+                text += ("最低为"+PRICE_NAMES[q["low"]]+"的【"+k+"min】，最高为"+PRICE_NAMES[q["high"]]+"的【"+k+"max】。"
+                         "每吨极差为【"+k+"spread】，跨模型标准差为【"+k+"std】，按本档数量折算的估值差为【"+k+"impact】。")
+                if k+"relative" in nums:
+                    text += "极差占净价中位数绝对值的【"+k+"relative】。"
+                elif nums[k+"min"].value <= 0 <= nums[k+"max"].value:
+                    text += "净价区间包含零，按金额判断差异。"
+                else:
+                    text += "净价中位数接近零，按金额判断差异。"
+                if q["sampling_noise"]:
+                    text += "价差与模拟抽样误差处于相近量级，暂难区分。"
+            else:
+                text += "仅有一项有效估值，无法衡量跨模型差异。"
+            if q["excluded"] and data["version"]=="SYNTHETIC_MODEL_REVIEW_V2":
+                text += "部分对照未通过复核，区间仅覆盖有效估值。"
+            add("8.2",text,kind="MODEL_RESULT")
+    if not trials:
+        add("8.2","候选集没有可执行的期权换模组，无法评估换模对排序和预算的影响。")
+        return
+    selection = ("至少一组换模改变了管理视角的首选。" if any(t["switched"] for t in trials)
+                 else "各换模组的管理视角首选均未改变。")
+    eligibility = ("部分候选的预算资格随模型改变，临近限额的方案需要复核。" if any(
+        nums[t["prefix"]+x].value for t in trials for x in ("added","removed")) else "候选的预算资格保持不变。")
+    effect = ""
+    if "focus_premium_min" in nums:
+        effect = "含原估值在内，展示方案的权利金占用为【focus_premium_min】至【focus_premium_max】。"
+        effect += ("至少一组换模后展示方案超限。" if any(t["issues"] for t in trials) else "展示方案在各组均满足预算。")
+    elif not quotes:
+        effect = "换模仅影响其他候选的期权报价。"
+    add("1.4","模型风险复核覆盖原有【total】个候选。"+selection+eligibility+effect)
+    add("8.2","固定原有敞口、点差和压力路径后，各组只替换适用且通过复核的报价，其余沿用原值。"
+        "换模档数按候选集统计。相对名次仅在两组共同可行的方案内比较。不同合约的最大价差可能来自不同模型，不能直接相加。"
+        +selection+eligibility+effect+("部分适用报价缺少对照，换模覆盖不完整。" if any(t["partial"] for t in trials) else ""))
+    if data["market_status"]=="NO_INDEPENDENT_QUOTES":
+        add("8.2","本轮缺少同期、同条款的独立报价，无法计算市场定价的均方根误差（RMSE）和平均绝对误差（MAE）。"
+            "上述区间衡量模型假设对估值的影响。抽样波动和离散误差也会影响结果，不能据此认定主模型最接近市场。")
 
 
 def claims(view, base, extras):
@@ -120,7 +177,29 @@ def claims(view, base, extras):
     if p["model"]=="READY":
         add("8.1","条件波动模型使用【pairs】组成对历史残差。主样本模拟【paths】条路径，在相同历史窗口内重采样以保留现货与期货之间的共同变化。结果随历史区间和残差抽样而变，不能覆盖样本外的交割异常、交易暂停或信用冲击。")
     add("8.2","估值所用的波动率和情景模拟所用的条件波动率回答不同问题。前者影响今天为某项权利支付的理论成本，后者用来研究期间价格与资金占用的可能分布。若把历史波动直接当成可以成交的隐含波动率，可能系统性低估流动性紧张时的买入成本。")
-    add("8.2","普通欧式权利可按期货期权模型估值，美式条款还需比较提前行权与继续持有的价值。平均价和障碍条款要求在路径上逐日记录观察结果。估值模型必须服从确认书中的行权和结算安排。报价、观察频率或敲入规则改变时，应重新校准并保留版本。")
+    if p.get("pricing_disclosure"):
+        _model_risk(p,nums,add)
+        check = p.get("pricing_check",{})
+        if check.get("barrier_integral"):
+            add("8.2","将全部适用期权切换为正态模型后，共同可行的方案有【pricing_common】个，新增【pricing_added】个，退出【pricing_removed】个。"
+                "主估值组和正态组的障碍腿均改用相同观察日的数值积分复核后，新增【pricing_integral_added】个，退出【pricing_integral_removed】个。"
+                "临界方案应同时核对抽样误差和预算余量。")
+    elif p.get("pricing_check"):
+        check = p["pricing_check"]
+        decision = "有管理视角的首选发生变化。" if check["switched"] else "各管理视角的首选均未改变。"
+        scope = "部分期权无法复核，保留原定价。" if check["partial"] else ""
+        effect = "展示方案的理论净值变化为【pricing_delta】。" if check["affected"] else "展示方案没有替换定价的期权。"
+        if not check["feasible"]:
+            effect += "换模后该方案不再符合预算要求。"
+        audit = ("两组障碍期权改用离散积分复核后，新增【pricing_integral_added】个，退出【pricing_integral_removed】个。"
+                 if check.get("barrier_integral") else "")
+        extra = ("另有【pricing_groups】组使用仿真假设，只替换条款适用且复核通过的报价。各组可行方案为【pricing_low】至【pricing_high】个，"
+                 "其中【pricing_switch】组改变了至少一个视角的首选。" if check.get("extended") else "")
+        add("8.2","主估值沿用对数正态期货模型。对照组按相同期限的平值期权价格匹配正态波动率，重算期权报价与预算。"
+            +scope+"两组共同可行的方案有【pricing_common】个，其中【pricing_changed】个防护名次变化。新增可行方案【pricing_added】个，退出【pricing_removed】个。"
+            +decision+effect+audit+extra+"路径估值含抽样误差。缺少同期独立报价，无法据此判断哪种模型更接近市场。")
+    else:
+        add("8.2","普通欧式权利可按期货期权模型估值，美式条款还需比较提前行权与继续持有的价值。平均价和障碍条款要求在路径上逐日记录观察结果。估值模型必须服从确认书中的行权和结算安排。报价、观察频率或敲入规则改变时，应重新校准并保留版本。")
 
     for key, scenario, influence in (("9.1","UP","远端原料付款增加，近端销售收入也可能抬升。先确认销售增收能否在采购付款前到账，再判断工具收益是否足以缓解付款压力。"),
                                      ("9.2","DOWN","近端联动销售承压，后续采购可能受益。若存在卖出的看跌腿，低价采购的部分好处会被履约支出抵销。")):

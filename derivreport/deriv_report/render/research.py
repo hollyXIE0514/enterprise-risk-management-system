@@ -1,5 +1,6 @@
 """Portfolio exhibits shared by the editable document, HTML and print."""
 from ..claims.comparison import NAMES
+from ..claims.research import PRICE_NAMES
 from ..contracts.doc_model import Block, Column, Row
 from .doc_builder import mr_ref, text_segment, _comparison_table
 
@@ -16,7 +17,7 @@ CAPTIONS = {
     "S11":"各压力情景的资金峰值与预算上限",
 }
 USE = {"REFERENCEABLE":"方法可借鉴","NOT_REFERENCEABLE":"警示对照","BACKGROUND":"背景参考"}
-MODELS = {"BLACK76":"欧式期货期权模型","CONDITIONAL_PATH_MONTE_CARLO":"条件路径模拟",
+MODELS = {"BLACK76":"Black 期货期权解析式","CONDITIONAL_PATH_MONTE_CARLO":"条件路径模拟",
           "AMERICAN_FUTURES_TREE_300_STEPS":"美式期货树模型","LINEAR_FUTURE":"期货线性估值"}
 
 
@@ -24,6 +25,21 @@ def caption(view,ch):
     if ch=="S07" and not view.pricing_result.parameters["contracts"]:
         return "保留基准时的分期剩余敏感量"
     return CAPTIONS[ch]
+
+
+def pricing_layout(paragraphs, exhibits):
+    """Anchor exhibits to section and data references even with extra editorial paragraphs."""
+    split = next(i for i,b in enumerate(paragraphs) if b.section_id=="S08.2")
+    marks = [i for i,b in enumerate(paragraphs)
+             if any((s.field or "").startswith("mark") for s in b.segments)]
+    positions = {"tab_S08":split, "tab_S08_marks":min(marks,default=split),
+                 "tab_S08_trials":max(marks,default=split)+1}
+    ordered = paragraphs.copy()
+    def location(exhibit):
+        return 1 if exhibit.type=="figure" else positions[exhibit.table_id]
+    for exhibit in sorted(exhibits,key=location,reverse=True):
+        ordered.insert(location(exhibit),exhibit)
+    return ordered
 
 
 def add_exhibits(view, ch, owner, next_id, blocks):
@@ -35,13 +51,13 @@ def add_exhibits(view, ch, owner, next_id, blocks):
     def num(key):
         return mr_ref("CALC-MULTI."+key,fmt="num") if key in keys else text_segment("未测")
 
-    def table(title, headers, rows, widths=None):
+    def table(title, headers, rows, widths=None, suffix=""):
         cols = [Column(key=f"c{i}", label=h, align="left" if i==0 else "right",
                        width=(widths or ["1fr"]*len(headers))[i]) for i,h in enumerate(headers)]
         body = [Row(row_id=f"R{i}",cells={c.key:[text_segment(x) if isinstance(x,str) else x]
                     for c,x in zip(cols, row, strict=True)}) for i,row in enumerate(rows,1)]
         if body:
-            blocks.append(Block(block_id=next_id("B"), type="table", chapter_id=ch, table_id="tab_"+ch,
+            blocks.append(Block(block_id=next_id("B"), type="table", chapter_id=ch, table_id="tab_"+ch+suffix,
                 owner_claim_id=owner, origin="system", caption=title, columns=cols, rows=body))
 
     if ch=="S01":
@@ -67,6 +83,32 @@ def add_exhibits(view, ch, owner, next_id, blocks):
         table("模型与观察日历（仿真）",["工具","估值方法","合同观察日或结算安排"],
               [[x["product"]+" · "+x["name"],MODELS[x["model"]],"、".join(x["observations"]) or x["settlement"]] for x in legs],
               ["1.25fr","1fr","2fr"])
+        review = p.get("pricing_disclosure", {})
+        quotes = review.get("contracts", [])
+        if quotes:
+            rows = []
+            for model,label in PRICE_NAMES.items():
+                if not any(model in q["methods"] for q in quotes):
+                    continue
+                def price(q):
+                    if model in q["methods"]:
+                        return num(q["prefix"]+model)
+                    return "未通过" if model in q["excluded"] else "不适用"
+                adopted = all(model==q["selected"] for q in quotes)
+                rows.append([label+("（采用）" if adopted else ""),*[price(q) for q in quotes]])
+            table("展示方案逐模型理论净价（元／吨，未含点差）",["定价模型",*[q["label"] for q in quotes]],
+                  rows,["1.8fr"]+["1fr"]*len(quotes),"_marks")
+        trials = review.get("groups", [])
+        if trials:
+            labels = {**PRICE_NAMES,"ALL_OPTIONS":"正态 · 全部适用期权","OTC_COLLAR":"正态 · 仅场外领口"}
+            rows = [["原仿真","—",num("allowed"),"—",num(pre+"premium"),num(pre+"peak"),"基准"]]
+            for t in trials:
+                k = t["prefix"]
+                rows.append([labels[t["name"]],*[num(k+x) for x in ("count","allowed","relative","premium","peak")],
+                             "改变" if t["switched"] else "不变"])
+            table("全候选换模复核与展示方案资金占用（金额为万元）",
+                  ["对照组","档数","可行数","相对名次变化数","权利金","资金峰值","首选"],
+                  rows,["2.55fr",".64fr",".77fr","1.02fr",".89fr","1fr",".68fr"],"_trials")
     elif ch=="S10":
         table("逐腿局部敏感度（前两列为吨，后三列为元）",["方向","德尔塔","伽马","维加","西塔","利率敏感度"],
               [[x["product"]+" · "+x["name"],*[num(x["prefix"]+k) for k in ("delta","gamma","vega","theta","rho")]] for x in legs],

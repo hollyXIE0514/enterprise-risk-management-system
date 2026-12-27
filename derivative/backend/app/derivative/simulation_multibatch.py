@@ -13,8 +13,13 @@ from statistics import fmean, pstdev
 
 from . import stress_comparison as comparison
 from .market_risk_paths import GarchState, sample_aligned_shocks, simulate_garch
-from .simulation_multibatch_contract import pricing_inputs, selected_contract, vanilla_mark
-from .simulation_path_options import path_option_mark, path_option_state
+from .pricing_model_registry import pricing_routes
+from . import pricing_ensemble as pricing
+from . import pricing_extensions
+from . import model_robustness
+from .pricing_validation import market_errors
+from .simulation_multibatch_contract import selected_contract
+from .simulation_path_options import path_option_state
 
 
 TEST_ONLY = 'SYNTHETIC_TEST_ONLY'
@@ -226,17 +231,12 @@ def _market_paths(case, dates, series):
     return stress, windows, model
 
 
-def _quotes(case, series):
+def _quote_terms(case, series):
     params = case['quotes']
     quotes = {}
-    spread = params['option_half_spread_cny_per_tonne']
     distance = params['collar_otm_cny_per_tonne']
     for key, contract in series.items():
         forward, expiry = contract['forward'], contract['hedge_end']
-        factors = pricing_inputs(params, forward, case['as_of'], expiry)
-
-        def option(right, strike, venue):
-            return vanilla_mark(factors, right, strike, venue == 'EXCHANGE')
 
         def offer(family, direction, venue, **terms):
             quote_id = f'{key}:{family}:{direction}'
@@ -249,9 +249,8 @@ def _quotes(case, series):
             offer('FUTURE', direction, 'EXCHANGE', entry_cny_per_tonne=forward, premium=0)
             listed_atm = min((_listed_strike(forward, -1), _listed_strike(forward, 1)),
                              key=lambda strike: abs(strike - forward))
-            theoretical = option(right, listed_atm, 'EXCHANGE')
             offer(f'AMERICAN_{right}', direction, 'EXCHANGE', right=right, exercise_style='AMERICAN',
-                  strike_cny_per_tonne=listed_atm, theoretical=theoretical, premium=theoretical + spread)
+                  strike_cny_per_tonne=listed_atm)
             sold = 'PUT' if right == 'CALL' else 'CALL'
             for family, venue in (('LISTED_COLLAR', 'EXCHANGE'), ('OTC_COLLAR', 'OTC')):
                 bought_strike = forward + direction * distance
@@ -259,11 +258,8 @@ def _quotes(case, series):
                 if venue == 'EXCHANGE':
                     bought_strike = _listed_strike(bought_strike, direction)
                     sold_strike = _listed_strike(sold_strike, -direction)
-                ask = option(right, bought_strike, venue) + spread
-                bid = max(0, option(sold, sold_strike, venue) - spread)
                 offer(family, direction, venue, right=right, strike_cny_per_tonne=bought_strike,
-                      sold_right=sold, sold_strike=sold_strike, bought_ask=ask, sold_bid=bid,
-                      premium=ask - bid, option_fee_legs=2,
+                      sold_right=sold, sold_strike=sold_strike, option_fee_legs=2,
                       exercise_style='AMERICAN' if venue == 'EXCHANGE' else 'EUROPEAN')
             for style in ('ASIAN', 'BARRIER'):
                 family = f'OTC_{style}_{right}'
@@ -273,8 +269,7 @@ def _quotes(case, series):
                     terms.update(barrier_type='UP_IN' if direction == 1 else 'DOWN_IN',
                                  barrier_cny_per_tonne=forward + direction * params['barrier_distance_cny_per_tonne'],
                                  touch_rule='AT_OR_BEYOND')
-                theoretical = path_option_mark(terms, **factors).value
-                offer(family, direction, 'OTC', theoretical=theoretical, premium=theoretical + spread,
+                offer(family, direction, 'OTC',
                       exercise_style='EUROPEAN', **{k: v for k, v in terms.items() if k not in {'expiry', 'product'}})
     return quotes
 
@@ -564,9 +559,19 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
     stress, windows, market_model = _market_paths(case, dates, series)
     emit('PATHS', 'DONE', f'{len(windows)} 组模型窗口 × 每组 {len(windows.get("DECISION", ())):,} 条路径，另有 {len(stress)} 条固定压力路径')
     rules = comparison.protocol(policy, stress)
-    emit('QUOTES', 'START', '按统一隐波与合约条款生成仿真报价')
-    quotes = _quotes(case, series)
-    emit('QUOTES', 'DONE', f'生成 {len(quotes)} 档期货、普通期权、领口及路径期权报价')
+    emit('QUOTES', 'START', '核验条款、复核主估值，按行权方式和观察日期选择适用的对照模型')
+    terms = _quote_terms(case, series)
+    input_hash = _digest(case)
+    routes = pricing_routes(case, series, terms, input_hash)
+    quotes, alternatives, records = pricing.evaluate_book(case, series, terms, routes)
+    pricing_extensions.extend(case, records)
+    for key, record in records.items():
+        route = routes['by_quote'][key]
+        route.update(comparison_status=record['status'], comparison_models=list(record['models'])[1:],
+                     out_of_scope=record.get('out_of_scope',{}), excluded_models=record['excluded'])
+    compared = sum(r['status']=='COMPARED' for r in records.values())
+    emit('QUOTES', 'DONE', f'{len(quotes)} 档可用，{compared} 档完成跨模型对照，'
+         f'{len(terms)-len(quotes)} 档停估')
     day_fractions = [(date.fromisoformat(right) - date.fromisoformat(left)).days / 365
                      for left, right in zip(dates, dates[1:])]
 
@@ -579,6 +584,22 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
     results = {key: {'label': profiles[key]['label'], **_evaluate_profile(
         legs, series, quotes, indices, stress, windows, cash_stress, cash_windows, policy, rules, propose if key=="BASE" else None)}
         for key, legs in ledgers.items()}
+    # Retain the full original candidate grid; do not resample business or market paths.
+    def comparison_run(legs, overrides):
+        trial_cash = {name: {**cash_stress[name], **{
+            key: _unit_cash(offer, path, indices, day_fractions, params)
+            for key, offer in overrides.items()}} for name, path in stress.items()}
+        return _evaluate_profile(legs, series, {**quotes, **overrides}, indices, stress, {},
+                                 trial_cash, {}, policy, rules)
+
+    trials = {key: model_robustness.assess(results[key], alternatives, records,
+              lambda overrides, legs=legs: comparison_run(legs, overrides)) for key, legs in ledgers.items()}
+    # No independent quote sample exists in this case. Never score synthetic asks.
+    market_check = market_errors([], (pricing.BASE,pricing.NORMAL,*pricing_extensions.MODELS),
+                                 calibration_ids=(), minimum_count=1)
+    review = dict(version=pricing.VERSION, input_hash=input_hash, by_quote=records,
+                  comparisons=trials, protocol_hash=_digest({'rules': rules, 'stress': stress}),
+                  market_validation=market_check)
     emit('RANK', 'DONE', f'共比较 {sum(len(row["candidates"]) for row in results.values())} 个方案，'
          f'{sum(len(row["ranking"]) for row in results.values())} 个通过仿真门槛')
     emit('CONTRACT', 'START', '逐腿生成合约条款、理论价值及五项希腊字母')
@@ -594,8 +615,10 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
         _add_historical_replay(results, case, series, dates, indices, per_unit)
         complete = sum(row['historical_proxy_replay']['status'] == 'COMPLETE' for row in results.values())
         emit('REPLAY', 'DONE', f'{complete}/{len(results)} 个场景完成 {dates[0]} 至 {dates[-1]} 的历史代理回放与逐日对账')
-    return {'status': 'SYNTHETIC_MULTIBATCH_COMPLETE', 'classification': TEST_ONLY, 'input_hash': _digest(case),
+    return {'status': 'SYNTHETIC_MULTIBATCH_COMPLETE', 'classification': TEST_ONLY, 'input_hash': input_hash,
+            'pricing_routes': routes,
+            'pricing_assessment': review, 'pricing_hash': _digest(review),
             'inputs': case, 'quotes': quotes, 'dates': dates, 'stress_paths': stress, 'market_model': market_model,
             'path_hashes': {key: _digest(paths) for key, paths in windows.items()},
             'decision_method': comparison.VERSION, 'evaluation_protocol': rules,
-            'protocol_hash': _digest({'rules': rules, 'stress': stress}), 'profiles': results}
+            'protocol_hash': review['protocol_hash'], 'profiles': results}

@@ -55,7 +55,22 @@ def calculate(args):
         review = checked_review(result["profiles"]["BASE"],advice["candidate"],advice.get("checks",()))
         result["advice"] = dict(advice,review=review)
     if expected:
-        for name in ("profiles","protocol_hash","market_model","path_hashes","quotes","stress_paths"):
+        names = ["profiles","protocol_hash","market_model","path_hashes","quotes","stress_paths"]
+        if "pricing_hash" in expected or "pricing_assessment" in expected:
+            # The report bridge adds riskcase_context after verifying the original
+            # web snapshot. Validate both bindings, then compare all pricing evidence.
+            from backend.app.derivative.simulation_multibatch import _digest
+            original_hash = _digest(saved)
+            require(expected.get("input_hash") == original_hash and
+                    expected.get("pricing_hash") == _digest(expected.get("pricing_assessment")),
+                    "网页定价复核摘要无效")
+            for name in ("pricing_assessment", "pricing_routes"):
+                source_record = expected.get(name)
+                require(isinstance(source_record,dict) and source_record.get("input_hash") == original_hash
+                        and result[name] == {**source_record, "input_hash":result["input_hash"]},
+                        "网页定价复核与报告不符 "+name)
+        for name in names:
+            require(name in expected, "网页结果缺少字段 "+name)
             require(digest(result[name]) == digest(expected[name]), "网页结果复算不一致 "+name)
     return source, result
 

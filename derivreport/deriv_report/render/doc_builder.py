@@ -363,6 +363,10 @@ def build_doc_model(
             # Follow each exhibit with its interpretation, in the editor and both exports.
             exhibit_count = len(blocks) - end
             first = end - len(ordered)
+            if chapter_id == "S08" and view.pricing_result.parameters.get("pricing_disclosure"):
+                from .research import pricing_layout
+                blocks[first:] = pricing_layout(blocks[first:end],blocks[end:])
+                continue
             for i in range(exhibit_count):
                 at = first + (i+1)*len(ordered)//(exhibit_count+1) + i
                 blocks.insert(at, blocks.pop(end+i))
