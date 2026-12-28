@@ -80,6 +80,27 @@ def load_result(output):
             raise ValueError('定价复核记录与本轮输入或规则不符')
         pricing = {'records': review['by_quote'], 'trials': review['comparisons']['BASE'],
                    'market': review['market_validation']}
+    dynamic = saved.get('dynamic_assessment')
+    advice = saved.get('advice') or {}
+    modern = advice.get('version') in ('CONSTRAINED_PORTFOLIO_V4','CONSTRAINED_PORTFOLIO_V5')
+    if dynamic is not None or 'dynamic_hash' in saved or modern:
+        digest = sha256(json.dumps(dynamic, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+        if (not isinstance(dynamic, dict) or digest != saved.get('dynamic_hash')
+                or dynamic.get('input_hash') != saved['input_hash']
+                or dynamic.get('protocol_hash') != saved['protocol_hash']
+                or dynamic.get('version') != 'WINDOW_SENSITIVITY_V1'
+                or set(dynamic['plans']) != set(profile['comparison_ids'])
+                or set(dynamic['screen']) != set(profile['ranking'])):
+            raise ValueError('分期敏感性与本轮方案或输入不符')
+        if modern:
+            option_ids = {k for k in profile['comparison_ids'] if any(
+                leg['product']!='FUTURE' for leg in profile['candidates'][k]['legs'])}
+            if set(advice.get('pricing_views',{}))!=option_ids:
+                raise ValueError('定价研判与展示方案不符')
+            views = advice.get('dynamic_views',{})
+            if set(views)!=set(dynamic['plans']) or any(v not in dynamic['plans'][k] for k,v in views.items()):
+                raise ValueError('分期复核意见与展示方案不符')
+        dynamic = {k:v for k,v in dynamic.items() if k!='screen'}
     options = []
     for key in profile['comparison_ids']:
         row = profile['candidates'][key]
@@ -100,9 +121,16 @@ def load_result(output):
             'neighbours': profile['quantity_sensitivity'][key],
             'holdouts': {name: values[key] for name, values in profile['holdouts'].items()},
         })
+    if advice.get("version")=="CONSTRAINED_PORTFOLIO_V5":
+        # Keep the raw model responses in the local audit, outside of the browser.
+        advice = dict(advice,trace=[{"stage":step["stage"]} for step in advice["trace"]])
+        if advice.get("explanation_source")!="VERIFIED_METRICS":
+            advice.update(rationale="本次原始说明尚未核对，请以方案测算卡片为准。",
+                          backup_when="请核对首备选测算结果。",exception=None,supplement=None)
     return {
-        'advice': saved.get('advice'),
+        'advice': advice or None,
         'pricing': pricing,
+        'dynamic': dynamic,
         'snapshot_sha256': sha256(raw).hexdigest(),
         'valuation_date': saved['inputs']['as_of'], 'exposure': profile['residual_tonnes'],
         'tail_fraction': saved['inputs']['policy']['tail_fraction'],

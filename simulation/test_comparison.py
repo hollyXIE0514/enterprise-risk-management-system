@@ -266,6 +266,41 @@ class PortfolioTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"定价复核"):
             report_view(self.case,self.bundle,broken,[(self.case["as_of"],0)],{})
 
+    def test_dynamic_protection(self):
+        evidence = self.result["dynamic_assessment"]
+        profile = self.result["profiles"]["BASE"]
+        self.assertEqual(set(evidence["screen"]),set(profile["ranking"]))
+        self.assertEqual(set(evidence["plans"]),set(profile["comparison_ids"]))
+        self.assertEqual(self.bundle["dynamic_hash"],self.result["dynamic_hash"])
+        for key,windows in evidence["plans"].items():
+            self.assertEqual(set(windows),set(profile["residual_tonnes"]))
+            for end,w in windows.items():
+                self.assertEqual(len(w["points"]),25)
+                self.assertEqual(w["before"],profile["residual_tonnes"][end])
+                self.assertEqual(w["points"][12],w["current"])
+                self.assertEqual(w["checkpoint"]["date"],evidence["plans"]["BASELINE"][end]["checkpoint"]["date"])
+                self.assertEqual(w["checkpoint"]["before"],evidence["plans"]["BASELINE"][end]["checkpoint"]["before"])
+                legs = [l for l in profile["comparison_contracts"][key]["legs"] if l["expiry"]==end]
+                for g in ("delta","gamma","vega"):
+                    values = [l["greeks"][g]["position"] for l in legs]
+                    if None not in values:
+                        self.assertAlmostEqual(w["current"][g],sum(values))
+                for point in w["points"]:
+                    if point["delta"] is not None:
+                        self.assertAlmostEqual(point["net"],w["before"]+point["delta"])
+        near,far = sorted(evidence["plans"][self.cid].values(),key=lambda w:w["checkpoint"]["date"])
+        self.assertAlmostEqual(near["checkpoint"]["before"],50*10/14)
+        self.assertAlmostEqual(far["checkpoint"]["before"],-70+5+20*18/23)
+        self.assertIn("barrier_hit",near["checkpoint"]["points"][0]["observation"])
+        self.assertTrue(near["reversals"])
+        self.assertIn("分期保护复核",read(self.dir/"checks.json"))
+        broken = deepcopy(self.result)
+        broken["dynamic_assessment"]["plans"].pop(self.cid)
+        with self.assertRaisesRegex(ValueError,"分期敏感性"):
+            assemble(self.source,broken,self.cid)
+        with self.assertRaisesRegex(ValueError,"分期敏感性"):
+            report_view(self.case,self.bundle,broken,[(self.case["as_of"],0)],{})
+
     def test_selection_and_legacy_guard(self):
         with self.assertRaises(ValueError):
             assemble(self.source,self.result,"UNKNOWN")

@@ -309,3 +309,25 @@ body[data-view="replay"] canvas { height: clamp(175px, 42vh, 380px); }
 .choice-card button { margin-top:10px; }
 .choice-card .decision-warning { color:#874606; background:#fff3dd; padding:6px 9px; }
 #online-body summary { cursor:pointer; margin-top:10px; color:var(--teal); }
+#dynamic-risk { container-type:inline-size; margin:16px 0; padding-top:14px; border-top:1px solid var(--line); font-size:.85rem; line-height:1.6; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+#dynamic-risk h3 { font-size:1.04rem; margin:0; }
+#dynamic-risk h4 { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; font-size:.86rem; margin:0; }
+#dynamic-risk h4 span { padding:2px 8px; color:#075e55; background:#d7f3ee; border-radius:5px; font-size:.75rem; }
+.dr-name { color:var(--blue); font-weight:600; }
+.dr-pair { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:10px 0; }
+.dr-pair article { min-width:0; padding:13px 15px; border:1px solid var(--line); background:#f8fafc; border-radius:9px; }
+.dr-pair p { margin:4px 0; }
+.dr-note { color:var(--muted); font-size:.8rem; }
+.dr-value { font-size:1.38rem; letter-spacing:-.02em; font-weight:700; margin-top:5px; }
+.dr-alert { color:#90460a; }
+#dynamic-risk summary { cursor:pointer; font-weight:600; color:var(--teal); margin:10px 0; }
+.dr-bar { display:flex; gap:5px; flex-wrap:wrap; margin:10px 0; }
+.dr-bar button { cursor:pointer; padding:6px 10px; border-radius:6px; border:1px solid var(--line); background:white; color:var(--ink); }
+.dr-bar button[aria-pressed=true] { color:white; background:var(--teal); border-color:var(--teal); }
+.dr-map { display:grid; grid-template-columns:.7fr repeat(5,minmax(0,1fr)); gap:3px; align-items:center; text-align:center; margin:10px 0; font-size:clamp(10px,1.6cqi,13px); }
+.dr-map span { color:var(--muted); }
+.dr-map button { cursor:pointer; color:#102e47; border:0; border-radius:4px; min-width:0; min-height:38px; padding:4px 0; }
+.dr-map button[aria-pressed=true],.dr-map button:hover { box-shadow:inset 0 0 0 2px #184d65; }
+.dr-pair .dr-readout { background:white; padding:9px 10px; border-left:3px solid var(--teal); margin:10px 0 14px; }
+@container (max-width:800px) { .dr-pair { grid-template-columns:minmax(0,1fr); } .dr-map { font-size:clamp(10px,2.55cqi,13px); } }
+@container (max-width:380px) { .dr-pair article { padding:9px 6px; } .dr-map { gap:2px; } }

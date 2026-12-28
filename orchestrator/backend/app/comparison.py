@@ -85,7 +85,8 @@ def assemble(source, result, selection=None):
     recommendation = profile.get("recommendation_id")
     advice = result.get("advice") or {}
     if recommendation or "version" in advice:
-        check(advice.get("version") in ("CONSTRAINED_PORTFOLIO_V2","CONSTRAINED_PORTFOLIO_V3") and recommendation in ids
+        check(advice.get("version") in ("CONSTRAINED_PORTFOLIO_V2","CONSTRAINED_PORTFOLIO_V3",
+                                        "CONSTRAINED_PORTFOLIO_V4","CONSTRAINED_PORTFOLIO_V5") and recommendation in ids
               and recommendation==advice.get("candidate") and profile.get("backup_id")==advice.get("backup"),
               "推荐与复核记录不匹配")
         choices = [recommendation] + ([advice["backup"]] if len(profile["ranking"])>1 else [])
@@ -112,6 +113,26 @@ def assemble(source, result, selection=None):
                   trial["eligible"] == len(profile["ranking"]) + len(trial["added"]) - len(trial["removed"]),
                   "换模方案或可行集合不一致")
         identity.append(result["pricing_hash"])
+    dynamic = result.get("dynamic_assessment")
+    modern = advice.get("version") in ("CONSTRAINED_PORTFOLIO_V4","CONSTRAINED_PORTFOLIO_V5")
+    if modern or dynamic is not None or "dynamic_hash" in result:
+        check(isinstance(dynamic,dict) and dynamic.get("version")=="WINDOW_SENSITIVITY_V1"
+              and dynamic.get("input_hash")==result["input_hash"]
+              and dynamic.get("protocol_hash")==result["protocol_hash"]
+              and derivative_hash(dynamic)==result.get("dynamic_hash")
+              and set(dynamic["plans"])==set(ids) and set(dynamic["screen"])==set(profile["ranking"]),
+              "分期敏感性或来源摘要不符")
+        for key, windows in dynamic["plans"].items():
+            legs = {leg["expiry"]:leg["quote_id"] for leg in profile["candidates"][key]["legs"]}
+            check({d:w["before"] for d,w in windows.items()}==profile["residual_tonnes"]
+                  and all(w["quote_id"]==legs.get(d) for d,w in windows.items()), "分期敞口或合约不符")
+        if modern:
+            option_ids = {k for k in ids if any(leg["product"]!="FUTURE" for leg in profile["candidates"][k]["legs"])}
+            check(set(advice.get("pricing_views",{}))==option_ids, "定价研判与展示方案不符")
+            views = advice.get("dynamic_views",{})
+            check(set(views)==set(ids) and all(v in dynamic["plans"][k] for k,v in views.items()),
+                  "分期意见与复核方案不符")
+        identity.append(result["dynamic_hash"])
     if "advice" in result:
         check(result["advice"]["candidate"] in ids, "模型候选与本轮比较不符")
         identity.append(result["advice"])
@@ -138,6 +159,8 @@ def assemble(source, result, selection=None):
     exposures = {}
     if review is not None:
         bundle["pricing_hash"] = result["pricing_hash"]
+    if dynamic is not None:
+        bundle["dynamic_hash"] = result["dynamic_hash"]
     for day, net in sorted(profile["residual_tonnes"].items()):
         existing = profile["existing_sensitivity_tonnes"][day]
         gross = profile["spot_sensitivity_tonnes"][day] + profile["futures_priced_business_sensitivity_tonnes"][day]
@@ -213,6 +236,9 @@ def report_view(case, bundle, result, points, history_source):
     check(not validate_pair(case, bundle), "基座交接不一致")
     check(bundle["protocol_hash"] == result["protocol_hash"] and points[-1][0] <= case["as_of"], "行情或规则错配")
     check(bundle.get("pricing_hash") == result.get("pricing_hash"), "报告定价版本不匹配")
+    if "dynamic_hash" in bundle or "dynamic_assessment" in result or "dynamic_hash" in result:
+        check(bundle.get("dynamic_hash")==result.get("dynamic_hash")==derivative_hash(result.get("dynamic_assessment")),
+              "报告分期敏感性版本不匹配")
     if "pricing_hash" in bundle or "pricing_assessment" in result:
         check(derivative_hash(result.get("pricing_assessment")) == bundle.get("pricing_hash"),
               "报告定价复核内容与比较包不符")

@@ -51,6 +51,9 @@ def configuration():
 
 
 class Session:
+    # Validators may send controlled field-level guidance, never raw model output.
+    format_issue = FormatIssue
+
     def __init__(self, config=None, previous=()):
         self.config = config or configuration()
         if not self.config.key:

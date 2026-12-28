@@ -38,14 +38,25 @@ def fixture(payload):
         assert any("barrier_type" in v["合约"]["条款"] and len(v["各模型净权利金元每吨"])>1
                    for v in payload["合约复核"].values())
         code = next(k for k,v in payload["可行方案"].items() if v[1]=="设计" and "+" in v[0])
-        ids=set(payload["必评编号"])|{code,payload["程序参照"]}
-        views={k:[payload["可用因素"][k][0],"quotes"] for k in ids if payload["可用因素"][k]}
-        return dict(primary=code,backup=payload["程序参照"],priority="liquidity",risk_views=views,
+        assert "必评编号" not in payload and "分期必评" not in payload
+        grid = payload["动态敞口"]
+        assert set(grid["窗口索引"])==set(payload["可行方案"])
+        assert "checkpoint" not in str(grid) and "replay" not in str(grid)
+        return dict(primary=code,backup=payload["程序参照"],priority="liquidity",
                     exception="保留两期单买期权结构以避免卖出义务及敲入条件，仍需复核其保护缺口。",
                     supplement="补充程序防护参照，便于核对加强保护对资金的影响。",
                     rationale="侧重分期保护与资金安排，需留意保护不足及换模后的成本差异。",
                     backup_when="若更强调极端情景下的防护，可比较备选方案。",
                     checks=["funding","path"])
+    if "逐方案证据" in payload:
+        assert "可行方案" not in payload
+        ids=set(payload["逐方案证据"])
+        template=payload["输出模板"]
+        assert ids==set(template["dynamic_views"])==set(payload["动态敞口"]["窗口索引"])
+        assert set(payload["已复核推荐顺序"])<=ids
+        assert set(template["risk_views"])==set(payload["可用因素"])<ids
+        views={k:[v[0],"quotes"] for k,v in payload["可用因素"].items()}
+        return dict(risk_views=views,dynamic_views={k:max(payload["可选窗口"][k]) for k in ids})
     if "sections" in payload:
         if payload["chapter"] in ("S02","S03","S04","S05"):
             assert payload["analysis"]["风险研判"]
@@ -89,6 +100,35 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class OnlineTest(unittest.TestCase):
+    def test_validation_feedback_is_local_to_failed_step(self):
+        from derivative.backend.app.derivative import portfolio_ai as ai
+        api=Session(Config("dummy-token"))
+        model=ai.Advisor(api)
+        chosen=dict(primary="P1",backup="P0",priority="terms",checks=["path","volume"],
+                    rationale="优先考虑两期的剩余风险。",backup_when="资金安排发生改变时复核。")
+        good=dict(risk_views={"P1":["exercise","quotes"]},dynamic_views={"P1":"near","P0":"far"})
+        def validate(d):
+            ai._check_decision(d,{"P0":"BASELINE","P1":"A"},True,{"A"},{"A":[]})
+            return d
+        def review(d):
+            return ai._check_reviews(d,{"P1":["exercise"]},{"P1":["near"],"P0":["far"]},{"P1":["quotes"]})
+        unexpected=dict(good,risk_views={**good["risk_views"],"untrusted-id":["noise","quotes"]})
+        answers=[dict(chosen,rationale="P1",backup_when="wrong"),chosen,unexpected,good]
+        with patch("httpx.post") as http:
+            http.return_value.status_code=200
+            http.return_value.json.side_effect=[{"choices":[dict(finish_reason="stop",message=dict(
+                content=json.dumps(row)))]} for row in answers]
+            self.assertEqual(model._ask(ai.DECIDE,"",{"decision":True},validate),chosen)
+            self.assertEqual(model._ask(ai.REVIEW,"",{"review":True},review),good)
+            prompts=[call.kwargs["json"]["messages"][0]["content"] for call in http.call_args_list]
+            self.assertIn("rationale、backup_when",prompts[1])
+            self.assertNotIn("rationale",prompts[2])
+            self.assertIn("risk_views",prompts[3])
+            self.assertIn("P1",prompts[3])
+            self.assertNotIn("untrusted-id",prompts[3]+str(api.report()))
+            self.assertEqual([call["stage"] for call in api.calls],[ai.DECIDE]*2+[ai.REVIEW]*2)
+            self.assertEqual([e["stage"] for e in model.trace],[ai.DECIDE,ai.REVIEW])
+
     def test_review_uses_computed_order(self):
         from derivative.backend.app.derivative.portfolio_ai import checked_review
         def row(worst, premium, peak):
@@ -231,6 +271,8 @@ class OnlineTest(unittest.TestCase):
         self.assertEqual(state["status"],"complete",state.get("error"))
         result = state["result"]
         chosen = result["advice"]["candidate"]
+        self.assertEqual(set(result["dynamic"]["plans"]),set(result["advice"]["dynamic_views"]))
+        self.assertEqual(result["advice"]["dynamic_views"][chosen],max(result["exposure"]))
         self.assertNotEqual(chosen,result["reference"])
         self.assertEqual(result["advice"]["backup"],result["reference"])
         self.assertEqual(len(result["advice"]["designs"]),2)
@@ -238,7 +280,12 @@ class OnlineTest(unittest.TestCase):
         self.assertIn("提前行权",result["advice"]["pricing_views"][chosen]["driver"])
         self.assertIn("障碍触发",result["advice"]["pricing_views"][result["advice"]["backup"]]["driver"])
         self.assertIn(chosen,[o["id"] for o in result["options"]])
-        self.assertEqual(server.calls,5)
+        self.assertEqual(server.calls,6)
+        self.assertEqual(result["advice"]["version"],"CONSTRAINED_PORTFOLIO_V5")
+        self.assertEqual(result["advice"]["explanation_source"],"VERIFIED_METRICS")
+        self.assertTrue(all("answer" not in step for step in result["advice"]["trace"]))
+        self.assertEqual([e["stage"] for e in result["advice"]["trace"][-2:]],
+                         ["Derivative · 综合推荐与复核","Derivative · 逐方案风险研判"])
         self.assertNotIn("十二吨",result["advice"]["reason"])
         self.assertIn("销售防跌",result["advice"]["reason"])
         self.assertIn("采购防涨",result["advice"]["reason"])
@@ -259,13 +306,19 @@ class OnlineTest(unittest.TestCase):
         self.assertTrue(summary["online"]["test"])
         self.assertEqual(summary["online"]["advice"]["riskcase"],risk)
         self.assertEqual(summary["online"]["attempts"],server.calls)
-        self.assertEqual(server.calls,26)
-        self.assertEqual(summary["online"]["tokens"],2600)
+        self.assertEqual(server.calls,27)
+        self.assertEqual(summary["online"]["tokens"],2700)
         self.assertEqual(summary["anchors"]["invalid_count"],0)
         self.assertEqual(load("verification-final.json")["semantic"]["total"],66)
         self.assertFalse(load("result-v3.json")["llm_usage_flag"])
         self.assertEqual(summary["online"]["advice"]["candidate"],chosen)
+        self.assertNotIn("trace",summary["online"]["advice"])
+        self.assertEqual(result["advice"]["rationale"],summary["online"]["advice"]["rationale"])
         eighth = "".join(s["text"] for s in load("checks.json")["sections"] if s["section_id"]=="S08")
+        tenth = "".join(s["text"] for s in load("checks.json")["sections"] if s["section_id"]=="S10")
+        eleventh = "".join(s["text"] for s in load("checks.json")["sections"] if s["section_id"]=="S11")
+        self.assertIn("分期保护复核",tenth)
+        self.assertIn("远端被模拟接口列为优先复核窗口",eleventh)
         self.assertIn("CRR 二叉树",eighth)
         self.assertIn(result["advice"]["pricing_views"][chosen]["driver"],eighth)
         self.assertNotIn(result["advice"]["pricing_views"][result["advice"]["backup"]]["driver"],eighth)

@@ -71,6 +71,39 @@ def _pricing_disclosure(review, focus, p, put, primary):
             put("focus_premium_ratio",spread/premiums[0],"ratio",3,"%",root+"comparisons/BASE")
 
 
+def _dynamic_disclosure(result, p, put):
+    evidence = result["dynamic_assessment"]
+    focus = p["focus"]
+    advice = result.get("advice") or {}
+    priority = advice.get("dynamic_views",{}).get(focus)
+    p["dynamic_hash"] = result["dynamic_hash"]
+    periods = p["dynamic_windows"] = []
+    for label,(end,w) in zip(("近端","远端"), sorted(evidence["plans"][focus].items())):
+        prefix = "dyn_"+str(len(periods))+"_"
+        root = "calculation.json#dynamic_assessment/plans/"+focus+"/"+end+"/"
+        item = dict(label=label, end=end, prefix=prefix, priority=end==priority,
+                    test=bool(advice.get("usage",{}).get("test")), missing=any(w["missing"].values()),
+                    reversed=bool(w["reversals"]), amplified=bool(w["amplified"]))
+        periods.append(item)
+        def number(key, value, field, unit="吨", precision=2):
+            if value is not None:
+                put(prefix+key,value,unit,precision,source=root+field)
+        number("before",w["before"],"before")
+        number("current",w["current"]["net"],"current/net")
+        number("gamma",w["max_gamma"],"max_gamma",precision=4)
+        number("vega",w["max_vega"],"max_vega","元")
+        adverse = w["adverse"]
+        if adverse:
+            number("adverse",adverse["net"],"adverse/net")
+            put(prefix+"move",adverse["move"]/100,"ratio",0,"%",root+"adverse/move")
+            number("vol",adverse["vol_pp"],"adverse/vol_pp","无量纲",0)
+        cp = w["checkpoint"]
+        if cp:
+            item["checkpoint"] = cp["date"]
+            item["growing"] = (cp.get("absolute_change") or 0)>0
+            number("later",cp["points"][1]["net"],"checkpoint/points/1/net")
+
+
 def enrich(case, bundle, result, a, b, val):
     calc = b["model_runs"][0]
     p, fields = calc["parameters"], calc["numeric_fields"]
@@ -135,6 +168,8 @@ def enrich(case, bundle, result, a, b, val):
     if review:
         _pricing_disclosure(review,focus,p,put,result["profiles"]["BASE"]["candidates"][p["focus"]])
     profile = result["profiles"]["BASE"]
+    if result.get("dynamic_assessment"):
+        _dynamic_disclosure(result,p,put)
     if profile.get("recommendation_id"):
         advice = result["advice"]
         if not (profile["recommendation_id"]==advice["candidate"] and
@@ -142,7 +177,7 @@ def enrich(case, bundle, result, a, b, val):
                 p["focus"]==(p["selected"] or advice["candidate"])):
             raise ValueError("展示方案与推荐、人工指定不一致")
         main = advice["audit"][advice["candidate"]]
-        if advice["version"]=="CONSTRAINED_PORTFOLIO_V3":
+        if advice["version"] in ("CONSTRAINED_PORTFOLIO_V3","CONSTRAINED_PORTFOLIO_V4","CONSTRAINED_PORTFOLIO_V5"):
             option_ids = {k for k in profile["comparison_ids"] if any(
                 leg["product"]!="FUTURE" for leg in profile["candidates"][k]["legs"])}
             if set(advice["pricing_views"])!=option_ids:

@@ -37,24 +37,24 @@ class StagesTest(unittest.TestCase):
         step("risk")
         self.assertEqual(server.calls,2)
         step("plan")
-        self.assertEqual(server.calls,5)
+        self.assertEqual(server.calls,6)
         from derivative.frontend.serve import load_result
         result=load_result(w.RUNS/t["run"])
         t["selected"]=result["advice"]["candidate"]
         step("draft")
-        self.assertEqual(server.calls,26)
+        self.assertEqual(server.calls,27)
         folder=w.validate_draft(t)
         self.assertFalse((folder/"summary.json").exists())
         # Revisions re-use unrelated research paragraphs and keep the old preview.
         old = w.read(folder/"derivative-v3.json")["model_runs"][0]["parameters"]["online_research"]
         t["revise"]=dict(targets=["S06"],edits={},note="核实假设")
         step("draft")
-        self.assertEqual(server.calls,36)
+        self.assertEqual(server.calls,37)
         first=next(iter(old["additions"]))
         text=old["additions"][first][0]["text"]+"请核对仿真台账。"
         t["revise"]=dict(targets=[],edits={first+":0":text},note="补充说明")
         step("draft")
-        self.assertEqual(server.calls,45)
+        self.assertEqual(server.calls,46)
         self.assertFalse((folder/"summary.json").exists())
         folder=w.validate_draft(t)
         live=w.read(folder/"derivative-v3.json")["model_runs"][0]["parameters"]["online_research"]
@@ -66,4 +66,4 @@ class StagesTest(unittest.TestCase):
         self.assertTrue(all(r["journals"][0]["status"]=="draft" for r in data["relations"]))
         step("entries")
         self.assertEqual(len(w.read(folder/"summary.json")["accounting"]["relations"]),2)
-        self.assertEqual(server.calls,45)
+        self.assertEqual(server.calls,46)

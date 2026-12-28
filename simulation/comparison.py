@@ -43,13 +43,16 @@ def calculate(args):
     inputs["riskcase_context"] = context
     advice = (expected or {}).get("advice")
     require(bool(advice)==bool(getattr(args,"online",False)), "网页模式与复算模式不匹配")
-    from backend.app.derivative.portfolio_ai import replay, checked_review, checked_design, FrozenAdvisor, VERSION, LEGACY_VERSION
-    modern = advice and advice.get("version") in (LEGACY_VERSION,VERSION)
+    from backend.app.derivative.portfolio_ai import replay, checked_review, checked_design, FrozenAdvisor, DYNAMIC_VERSIONS, SUPPORTED
+    modern = advice and advice.get("version") in SUPPORTED
     if advice and "version" in advice and not modern:
         raise ValueError("不支持的推荐版本")
     result = run_multibatch(inputs,advisor=FrozenAdvisor(advice) if modern else None,
+                            dynamic=not expected or "dynamic_assessment" in expected or (advice or {}).get("version") in DYNAMIC_VERSIONS,
                             propose=replay(advice) if advice and not modern else None)
     if advice:
+        if modern:
+            advice = result["advice"]
         if "riskcase" in advice:
             from src.lib.workbench_analysis import verify
             verify(advice["riskcase"], source, result)
@@ -60,6 +63,13 @@ def calculate(args):
         result["advice"] = dict(advice,review=review)
     if expected:
         names = ["profiles","protocol_hash","market_model","path_hashes","quotes","stress_paths"]
+        if "dynamic_hash" in expected or "dynamic_assessment" in expected or "dynamic_assessment" in result:
+            from backend.app.derivative.simulation_multibatch import _digest
+            data = expected.get("dynamic_assessment")
+            require(isinstance(data,dict) and data.get("input_hash")==_digest(saved)
+                    and expected.get("dynamic_hash")==_digest(data)
+                    and result.get("dynamic_assessment")==dict(data,input_hash=result["input_hash"]),
+                    "网页分期敏感性复算不一致")
         if "pricing_hash" in expected or "pricing_assessment" in expected:
             # The report bridge adds riskcase_context after verifying the original
             # web snapshot. Validate both bindings, then compare all pricing evidence.
@@ -114,6 +124,9 @@ def run(args, *, review=None):
             identity.append(review["job"])
         publication = digest(identity)
         session.resume_report(DERIV/"runtime"/args.source_run/("pending-"+publication+".json"))
+        # Keep unverified free text in the calculation audit only.
+        if advice.get("explanation_source")=="VERIFIED_METRICS":
+            advice = {k:v for k,v in advice.items() if k!="trace"}
         live = prepare(session,a,b,advice, revision=review and review.get("revision"))
         b["model_runs"][0]["parameters"]["online_research"] = live
         online = dict(**live["usage"],advice={k:v for k,v in advice.items() if k!="usage"})

@@ -64,10 +64,15 @@ def checked_design(risk, positions):
 
 
 LEGACY_VERSION = "CONSTRAINED_PORTFOLIO_V2"
-VERSION = "CONSTRAINED_PORTFOLIO_V3"
+PRICING_VERSION = "CONSTRAINED_PORTFOLIO_V3"
+JOINT_VERSION = "CONSTRAINED_PORTFOLIO_V4"
+VERSION = "CONSTRAINED_PORTFOLIO_V5"
+DYNAMIC_VERSIONS = (JOINT_VERSION, VERSION)
+SUPPORTED = (LEGACY_VERSION, PRICING_VERSION, *DYNAMIC_VERSIONS)
 DESIGN = "Derivative · 分期结构设计"
 REVISE = "Derivative · 不可行结构调整"
 DECIDE = "Derivative · 综合推荐与复核"
+REVIEW = "Derivative · 逐方案风险研判"
 PRIORITIES = {"protection":"极端损失防护","liquidity":"资金占用","premium":"权利金成本",
               "robustness":"估值稳健性","terms":"条款与操作复杂度","balance":"综合权衡"}
 BASELINE = "BASELINE"
@@ -148,21 +153,23 @@ def _catalog(terms, residual, rules):
 
 
 def _validate_design(data,catalog):
-    plans = data["plans"]
+    plans = data.get("plans")
     days = {q["到期"] for q in catalog.values()}
     maximum = 1
     for day in days:
         maximum *= 1+sum(q["到期"]==day for q in catalog.values())
     if not isinstance(plans,list) or not min(2,maximum-1)<=len(plans)<=5:
-        raise ValueError("请提出两至五组结构，产品不足时覆盖可用结构")
+        raise AnswerIssue("plans 请提出两至五组结构，产品不足时覆盖可用结构")
     valid = []
     seen = set()
-    for item in plans:
-        ids = item["legs"]
-        if (not isinstance(ids,list) or not ids or any(k not in catalog for k in ids)
+    for i,item in enumerate(plans):
+        ids = item.get("legs") if isinstance(item,dict) else None
+        if (not isinstance(ids,list) or not ids or any(not isinstance(k,str) or k not in catalog for k in ids)
                 or len({catalog[k]["到期"] for k in ids})!=len(ids)
-                or tuple(sorted(ids)) in seen or item["aim"] not in PRIORITIES):
-            raise ValueError("结构越界、重复或使用了同一窗口的多个工具")
+                or tuple(sorted(ids)) in seen):
+            raise AnswerIssue(f"plans[{i}].legs 必须用目录完整编号，结构不重复，每个窗口最多一个工具")
+        if not isinstance(item.get("aim"),str) or item["aim"] not in PRIORITIES:
+            raise AnswerIssue(f"plans[{i}].aim 必须选择设计目标中的键")
         seen.add(tuple(sorted(ids)))
         valid.append(dict(legs=sorted(ids),aim=item["aim"]))
     return valid
@@ -234,6 +241,128 @@ def _verify(key, row, rules, residual, records):
         raise ValueError("推荐的预算、现金流或标识不符")
 
 
+def _dynamic_table(screen, codes):
+    # Deduplicate identical window positions. No holdouts, realized fixings or replay.
+    positions, pairs = {}, {}
+    for key,code in codes.items():
+        pair = pairs[code] = []
+        for end,item in sorted(screen[key].items()):
+            values = [end,item["current"]["net"],item["min_net"],item["max_net"],
+                      (item["adverse"] or {}).get("net"),item["max_gamma"],item["max_vega"],
+                      item["reversals"],item["amplified"],*[item["missing"][g] for g in ("delta","gamma","vega")]]
+            row = tuple(round(v,4) if isinstance(v,float) else v for v in values)
+            pair.append(positions.setdefault(row,str(len(positions))))
+    return dict(窗口索引=pairs,窗口数据={v:list(k) for k,v in positions.items()},
+                列=["截止日","当前净吨","最低净吨","最高净吨","不利方向最大绝对敞口对应净吨",
+                   "最大绝对Gamma吨每千元变动","最大绝对Vega元每波动率百分点",
+                   "反向格数","放大格数","缺Delta","缺Gamma","缺Vega"])
+
+
+class AnswerIssue(ValueError):
+    """Controlled hints built only from field names and program-owned menus."""
+
+
+def _check_decision(d, lookup, needs_backup, designed, dominates):
+    fields = {"primary","backup","priority","checks","rationale","backup_when","exception","supplement"}
+    errors = []
+    if set(d)-fields:
+        errors.append("本步仅填推荐字段，删除额外字段及逐方案研判")
+    primary, backup = d.get("primary"), d.get("backup")
+    valid = lambda code: isinstance(code,str) and code in lookup
+    if not valid(primary):
+        errors.append("primary 必须是可行方案编号")
+    if "backup" not in d or (needs_backup and (not valid(backup) or backup==primary)):
+        errors.append("backup 必须是另一可行编号" if needs_backup else "backup 应填 null")
+    elif not needs_backup and backup is not None:
+        errors.append("仅有基准，backup 应填 null")
+    if not isinstance(d.get("priority"),str) or d["priority"] not in PRIORITIES:
+        errors.append("priority 从权衡目标中选一个键")
+    checks = d.get("checks")
+    if (not isinstance(checks,list) or not 2<=len(checks)<=3 or
+            any(not isinstance(k,str) or k not in CHECKS for k in checks) or len(set(checks))!=len(checks)):
+        errors.append("checks 从复核清单选两到三个不同键")
+    required = ["rationale"]
+    if needs_backup:
+        required.append("backup_when")
+    if valid(primary) and dominates[lookup[primary]]:
+        required.append("exception")
+    if any(valid(code) and lookup[code]!=BASELINE and lookup[code] not in designed for code in (primary,backup)):
+        required.append("supplement")
+    invalid = []
+    for field in required:
+        try:
+            narrative(d.get(field))
+        except ValueError:
+            invalid.append(field)
+    if invalid:
+        errors.append("、".join(invalid)+" 必须为八至四百字中文定性说明，去掉数字、英文、编号、括号占位符和合约代码")
+    if errors:
+        raise AnswerIssue("。".join(errors))
+
+
+def _check_reviews(d, menu, windows, actions):
+    errors = []
+    if set(d)!={"risk_views","dynamic_views"}:
+        errors.append("只返回 risk_views 和 dynamic_views，不得改选方案")
+    for field,expected in (("risk_views",menu),("dynamic_views",windows)):
+        view = d.get(field)
+        if not isinstance(view,dict) or set(view)!=set(expected):
+            keys = "、".join(sorted(expected)) or "空对象 {}"
+            errors.append(field+" 必须逐项覆盖且仅包含 "+keys)
+            continue
+        for code,allowed in expected.items():
+            value = view[code]
+            if field=="dynamic_views":
+                if not isinstance(value,str) or value not in allowed:
+                    errors.append(field+"."+code+" 窗口只能选 "+"/".join(allowed))
+            elif (not isinstance(value,list) or len(value)!=2 or
+                  value[0] not in allowed or value[1] not in actions[code]):
+                errors.append(field+"."+code+" 与合约证据不符，数组第一项选 "+
+                              "/".join(allowed)+"，第二项选 "+"/".join(actions[code]))
+    if errors:
+        raise AnswerIssue("。".join(errors))
+    return d
+
+
+def verified_explanation(advice):
+    """Publish measured comparisons. Original prose remains in the decision trace."""
+    if advice.get("version")!=VERSION:
+        return advice
+    main, alt = advice["candidate"], advice["backup"]
+    audit = advice["audit"]
+    first = audit[main]["metrics"]
+
+    def funding(key, name):
+        frequency = audit[key]["metrics"]["over_frequency"]
+        if frequency is None:
+            return name+"未做补充资金模拟。"
+        if frequency==0:
+            return name+"在本次补充模拟中未出现资金超限。"
+        return name+f"补充模拟资金超限频率为 {frequency:.2%}，指定前需复核资金安排。"
+
+    rationale = ("智能体侧重"+advice["priority"]+"。首选通过固定情景资金和权利金约束。"
+                 +funding(main,"首选"))
+    caution = None
+    if audit[main]["dominated_by"]:
+        caution = "有其他可行方案在最差贡献、权利金和资金峰值上均不差且至少一项更好，请人工复核保留首选的依据。"
+    extra = [label for key,label in ((main,"首选"),(alt,"备选"))
+             if key and audit[key]["source"]=="COVERAGE"]
+    supplement = "、".join(extra)+"由智能体从设计清单之外的可行方案中补选。" if extra else None
+    alternate = None
+    if alt:
+        other = audit[alt]["metrics"]
+        differences = []
+        for field,label in (("premium","权利金占用"),("peak","固定资金峰值"),("worst","最差经营贡献")):
+            change = round(other[field],2)-round(first[field],2)
+            differences.append(label+("持平" if not change else
+                                      ("高 " if change>0 else "低 ")+f"{abs(change):,.2f} 元"))
+        alternate = "备选相对首选，"+"，".join(differences)+"。"+funding(alt,"备选")
+        if main in advice["pricing_views"] and alt in advice["pricing_views"]:
+            alternate += "备选复核建议："+advice["pricing_views"][alt]["action"]
+    return dict(advice,explanation_source="VERIFIED_METRICS",rationale=rationale,backup_when=alternate,
+                exception=caution,supplement=supplement)
+
+
 class Advisor:
     """The model chooses structures and recommendations. The program owns all numbers."""
     version = VERSION
@@ -243,7 +372,13 @@ class Advisor:
         self.trace = []
 
     def _ask(self, stage, prompt, payload, validate):
-        answer = self.session.ask(stage,prompt,payload,validate)
+        def checked(data):
+            try:
+                return validate(data)
+            except AnswerIssue as error:
+                # The standalone engine does not depend on the host HTTP client.
+                raise getattr(self.session,"format_issue",AnswerIssue)(str(error)) from None
+        answer = self.session.ask(stage,prompt,payload,checked)
         self.trace.append(dict(stage=stage,input_hash=_digest(payload),answer=answer))
         return answer
 
@@ -257,9 +392,14 @@ class Advisor:
         risk = self.result.get("riskcase")
         if risk:
             self.context["风险需求"] = {k:risk[k] for k in ("requirement","labels","lesson","warning","gap")}
+        def validate_need(d):
+            try:
+                return dict(need=narrative(d.get("need")))
+            except ValueError:
+                raise AnswerIssue("need 必须用八至四百字中文解释分期需求，不要写阿拉伯数字、英文或编号") from None
         self.need = self._ask("Derivative · 方案设计约束" if risk else "Derivative · 需求分析",
             RULE+'输出 {"need":"结合管理重点解释分期方向、存量保护和约束"}。不得假定未给出的偏好。',
-            self.context,lambda d:dict(need=narrative(d["need"])))["need"]
+            self.context,validate_need)["need"]
         self.plans = self._design(DESIGN,[]) if self.catalog else []
 
     def _design(self, stage, rejected):
@@ -269,6 +409,32 @@ class Advisor:
             '按需要组合两期工具，分散对条款、资金和价格路径的依赖。数量由程序展开，基准由程序另列。'
             '只输出 {"plans":[{"legs":["可用工具中的完整编号"],"aim":"设计目标中的键"}]}，不可自行填写价格或吨数。',
             payload,lambda d:dict(plans=_validate_design(d,self.catalog)))["plans"]
+
+    def _review(self, profile, selected, codes, records, details, metric):
+        keys = sorted(set(profile["comparison_ids"]).union(selected))
+        screen = profile["dynamic"]
+        rows = profile["candidates"]
+        subset = {k:codes[k] for k in keys}
+        windows = {codes[k]:sorted(screen[k]) for k in keys}
+        menu = {codes[k]:_risk_menu(rows[k],records) for k in keys}
+        menu = {code:drivers for code,drivers in menu.items() if drivers}
+        actions = {code:sorted((set(drivers)&FOLLOW_UP.keys()) | {"quotes","headroom"})
+                   for code,drivers in menu.items()}
+        offers = {leg["quote_id"] for k in keys for leg in rows[k]["legs"]}
+        payload = dict(需求=self.need,分期净敏感吨=self.residual,已复核推荐顺序=[codes[k] for k in selected],
+            逐方案证据={codes[k]:dict(合约及吨数=k,指标=metric[k]) for k in keys},
+            合约复核={k:details[k] for k in sorted(offers)},动态敞口=_dynamic_table(screen,subset),
+            因素说明=DRIVERS,核实建议=FOLLOW_UP,可用因素=menu,可用建议=actions,可选窗口=windows,
+            输出模板=dict(risk_views={code:["因素键","建议键"] for code in menu},
+                          dynamic_views={code:"窗口截止日" for code in windows}))
+        return self._ask(REVIEW,
+            '仅复核已列出的仿真方案，不得改变推荐、增减编号或补造事实。严格复制输出模板的对象结构和全部键，'
+            '仅替换值。risk_views 只含有期权的方案，空对象保持为空。根据合约、模型价差、抽样噪声和换模超限，'
+            '为每个编号分别从本编号可用因素和可用建议中各选一个键，按顺序填入数组。'
+            'dynamic_views 包含所有展示方案，包括基准和期货。按窗口索引查每期九格净敞口，正怕跌、负怕涨，'
+            '兼顾原不利方向剩余风险、反转、放大和缺测，不跨期抵消。每个编号仅填最需复核的一个可选窗口日期字符串。'
+            '不写说明文字，不输出任何其他字段。',payload,
+            lambda d:_check_reviews(d,menu,windows,actions))
 
     def recommend(self, profile, trials, records):
         rows = profile["candidates"]
@@ -302,7 +468,7 @@ class Advisor:
             合约复核=details,程序参照=codes[ref],比较基准=codes[BASELINE],管理视角={k:codes[v] for k,v in profile["perspectives"].items()},
             列名=["合约及吨数","来源",*metric[BASELINE],"三项占优示例"],可行方案=compact,权衡目标=PRIORITIES,复核清单=CHECKS)
         risk_prompt = ""
-        if self.version==VERSION:
+        if self.version in (PRICING_VERSION,JOINT_VERSION):
             menu = {codes[k]:_risk_menu(rows[k],records) for k in keys}
             fixed = {codes[k] for k in profile["comparison_ids"] if menu[codes[k]]}
             payload.update(必评编号=sorted(fixed),可用因素=menu,因素说明=DRIVERS,核实建议=FOLLOW_UP)
@@ -311,7 +477,28 @@ class Advisor:
                 '每个值为长度二的数组。根据条款、价差、抽样噪声、换模超限和企业需求，第一项选该编号最值得解释的可用因素键，'
                 '第二项从核实建议选最有用的后续检查键，只能选该方案可用因素中有对应建议的键或 quotes、headroom。'
                 '示例 "risk_views":{"P1":["exercise","quotes"]}。无须评估时填空对象。')
+        dynamic = self.version in DYNAMIC_VERSIONS
+        if dynamic:
+            if set(profile.get("dynamic",{}))!=set(keys) or any(
+                    set(w)!=set(self.residual) for w in profile["dynamic"].values()):
+                raise ValueError("候选分期敏感性或窗口不完整")
+            payload.update(动态敞口=_dynamic_table(profile["dynamic"],codes))
+            risk_prompt += (
+                '比较动态敞口后再推荐。按窗口索引分别查两期，禁止跨期抵消。每期固定条款，期现同步上下百分之十或不变，'
+                '隐波上下五个百分点或不变，共九格。正净吨怕跌，负净吨怕涨。区分不利方向保护缺口和有利方向收益保留，'
+                '关注方向反转、绝对值放大、曲率与波动率风险，缺值不代表零。没有企业敏感度上限，不能据此判定违规。'
+                '在理由中说明分期保护取舍。')
+            if self.version==JOINT_VERSION:
+                review_codes = {codes[k] for k in profile["comparison_ids"]}
+                payload["分期必评"] = sorted(review_codes)
+            else:
+                risk_prompt += (
+                    '此步只返回上述推荐对象，逐方案研判另行处理。primary、backup、priority、checks 直接填写键名。'
+                    'rationale、backup_when、exception、supplement 必须写中文定性描述，不得写阿拉伯数字、'
+                    '方案编号、英文或希腊字母名称，使用“近端”“远端”“净敞口”等中文。无需解释的字段填 null。')
         def choose(d):
+            if self.version==VERSION:
+                _check_decision(d,lookup,len(keys)>1,designed,dominates)
             main = lookup[d["primary"]]
             alt = lookup[d["backup"]] if d["backup"] is not None else None
             if (main==alt or (len(keys)>1 and alt is None) or d["priority"] not in PRIORITIES):
@@ -321,7 +508,14 @@ class Advisor:
                 raise ValueError("须从清单选择复核项")
             supplement = any(k and k!=BASELINE and k not in designed for k in (main,alt))
             extra = {}
-            if self.version==VERSION:
+            if self.version==JOINT_VERSION:
+                views = d["dynamic_views"]
+                required = review_codes | {codes[k] for k in (main,alt) if k}
+                if not isinstance(views,dict) or set(views)!=required or any(
+                        not isinstance(day,str) or day not in profile["dynamic"][lookup[c]] for c,day in views.items()):
+                    raise ValueError("分期复核方案或窗口不匹配")
+                extra["dynamic_views"] = views
+            if self.version in (PRICING_VERSION,JOINT_VERSION):
                 required = fixed | {codes[k] for k in (main,alt) if k and menu[codes[k]]}
                 extra["risk_views"] = _risk_choices(d["risk_views"],required,menu)
             return dict(**extra,primary=d["primary"],backup=d["backup"],priority=d["priority"],checks=checks,
@@ -353,9 +547,15 @@ class Advisor:
         risk=self.result.get("riskcase")
         design=checked_design(risk,rows[primary]["legs"]) if risk else dict(need=self.need,reason="依据可行方案清单核对分期工具。")
         if self.version==VERSION:
+            review = self._review(profile,selected,codes,records,details,metric)
+        else:
+            review = choice
+        if dynamic:
+            self.result["dynamic_views"] = {lookup[c]:day for c,day in review["dynamic_views"].items()}
+        if self.version!=LEGACY_VERSION:
             self.result["pricing_views"] = {
                 lookup[code]:dict(driver=DRIVERS[driver],action=FOLLOW_UP[action])
-                for code,(driver,action) in choice["risk_views"].items()}
+                for code,(driver,action) in review["risk_views"].items()}
         self.result.update(**design,version=self.version,candidate=primary,backup=backup,
             exception=choice["exception"],supplement=choice["supplement"],
             priority=PRIORITIES[choice["priority"]],rationale=choice["rationale"],backup_when=choice["backup_when"],
@@ -365,7 +565,7 @@ class Advisor:
         return selected
 
     def finish(self):
-        return dict(**self.result,usage=self.session.report())
+        return verified_explanation(dict(**self.result,usage=self.session.report()))
 
 
 class FrozenAdvisor(Advisor):
@@ -373,7 +573,7 @@ class FrozenAdvisor(Advisor):
     def __init__(self, saved):
         super().__init__(None)
         self.version = saved["version"]
-        if self.version not in (LEGACY_VERSION, VERSION):
+        if self.version not in SUPPORTED:
             raise ValueError("未知的推荐版本")
         self.saved = saved
         if "riskcase" in saved:
@@ -390,9 +590,11 @@ class FrozenAdvisor(Advisor):
 
     def finish(self):
         checked=dict(**self.result,usage=self.saved["usage"])
-        if checked!=self.saved:
+        # Early V5 snapshots stored the raw narrative before the projection.
+        published=verified_explanation(checked)
+        if (published if "explanation_source" in self.saved else checked)!=self.saved:
             raise ValueError("推荐或复核记录与重算不一致")
-        return checked
+        return published
 
 
 

@@ -10,6 +10,7 @@ class Session:
     def __init__(self):
         self.calls = []
         self.initial = ("X","Y")
+        self.views = {}
         self.reply = dict(primary="P0",backup="P1",priority="terms",checks=["volume","path"],
                           rationale="分期匹配并重视条款清晰度，换模后需保留预算余量。",
                           backup_when="保护要求提高时核对资金条件。",
@@ -18,12 +19,17 @@ class Session:
 
     def ask(self, stage, prompt, payload, validate):
         self.calls.append((stage,payload))
+        if stage==ai.REVIEW:
+            values = dict(risk_views={k:["exercise","quotes"] for k in payload["可用因素"]},
+                          dynamic_views={k:"near" for k in payload["可选窗口"]})
+            return validate({**values,**self.views})
         if stage==ai.DECIDE:
             if "必评编号" not in payload:
                 return validate(self.reply)
             ids = set(payload["必评编号"]) | {self.reply["primary"],self.reply["backup"]}
             views = {k:["exercise","quotes"] for k in ids if payload["可用因素"].get(k)}
-            return validate({"risk_views":views,**self.reply})
+            extra = {"dynamic_views":{k:"near" for k in set(payload["分期必评"])|ids if k}} if "分期必评" in payload else {}
+            return validate({"risk_views":views,**extra,**self.reply})
         if stage in (ai.DESIGN,ai.REVISE):
             legs = self.initial if stage==ai.DESIGN else ("A","B")
             return validate(dict(plans=[dict(legs=[k],aim="balance") for k in legs]))
@@ -53,9 +59,13 @@ class RecommendationTests(unittest.TestCase):
             self.rows[key+":1" if key else "BASELINE"]=row
         self.profile=dict(candidates=self.rows,**rules.compare(self.rows,self.rules))
         self.api=Session()
+        self.window=dict(current=dict(net=1),min_net=0,max_net=1,adverse=dict(net=.5),
+                         max_gamma=.1,max_vega=None,reversals=0,amplified=0,
+                         missing=dict(delta=0,gamma=0,vega=9))
 
     def run_model(self, model=None, trials=None):
         model=model or ai.Advisor(self.api)
+        self.profile.setdefault("dynamic",{k:{"near":deepcopy(self.window)} for k in self.profile["ranking"]})
         model.design([],{"near":1},self.terms,self.rules)
         model.recommend(self.profile,trials or {},self.records)
         return model.finish()
@@ -68,8 +78,15 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual(result["previous"][0]["failures"],{"premium_budget_exceeded":1})
         self.assertEqual(result["audit"]["A:1"]["dominated_by"],["B:1"])
         self.assertEqual(result["coverage"],dict(total=5,eligible=3,designed=2,extra=0))
-        self.assertEqual([s for s,_ in self.api.calls][-3:],[ai.DESIGN,ai.REVISE,ai.DECIDE])
-        payload=self.api.calls[-1][1]
+        self.assertEqual([s for s,_ in self.api.calls][-4:],[ai.DESIGN,ai.REVISE,ai.DECIDE,ai.REVIEW])
+        payload=self.api.calls[-2][1]
+        self.assertIn("动态敞口",payload)
+        self.assertNotIn("输出模板",payload)
+        review=self.api.calls[-1][1]
+        self.assertEqual(review["已复核推荐顺序"],["P0","P1"])
+        self.assertEqual(set(review["输出模板"]["risk_views"]),{"P0","P1"})
+        self.assertEqual(set(review["输出模板"]["dynamic_views"]),{"P0","P1","P2"})
+        self.assertNotIn("可行方案",review)
         self.assertNotIn("X:1",[r[0] for r in payload["可行方案"].values()])
         self.assertNotIn("historical_proxy_replay",str(payload))
         self.assertEqual(self.run_model(ai.FrozenAdvisor(result)),result)
@@ -101,12 +118,24 @@ class RecommendationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.run_model(ai.FrozenAdvisor(wrong))
         for pair in (["noise","quotes"],["exercise","barrier"],["collar","quotes"]):
-            self.api.reply["risk_views"] = {"P0":pair,"P1":["exercise","quotes"]}
+            self.api.views["risk_views"] = {"P0":pair,"P1":["exercise","quotes"]}
             with self.assertRaisesRegex(ValueError,"合约证据"):
                 self.run_model()
-        self.api.reply["risk_views"] = {}
+        self.api.views["risk_views"] = {}
         with self.assertRaisesRegex(ValueError,"逐项覆盖"):
             self.run_model()
+
+    def test_window_evidence_is_bound_before_recommendation(self):
+        saved=self.run_model()
+        self.assertEqual(saved["version"],ai.VERSION)
+        self.assertEqual(saved,self.run_model(ai.FrozenAdvisor(saved)))
+        self.assertEqual(saved["dynamic_views"]["A:1"],"near")
+        self.api.views["dynamic_views"]={"P0":"wrong","P1":"near","P2":"near"}
+        with self.assertRaisesRegex(ValueError,"窗口"):
+            self.run_model()
+        self.profile["dynamic"]["A:1"]["near"]["current"]["net"]=.1
+        with self.assertRaisesRegex(ValueError,"重算"):
+            self.run_model(ai.FrozenAdvisor(saved))
 
     def test_v2_replays_without_inventing_ai_views(self):
         old = ai.Advisor(self.api)
@@ -114,6 +143,51 @@ class RecommendationTests(unittest.TestCase):
         saved = self.run_model(old)
         self.assertNotIn("pricing_views",saved)
         self.assertEqual(saved,self.run_model(ai.FrozenAdvisor(saved)))
+
+    def test_legacy_joint_reviews_and_frozen_order(self):
+        for version in (ai.PRICING_VERSION,ai.JOINT_VERSION):
+            model=ai.Advisor(Session())
+            model.version=version
+            saved=self.run_model(model)
+            self.assertEqual(saved["trace"][-1]["stage"],ai.DECIDE)
+            self.assertEqual(saved,self.run_model(ai.FrozenAdvisor(saved)))
+        new=self.run_model()
+        new["trace"][-1],new["trace"][-2]=new["trace"][-2],new["trace"][-1]
+        with self.assertRaisesRegex(ValueError,"推荐重算"):
+            self.run_model(ai.FrozenAdvisor(new))
+
+    def test_review_cannot_add_baseline_change_choice_or_omit_windows(self):
+        for change,why in [
+            (dict(primary="P1"),"改选"),
+            (dict(dynamic_views={"P0":"near"}),"dynamic_views"),
+            (dict(risk_views={k:["exercise","quotes"] for k in ("P0","P1","P2")}),"risk_views")
+        ]:
+            with self.subTest(change=change):
+                self.api.views=change
+                model=ai.Advisor(self.api)
+                with self.assertRaisesRegex(ai.AnswerIssue,why):
+                    self.run_model(model)
+                self.assertNotIn("candidate",model.result)
+
+    def test_no_recommendation_without_all_predecision_windows(self):
+        self.profile["dynamic"]={"A:1":{"near":self.window}}
+        with self.assertRaisesRegex(ValueError,"不完整"):
+            self.run_model()
+        self.assertNotIn(ai.DECIDE,[s for s,_ in self.api.calls])
+
+    def test_unverified_model_prose_never_decides_comparison_signs(self):
+        self.rows["A:1"]["liquidity_over_budget_frequency"]=.10
+        self.api.reply.update(rationale="补充模拟资金完全不会超限。",backup_when="备选的权利金占用更高。")
+        saved=self.run_model()
+        self.assertEqual(saved["trace"][-2]["answer"]["rationale"],self.api.reply["rationale"])
+        self.assertIn("10.00%",saved["rationale"])
+        self.assertIn("权利金占用低 10.00 元",saved["backup_when"])
+        self.assertIn("未做补充资金模拟",saved["backup_when"])
+        self.assertEqual(saved["candidate"],"A:1")
+        self.assertEqual(saved,self.run_model(ai.FrozenAdvisor(saved)))
+        saved["rationale"]="资金完全不会超限。"
+        with self.assertRaisesRegex(ValueError,"重算"):
+            self.run_model(ai.FrozenAdvisor(saved))
 
     def test_coverage_requires_reason_and_does_not_override_primary(self):
         self.api.initial = ("A","X")
@@ -135,6 +209,8 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual(result["candidate"],"BASELINE")
         self.assertIsNone(result["backup"])
         self.assertFalse(result["designs"])
+        self.assertEqual(result["pricing_views"],{})
+        self.assertEqual(result["dynamic_views"],{"BASELINE":"near"})
         self.assertNotIn(ai.DESIGN,result["usage"]["stages"])
 
     def test_allowed_menu_and_duplicate_window(self):
@@ -155,4 +231,4 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual(metrics["breaches"],["JUMP"])
         self.assertEqual(metrics["premium_max"],101.)
         self.assertIsNone(metrics["p95"])
-        self.assertIn("JUMP",str(self.api.calls[-1][1]["可行方案"]))
+        self.assertIn("JUMP",str(self.api.calls[-2][1]["可行方案"]))

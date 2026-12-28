@@ -524,7 +524,7 @@ def _replay_candidate(profile, selected, cash, path, indices, dates, anchor, rel
         'cost_cny': cost, 'peak_liquidity_cny': liquidity, 'settlements': settlements, 'daily': daily}
 
 
-def run_multibatch(case, *, progress=None, propose=None, assess=None, advisor=None):
+def run_multibatch(case, *, progress=None, propose=None, assess=None, advisor=None, dynamic=True):
     """Return candidate terms, deterministic selections and independent synthetic comparisons."""
     emit = progress or (lambda *_: None)
     emit('EXPOSURE', 'START', '核对业务腿、定价日、期货月份与预算')
@@ -606,10 +606,18 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None, advisor=No
                                  trial_cash, {}, policy, rules)
 
     results, trials = {}, {}
+    sensitivity, screen = None, {}
+    if dynamic and "BASE" in ledgers:
+        from .dynamic_risk import WindowRisk
+        sensitivity = WindowRisk(case,series,_exposure(ledgers["BASE"],series)[-1],ledgers["BASE"])
+
     def recommend(book):
         expanded = dict(book,comparison_ids=book["ranking"])
         trials["BASE"] = model_robustness.assess(expanded,alternatives,records,
                           lambda overrides: comparison_run(ledgers["BASE"],overrides))
+        if sensitivity:
+            screen.update(sensitivity.screen(book))
+            book["dynamic"] = screen
         return advisor.recommend(book,trials["BASE"],records)
 
     for key,legs in ledgers.items():
@@ -637,6 +645,11 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None, advisor=No
                                        for key in row['comparison_ids']}
         # Local v2 viewer alias only. No downstream designation is made.
         row['selected_contract'] = row['comparison_contracts'][row['reference_id']]
+    analysis = {}
+    if sensitivity:
+        base = results["BASE"]
+        evidence = sensitivity.details(base,screen or sensitivity.screen(base),input_hash,review["protocol_hash"])
+        analysis.update(dynamic_assessment=evidence,dynamic_hash=_digest(evidence))
     done = sum(row['selected_contract']['greeks']['status'] == 'COMPLETE' for row in results.values())
     emit('CONTRACT', 'DONE', f'{len(results)} 个场景完成合约结果，{done} 个场景完成全部五项希腊字母')
     if case.get('observed_market'):
@@ -646,7 +659,7 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None, advisor=No
         emit('REPLAY', 'DONE', f'{complete}/{len(results)} 个场景完成 {dates[0]} 至 {dates[-1]} 的历史代理回放与逐日对账')
     return {'status': 'SYNTHETIC_MULTIBATCH_COMPLETE', 'classification': TEST_ONLY, 'input_hash': input_hash,
             **({'advice':advisor.finish()} if advisor else {}),
-            'pricing_routes': routes,
+            **analysis, 'pricing_routes': routes,
             'pricing_assessment': review, 'pricing_hash': _digest(review),
             'inputs': case, 'quotes': quotes, 'dates': dates, 'stress_paths': stress, 'market_model': market_model,
             'path_hashes': {key: _digest(paths) for key, paths in windows.items()},

@@ -167,6 +167,7 @@ function inspect(result, option) {
     element("p", "本方案没有可检验的相邻吨数。", "table-note"));
   contractTable(option.contract);
   pricingPanel(result, option);
+  dynamicPanel(result, option);
   greekCards(option.contract);
   replayPanel(excerpt, summarizeExcerpt(excerpt));
 }
@@ -330,10 +331,11 @@ function showAdvice(result) {
     grid.append(review(candidate,"AI 首选"));
     if(backup)grid.append(review(backup,"AI 备选"));
     body.append(grid);
-    paragraph(["模型取舍 · "+advice.priority+"　",advice.rationale]);
-    if(advice.exception)paragraph(["仍保留首选的理由",advice.exception]);
-    if(advice.supplement)paragraph(["补选理由",advice.supplement]);
-    if(backup)paragraph(["备选适用条件",advice.backup_when]);
+    const verified = advice.explanation_source==="VERIFIED_METRICS";
+    paragraph([verified?"智能体侧重与测算复核":"模型取舍 · "+advice.priority+"　",advice.rationale]);
+    if(advice.exception)paragraph([verified?"首选复核提示":"仍保留首选的理由",advice.exception]);
+    if(advice.supplement)paragraph([verified?"补选来源":"补选理由",advice.supplement]);
+    if(backup)paragraph([verified?"备选差异与复核":"备选适用条件",advice.backup_when]);
     paragraph(["程序独立复核",advice.review]);
     paragraph(["人工确认","本页仅为仿真建议，切换展示不会采纳方案或生成会计指定。"]);
     return;
@@ -640,6 +642,119 @@ function riskOverview(result, option, focus, affected, labels, methods, productN
     (market?.status==="NO_INDEPENDENT_QUOTES"?"缺少同期独立报价，无法检验市场 RMSE 和 MAE。":"")));
   notes.append(element("p","图中为每吨理论净价（元），不含点差。柱长表示与采用价的差额，向左更低，向右更高。组合区间按实际换模重算。"));
   if (ratio!==null && !partial) notes.append(element("p","权利金敏感性按仿真口径分档。低于 1% 为低，1% 至不足 5% 为中等，5% 及以上为高。分档不参与选模或推荐。"));
+}
+
+function dynamicPanel(result, option) {
+  const panel = byId("dynamic-risk");
+  const data = result.dynamic;
+  const windows = data?.plans[option.id];
+  const expanded = panel.querySelector("details")?.open;
+  panel.replaceChildren();
+  panel.hidden = !windows;
+  if (!windows) return;
+  const priority = result.advice?.dynamic_views?.[option.id];
+  const tone = value => isNumber(value) ? format(value,"吨",signed) : "待复核";
+  const shock = p => "期价 " + signed.format(p.move) + "% · 隐波 " + signed.format(p.vol_pp) + " 个百分点";
+  const info = text => element("p",text,"dr-note");
+  const entries = Object.entries(windows).sort(([a],[b])=>a.localeCompare(b));
+  const cards = element("div",null,"dr-pair");
+  const detail = element("details");
+  detail.open = !!expanded;
+  detail.append(element("summary","查看价格与隐波热力图 · 首次观察后模拟"));
+  panel.append(element("h3","分期保护复核"),element("p",captionOf(option),"dr-name"),
+    info("正值怕跌，负值怕涨。各期净 Delta = 未锁价业务 + 已有保护 + 新增工具 Delta，两个窗口分开看。"),cards,detail);
+  const labels = entries.map(([end],i)=>(i ? "远端" : "近端")+" · "+end);
+  entries.forEach(([end,w],i)=>{
+    const card = element("article");
+    const head = element("h4",labels[i]);
+    if (priority===end) head.append(element("span",result.advice?.usage?.test ? "模拟接口优先复核" : "智能体优先复核"));
+    card.append(head,element("div",tone(w.current.net),"dr-value"),
+      info("新增前 "+tone(w.before)+"　新增工具 "+tone(w.current.delta)));
+    const a = w.adverse;
+    if (!w.quote_id) card.append(element("p","本期未新增工具，原有价格风险保留。"));
+    else if (a) card.append(element("p","原敞口不利方向中，剩余绝对敞口最大时为 "+tone(a.net)+"（"+shock(a)+"）。"));
+    else card.append(element("p","没有可用于比较的不利方向格点。"));
+    const warnings = [];
+    if (w.reversals) {
+      const example = w.points.find(p=>p.net*w.before<0);
+      warnings.push(w.reversals+" 格方向反转，例如"+shock(example)+" 时净额 "+tone(example.net));
+    }
+    if (w.amplified) warnings.push(w.amplified+" 格超过原敞口绝对值");
+    if (Object.values(w.missing).some(Boolean)) warnings.push("部分指标待复价，极值仅含有效点");
+    if (w.checkpoint) {
+      const cp=w.checkpoint;
+      const drift="行情不变，假设 "+cp.date+" 首次观察后净额 "+tone(cp.points[1].net);
+      if (cp.absolute_change>0) warnings.push(drift+"，绝对敞口扩大 "+format(cp.absolute_change,"吨"));
+      else card.append(info(drift));
+    }
+    if (warnings.length) card.append(element("p",warnings.join(" · "),"dr-alert"));
+    const trigger = w.amplified || w.reversals ? "核对剩余订单量与工具方向，再比较缩量方案。" :
+      w.checkpoint?.absolute_change>0 ? "核对购销定价进度与工具期限，按剩余业务量复算保护。" :
+      !w.quote_id ? "订单量变化时复核未覆盖量和预算。" :
+      !a ? "补核可用行情与条款后重估。" :
+      "接近上述情景或定价进度改变时，更新剩余数量并复算资金需求。";
+    card.append(info("复核建议 · "+trigger));
+    cards.append(card);
+  });
+  const bar = element("div",null,"dr-bar"), plots = element("div",null,"dr-pair"), key = info("");
+  detail.append(bar,key,plots);
+  const metrics = {net:["净 Delta","吨"],gamma:["工具 Gamma","吨 / 每千元每吨"],vega:["工具 Vega","元 / 每隐波百分点"]};
+  const buttons = {};
+  const heatNumber = (n,metric) => {
+    if (!isNumber(n)) return "—";
+    return n!==0 && Math.abs(n)<.01 ? n.toExponential(1) :
+      metric==="gamma" ? String(+n.toFixed(4)) : signed.format(n);
+  };
+  function draw(metric) {
+    plots.replaceChildren();
+    for (const [k,b] of Object.entries(buttons)) b.setAttribute("aria-pressed",String(k===metric));
+    const [name,unit] = metrics[metric];
+    key.textContent = name+"（"+unit+"） · 纵轴为隐波变动（百分点），横轴为期价变动。蓝色为正，橙色为负，颜色越深绝对值越大，横线表示待复核。选格查看详情。";
+    const max = Math.max(1e-12,...entries.flatMap(([,w])=>w.points.map(p=>Math.abs(p[metric]??0))));
+    entries.forEach(([,w],i)=>{
+      const plot = element("article"), grid = element("div",null,"dr-map"), readout = element("p",null,"dr-readout");
+      readout.setAttribute("aria-live","polite");
+      plot.append(element("h4",labels[i]),grid,readout);
+      grid.append(element("span","隐波"),...data.price_moves.map(m=>element("span",signed.format(m)+"%")));
+      w.points.forEach((p,index)=>{
+        if (index%data.price_moves.length===0) grid.append(element("span",signed.format(p.vol_pp)));
+        const value=p[metric], cell=element("button",heatNumber(value,metric));
+        cell.type="button";
+        cell.setAttribute("aria-label",labels[i]+" "+shock(p)+" "+name+" "+(isNumber(value)?precise.format(value)+unit:"待复核"));
+        const rgb=value<0?"228,123,42":"45,129,214";
+        cell.style.backgroundColor=isNumber(value)?"rgba("+rgb+","+(0.045+0.30*Math.abs(value)/max)+")":"#eee";
+        const pick=()=>{
+          for (const c of grid.querySelectorAll("button")) c.setAttribute("aria-pressed",String(c===cell));
+          readout.textContent=shock(p)+" ｜ "+perTonne(p.forward)+" · 隐波 "+decimals.format(p.volatility*100)+"%"+
+            " ｜ 工具 Delta "+tone(p.delta)+" · 净额 "+tone(p.net)+" · Gamma "+format(p.gamma,"吨",precise)+" · Vega "+yuan(p.vega);
+        };
+        grid.append(cell);
+        cell.onclick=cell.onfocus=pick;
+        if (!p.vol_pp && !p.move) pick();
+      });
+      const cp=w.checkpoint;
+      if (cp) {
+        plot.append(element("strong","假设首次观察后 · "+cp.date),info("未新增前剩余 "+tone(cp.before)));
+        for (const p of cp.points) {
+          const state = p.observation;
+          const note = !state ? "" : "barrier_hit" in state ? (state.barrier_hit?" · 已触及障碍":" · 未触及障碍") :
+            " · 已观察均价 "+perTonne(state.observed_average_cny_per_tonne);
+          plot.append(element("p","期价 "+signed.format(p.move)+"%　净额 "+tone(p.net)+note));
+        }
+      }
+      plots.append(plot);
+    });
+  }
+  for (const [metric,[name]] of Object.entries(metrics)) {
+    const b=buttons[metric]=element("button",name);
+    b.type="button";
+    b.onclick=()=>draw(metric);
+    bar.append(b);
+  }
+  draw("net");
+  detail.append(info("估值日固定条款、数量及主定价模型，假设期现等额变动。中心点采用合约复验结果，其他点为情景试算。首次观察假设价格一次变动后保持、隐波不变且未提前行权，剔除已定盘权重。未使用未来实盘行情。"));
+  panel.append(info((priority?"推荐前已对 "+result.eligible+" 个可行方案各期进行 9 格比较。":"")+
+    "当前方案每期细查 25 格。局部敏感度不代表到期损益，情景点仅供复核，未设企业调仓阈值。"));
 }
 
 function pricingPanel(result, option) {
@@ -1247,7 +1362,7 @@ runButton.addEventListener("click", () => {
     }).finally(()=>{runButton.disabled = false;});
     return;
   }
-  if (online() && !usingTest && !window.confirm("将向 DeepSeek 发送仿真业务、预算、冻结案例分类与指标、候选条款和测算结果。RiskCase 研判和 Derivative 方案设计预计共 5 次请求，校验重试另计。继续吗？")) return;
+  if (online() && !usingTest && !window.confirm("将向 DeepSeek 发送仿真业务、预算、冻结案例分类与指标、候选条款和测算结果。RiskCase 研判、Derivative 设计推荐和逐方案复核预计共 6 次请求，结构重拟和校验重试另计。继续吗？")) return;
   showAdvice(null);
   runId = null;
   selectView("overview");
