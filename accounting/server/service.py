@@ -1259,6 +1259,7 @@ def _disclosure(conn: sqlite3.Connection, relations: list[dict], period: str | N
         "D-03": "、".join(risk_ids["interest_rate"]) if risk_ids["interest_rate"] else "本期无利率套期关系",
         "D-04": "、".join(risk_ids["commodity"]) if risk_ids["commodity"] else "本期无商品套期关系",
     }
+    from .disclosure_template import STANDARDS
     items = []
     for row in conn.execute("SELECT * FROM disclosure_item WHERE period = ? ORDER BY code", (period,)).fetchall():
         code = row["code"]
@@ -1284,7 +1285,7 @@ def _disclosure(conn: sqlite3.Connection, relations: list[dict], period: str | N
         items.append({
             "code": code,
             "item": row["label"],
-            "standard": row["standard"],
+            "standard": STANDARDS.get(code, row["standard"]),
             "type": value_type,
             "value": value,
             "source": source,
