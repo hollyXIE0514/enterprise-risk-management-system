@@ -117,6 +117,12 @@ type RiskQuant = {
   annual_changes?: { year: string; chg: number; partial: boolean }[];
   note?: string;
   notes?: string[];
+  // v39：VaR 块 + 量化与案例对比的关系说明
+  var?: { method: string; sample_days: number;
+         rows: { direction: string; conf: string; label: string; cost_impact_yi: number;
+                 gm_impact_pp: number | null; net_gm_impact_pp: number | null }[];
+         note?: string };
+  relation_note?: string;
 };
 
 type AnalysisResult = {
@@ -784,7 +790,7 @@ export default function AnalyzePage() {
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-6 w-6 items-center justify-center rounded bg-ink text-[11px] font-bold text-white">4</span>
                     <h2 className="text-base font-semibold text-ink">风险量化</h2>
-                    <span className="text-xs text-slate-400">价格敏感性 · 历史情景重放 · 确定性计算</span>
+                    <span className="text-xs text-slate-400">价格敏感性 · 历史情景重放 · VaR 在险值 · 确定性计算</span>
                   </div>
                   {!q.available ? (
                     <div className="mt-4 rounded-lg bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
@@ -898,6 +904,46 @@ export default function AnalyzePage() {
                           </table>
                         </div>
                       </div>
+                      {q.var && (
+                        <div className="mt-5">
+                          <div className="text-sm font-semibold text-slate-900">
+                            风险在险值（VaR）
+                            <span className="ml-2 text-xs font-normal text-slate-400">{q.var.method} · 日度 · 样本 {q.var.sample_days} 个交易日</span>
+                          </div>
+                          <div className="mt-2 overflow-x-auto rounded-lg border border-slate-200">
+                            <table className="w-full text-left text-sm">
+                              <thead>
+                                <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+                                  <th className="px-4 py-2.5 font-medium">方向</th>
+                                  <th className="px-4 py-2.5 font-medium">置信</th>
+                                  <th className="px-4 py-2.5 font-medium">单日价格变动</th>
+                                  <th className="px-4 py-2.5 font-medium">成本端影响</th>
+                                  <th className="px-4 py-2.5 font-medium">毛利率影响</th>
+                                  <th className="px-4 py-2.5 font-medium">套保后净影响</th>
+                                </tr>
+                              </thead>
+                              <tbody className="tabular-nums">
+                                {(q.var.rows ?? []).map((r, i) => (
+                                  <tr key={i} className="border-b border-slate-100 last:border-0">
+                                    <td className="px-4 py-2.5 font-medium text-slate-900">{r.direction}</td>
+                                    <td className="px-4 py-2.5 text-slate-500">{r.conf}</td>
+                                    <td className={`px-4 py-2.5 ${impCls(r.gm_impact_pp ?? 0)}`}>{r.label}</td>
+                                    <td className={`px-4 py-2.5 ${impCls(r.cost_impact_yi)}`}>{r.cost_impact_yi > 0 ? "+" : ""}{r.cost_impact_yi} 亿元</td>
+                                    <td className={`px-4 py-2.5 ${impClsGm(r.gm_impact_pp ?? 0)}`}>{r.gm_impact_pp == null ? "—" : `${r.gm_impact_pp > 0 ? "+" : ""}${r.gm_impact_pp} pp`}</td>
+                                    <td className={`px-4 py-2.5 ${impClsGm(r.net_gm_impact_pp ?? 0)}`}>{r.net_gm_impact_pp == null ? "—" : `${r.net_gm_impact_pp > 0 ? "+" : ""}${r.net_gm_impact_pp} pp`}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                          <p className="mt-1.5 text-xs text-slate-400">{q.var.note}</p>
+                        </div>
+                      )}
+                      {q.relation_note && (
+                        <div className="mt-4 rounded-lg border border-cyan-200 bg-cyan-50/60 p-3.5 text-xs leading-relaxed text-cyan-900">
+                          <b>与案例对比的关系：</b>{q.relation_note}
+                        </div>
+                      )}
                       <div className="mt-4 space-y-1 rounded-lg bg-slate-50 p-3.5">
                         {(q.notes ?? []).map((n, i) => (
                           <p key={i} className="text-xs leading-relaxed text-slate-500">{n}</p>
@@ -926,6 +972,8 @@ export default function AnalyzePage() {
           <p className="mt-1 text-sm text-slate-600">
             下方列出案例库中与本企业风险结构最相近的三家企业。横轴为相似水平（0–100%，越长越相近）；
             纵轴为案例企业（按相似度从高到低排列）。点击条形可进入对应企业档案页，查看其套保策略与经验教训。
+            <span className="mt-2 block text-cyan-900">与上方「风险量化」的关系：量化测<b>本企业敞口有多大</b>（价格到利润的数学映射），
+            这里给出<b>同结构企业在此覆盖水平上的实证经验</b>——两者共用覆盖率口径互相校验：一个是测量，一个是证据。</span>
           </p>
           <div className="mt-5 space-y-4">
             {top3.map((d, i) => (

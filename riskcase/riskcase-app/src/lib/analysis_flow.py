@@ -340,11 +340,21 @@ def build_risk_quant(exp: dict, data_dir: Path) -> dict:
     pairs = [(str(d), float(p)) for d, p in (mh.get("pairs") or []) if p]
     vol_ann = None
     annual_changes: list[dict] = []
+    var_q: dict | None = None
     if len(pairs) > 30:
         prices = [p for _, p in pairs]
         rets = [math.log(prices[i] / prices[i - 1])
                 for i in range(1, len(prices)) if prices[i - 1] > 0]
         vol_ann = statistics.stdev(rets) * math.sqrt(252) if len(rets) > 30 else None
+        # v39：日简单收益率经验分布（历史模拟法 VaR 原料，零参数假设）
+        rets_sorted = sorted(prices[i] / prices[i - 1] - 1
+                             for i in range(1, len(prices)) if prices[i - 1] > 0)
+        _n = len(rets_sorted)
+        var_q = {"q99_up": rets_sorted[min(_n - 1, int(_n * 0.99))],
+                 "q95_up": rets_sorted[min(_n - 1, int(_n * 0.95))],
+                 "q95_dn": rets_sorted[min(_n - 1, int(_n * 0.05))],
+                 "q99_dn": rets_sorted[min(_n - 1, int(_n * 0.01))],
+                 "sample_days": _n}
         by_year: dict[str, list[tuple[str, float]]] = {}
         for d, p in pairs:
             by_year.setdefault(d[:4], []).append((d, p))
@@ -420,6 +430,22 @@ def build_risk_quant(exp: dict, data_dir: Path) -> dict:
         notes.append(f"年末覆盖率 C1 超配（1 - C1 = {round(net_ratio * 100, 2):g}% < 0）："
                      "净列反号即超配部分的投机敞口——价格上行时期货盈利盖过成本上升，"
                      "价格下行时期货亏损放大净损失")
+    # ---- VaR（历史模拟法，v39）：日收益率经验分位 → 成本端/毛利率口径在险值 ----
+    var_block = None
+    if var_q:
+        def var_row(direction: str, conf: str, chg: float) -> dict:
+            row = {"direction": direction, "conf": conf,
+                   "label": f"{'+' if chg >= 0 else ''}{round(chg * 100, 2):g}%"}
+            row.update(impact(chg))
+            return row
+        var_block = {"method": "历史模拟法（日收益率经验分布，不假设正态）",
+                     "sample_days": var_q["sample_days"],
+                     "rows": [var_row("上行冲击（采购成本端）", "95%", var_q["q95_up"]),
+                              var_row("上行冲击（采购成本端）", "99%", var_q["q99_up"]),
+                              var_row("下行冲击（存货跌价端）", "95%", var_q["q95_dn"]),
+                              var_row("下行冲击（存货跌价端）", "99%", var_q["q99_dn"])],
+                     "note": ("日度 VaR 口径：直接取真实日收益率的经验分位，不假设正态分布；"
+                              "年化参考约为日度值 ×√252；套保后净列按年末覆盖率线性折算（与敏感性表同规）")}
     # ---- 量化定位与方法论框架（v38：老师三问——量化给出什么/实务怎么做/与案例对比的关系）----
     up30 = next((r for r in sensitivity if r["price_change"] == 0.30), None)
     worst = max(scenarios, key=lambda r: abs(r.get("gm_impact_pp") or 0), default=None)
@@ -434,30 +460,27 @@ def build_risk_quant(exp: dict, data_dir: Path) -> dict:
         if worst and worst.get("gm_impact_pp") is not None:
             headline += (f"；近三年最大年度冲击为 {worst['year']} 年的 {worst['label']}"
                          f"（毛利率 {abs(worst['gm_impact_pp']):g} 个百分点）")
-    relation = ("与案例库对比不是二选一——两者测的是不同问题、共用同一口径："
-                "本节测本企业敞口大小（价格冲击到利润的数学映射，全部可复算）；"
-                "案例库对比给出同结构企业在此覆盖水平上的实证经验（谁的覆盖被验证有效、"
-                "谁的缺位被证明有害）。两者通过覆盖率互相校验：本节剩余敞口 "
-                + (f"{round(net_ratio * 100, 2):g}% 与案例对比的覆盖率口径（{cov_pct:g}%）互为补数，"
-                   if net_ratio is not None and cov_pct is not None else "")
-                + "红线判定与本节同源——一个是测量，一个是证据，不构成两个互相竞争的结论")
     framing = {
         "positioning": ("本节回答「价格动 X%，利润动多少」——以自报成本/收入结构为基数的"
                         "价格敏感性确定性映射；输出是 ±10%~±50% 的敏感性区间与近年真实"
                         "年度的重放结果，不是对未来价格的单点预测"),
         "headline": headline,
-        "relation": relation,
-        "practice": ("实务对照：企业风险量化通常按 敞口识别 → 敏感性分析 → 情景分析/"
-                     "压力测试 → VaR/现金流在险值 → 蒙特卡洛模拟 的层次展开；本节覆盖"
-                     "前两层（数据可得性内），VaR/蒙特卡洛与套保有效性检验（IFRS 9）为下一步扩展"),
     }
+    # v39：量化与案例对比的关系（在「4 风险量化」卡与「5 相近案例企业」节呈现，
+    #     不再放量化节正文——负责人 2026-12-29 裁定）
+    relation_note = ("量化与案例对比测的是不同问题、共用同一口径：量化测本企业敞口大小"
+                     "（价格冲击到利润的数学映射，全部可复算）；案例库对比给出同结构企业在此"
+                     "覆盖水平上的实证经验（谁的覆盖被验证有效、谁的缺位被证明有害）。"
+                     "两者通过覆盖率互相校验（本节剩余敞口与案例对比的覆盖率互为补数，"
+                     "红线判定与量化同源）——一个是测量，一个是证据，不构成两个互相竞争的结论")
     return {"available": True, "price_meta": price_meta,
             "b1": b1, "revenue_yi": revenue_yi, "net_ratio": net_ratio,
             "lithium_cost_yi": round(lithium_cost_yi, 2),
             "lc_vol_annual": round(vol_ann, 4) if vol_ann else None,
             "annual_changes": annual_changes,
             "sensitivity": sensitivity, "scenario_replay": scenarios,
-            "notes": notes, "framing": framing}
+            "notes": notes, "framing": framing,
+            "var": var_block, "relation_note": relation_note}
 
 
 def build_scenario_anchor(exp: dict, result: dict, store: dict) -> dict:
@@ -588,9 +611,12 @@ def build_analysis_flow(result: dict, store: dict, data_dir: Path) -> dict:
                  "answer": "每条需求显式标注所针对的传导路径，优先级由路径严重度与"
                            "风险判定严重程度推导；未开展套保企业输出四步建设路线"},
                 {"layer": "风险量化", "question": "敞口到底有多大？",
-                 "answer": "四个确定性方法测度敞口：线性敏感性分析（±10/30/50%）、"
+                 "answer": "五个确定性方法测度敞口：线性敏感性分析（±10/30/50%）、"
                            "历史情景重放（真实年度涨跌幅折算）、覆盖率折算（套保后剩余裸露）、"
-                           "波动率分析（市场环境）——每行标注对应的传导路径与测算方法"},
+                           "波动率分析（市场环境）、VaR 在险值（历史模拟法，日收益率经验分位）"
+                           "——每行标注对应的传导路径与测算方法。量化测「敞口有多大」"
+                           "（价格到利润的数学映射）；案例库对比答「同结构企业在此覆盖水平下"
+                           "的实证效果」——两者共用覆盖率口径互相校验：一个是测量，一个是证据"},
             ],
             "chain_note": "四层由确定性代码串联：画像判定承受力 → 路径判定暴露机制 → "
                           "需求按路径生成 → 量化按路径测度，环环对应、可审计复算。",

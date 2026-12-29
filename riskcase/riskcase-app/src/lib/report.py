@@ -144,15 +144,20 @@ def _quant_section(q: dict | None) -> list[str]:
             f"{_sgn(r.get('cost_impact_yi'), '亿元')} | "
             f"{_pp(r.get('gm_impact_pp'))} | {_pp(r.get('net_gm_impact_pp'))} |"
             for r in (q.get("scenario_replay") or [])]
+    vr = q.get("var")
+    if vr:
+        out += ["", f"**风险在险值（VaR）**：{vr.get('method')}，日度口径，样本 {vr.get('sample_days')} 个交易日", "",
+                "| 方向 | 置信 | 单日价格变动 | 成本端影响 | 毛利率影响 | 套保后净影响 |",
+                "|---|---|---|---|---|---|"]
+        out += [f"| {r.get('direction')} | {r.get('conf')} | {r.get('label')} | "
+                f"{_sgn(r.get('cost_impact_yi'), '亿元')} | {_pp(r.get('gm_impact_pp'))} | "
+                f"{_pp(r.get('net_gm_impact_pp'))} |" for r in (vr.get("rows") or [])]
+        if vr.get("note"):
+            out.append(f"- {vr.get('note')}")
     out += ["", "**测算口径**："]
     out += [f"- {n}" for n in (q.get("notes") or [])]
     if fr.get("headline"):
         out.append(f"- **核心结论**：{fr['headline']}")
-    if fr.get("relation"):
-        out.append("")
-        out.append(f"**量化与案例对比是什么关系**：{fr['relation']}")
-    if fr.get("practice"):
-        out.append(f"- 实务对照：{fr['practice']}")
     return out
 
 
