@@ -20,7 +20,7 @@ FAKE_RESULT = {
 }
 
 ADMIN = {"username": "admin", "password": "rc-admin-2026"}
-USER = {"username": "demo", "password": "rc-demo-2026"}
+USER = {"username": "tester", "password": "rc-demo-2026"}   # v38：普通用户改 tester（真实环境 admin-only）
 
 FIELDS = {"company_id": "300207.SZ", "company_name": "欣旺达电子股份有限公司",
           "main_business": "消费类锂离子电池模组研发制造", "direction": "买入",
@@ -40,6 +40,13 @@ def client(monkeypatch, tmp_path):
     api._STATE["collection"] = None
     api._STATE["user_docs"] = {}
     api._STATE["history_dir"] = str(tmp_path / "analysis_history")   # v36 隔离存档目录
+    # v38：真实环境仅 admin——测试用独立账号表注入，不依赖 data/users.json
+    import hashlib
+    from src.lib import auth as _auth_mod
+    _h = lambda s: hashlib.sha256((_auth_mod._SALT + s).encode()).hexdigest()
+    monkeypatch.setattr(_auth_mod, '_load_users', lambda: {
+        'admin': {'username': 'admin', 'password_hash': _h('rc-admin-2026'), 'role': 'admin'},
+        'tester': {'username': 'tester', 'password_hash': _h('rc-demo-2026'), 'role': 'user'}})
     monkeypatch.setattr(api.analyze, "run_analysis",
                         lambda form, store, llm=None, audience="analyst",
                         extra_docs=None: dict(FAKE_RESULT))
@@ -221,12 +228,12 @@ def test_upload_requires_login_and_extracts(client, monkeypatch, tmp_path):
     h = _auth(client, USER)
     r = client.post("/api/upload", files=files, headers=h)
     assert r.status_code == 200 and r.json()["saved"][0]["chars"] > 0
-    docs = api._STATE["user_docs"]["demo"]["年报.pdf"]
+    docs = api._STATE["user_docs"]["tester"]["年报.pdf"]
     assert docs["text"] == "上传文本内容"
 
 
 def test_analyze_passes_uploaded_docs_to_engine(client, monkeypatch):
-    api._STATE["user_docs"]["demo"] = {
+    api._STATE["user_docs"]["tester"] = {
         "年报.pdf": {"filename": "年报.pdf", "text": "上传文本内容", "pages": 3}}
     captured: dict = {}
 

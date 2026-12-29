@@ -111,6 +111,7 @@ def _quant_section(q: dict | None) -> list[str]:
     """风险量化节（analyst）：数字全部直读 risk_quant（确定性产出），此处零计算。"""
     if not q:
         return []
+    fr = q.get("framing") or {}
     meta = q.get("price_meta") or {}
     vol = q.get("lc_vol_annual")
     vol_line = (f"- 碳酸锂价格年化波动率：**{vol * 100:.1f}%**（近 {meta.get('days', '?')} 个交易日结算价实算，"
@@ -120,7 +121,11 @@ def _quant_section(q: dict | None) -> list[str]:
         if vol_line:
             out.append(vol_line)
         return out
-    out = [vol_line] if vol_line else []
+    out = []
+    if fr.get("positioning"):
+        out.append(f"- **量化定位**：{fr['positioning']}")
+    if vol_line:
+        out.append(vol_line)
     out.append(f"- 测算基数：碳酸锂年采购成本 **{q.get('lithium_cost_yi')} 亿元**"
                f"｜营业总收入 **{q.get('revenue_yi')} 亿元**")
     nr = q.get("net_ratio")
@@ -141,6 +146,13 @@ def _quant_section(q: dict | None) -> list[str]:
             for r in (q.get("scenario_replay") or [])]
     out += ["", "**测算口径**："]
     out += [f"- {n}" for n in (q.get("notes") or [])]
+    if fr.get("headline"):
+        out.append(f"- **核心结论**：{fr['headline']}")
+    if fr.get("relation"):
+        out.append("")
+        out.append(f"**量化与案例对比是什么关系**：{fr['relation']}")
+    if fr.get("practice"):
+        out.append(f"- 实务对照：{fr['practice']}")
     return out
 
 

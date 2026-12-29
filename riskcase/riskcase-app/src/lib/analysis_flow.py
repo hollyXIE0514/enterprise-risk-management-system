@@ -420,13 +420,44 @@ def build_risk_quant(exp: dict, data_dir: Path) -> dict:
         notes.append(f"年末覆盖率 C1 超配（1 - C1 = {round(net_ratio * 100, 2):g}% < 0）："
                      "净列反号即超配部分的投机敞口——价格上行时期货盈利盖过成本上升，"
                      "价格下行时期货亏损放大净损失")
+    # ---- 量化定位与方法论框架（v38：老师三问——量化给出什么/实务怎么做/与案例对比的关系）----
+    up30 = next((r for r in sensitivity if r["price_change"] == 0.30), None)
+    worst = max(scenarios, key=lambda r: abs(r.get("gm_impact_pp") or 0), default=None)
+    cov_pct = None if c1 is None else round(float(c1) * 100, 2)
+    headline = ""
+    if up30 and up30.get("gm_impact_pp") is not None:
+        headline = (f"以 +30% 情景为例：碳酸锂上涨三成，营业成本增加 "
+                    f"{up30['cost_impact_yi']:g} 亿元，毛利率压缩 "
+                    f"{abs(up30['gm_impact_pp']):g} 个百分点"
+                    + (f"，按当前覆盖率折算后净影响 {abs(up30['net_gm_impact_pp']):g} 个百分点"
+                       if up30.get("net_gm_impact_pp") is not None else ""))
+        if worst and worst.get("gm_impact_pp") is not None:
+            headline += (f"；近三年最大年度冲击为 {worst['year']} 年的 {worst['label']}"
+                         f"（毛利率 {abs(worst['gm_impact_pp']):g} 个百分点）")
+    relation = ("与案例库对比不是二选一——两者测的是不同问题、共用同一口径："
+                "本节测本企业敞口大小（价格冲击到利润的数学映射，全部可复算）；"
+                "案例库对比给出同结构企业在此覆盖水平上的实证经验（谁的覆盖被验证有效、"
+                "谁的缺位被证明有害）。两者通过覆盖率互相校验：本节剩余敞口 "
+                + (f"{round(net_ratio * 100, 2):g}% 与案例对比的覆盖率口径（{cov_pct:g}%）互为补数，"
+                   if net_ratio is not None and cov_pct is not None else "")
+                + "红线判定与本节同源——一个是测量，一个是证据，不构成两个互相竞争的结论")
+    framing = {
+        "positioning": ("本节回答「价格动 X%，利润动多少」——以自报成本/收入结构为基数的"
+                        "价格敏感性确定性映射；输出是 ±10%~±50% 的敏感性区间与近年真实"
+                        "年度的重放结果，不是对未来价格的单点预测"),
+        "headline": headline,
+        "relation": relation,
+        "practice": ("实务对照：企业风险量化通常按 敞口识别 → 敏感性分析 → 情景分析/"
+                     "压力测试 → VaR/现金流在险值 → 蒙特卡洛模拟 的层次展开；本节覆盖"
+                     "前两层（数据可得性内），VaR/蒙特卡洛与套保有效性检验（IFRS 9）为下一步扩展"),
+    }
     return {"available": True, "price_meta": price_meta,
             "b1": b1, "revenue_yi": revenue_yi, "net_ratio": net_ratio,
             "lithium_cost_yi": round(lithium_cost_yi, 2),
             "lc_vol_annual": round(vol_ann, 4) if vol_ann else None,
             "annual_changes": annual_changes,
             "sensitivity": sensitivity, "scenario_replay": scenarios,
-            "notes": notes}
+            "notes": notes, "framing": framing}
 
 
 def build_scenario_anchor(exp: dict, result: dict, store: dict) -> dict:
