@@ -32,3 +32,7 @@ runtime/
 *.db
 .DS_Store
 Thumbs.db
+
+# 本机运行产物（不入库）
+riskcase/riskcase-app/logs/
+runtime-bin/
