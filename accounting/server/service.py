@@ -39,7 +39,7 @@ from engine.pricing import MarketData, revalue as price_revalue
 from engine.hedge_cost import fx_spot_component, option_time_value
 from engine.scenarios import SCENARIOS as SCENARIO_DEFS, scenario as scenario_def, shock_market
 
-from . import instrument_terms, market_feed, ratio_policy
+from . import effectiveness_methods, instrument_terms, market_feed, ratio_policy
 from .accounts import load_accounts
 
 from . import db
@@ -72,6 +72,84 @@ def _load_valuation(conn: sqlite3.Connection, relation_id: str) -> Valuation:
         hedged_pv=money(row["hedged_pv"]),
         spot_component=money(spot) if spot is not None else None,
     )
+
+
+def _effectiveness_observations(conn: sqlite3.Connection, relation_id: str) -> list[dict]:
+    """每个估值日取一条用于回归的观测；优先当日主估值，否则按来源排序取第一条。"""
+    rows = conn.execute(
+        "SELECT as_of, instrument_fv, hedged_pv, source, is_primary FROM valuation "
+        "WHERE relation_id = ? ORDER BY as_of, is_primary DESC, source", (relation_id,)
+    ).fetchall()
+    chosen: dict[str, dict] = {}
+    for row in rows:
+        day = str(row["as_of"])[:10]
+        if day not in chosen:
+            chosen[day] = {"date": day, "instrument_fv": float(row["instrument_fv"]),
+                           "hedged_pv": float(row["hedged_pv"])}
+    return list(chosen.values())
+
+
+def _effectiveness_method_state(conn: sqlite3.Connection, row: sqlite3.Row,
+                                rel: HedgeRelation) -> dict:
+    payload = json.loads(row["payload_json"] or "{}")
+    observations = _effectiveness_observations(conn, row["id"])
+    recommendation = effectiveness_methods.recommend(
+        rel.instrument.kind.value, rel.hedged.risk.value, len(observations)
+    )
+    saved = payload.get("effectivenessMethod")
+    saved = saved if isinstance(saved, dict) else {}
+    chosen = str(saved.get("code") or "")
+    if not effectiveness_methods.is_valid(chosen):
+        chosen = recommendation["method"]
+    return {
+        "code": chosen, "label": effectiveness_methods.label(chosen),
+        "confirmed": bool(saved.get("confirmed", False)),
+        "source": saved.get("source") or "system_recommendation",
+        "rationale": str(saved.get("rationale") or recommendation["reason"]),
+        "recommended": recommendation["method"],
+        "recommendedLabel": recommendation["label"],
+        "recommendationReason": recommendation["reason"],
+        "observationCount": len(observations), "observations": observations,
+    }
+
+
+def set_effectiveness_method(conn: sqlite3.Connection, relation_id: str,
+                             payload: dict, user: dict) -> dict:
+    row = conn.execute("SELECT * FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone()
+    if row is None:
+        raise KeyError(relation_id)
+    code = str(payload.get("method") or "").strip()
+    if not effectiveness_methods.is_valid(code):
+        raise ValueError("请选择有效的定量测算方法")
+    reason = str(payload.get("reason") or "").strip()
+    if not reason:
+        raise ValueError("请填写选择或调整方法的依据")
+    observations = _effectiveness_observations(conn, relation_id)
+    if code == "regression" and len(observations) < effectiveness_methods.MIN_REGRESSION_OBSERVATIONS:
+        raise ValueError(
+            f"回归分析法至少需要 {effectiveness_methods.MIN_REGRESSION_OBSERVATIONS} 个不同估值日，"
+            f"当前只有 {len(observations)} 期")
+    try:
+        val = _load_valuation(conn, relation_id)
+    except ValueError:
+        val = None
+    if val is not None and _period_closed(conn, _period_of(val)):
+        raise ValueError("本期已关账，不能修改有效性评估方法")
+    rel = _load_relation(row)
+    previous = _effectiveness_method_state(conn, row, rel)
+    body = json.loads(row["payload_json"] or "{}")
+    body["effectivenessMethod"] = {
+        "code": code, "confirmed": True,
+        "source": "manual" if code != previous["recommended"] else "confirmed_recommendation",
+        "rationale": reason, "updatedBy": user["name"],
+        "updatedAt": datetime.now().isoformat(timespec="seconds"),
+    }
+    conn.execute("UPDATE hedge_relation SET payload_json = ? WHERE id = ?",
+                 (json.dumps(body, ensure_ascii=False), relation_id))
+    add_audit(conn, user["name"], "选择有效性评估方法", relation_id,
+              f"{previous['label']} → {effectiveness_methods.label(code)}；依据：{reason}")
+    conn.commit()
+    return get_relation(conn, relation_id)
 
 
 INEFFECTIVE_CAUSE_OPTIONS = [
@@ -319,6 +397,9 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
 
     m = measure(rel, val)
     eff = assess_effectiveness(rel, val)
+    method_state = _effectiveness_method_state(conn, row, rel)
+    method_metrics = effectiveness_methods.metrics(
+        method_state["code"], val.instrument_fv, val.hedged_pv, method_state["observations"])
     entries, entry_meta = _entry_payload(conn, row, rel, m, val)
 
     status = row["status"]
@@ -375,7 +456,14 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
         },
         "ratio": float(row["ratio"]),
         "designatedAt": row["designated_on"],
-        "method": row["method"],
+        "method": method_state["label"],
+        "methodNarrative": row["method"],
+        "effectivenessMethod": {
+            **{k: v for k, v in method_state.items() if k != "observations"},
+            "options": effectiveness_methods.options(method_state["observationCount"]),
+            "minimumRegressionObservations": effectiveness_methods.MIN_REGRESSION_OBSERVATIONS,
+            "metrics": method_metrics,
+        },
         "objective": row["objective"] or "",
         "strategy": row["strategy"] or "",
         "ineffectiveReason": row["ineffective_reason"] or "",
@@ -385,6 +473,8 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
         "assessment": {
             "conclusion": eff.conclusion.label,
             "economic": eff.economic, "creditOK": eff.credit_ok, "ratioOK": eff.ratio_ok,
+            "method": method_state["code"], "methodLabel": method_state["label"],
+            "methodMetrics": method_metrics,
             "floor": str(rel.rebalancing_floor), "cap": str(rel.rebalancing_cap),
             "basis": float(val.spot_component if rel.cost_of_hedging and val.spot_component is not None else val.instrument_fv),
             "notes": list(eff.notes), "measurementNotes": list(m.notes),
@@ -395,7 +485,10 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
             "hedgedPV": float(val.hedged_pv),
             "effective": float(m.deferred_oci),
             "ineffective": float(m.ineffective_pnl),
-            "offset": float(eff.offset),
+            "offset": float(method_metrics["offset"]),
+            "r2": method_metrics.get("r2"),
+            "slope": method_metrics.get("slope"),
+            "sampleSize": method_metrics.get("sampleSize"),
             "reserve": reserve_value,
         },
         "tests": _tests(conn, row["id"]),
@@ -1206,22 +1299,28 @@ def run_test(conn: sqlite3.Connection, relation_id: str, actor: str = "陈可", 
 
     rel = _load_relation(row)
     val = _load_valuation(conn, relation_id)
+    method_state = _effectiveness_method_state(conn, row, rel)
+    method_metrics = effectiveness_methods.metrics(
+        method_state["code"], val.instrument_fv, val.hedged_pv, method_state["observations"])
+    if method_state["code"] == "regression" and not method_metrics["available"]:
+        raise ValueError("回归分析法数据不足：" + "；".join(method_metrics.get("notes") or []))
     eff = assess_effectiveness(rel, val)
     m = measure(rel, val)
 
     conn.execute(
         """INSERT INTO effectiveness_test
            (id, relation_id, test_date, method, economic_ok, credit_ok, ratio_ok,
-            offset_ratio, ineffective, conclusion, label)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            offset_ratio, r2, ineffective, conclusion, label, notes)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
             f"T-{relation_id}-{datetime.now().strftime('%H%M%S%f')}", relation_id, val.as_of.isoformat(),
-            rel.method, 1 if eff.economic else 0, 1 if eff.credit_ok else 0, 1 if eff.ratio_ok else 0,
-            float(eff.offset), float(m.ineffective_pnl), eff.conclusion.value, eff.conclusion.label,
+            method_state["label"], 1 if eff.economic else 0, 1 if eff.credit_ok else 0, 1 if eff.ratio_ok else 0,
+            float(method_metrics["offset"]), method_metrics.get("r2"), float(m.ineffective_pnl),
+            eff.conclusion.value, eff.conclusion.label, "；".join(method_metrics.get("notes") or []) or None,
         ),
     )
     add_audit(conn, actor, "运行有效性测试", relation_id,
-              f"抵销比率 {float(eff.offset):.2%}，结论{eff.conclusion.label}")
+              f"方法 {method_state['label']}；抵销比率 {method_metrics['offset']:.2%}，结论{eff.conclusion.label}")
     if commit:
         conn.commit()
     return get_relation(conn, relation_id)
