@@ -28,18 +28,18 @@ def _hash_password(password: str) -> str:
 
 
 def ensure_users() -> None:
-    """users.json 缺失时生成种子账号（admin + demo 各一）。"""
+    """users.json 缺失时生成种子账号（v37 起仅 admin）。"""
     if USERS_FILE.exists():
         return
     USERS_FILE.parent.mkdir(parents=True, exist_ok=True)
     import json
 
+    # v37：账号统一只保留 admin（工作台集成后单账号口径；users.json 已存在的
+    # 旧环境不重建——如需清理 demo 手动删除该文件后重启）
     seed = {
         "users": [
             {"username": "admin", "password_hash": _hash_password("rc-admin-2026"),
              "role": "admin", "display_name": "管理员"},
-            {"username": "demo", "password_hash": _hash_password("rc-demo-2026"),
-             "role": "user", "display_name": "演示用户"},
         ]
     }
     USERS_FILE.write_text(json.dumps(seed, ensure_ascii=False, indent=2),

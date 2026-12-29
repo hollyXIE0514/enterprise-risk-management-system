@@ -99,6 +99,12 @@ def launch(open_browser=False):
         with socket.create_connection(("127.0.0.1",port),timeout=.4):
             return True
 
+    def port_up(port):
+        try:
+            return listening(port)
+        except OSError:
+            return False
+
     for port in (8790,8791,8792,8793,27967,16387):
         try:
             free(port)
@@ -185,9 +191,9 @@ def launch(open_browser=False):
         # 启动失败不阻塞工作台主链路（optional 集合放行，页面内给降级提示）。
         rc = ROOT/'riskcase/riskcase-app'
         npm = shutil.which('npm')
-        if (rc/'package.json').is_file() and not listening(8000):
+        if (rc/'package.json').is_file() and not port_up(8000):
             module('riskcase-api','uvicorn','src.lib.api:app','--host','127.0.0.1','--port','8000',cwd=rc)
-        if (rc/'package.json').is_file() and npm and not listening(3000):
+        if (rc/'package.json').is_file() and npm and not port_up(3000):
             if (rc/'.next'/'BUILD_ID').is_file():
                 start('riskcase-web',[npm,'run','start','--','--port','3000','--hostname','127.0.0.1'],cwd=rc)
             else:

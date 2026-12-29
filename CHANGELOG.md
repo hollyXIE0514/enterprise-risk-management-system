@@ -41,6 +41,14 @@ RiskCase（第一棒）从 11 任务基线升级至 v36，本次 PR 同步替换
 - **兼容性**：`workbench_analysis.py` 桥、冻结仿真包、Derivative→DerivReport→会计链路零改动；风险识别阶段仍走冻结包（下游可复现性不变）
 - 首次使用请先在模块页登录（admin / rc-admin-2026，或 demo / rc-demo-2026）
 
+## RiskCase 分析台 v37：入口合并与视觉统一（2026-12-29）
+
+- **企业案例库合并**：侧边栏只保留一个「企业案例库」入口（工作空间组），点击即 RiskCase 模块的 15 家企业档案页（卡片可进 Wiki）；原「RiskCase 案例库」重复入口移除
+- **嵌入形态**：RiskCase 页面在统一工作台内以嵌入模式呈现（URL 带 ?embed=1，sessionStorage 保持）——隐藏模块自带的顶部导航条与悬浮助手，页面切换由工作台侧边栏承担；独立访问 :3000 时形态不变
+- **案例库管理 / 设置进侧边栏**：RiskCase 分析台分组现为 风险分析台 / 产品中心 / 案例库管理 / 设置 四项
+- **账号统一**：RiskCase 仅保留 admin 账号（rc-admin-2026；users.json 为运行期文件，已有环境需手动删除 data/users.json 后重启以重建）
+- 兼容性不变：下游链路零改动；服务编排仍为 best-effort（本次顺带修复端口探测在端口空闲时抛异常的问题）
+
 ## 团队接入与验证
 
 基于 V2 开发子模块的同伴请保留自己的分支，在集成分支合并 V3，并按 [操作与团队交接手册](workbench/V3.md) 核对接口和回归步骤。V2 标签保留，可查看 [V2 到 V3 的代码差异](https://github.com/hollyXIE0514/enterprise-risk-management-system/compare/V2...V3)。
