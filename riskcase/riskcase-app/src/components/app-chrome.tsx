@@ -59,7 +59,9 @@ export default function AppChrome({ children }: { children: React.ReactNode }) {
           </div>
         </header>
       )}
-      <main className="mx-auto w-full max-w-4xl px-6 py-8">{children}</main>
+      <main className={embed
+        ? "mx-auto w-full max-w-6xl px-8 py-6"
+        : "mx-auto w-full max-w-4xl px-6 py-8"}>{children}</main>
       {!embed && <FloatingAssistant />}
     </>
   );

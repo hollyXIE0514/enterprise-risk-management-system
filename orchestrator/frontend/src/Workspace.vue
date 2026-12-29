@@ -201,6 +201,7 @@ async function archived(stamp:string,isActive:boolean){
  }catch(e){error.value=(e as Error).message}
 }
 function message(event:MessageEvent){
+ if(event.data?.type==='riskcase-new'&&event.origin==='http://localhost:3000'){navigate('new','','sample');return}
  const surface=frames.value[frame.value];
  if(!surface||event.source!==nodes.get(frame.value)?.contentWindow||
     event.origin!==new URL(surface.src,location.href).origin)return;
@@ -284,7 +285,7 @@ onUnmounted(()=>{clearTimeout(poll);revision++;window.removeEventListener('messa
  <main v-else-if="detail&&!frameUrl&&page!=='derivative'&&page!=='cases'">
   <ArchiveView :key="detail.stamp" :data="detail" :page="page" v-model:period="periods[current]" @go="(k,id)=>navigate(k,current,id)"/>
  </main>
- <main v-if="!busy&&!error&&page==='cases'"><CaseShelf :in-task="!!current" @go="globalGo"/></main>
+ <main v-if="!busy&&!error&&page==='cases'&&current"><CaseShelf :in-task="!!current" @go="globalGo"/></main>
  <KeepAlive :max="6">
   <AnalysisPane v-if="!task&&!busy&&!error&&detail&&page==='derivative'" :key="current" :source="detail" @created="id=>navigate('risk',id)" @archived="archived"/>
  </KeepAlive>
