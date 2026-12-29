@@ -548,6 +548,11 @@ class Handler(BaseHTTPRequestHandler):
                 relation_id = path.split("/")[3]
                 return self._json(service.set_ineffective_analysis(conn, relation_id, body, user))
 
+            if path.startswith("/api/relations/") and path.endswith("/effectiveness-method"):
+                self._require(user, WRITE_ROLES | APPROVE_ROLES)
+                relation_id = path.split("/")[3]
+                return self._json(service.set_effectiveness_method(conn, relation_id, body, user))
+
             if path.startswith("/api/relations/") and path.endswith("/entries/review"):
                 self._require(user, APPROVE_ROLES)
                 relation_id = path.split("/")[3]

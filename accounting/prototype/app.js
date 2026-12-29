@@ -867,7 +867,7 @@
         <div class="item"><div class="k">工具到期日</div><div class="v num">${r.instrument.end}</div></div>
         <div class="item"><div class="k">本期无效部分</div><div class="v num">${r.valuation.ineffective < 0 ? "−" : ""}¥ ${fmt0(Math.abs(r.valuation.ineffective))}</div></div>
         <div class="item"><div class="k">储备余额</div><div class="v num">${r.valuation.reserve ? "¥ " + fmt0(r.valuation.reserve) : "—"}</div></div>
-        <div class="item"><div class="k">评估方法</div><div class="v">${r.method}</div></div>
+        <div class="item"><div class="k">评估方法</div><div class="v">${esc(r.effectivenessMethod?.label || r.method)}</div></div>
       </div>
     </div>
 
@@ -942,7 +942,7 @@
           <dl class="def-list">
             <dt>套期类型</dt><dd>${r.typeLabel}</dd>
             <dt>被套期风险</dt><dd>${r.risk}（${r.pair}）</dd>
-            <dt>评估方法</dt><dd>${r.method}</dd>
+            <dt>评估方法</dt><dd>${esc(r.effectivenessMethod?.label || r.method)}</dd>
             <dt>比率依据</dt><dd>${r.ratioBasis}</dd>
             <dt>文档状态</dt><dd>${r.docStatus}${r.docStatus === "待复核" ? ' <span class="pill amber" style="margin-left:6px">待复核</span>' : ""}</dd>
           </dl>
@@ -997,6 +997,36 @@
       ? "关系已生效，等待首个资产负债表日计量"
       : `最近测试 ${last.date || "—"} · ${last.method || ""} · 抵销比率 ${pct(r.valuation.offset)} · 无效部分 ¥ ${fmt0(r.valuation.ineffective)}`;
 
+    const em = r.effectivenessMethod || {};
+    const emMetrics = em.metrics || {};
+    const canEditMethod = state.online && !!state.user && state.user.role !== "auditor";
+    const methodConfirmed = !!em.confirmed;
+    const methodMetricNotes = (emMetrics.notes || []).join("；");
+    const methodControls = canEditMethod
+      ? `<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:12px">
+           <label class="muted" style="font-size:12px">评估方法
+             <select id="effectiveness-method" style="display:block;height:34px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px">
+               ${(em.options || []).map((o) => `<option value="${esc(o.code)}" ${o.code === em.code ? "selected" : ""} ${o.available === false ? "disabled" : ""} title="${esc(o.description || "")}">${esc(o.label)}${o.available === false ? "（数据不足）" : ""}</option>`).join("")}
+             </select>
+           </label>
+           <label class="muted" style="font-size:12px">选择依据
+             <input id="effectiveness-method-reason" type="text" value="${esc(em.rationale || em.recommendationReason || "")}" style="display:block;height:34px;width:320px;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:0 8px">
+           </label>
+           <button class="btn btn-primary btn-sm" data-action="save-effectiveness-method" data-id="${esc(r.id)}">确认并保存</button>
+         </div>
+         <div class="hint" style="margin-top:8px">回归分析至少需要 ${em.minimumRegressionObservations || 6} 个不同估值日，当前 ${em.observationCount || 0} 期。修改方法后请重新运行测试。</div>`
+      : `<div class="hint" style="margin-top:10px">当前为只读角色，不能修改评估方法。</div>`;
+
+    const methodPanel = `<div class="card mt-16">
+      <div class="card-head"><h2>有效性评估方法</h2><span class="sub">${methodConfirmed ? "已人工确认" : "系统建议 · 待确认"}</span></div>
+      <div class="card-body">
+        <div class="hint">系统推荐：<b>${esc(em.recommendedLabel || "美元抵销法")}</b>。${esc(em.recommendationReason || "")}</div>
+        <div class="hint">当前使用：<b>${esc(em.label || "美元抵销法")}</b>${emMetrics.available === false ? "（数据不足，无法按该方法计算）" : ""}。${esc(em.rationale || "")}</div>
+        ${methodMetricNotes ? `<div class="hint">${esc(methodMetricNotes)}</div>` : ""}
+        ${methodControls}
+      </div>
+    </div>`;
+
     return `
     <div class="verdict ${terminated ? "" : warn ? "warn" : ""}">
       <div>
@@ -1012,7 +1042,7 @@
         <div class="card-body"><div class="cond-list">${condHtml || "静态样例未提供本期检查明细"}</div><div class="sub">${(a?.notes||[]).map(esc).join("。")}</div></div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>定量测算</h2><span class="sub">美元抵销法</span></div>
+        <div class="card-head"><h2>定量测算</h2><span class="sub">${esc(em.label || "美元抵销法")}</span></div>
         <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
           <div class="stat-mini"><div class="k">套期工具变动</div><div class="v">${r.valuation.instrumentFV >= 0 ? "+" : "−"}${fmt0(Math.abs(r.valuation.instrumentFV))}</div><div class="n">期末重估</div></div>
           <div class="stat-mini"><div class="k">被套期项目变动</div><div class="v">${r.valuation.hedgedPV >= 0 ? "+" : "−"}${fmt0(Math.abs(r.valuation.hedgedPV))}</div><div class="n">预计现金流现值</div></div>
@@ -1021,6 +1051,8 @@
         </div>
       </div>
     </div>
+
+    ${methodPanel}
 
     ${bridge ? `<div class="card mt-16">
       <div class="card-head"><h2>期现损益桥</h2><span class="sub">套期工具 ↔ 被套期项目 · ${esc(bridge.equation)}</span></div>
@@ -1368,14 +1400,17 @@
     const entries = (d.relation && d.relation.entries) || [];
     const reserve = (d.relation && d.relation.reserveRoll) || {};
     const audits = d.audit || [];
+    const emptyBundleMessage = d.bundleLink
+      ? "这条关系有上游链路编号，但上游原始包未存档；请检查导入流程或重新导入。"
+      : "暂无上游原始包；这条关系是手工创建，或尚未导入上游数据包。";
     const bundleRows = bundles.map((b) => `
       <tr class="no-hover">
         <td>${esc(b.bundleType)}</td>
         <td class="mono" style="font-size:11px">${esc(b.bundleId)}</td>
-        <td>${esc(b.producer)}</td>
+        <td>${esc(b.producer || "—")}</td>
         <td>${b.status === "imported" ? '<span class="pill green">已入库</span>' : `<span class="pill amber">${esc(b.status)}</span>`}</td>
         <td class="mono" style="font-size:10px">${esc((b.sha256 || "").slice(0, 16))}…</td>
-      </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无上游原始包；这条关系是手工创建，或尚未导入上游数据包。</td></tr>';
+      </tr>`).join("") || `<tr class="no-hover"><td colspan="5" class="muted">${esc(emptyBundleMessage)}</td></tr>`;
 
     const auditRows = audits.slice(-20).reverse().map((a) => `
       <div class="tl-item">
@@ -1394,7 +1429,7 @@
     </div>
 
     <div class="grid-4">
-      <div class="card kpi"><div class="label">上游包</div><div class="value">${bundles.length}<small>个</small></div><div class="foot"><span>原始 JSON 已存档</span></div></div>
+      <div class="card kpi"><div class="label">上游包</div><div class="value">${bundles.length}<small>个</small></div><div class="foot"><span>${bundles.length ? "原始 JSON 已存档" : "上游原始包未存档"}</span></div></div>
       <div class="card kpi"><div class="label">估值</div><div class="value">¥ ${fmt0(val.instrumentFV || 0)}</div><div class="foot"><span>工具变动 · 项目 ¥ ${fmt0(val.hedgedPV || 0)}</span></div></div>
       <div class="card kpi"><div class="label">测试</div><div class="value">${tests.length}<small>次</small></div><div class="foot"><span>${tests[0] ? "最近抵销 " + pct(tests[0].offset) : "尚未测试"}</span></div></div>
       <div class="card kpi"><div class="label">凭证 / 储备</div><div class="value">${entries.length}<small>张</small></div><div class="foot"><span>期末储备 ¥ ${fmt0(reserve.closing || 0)}</span></div></div>
@@ -2822,6 +2857,14 @@
       if (!note) { toast("请填写无效原因分析说明"); return; }
       window.HAAApi.post(`/api/relations/${rid}/ineffective-analysis`, { causeCodes, note, decision, evidence })
         .then(() => refreshFromApi().then(() => toast("无效原因分析已保存")))
+        .catch((err) => toast(err.message));
+    } else if (action === "save-effectiveness-method") {
+      const rid = t.dataset.id;
+      const method = $("#effectiveness-method")?.value || "";
+      const reason = ($("#effectiveness-method-reason")?.value || "").trim();
+      if (!reason) { toast("请填写选择或调整方法的依据"); return; }
+      window.HAAApi.post(`/api/relations/${rid}/effectiveness-method`, { method, reason })
+        .then(() => refreshFromApi().then(() => toast("有效性评估方法已保存，请重新运行测试")))
         .catch((err) => toast(err.message));
     } else if (action === "run-test") {
       const rid = t.dataset.id;

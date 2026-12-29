@@ -49,6 +49,67 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(link["case_bundle_id"], "CASE-DEMO-0001")
         self.assertEqual(link["derivatives_bundle_id"], "DERIV-DEMO-0001")
 
+    def test_import_archives_upstream_bundles_for_lineage(self):
+        result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        relation_id = result["relations"][0]["relationId"]
+        rows = self.conn.execute(
+            "SELECT bundle_type, bundle_id, payload_hash, status FROM upstream_bundle ORDER BY bundle_type"
+        ).fetchall()
+        self.assertEqual([row["bundle_type"] for row in rows], ["case", "derivatives", "report"])
+        self.assertTrue(all(row["status"] == "imported" and len(row["payload_hash"]) == 64 for row in rows))
+        lineage = service.relation_lineage(self.conn, relation_id)
+        self.assertEqual({item["bundleType"] for item in lineage["upstreamBundles"]},
+                         {"case", "derivatives", "report"})
+        self.assertEqual(len(lineage["upstreamBundles"]), 3)
+        # Re-import is idempotent for both relations and raw archive.
+        duplicate = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        self.assertTrue(duplicate["duplicate"])
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM upstream_bundle").fetchone()[0], 3)
+
+    def test_imported_instrument_kind_is_chinese(self):
+        result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        relation_id = result["relations"][0]["relationId"]
+        self.assertEqual(service.get_relation(self.conn, relation_id)["instrument"]["kind"], "期货")
+        # Simulate an older imported row that still carries the English display label.
+        row = self.conn.execute("SELECT display_json FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone()
+        display = json.loads(row["display_json"])
+        display["instrumentKindLabel"] = "futures"
+        self.conn.execute("UPDATE hedge_relation SET display_json = ? WHERE id = ?",
+                          (json.dumps(display, ensure_ascii=False), relation_id))
+        self.conn.commit()
+        self.assertEqual(service.get_relation(self.conn, relation_id)["instrument"]["kind"], "期货")
+
+    def test_imported_option_builds_readable_price_terms(self):
+        package = deepcopy(PACKAGE)
+        terms = package["derivatives"]["proposals"][0]["contract_terms"]
+        terms["instrument_kind"] = "option"
+        terms.pop("price", None)
+        terms["description"] = "测试场外领口"
+        terms["components"] = [
+            {"product": "OTC_COLLAR", "side": "LONG", "right": "CALL", "quantity_tonnes": 40,
+             "strike_cny_per_tonne": 72000, "premium_per_tonne": 123.45, "exercise_style": "EUROPEAN"},
+            {"product": "OTC_COLLAR", "side": "SHORT", "right": "PUT", "quantity_tonnes": 40,
+             "strike_cny_per_tonne": 68000, "premium_per_tonne": -20.25, "exercise_style": "EUROPEAN"},
+        ]
+        result = bundles.import_package(self.conn, package, self.accountant)
+        relation_id = result["relations"][0]["relationId"]
+        relation = service.get_relation(self.conn, relation_id)
+        rate = relation["instrument"]["rate"]
+        self.assertIn("买入看涨", rate)
+        self.assertIn("72,000", rate)
+        self.assertIn("卖出看跌", rate)
+        self.assertIn("净权利金", rate)
+        self.assertIn("欧式", rate)
+        self.assertEqual(relation["instrument"]["kind"], "期权")
+        # A legacy/display-only gap can still fall back to the stored structured summary.
+        row = self.conn.execute("SELECT display_json FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone()
+        display = json.loads(row["display_json"])
+        display["rate"] = ""
+        self.conn.execute("UPDATE hedge_relation SET display_json = ? WHERE id = ?",
+                          (json.dumps(display, ensure_ascii=False), relation_id))
+        self.conn.commit()
+        self.assertIn("行权价", service.get_relation(self.conn, relation_id)["instrument"]["rate"])
+
     def test_full_chain_and_export(self):
         result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
         relation_id = result["relations"][0]["relationId"]
