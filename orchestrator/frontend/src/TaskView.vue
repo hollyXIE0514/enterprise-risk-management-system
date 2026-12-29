@@ -131,6 +131,11 @@ async function act(action:string){
    <div class="windows"><div v-for="x in t.risk.facts.windows" :key="x.date"><small>{{x.date}} · {{x.direction}}</small>
     <b>净敞口 {{x.net>0?'+':''}}{{x.net}} 吨</b><span v-if="x.existing!==undefined">　已有保护 {{x.existing}} 吨</span></div></div>
    <p v-if="risk"><b>{{risk.labels.join('、')}}</b>　{{risk.requirement}}</p>
+   <div v-if="t.risk.handoff" class="handoff">
+    <b>→ 将数据分析包传递给衍生品智能体</b>
+    <span class="badge" :class="t.risk.handoff.validated?'ok':'warn'">{{t.risk.handoff.validated?'已交付 · 下游契约校验通过':'契约校验未通过'}}</span>
+    <small>包文件 {{t.risk.handoff.file.split('/').pop()}}　SHA256 {{t.risk.handoff.sha256.slice(0,16)}}…　{{t.risk.handoff.validation}}</small>
+   </div>
   </template>
   <template v-if="risk">
    <p><b>可借鉴 · {{risk.reference.name}}（{{pct(risk.reference.score)}}）</b>　{{risk.lesson}}</p>
@@ -273,6 +278,9 @@ async function act(action:string){
 .audit{border-top:3px solid var(--accent)}.audit label,.audit details,.audit .actions{display:block;margin-top:14px}
 .audit .actions,.inputs,.windows,.roles{display:flex;gap:12px;flex-wrap:wrap}
 .windows>div,.roles>div{flex:1;min-width:190px}.windows>div{background:#f3f7fa;border-radius:8px;padding:14px}
+.handoff{margin-top:12px;border-left:4px solid #128d82;background:#eef7f5;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.handoff .badge.ok{background:#128d82;color:#fff}.handoff .badge.warn{background:#b45309;color:#fff}
+.handoff small{color:#5b6b74;word-break:break-all}
 .inputs label{flex:1;min-width:190px}input[type=checkbox]{display:inline;width:auto;margin-right:8px;accent-color:var(--accent)}
 textarea,select{display:block;width:100%;max-width:100%;padding:10px;color:inherit;border:1px solid #c5d4df;border-radius:6px;margin-top:8px;background:white;font:inherit}
 .event{display:grid;grid-template-columns:145px 1fr auto;padding:14px 0;border-bottom:1px solid var(--line);gap:10px;align-items:center}

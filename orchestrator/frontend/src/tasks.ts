@@ -17,7 +17,7 @@ export interface Task extends TaskRow {
   sources?:{file:string;sha256:string}[];
   settings:Settings;readonly?:boolean;legacy?:boolean;error?:string;selected?:string;
   progress?:Usage;usage?:Usage;expect?:string;feedback?:string;
-  risk?:{checksum?:string;facts:{source?:string;path?:string;windows:{date:string;net:number;direction:string;existing?:number}[]};
+  risk?:{checksum?:string;facts:{source?:string;path?:string;windows:{date:string;net:number;direction:string;existing?:number}[]};handoff?:{file:string;sha256:string;validated:boolean;validation:string};
     note?:{transmission:string;requirement:string;labels:string[];reference:Peer;caution:Peer;lesson:string;warning:string;gap:string};usage?:Usage};
   result?:{count:number;eligible:number;options:Option[];reference:string;recommendation?:string;backup?:string;
     advice?:{candidate:string;rationale?:string;priority?:string;explanation_source?:string};rules:object;model:object};
