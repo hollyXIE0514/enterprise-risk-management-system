@@ -323,6 +323,141 @@ class LiteRegressionTest(unittest.TestCase):
         self.assertFalse(summary.get("online"))
         self.assertEqual(summary.get("report_edition"), "lite")
 
+    # ------------------------------------------------------------------
+    # 第二轮复审：推荐归属、备选对照、方向区分与披露
+    # ------------------------------------------------------------------
+    def _assert_claims_ok(self, view):
+        from deriv_report.claims import lite
+        from deriv_report.lite_facts import contract_mismatches_claims
+        from deriv_report.render.placeholders import PlaceholderResolver
+
+        claims = lite.claims(view)
+        resolver = PlaceholderResolver(view)
+        for claim in claims:
+            resolver.resolve(claim["claim_text"])
+        self.assertEqual(contract_mismatches_claims(view, claims), [])
+        return claims
+
+    def test_r05_recommendation_selection_and_dominated_review(self):
+        view = self._variants()
+        params = view.pricing_result.parameters
+        nf = view.pricing_result.numeric_fields
+        focus_id = params["focus"]
+        alt_id = next(r["id"] for r in params["rows"] if r["id"].endswith(":FUTURE:1:11"))
+        params["recommendation"] = {
+            "primary_id": focus_id, "alternative_id": alt_id,
+            "dominated": True, "ai_stronger": 5,
+        }
+        alt_row = next(r for r in params["rows"] if r["id"] == alt_id)
+        nf[alt_row["prefix"] + "worst"] = nf[alt_row["prefix"] + "worst"].model_copy(
+            update={"value": Decimal("300000")})
+        claims = self._assert_claims_ok(view)
+        text = "\n".join(c["claim_text"] for c in claims)
+        self.assertIn("另有{{mr:LITE-001.stronger_candidates}}个可行方案", text)
+        self.assertIn("来源：模型指定备选", text)
+        self.assertNotIn("更为均衡", text)
+
+        manual = self._focused_view("liquidity")
+        mp = manual.pricing_result.parameters
+        primary_id = next(r["id"] for r in mp["rows"] if "BARRIER_PUT" in r["id"])
+        alternative_id = next(r["id"] for r in mp["rows"] if "AMERICAN_CALL" in r["id"])
+        mp["recommendation"] = {
+            "primary": primary_id, "alternative": alternative_id,
+            "dominated": True, "ai_stronger": 5,
+        }
+        manual_claims = self._assert_claims_ok(manual)
+        manual_text = "\n".join(c["claim_text"] for c in manual_claims)
+        self.assertIn("当前展示为人工指定方案", manual_text)
+        self.assertIn("模型风险提示归属模型首选", manual_text)
+        self.assertIn("来源：模型指定备选", manual_text)
+
+    def test_r06_alternative_comparison_reversal_and_baseline_only(self):
+        view = self._focused_view("liquidity")
+        params = view.pricing_result.parameters
+        nf = view.pricing_result.numeric_fields
+        protection_id = next(r["id"] for r in params["rows"] if "BARRIER_PUT" in r["id"])
+        call_id = next(r["id"] for r in params["rows"] if "AMERICAN_CALL" in r["id"])
+        params["recommendation"] = {
+            "primary": protection_id, "alternative": protection_id,
+            "dominated": False, "ai_stronger": 0,
+        }
+        # 对照方案覆盖两期且最差经营贡献更好；当前展示方案仅覆盖近端
+        params["recommendation"]["alternative"] = protection_id
+        params["recommendation"]["primary"] = call_id
+        protection = next(r for r in params["rows"] if r["id"] == protection_id)
+        nf[protection["prefix"] + "worst"] = nf[protection["prefix"] + "worst"].model_copy(
+            update={"value": Decimal("500000")})
+        claims = self._assert_claims_ok(view)
+        text = "\n".join(c["claim_text"] for c in claims if c["section"].startswith("S08"))
+        self.assertIn("覆盖近端、远端，多于", text)
+        self.assertIn("最差经营贡献以对照方案占优", text)
+        self.assertNotIn("两期敞口未同时纳入管理", text)
+        self.assertNotIn("弱于主推", text)
+
+        base_view = self._variants()
+        bp = base_view.pricing_result.parameters
+        base_row = next(r for r in bp["rows"] if r["id"] == "BASELINE")
+        bp["rows"] = [base_row]
+        bp["focus"] = bp["selected"] = "BASELINE"
+        bp["contracts"] = []
+        base_view.contract_terms.legs = []
+        base_claims = self._assert_claims_ok(base_view)
+        base_text = "\n".join(c["claim_text"] for c in base_claims)
+        self.assertIn("没有其他可行备选", base_text)
+        self.assertIn("不列示相对基准、期货或备选的节省额比较", base_text)
+        from deriv_report.claims.lite import _info
+        from deriv_report.render.lite import _alt_table, _savings_table
+        info = _info(base_view)
+        saving = _savings_table(base_view, "B-SAVE", "CLAIM-1", info)
+        self.assertIn("本轮仅基准可行", saving.rows[0].cells["base"][0].v)
+        alt_tbl = _alt_table(base_view, "B-ALT", "CLAIM-2", info)
+        self.assertIn("无其他可行备选", alt_tbl.rows[0].cells["alt"][0].v)
+
+    def test_r07_direction_specific_protection_and_disclosures(self):
+        view = self._focused_view("liquidity")
+        claims = self._assert_claims_ok(view)
+        s07 = "\n".join(c["claim_text"] for c in claims if c["section"].startswith("S07"))
+        self.assertNotIn("封顶", s07)
+        self.assertIn("不提供采购成本上限", s07)
+        self.assertIn("销售回款下行保护", s07)
+
+        disclosed = self._variants()
+        params = disclosed.pricing_result.parameters
+        nf = disclosed.pricing_result.numeric_fields
+        params["pricing_disclosure"] = {"groups": [{"id": "g1", "switched": True}], "market_status": "OK"}
+        params["pricing_check"] = {
+            "switched": True, "affected": True, "feasible": False,
+            "barrier_integral": True, "grid_precision": "INSUFFICIENT",
+            "direction_reversal": True,
+        }
+        nf["pricing_delta"] = nf["plan0_premium"].model_copy(update={"value": Decimal("1234")})
+        params["dynamic_windows"] = {
+            "near": {"current": -10, "future": -12, "grid_precision": "LOW", "direction_reversal": True},
+            "far": {"current": -26.42, "future": -32.08, "priority": True, "independent_quote": True},
+        }
+        dclaims = self._assert_claims_ok(disclosed)
+        text = "\n".join(c["claim_text"] for c in dclaims)
+        for expected in ("定价复核提示", "部分情景格点精度不足", "存在方向反转风险",
+                         "独立询价", "按合约条款和订单数量核对近端风险", "按定价进度复核远端保护",
+                         "名义覆盖量为{{mr:LITE-001.covered_quantity}}"):
+            self.assertIn(expected, text)
+        self.assertIn("{{mr:LITE-001.far_future_exposure}}", text)
+
+    def test_r08_direction_modifier_blocks_wrong_claim(self):
+        from deriv_report.lite_facts import contract_mismatches_claims, contract_mismatches_doc
+
+        view = self._dual_buy_view()
+        bad_text = "主推方案远端卖出美式看涨期权。"
+        bad = [{"claim_id": "CLAIM-X", "section": "S05.1", "claim_text": bad_text}]
+        mismatches = contract_mismatches_claims(view, bad)
+        self.assertTrue(any(m["dimension"] == "方向/产品" and "卖出看涨" in m["reason"]
+                            for m in mismatches), mismatches)
+        doc = SimpleNamespace(blocks=[SimpleNamespace(
+            type="paragraph", block_id="B-X", section_id="S05.1",
+            segments=[SimpleNamespace(v=bad_text)],
+        )])
+        self.assertTrue(contract_mismatches_doc(view, doc))
+
 
 if __name__ == "__main__":
     unittest.main()

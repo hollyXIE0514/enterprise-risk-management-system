@@ -399,11 +399,26 @@ _MAIN_SECTIONS = {"S01", "S05", "S06", "S07"}
 _NEGATION_RE = _re.compile(
     r"不含|不产生|不存在|没有|无卖出|无新增|无需|无额外|不涉及|不支付|不承担|不构成|"
     r"并非|不是|而非|不锁定|不设|不采用|不推荐|不新增|仅作|仅供参考|比较基准|"
-    r"对照|相比|区别于|不同于|备选|若改用|如改用|其他结构|工具介绍|不适用"
+    r"对照|相比|区别于|不同于|备选|若改用|如改用|其他结构|工具介绍|不适用|"
+    r"未配置|未提供|未设置|未安排|未持有|未包含|不提供|不具备"
 )
 _SENTENCE_SPLIT = _re.compile(r"[。；;！？!?]+")
 _CLAUSE_SPLIT = _re.compile(r"[，,：:]+")
 _OPTION_ROLES = {"BUY_CALL", "BUY_PUT", "SELL_CALL", "SELL_PUT"}
+# 方向与看涨/看跌之间可能夹有行权方式、产品结构等修饰词（如“卖出美式看涨期权”）
+_DIRECTION_OPTION_RE = _re.compile(r"(买入|卖出)([^，。；：、\s]{0,8}?)(看涨|看跌)")
+_CONJUNCTIONS = ("或", "及", "和", "与", "/", "、")
+
+
+def _direction_option_mentions(text: str) -> list[tuple[str, str]]:
+    mentions: list[tuple[str, str]] = []
+    for match in _DIRECTION_OPTION_RE.finditer(text):
+        if any(token in match.group(2) for token in _CONJUNCTIONS):
+            continue
+        side = "BUY" if match.group(1) == "买入" else "SELL"
+        option = "CALL" if match.group(3) == "看涨" else "PUT"
+        mentions.append((f"{side}_{option}", match.group(0)))
+    return mentions
 
 
 def _period_legs(facts: PlanFacts, period_key: str | None) -> list[LegFact]:
@@ -438,16 +453,15 @@ def _check_clause(facts: PlanFacts, clause: str, period_key: str | None) -> list
         if not has_asian:
             problems.append("产品/期间：描述了不存在的亚式条款")
 
-    # 明确方向的期权权利与义务必须与实际合约腿一致
-    exact_terms = (
-        ("买入看涨", "BUY_CALL", "方向/产品：描述了不存在的买入看涨腿"),
-        ("买入看跌", "BUY_PUT", "方向/产品：描述了不存在的买入看跌腿"),
-        ("卖出看涨", "SELL_CALL", "方向/产品：描述了不存在的卖出看涨腿"),
-        ("卖出看跌", "SELL_PUT", "方向/产品：描述了不存在的卖出看跌腿"),
-    )
-    for term, role, reason in exact_terms:
-        if term in text and role not in roles:
-            problems.append(reason)
+    # 明确方向的期权权利与义务必须与实际合约腿一致（允许方向与品种之间带修饰词）
+    direction_labels = {
+        "BUY_CALL": "买入看涨", "BUY_PUT": "买入看跌",
+        "SELL_CALL": "卖出看涨", "SELL_PUT": "卖出看跌",
+    }
+    mentions = _direction_option_mentions(text)
+    for role, phrase in mentions:
+        if role not in roles:
+            problems.append(f"方向/产品：描述了不存在的{direction_labels[role]}腿（原文“{phrase}”）")
 
     # 泛指卖出义务/权利金收入时，实际必须存在卖出腿
     sell_tokens = ("卖出腿", "卖出期权", "卖出义务", "卖出收入", "权利金收入",
@@ -456,10 +470,10 @@ def _check_clause(facts: PlanFacts, clause: str, period_key: str | None) -> list
         if not any(role.startswith("SELL_") for role in roles):
             problems.append("方向/结构：描述了实际不存在的卖出义务或卖出收入")
     if "看涨" in text and not any(role.endswith("_CALL") for role in option_roles):
-        if not any(term in text for term in ("买入看涨", "卖出看涨")):
+        if not any(role.endswith("_CALL") for role, _ in mentions):
             problems.append("方向/产品：描述了不存在的看涨腿")
     if "看跌" in text and not any(role.endswith("_PUT") for role in option_roles):
-        if not any(term in text for term in ("买入看跌", "卖出看跌")):
+        if not any(role.endswith("_PUT") for role, _ in mentions):
             problems.append("方向/产品：描述了不存在的看跌腿")
     if facts.is_baseline and "期权" in text and "不适用" not in text:
         problems.append("结构：不新增套保不应描述期权权利或义务")

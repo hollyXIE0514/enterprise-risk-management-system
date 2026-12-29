@@ -38,6 +38,13 @@ def _ph(field: str) -> str:
 
 
 def _info(view: LogicalView) -> dict[str, Any]:
+    from ..lite_decision import (
+        disclosure_risk_flags,
+        extract_pricing_disclosure,
+        extract_recommendation,
+        normalize_dynamic_windows,
+        select_alternative,
+    )
     from ..lite_facts import build_plan_facts
     from ..render.labels import company_short
 
@@ -55,18 +62,117 @@ def _info(view: LogicalView) -> dict[str, Any]:
     futures: dict[str, Any] = {}
     base: dict[str, Any] = {}
     focus_parts: list[dict] = []
+    rows: list[dict] = []
+    rows_by_id: dict[str, dict] = {}
+    rec = extract_recommendation(params)
+    primary_id = ""
+    alt_spec_id = ""
+    selection_kind = "single"
+    alt_source = ""
+    alt_compare: dict[str, Any] = {}
+    focus_id = str(params.get("focus") or "") if multi else ""
+    period_key_by_date = {str(p.date): key for key, p in facts.periods.items()}
+
+    def _period_keys(row: dict) -> list[str]:
+        keys: list[str] = []
+        for part in row.get("parts") or []:
+            raw = str(part.get("period") or "")
+            key = period_key_by_date.get(raw, raw)
+            if key and key not in keys:
+                keys.append(key)
+        return keys
+
+    def _period_label(key: str) -> str:
+        period = facts.periods.get(key)
+        return period.label if period is not None else key
+
+    def _metric(prefix: str, suffix: str):
+        vm = nf.get(prefix + suffix)
+        return vm.value if vm is not None else None
+
     if multi:
         rows = params.get("rows") or []
-        focus = next(r for r in rows if r["id"] == params["focus"])
+        rows_by_id = {str(r.get("id")): r for r in rows}
+        focus = rows_by_id.get(focus_id) or next(r for r in rows if r["id"] == params["focus"])
         focus_parts = focus.get("parts") or []
         others = [r for r in rows if r["id"] not in (params["focus"], "BASELINE")]
         base = next(r for r in rows if r["id"] == "BASELINE")
         futures = next((r for r in others if "期货" in str(r.get("label", ""))), {})
-        if others:
-            alt = max(others, key=lambda r: nf.get(r["prefix"] + "worst").value
-                      if nf.get(r["prefix"] + "worst") is not None else float("-1e30"))
-        alt = {**alt, "prefix": alt.get("prefix", ""), "label": alt.get("label", "备选方案")}
-        futures = {**futures, "prefix": futures.get("prefix", "")}
+        def _match_row_id(candidate: str) -> str:
+            if candidate in rows_by_id:
+                return candidate
+            for row in rows:
+                if candidate and str(row.get("label") or "") == candidate:
+                    return str(row.get("id"))
+            return ""
+
+        primary_id = _match_row_id(rec["primary_id"])
+        alt_spec_id = _match_row_id(rec["alternative_id"])
+        alt_row, alt_source = select_alternative(params, nf, focus_id, rows)
+        alt = ({**alt_row, "prefix": alt_row.get("prefix", ""),
+                "label": alt_row.get("label") or alt_row.get("id") or "备选方案"}
+               if alt_row else {})
+        futures = {**futures, "prefix": futures.get("prefix", "")} if futures else {}
+
+        if facts.is_compare_only:
+            selection_kind = "compare"
+        elif facts.is_baseline:
+            selection_kind = "baseline"
+        elif primary_id and focus_id == primary_id:
+            selection_kind = "model_primary"
+        elif alt_spec_id and focus_id == alt_spec_id:
+            selection_kind = "model_alternative"
+        elif primary_id and focus_id != primary_id:
+            selection_kind = "manual"
+        else:
+            selection_kind = "selected"
+
+        if alt and alt.get("prefix"):
+            alt_pre = alt["prefix"]
+            fw, fp, fk = (_metric(str(focus.get("prefix") or ""), s) for s in ("worst", "premium", "peak"))
+            aw, ap, ak = (_metric(alt_pre, s) for s in ("worst", "premium", "peak"))
+            f_keys, a_keys = _period_keys(focus), _period_keys(alt)
+            if all(v is not None for v in (fw, fp, fk, aw, ap, ak)):
+                def _high(f, a):
+                    return "focus" if f > a else "alt" if a > f else "tie"
+
+                def _low(f, a):
+                    return "focus" if f < a else "alt" if a < f else "tie"
+
+                if f_keys == a_keys:
+                    cov = "tie"
+                elif len(f_keys) > len(a_keys):
+                    cov = "focus"
+                elif len(a_keys) > len(f_keys):
+                    cov = "alt"
+                else:
+                    cov = "different"
+                alt_compare = {
+                    "worst": _high(fw, aw),
+                    "premium": _low(fp, ap),
+                    "peak": _low(fk, ak),
+                    "coverage": cov,
+                    "focus_periods": f_keys,
+                    "alt_periods": a_keys,
+                    "focus_period_text": "、".join(_period_label(k) for k in f_keys) or "未覆盖期间",
+                    "alt_period_text": "、".join(_period_label(k) for k in a_keys) or "未覆盖期间",
+                }
+
+    stronger_count = 0
+    if "stronger_candidates" in lift:
+        stronger_count = int(lift["stronger_candidates"].value)
+    dominated = bool(rec.get("dominated")) or stronger_count > 0
+    disclosure, pricing_check = extract_pricing_disclosure(params)
+    windows = normalize_dynamic_windows(params)
+    risk_flags = disclosure_risk_flags(disclosure, pricing_check, windows)
+    primary_label = ""
+    if primary_id and primary_id in rows_by_id:
+        primary_label = str(rows_by_id[primary_id].get("label") or primary_id)
+    display_subject = facts.subject
+    if selection_kind == "manual":
+        display_subject = "人工指定方案"
+    elif selection_kind == "model_alternative":
+        display_subject = "模型备选方案"
     return {
         "nf": nf,
         "params": params,
@@ -77,6 +183,8 @@ def _info(view: LogicalView) -> dict[str, Any]:
         "structure": structure,
         "alt": alt,
         "alt_id": alt.get("id", ""),
+        "alt_source": alt_source,
+        "alt_compare": alt_compare,
         "futures": futures,
         "base": base,
         "focus_parts": focus_parts,
@@ -89,8 +197,18 @@ def _info(view: LogicalView) -> dict[str, Any]:
         "has_collar": facts.has_collar,
         "legs_count": facts.option_count,
         "lift": lift,
-        "subject": facts.subject,
+        "subject": display_subject,
         "alt_label": alt.get("label", "备选方案") if multi else "不新增套保",
+        "selection_kind": selection_kind,
+        "primary_id": primary_id,
+        "primary_label": primary_label,
+        "dominated": dominated,
+        "stronger_count": stronger_count,
+        "recommendation": rec,
+        "pricing_disclosure": disclosure,
+        "pricing_check": pricing_check,
+        "dynamic_windows": windows,
+        "risk_flags": risk_flags,
     }
 
 
@@ -163,6 +281,179 @@ def _legs_sentence(x: dict, *, with_price: bool = False) -> str:
     return "；".join(_leg_role(leg, with_price=with_price, x=x) for leg in facts.legs)
 
 
+def _flag(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    return str(value).strip().lower() not in {"", "0", "false", "none", "null", "no"}
+
+
+def _protection_scope(x: dict) -> dict[str, bool]:
+    """按方向判断结构是否真正提供采购成本上限或销售回款下限。"""
+    facts = x["facts"]
+    input_cost = x["direction"] == DirectionCode.INPUT_COST
+    if facts.is_futures_only:
+        return {"input_cost": input_cost, "has_cap": True, "has_floor": True}
+    if input_cost:
+        return {"input_cost": True, "has_cap": facts.has_buy_call, "has_floor": False}
+    return {"input_cost": False, "has_cap": False, "has_floor": facts.has_buy_put}
+
+
+def _limit_bits(x: dict) -> list[str]:
+    bits: list[str] = []
+    if _has(x, "premium_budget"):
+        bits.append(f"权利金上限{_ph('premium_budget')}")
+    if _has(x, "liquidity_budget"):
+        bits.append(f"资金上限{_ph('liquidity_budget')}")
+    if _has(x, "max_coverage"):
+        bits.append(f"覆盖比例上限{_ph('max_coverage')}")
+    return bits
+
+
+def _selection_sentence(x: dict, *, with_label: bool = False) -> str:
+    kind = x.get("selection_kind")
+    primary = (x.get("primary_label") or "") if with_label else ""
+    if kind == "compare" and x.get("primary_label"):
+        ref = primary or "模型首选方案"
+        return f"本轮仅作方案比较，尚未指定主推方案；{ref}作为参照，当前以参考方案展示。"
+    if kind == "model_primary":
+        return "当前展示方案为模型首选。"
+    if kind == "model_alternative":
+        return (f"当前展示方案为模型备选，模型首选为{primary}。" if primary
+                else "当前展示方案为模型备选。")
+    if kind == "manual":
+        if primary:
+            return (
+                f"当前展示为人工指定方案，模型首选为{primary}；"
+                "以下模型风险提示归属模型首选，不因人工改选而转移。"
+            )
+        return "当前展示为人工指定方案，模型风险提示归属模型首选，不因人工改选而转移。"
+    return ""
+
+
+def _domination_sentence(x: dict) -> str:
+    if not (x.get("dominated") and x.get("stronger_count", 0) > 0 and _has(x, "stronger_candidates")):
+        return ""
+    owner = "模型首选方案" if x.get("selection_kind") in ("manual", "model_alternative") else x["subject"]
+    ref = "模型首选" if x.get("selection_kind") in ("manual", "model_alternative") else "当前方案"
+    return (
+        f"复核提示：{owner}的记录显示另有{_ph('stronger_candidates')}个可行方案在最差经营贡献、"
+        f"权利金与资金峰值上均不劣于{ref}且至少一项更优，需核对期限、覆盖与合约条款能否解释取舍，"
+        "不能据此认定当前方案更优。"
+    )
+
+
+def _pricing_disclosure_sentence(x: dict) -> str:
+    disc = x.get("pricing_disclosure") or {}
+    check = x.get("pricing_check") or {}
+    flags = x.get("risk_flags") or {}
+    if not disc and not check and not flags.get("grid_issue") and not flags.get("direction_reversal"):
+        return ""
+    bits: list[str] = []
+    if check:
+        if _flag(check.get("switched")):
+            bits.append("换模对照中至少一组改变了管理视角首选，部分候选的预算资格随之变化，临近限额的方案需复核")
+        if _flag(check.get("partial")):
+            bits.append("部分换模对照未完成复核，相关报价沿用原定价")
+        if _flag(check.get("affected")) and _has(x, "pricing_delta"):
+            bits.append(f"展示方案理论净值变化为{_ph('pricing_delta')}")
+        if "feasible" in check and not _flag(check.get("feasible")):
+            bits.append("换模后展示方案不再满足预算资格，需复核预算约束")
+        if _has(x, "pricing_groups") and _has(x, "pricing_switch"):
+            bits.append(f"换模对照覆盖{_ph('pricing_groups')}组，其中{_ph('pricing_switch')}组改变首选")
+        if _flag(check.get("barrier_integral")) and (
+            _has(x, "pricing_integral_added") or _has(x, "pricing_integral_removed")
+        ):
+            integral_bits = []
+            if _has(x, "pricing_integral_added"):
+                integral_bits.append(f"新增{_ph('pricing_integral_added')}个")
+            if _has(x, "pricing_integral_removed"):
+                integral_bits.append(f"退出{_ph('pricing_integral_removed')}个")
+            bits.append("路径依赖条款改用离散积分复核后，可行候选" + "、".join(integral_bits))
+    if disc and not bits:
+        groups = disc.get("groups")
+        if isinstance(groups, list) and groups and _has(x, "pricing_groups") and _has(x, "pricing_switch"):
+            bits.append(f"换模对照覆盖{_ph('pricing_groups')}组，其中{_ph('pricing_switch')}组改变首选，部分候选的预算资格需复核")
+        if str(disc.get("market_status") or "").upper() in ("NO_INDEPENDENT_QUOTES", "NO_QUOTES") or _flag(disc.get("no_independent_quotes")):
+            bits.append("缺少同期独立报价，模型差异不能替代独立询价")
+    if disc:
+        contracts = disc.get("contracts")
+        if isinstance(contracts, list):
+            for item in contracts:
+                if not isinstance(item, dict):
+                    continue
+                prefix = str(item.get("prefix") or "")
+                rel_field = prefix + "relative"
+                if prefix and _has(x, rel_field) and abs(float(x["lift"][rel_field].value)) >= 0.05:
+                    bits.append(f"部分合约跨模型净价差异为{_ph(rel_field)}，价格可信度需复核")
+                    break
+            if any(isinstance(item, dict) and (item.get("excluded") or item.get("sampling_noise"))
+                   for item in contracts) and not any("价格可信度" in bit for bit in bits):
+                bits.append("部分合约存在模型剔除或抽样噪声，价格可信度需复核")
+    if flags.get("grid_issue") or flags.get("direction_reversal"):
+        risk_bits = []
+        if flags.get("grid_issue"):
+            risk_bits.append("部分情景格点精度不足")
+        if flags.get("direction_reversal"):
+            risk_bits.append("存在方向反转风险")
+        bits.append("，".join(risk_bits) + "，需按合约条款与订单数量核对近端风险")
+    if not bits:
+        return ""
+    return "定价复核提示：" + "；".join(bits) + "。"
+
+
+def _dynamic_disclosure_sentences(x: dict) -> list[str]:
+    windows = x.get("dynamic_windows") or []
+    if not windows:
+        return []
+    facts = x["facts"]
+    out: list[str] = []
+    for window in windows:
+        key = window["key"]
+        period = facts.periods.get(key)
+        label = window.get("label") or (period.label if period is not None else
+                                        "近端" if key == "near" else "远端" if key == "far" else key)
+        bits: list[str] = []
+        if window.get("current") is not None and _has(x, f"{key}_current_sensitivity"):
+            bits.append(f"当前净敏感量为{_ph(f'{key}_current_sensitivity')}")
+        if window.get("future") is not None and _has(x, f"{key}_future_exposure"):
+            bits.append(
+                f"在价格与隐含波动率不变、未提前行权且首次观察完成的假设下，"
+                f"未来剩余敞口变为{_ph(f'{key}_future_exposure')}"
+            )
+        if window.get("priority"):
+            bits.append("模型将本窗口列为优先复核窗口")
+        if window.get("independent_quote"):
+            bits.append("建议独立询价")
+        if window.get("grid_issue"):
+            bits.append("部分情景格点精度不足")
+        if window.get("direction_reversal"):
+            bits.append("存在方向反转风险")
+        if not bits:
+            continue
+        action = ("按合约条款和订单数量核对近端风险" if key == "near" else
+                  "按定价进度复核远端保护" if key == "far" else "按对应期间复核保护进度")
+        out.append(f"{label}动态敞口复核：" + "，".join(bits) + f"；需{action}。")
+    if out and _has(x, "covered_quantity"):
+        out.append(f"名义覆盖量为{_ph('covered_quantity')}，与当前净敏感量及未来剩余敞口口径不同，需分别核对。")
+    return out
+
+
+def _winner_phrase(label: str, code: str) -> str:
+    if code == "tie":
+        return f"{label}持平"
+    if code == "different":
+        return f"{label}覆盖窗口不同"
+    return f"{label}以{'当前方案' if code == 'focus' else '对照方案'}占优"
+
+
+def _compare_role(x: dict) -> str:
+    if x.get("selection_kind") in ("manual", "model_alternative") or x.get("alt_source") == "模型首选":
+        return "对照方案"
+    return "备选方案"
+
+
 def _s01(x: dict) -> list[dict]:
     u, s = x["underlying"], x["structure"]
     facts = x["facts"]
@@ -194,10 +485,15 @@ def _s01(x: dict) -> list[dict]:
             f"本章回答方案是什么、为什么选它：{subject}为{s}，以可控的月度管理成本换取{band_name}"
             f"{_ph('effective_cost_lower')}至{_ph('effective_cost_upper')}，关键指标与报价口径与后文同源。"
         )
+        scope = _protection_scope(x)
         if facts.is_futures_only:
             shape = "该结构按期货开仓价线性锁定价格，代价是放弃价格向有利方向运行时的全部收益。"
         elif facts.has_collar:
             shape = "该结构在有效边界内管理价格风险，同时保留部分有利方向收益。"
+        elif facts.has_option_legs and input_cost and not scope["has_cap"] and facts.has_buy_put:
+            shape = "该结构以支付权利金换取销售回款下行保护，不提供采购成本上限，同时保留部分有利方向收益。"
+        elif facts.has_option_legs and (not input_cost) and not scope["has_floor"] and facts.has_buy_call:
+            shape = "该结构以支付权利金换取采购成本上行保护，不提供销售回款下限，同时保留部分有利方向收益。"
         elif facts.has_option_legs:
             shape = "该结构以支付权利金换取边界保护，同时保留部分有利方向收益。"
         else:
@@ -213,11 +509,29 @@ def _s01(x: dict) -> list[dict]:
         second = "第二，保留全部波动：不新增套保完整保留价格向有利或不利方向变动的结果，也不产生新增保证金与追保安排。"
         third = "第三，成本结构简单：不新增套保不产生权利金与新增管理费用，但未锁定价格边界，需在预算中保留价格波动空间。"
     else:
-        first = (
-            f"第一，边界可控：保护腿把有效{'成本带上沿' if input_cost else '回款带下沿'}锁定在"
-            f"{_ph('effective_cost_upper') if input_cost else _ph('effective_cost_lower')}，"
-            f"避免价格持续向不利方向运行侵蚀毛利。"
-        )
+        scope = _protection_scope(x)
+        if input_cost and not scope["has_cap"]:
+            if facts.has_buy_put:
+                first = (
+                    "第一，保护方向需区分：本方案未配置买入看涨腿，不提供采购成本上限；"
+                    "现有买入看跌腿用于销售回款下行保护，采购成本在高位仍随行就市。"
+                )
+            else:
+                first = "第一，边界需按实际结构判断：本方案未提供采购成本上限，采购成本在高位仍随行就市。"
+        elif (not input_cost) and not scope["has_floor"]:
+            if facts.has_buy_call:
+                first = (
+                    "第一，保护方向需区分：本方案未配置买入看跌腿，不提供销售回款下限；"
+                    "现有买入看涨腿用于采购成本上行保护，销售回款在低位仍随行就市。"
+                )
+            else:
+                first = "第一，边界需按实际结构判断：本方案未提供销售回款下限，回款在低位仍随行就市。"
+        else:
+            first = (
+                f"第一，边界可控：保护腿把有效{'成本带上沿' if input_cost else '回款带下沿'}锁定在"
+                f"{_ph('effective_cost_upper') if input_cost else _ph('effective_cost_lower')}，"
+                f"避免价格持续向不利方向运行侵蚀毛利。"
+            )
         if facts.is_futures_only:
             second = (
                 "第二，锁定价格但放弃有利波动：期货腿把价格固定在开仓水平，"
@@ -280,14 +594,23 @@ def _s01(x: dict) -> list[dict]:
             f"月度管理成本等于净权利金加上权利金资金成本，当前资金成本为{_ph('funding_cost')}。"
             "资金成本按上游提供的利率与期限计算，上游未提供利率时按零计并予以标注。"
         )
-    return [
+    out = [
         _claim("S01.1", lead, role="lead", claim_type="MODEL_INTERPRETATION"),
         _claim("S01.1", advice),
+    ]
+    selection = _selection_sentence(x)
+    if selection:
+        out.append(_claim("S01.1", selection, claim_type="MODEL_INTERPRETATION"))
+    domination = _domination_sentence(x)
+    if domination:
+        out.append(_claim("S01.1", domination))
+    out.extend([
         _claim("S01.1", first),
         _claim("S01.1", second),
         _claim("S01.1", third),
         _claim("S01.2", note, claim_type="MODEL_INTERPRETATION"),
-    ]
+    ])
+    return out
 
 
 def _s02(x: dict) -> list[dict]:
@@ -338,11 +661,18 @@ def _s02(x: dict) -> list[dict]:
             "保护越强，权利金越高或让渡的有利波动越多，二者不可兼得。"
         ), claim_type="MODEL_INTERPRETATION"),
         _claim("S02.2", (
-            f"据此把管理目标写成三条可检验的标准：一是{'成本上限可控' if input_cost else '回款下限可控'}，"
-            f"{'有效成本带上沿' if input_cost else '有效回款带下沿'}为"
-            f"{_ph('effective_cost_upper') if input_cost else _ph('effective_cost_lower')}；"
-            f"二是有利方向收益保留，价格回到执行价以内时仍随行改善；"
-            f"三是管理成本足够低，月度管理成本{_ph('monthly_management_cost')}"
+            (
+                f"据此把管理目标写成三条可检验的标准：一是{'成本上限可控' if input_cost else '回款下限可控'}，"
+                f"{'有效成本带上沿' if input_cost else '有效回款带下沿'}为"
+                f"{_ph('effective_cost_upper') if input_cost else _ph('effective_cost_lower')}；"
+                if _protection_scope(x)["has_cap" if input_cost else "has_floor"] else
+                f"据此把管理目标写成三条可检验的标准：一是方向匹配，本方案未提供"
+                f"{'采购成本上限' if input_cost else '销售回款下限'}，"
+                f"{'有效成本带参考上沿' if input_cost else '有效回款带参考下沿'}为"
+                f"{_ph('effective_cost_upper') if input_cost else _ph('effective_cost_lower')}；"
+            )
+            + "二是有利方向收益保留，价格回到执行价以内时仍随行改善；"
+            + f"三是管理成本足够低，月度管理成本{_ph('monthly_management_cost')}"
             + (f"，资金峰值{_ph('liquidity_peak')}不超过资金上限{_ph('liquidity_budget')}" if multi else "")
             + "。"
         )),
@@ -415,6 +745,28 @@ def _s04(x: dict) -> list[dict]:
         base_pre = x["base"]["prefix"]
         fut_pre = x["futures"].get("prefix") or ""
         alt_pre = x["alt"].get("prefix") or ""
+        limits = _limit_bits(x)
+        limit_text = "、".join(limits) if limits else "预算与覆盖约束"
+        if not fut_pre and not alt_pre:
+            out.extend([
+                _claim("S04.1", (
+                    f"不新增套保（基准）不占用权利金与保证金，保留全部有利波动，但不设成本上沿，"
+                    f"最差经营贡献为{{{{mr:CALC-MULTI.{base_pre}worst}}}}。"
+                )),
+                _claim("S04.1", (
+                    f"本轮在{limit_text}下，除不新增套保（基准）外没有其他可行备选，"
+                    "期货与组合结构均未通过约束筛选，因此本章不对模式作优劣比较，仅说明不新增套保的取舍。"
+                )),
+                _claim("S04.1", (
+                    "不新增套保的限制是价格风险完整保留，且不设成本边界；"
+                    "待预算或覆盖约束放宽后，需重新测算期货与期权结构再作比较。"
+                )),
+            ])
+            return out
+        compare_role = _compare_role(x)
+        alt_desc = f"{compare_role}{x['alt_label']}（来源：{x['alt_source'] or '按最差经营贡献选取'}）"
+        ac = x.get("alt_compare") or {}
+        alt_coverage = ac.get("alt_period_text") or "部分期间"
         out.extend([
             _claim("S04.1", (
                 f"不新增套保（基准）不占用权利金与保证金，保留全部有利波动，但不设成本上沿，"
@@ -427,9 +779,9 @@ def _s04(x: dict) -> list[dict]:
             ) if fut_pre else
             "期货模式以线性头寸锁定采购价，无权利金支出，需承担追加保证金压力并放弃价格下行的全部收益。"),
             _claim("S04.1", (
-                f"单腿或双单腿期权组合（如最接近备选{x['alt_label']}）的最差经营贡献为"
-                f"{{{{mr:CALC-MULTI.{alt_pre}worst}}}}，权利金占用为{{{{mr:CALC-MULTI.{alt_pre}premium}}}}，"
-                f"资金峰值为{{{{mr:CALC-MULTI.{alt_pre}peak}}}}；其结构直观、单期保护集中，但权利金与复杂度高于组合领口。"
+                f"{alt_desc}覆盖{alt_coverage}，最差经营贡献为{{{{mr:CALC-MULTI.{alt_pre}worst}}}}，"
+                f"权利金占用为{{{{mr:CALC-MULTI.{alt_pre}premium}}}}，"
+                f"资金峰值为{{{{mr:CALC-MULTI.{alt_pre}peak}}}}；其取舍需结合覆盖期间、保护方向与资金占用判断。"
             ) if alt_pre else
             "单腿期权以支付权利金换取单向保护，结构直观，但时间价值使权利金占用高于组合结构。"),
             _claim("S04.1", (
@@ -439,6 +791,11 @@ def _s04(x: dict) -> list[dict]:
                 + (
                     f"综合成本上限、有利方向保留与管理成本三项标准，本轮以{x['structure']}作为比较对象；"
                     if x["is_compare_only"] else
+                    f"综合成本上限、有利方向保留与管理成本三项标准，模型首选为{x['primary_label']}，"
+                    f"当前展示为人工指定方案，比较结论仅作参考；"
+                    if x["selection_kind"] == "manual" and x.get("primary_label") else
+                    f"综合成本上限、有利方向保留与管理成本三项标准，当前展示为模型备选，模型首选为{x['primary_label']}；"
+                    if x["selection_kind"] == "model_alternative" and x.get("primary_label") else
                     f"综合成本上限、有利方向保留与管理成本三项标准，初判倾向{x['structure']}；"
                 )
                 + f"该判断的边界是方案期间与业务窗口匹配、权利金与资金峰值均在上限以内，"
@@ -497,16 +854,20 @@ def _s05(x: dict) -> list[dict]:
         )))
     elif facts.has_option_legs:
         legs_text = _legs_sentence(x, with_price=True)
+        scope = _protection_scope(x)
+        band_scope = "有效成本带参考区间" if (input_cost and not scope["has_cap"]) else (
+            "有效回款带参考区间" if (not input_cost and not scope["has_floor"]) else
+            f"有效{'成本带' if input_cost else '回款带'}边界")
         if facts.has_sell_leg:
             out.append(_claim("S05.1", (
                 f"{subject}{s}由以下合约腿组成：{legs_text}。"
-                f"有效{'成本带' if input_cost else '回款带'}边界为{band_low}至{band_high}；"
+                f"{band_scope}为{band_low}至{band_high}；"
                 "卖出腿以义务换取权利金收入，其义务在触发时真实存在。"
             )))
         else:
             out.append(_claim("S05.1", (
                 f"{subject}{s}由以下合约腿组成：{legs_text}。"
-                f"有效{'成本带' if input_cost else '回款带'}边界为{band_low}至{band_high}；"
+                f"{band_scope}为{band_low}至{band_high}；"
                 "该结构仅包含买入期权腿，支付的权利金构成固定成本，不存在额外行权义务。"
             )))
     else:
@@ -564,7 +925,17 @@ def _s05(x: dict) -> list[dict]:
             "下表汇总展示结构的成本构成与有效边界，并与期货锁定方式对照。"
         ), claim_type="MODEL_INTERPRETATION"),
         _claim("S05.1", (
-            "三层节省把相对不新增套保、相对期货、相对最接近备选的改善折算为月均口径，便于与月度经营预算比较。"
+            (
+                "本轮仅基准可行，无其他对照方案，故不列示相对基准、期货或备选的节省额比较。"
+                if not x["futures"].get("prefix") and not x["alt"].get("prefix") else
+                "节省额比较把"
+                + "、".join(
+                    ["相对不新增套保"]
+                    + (["相对期货"] if x["futures"].get("prefix") else [])
+                    + (["相对最接近备选"] if x["alt"].get("prefix") else [])
+                )
+                + "的改善折算为月均口径，便于与月度经营预算比较。"
+            )
             if multi else
             "三层节省按三类情景相对不新增套保的节约额折算月均口径，便于与月度经营预算比较。"
         ), claim_type="MODEL_INTERPRETATION"),
@@ -605,6 +976,9 @@ def _s05(x: dict) -> list[dict]:
             f"若基差显著走阔，应复核执行价与保护数量是否仍与{ u }采购或销售合同匹配。"
         )
     out.append(_claim("S05.2", basis_note))
+    pricing_note = _pricing_disclosure_sentence(x)
+    if pricing_note:
+        out.append(_claim("S05.2", pricing_note, claim_type="MODEL_INTERPRETATION"))
     return out
 
 
@@ -672,6 +1046,81 @@ def _s06(x: dict) -> list[dict]:
     ]
 
 
+def _s07_boundary_sentence(x: dict) -> str:
+    facts = x["facts"]
+    input_cost = x["direction"] == DirectionCode.INPUT_COST
+    subject = x["subject"]
+    scope = _protection_scope(x)
+    if input_cost:
+        if scope["has_cap"]:
+            return (
+                f"在上沿{_ph('effective_cost_upper')}以上，{subject}把采购成本封顶；"
+                + (f"在下沿{_ph('effective_cost_lower')}附近，有效成本不再随价格下移，这是卖出腿义务的代价。"
+                   if facts.has_sell_leg else
+                   f"在下沿{_ph('effective_cost_lower')}以下，成本随行下移，但仍包含已支付权利金。")
+            )
+        if facts.has_buy_put:
+            return (
+                f"本方案未配置买入看涨腿，不提供采购成本上限；现有买入看跌腿用于销售回款下行保护，"
+                f"在采购成本口径下高位成本仍随行就市，上沿{_ph('effective_cost_upper')}仅为参考边界，不代表采购成本上限。"
+            )
+        return (
+            f"本方案未提供采购成本上限，在采购成本口径下高位成本仍随行就市，"
+            f"上沿{_ph('effective_cost_upper')}仅为参考边界，不代表采购成本上限。"
+        )
+    if scope["has_floor"]:
+        return (
+            f"在下沿{_ph('effective_cost_lower')}以下，{subject}把销售回款保底；"
+            + (f"在上沿{_ph('effective_cost_upper')}附近，回款不再随价格上移，这是卖出腿义务的代价。"
+               if facts.has_sell_leg else
+               f"在上沿{_ph('effective_cost_upper')}以上，回款随行上移，但仍包含已支付权利金。")
+        )
+    if facts.has_buy_call:
+        return (
+            f"本方案未配置买入看跌腿，不提供销售回款下限；现有买入看涨腿用于采购成本上行保护，"
+            f"在销售回款口径下低位回款仍随行就市，下沿{_ph('effective_cost_lower')}仅为参考边界，不代表销售回款下限。"
+        )
+    return (
+        f"本方案未提供销售回款下限，在销售回款口径下低位回款仍随行就市，"
+        f"下沿{_ph('effective_cost_lower')}仅为参考边界，不代表销售回款下限。"
+    )
+
+
+def _s07_grid_sentence(x: dict) -> str:
+    facts = x["facts"]
+    input_cost = x["direction"] == DirectionCode.INPUT_COST
+    if facts.is_baseline:
+        return "不新增套保在价格向不利方向变动时完整承受全部成本变化。"
+    if facts.is_futures_only:
+        return ""
+    scope = _protection_scope(x)
+    if input_cost and not scope["has_cap"]:
+        if facts.has_buy_put:
+            return (
+                "本方案买入看跌用于销售回款下行保护，并非采购成本上限工具；"
+                "在采购成本口径下，价格走低时买入看跌的赔付使表内单位成本低于无对冲，"
+                "但价格走高时采购成本仍随行就市。"
+            )
+        return "本方案未提供采购成本上限，价格走高时采购成本仍随行就市。"
+    if (not input_cost) and not scope["has_floor"]:
+        if facts.has_buy_call:
+            return (
+                "本方案买入看涨用于采购成本上行保护，并非销售回款下限工具；"
+                "价格走高时买入看涨的赔付使表内销售回款高于无对冲，"
+                "但价格走低时销售回款仍随行就市。"
+            )
+        return "本方案未提供销售回款下限，价格走低时销售回款仍随行就市。"
+    if input_cost:
+        return (
+            "价格向不利方向走高时，保护腿的效果越明显；"
+            "价格低于下沿时，展示结构成本不低于无对冲，体现为让渡的有利波动。"
+        )
+    return (
+        "价格向不利方向走低时，保护腿的效果越明显；"
+        "价格高于上沿时，展示结构回款不高于无对冲，体现为让渡的有利波动。"
+    )
+
+
 def _s07(x: dict) -> list[dict]:
     multi = x["multi"]
     facts = x["facts"]
@@ -691,23 +1140,17 @@ def _s07(x: dict) -> list[dict]:
             f"{_ph('unit_cost_unhedged_3')}、{_ph('unit_cost_unhedged_4')}、{_ph('unit_cost_unhedged_5')}；"
             f"{subject}依次为{_ph('unit_cost_plan_1')}、{_ph('unit_cost_plan_2')}、{_ph('unit_cost_plan_3')}、"
             f"{_ph('unit_cost_plan_4')}、{_ph('unit_cost_plan_5')}。"
-            f"价格向不利方向走高（销售端为走低）时，保护腿的效果越明显；"
-            + ("不新增套保在价格向不利方向变动时完整承受全部成本变化。"
-               if facts.is_baseline else
-               "价格低于下沿时，展示结构成本不低于无对冲，体现为让渡的有利波动。")
+            + _s07_grid_sentence(x)
         )),
         _claim("S07.1", (
-            ("不新增套保不锁定价格边界，各价位单位成本与无对冲一致，价格向有利或不利方向均完整波动。"
-             if facts.is_baseline else
-             "展示结构为期货套保，有效成本带上下沿重合，各价位单位成本均锁定在同一水平，"
-             "价格向有利方向运行时无法获得额外收益。" if facts.is_futures_only else
-             f"在上沿{_ph('effective_cost_upper')}以上，{subject}把采购成本封顶；"
-             + (f"在下沿{_ph('effective_cost_lower')}附近，有效成本不再随价格下移，这是卖出腿义务的代价。"
-                if facts.has_sell_leg else
-                f"在下沿{_ph('effective_cost_lower')}以下，成本随行下移，但仍包含已支付权利金。"))
+            "不新增套保不锁定价格边界，各价位单位成本与无对冲一致，价格向有利或不利方向均完整波动。"
+            if facts.is_baseline else
+            "展示结构为期货套保，有效成本带上下沿重合，各价位单位成本均锁定在同一水平，"
+            "价格向有利方向运行时无法获得额外收益。" if facts.is_futures_only else
+            _s07_boundary_sentence(x)
         )),
         _claim("S07.1", (
-            f"期货锁定在各价位给出同一成本{_ph('unit_cost_futures_1')}，在高于上沿的价格区间内期货成本可能更低，"
+            f"期货锁定在各价位给出同一{cost_label}{_ph('unit_cost_futures_1')}，在高于上沿的价格区间内期货{cost_label}可能更低，"
             f"但期货同时放弃了价格向有利方向运行时的全部好处；热力图按价格与结构两个维度展示这一差异。"
         )),
         _claim("S07.2", (
@@ -719,10 +1162,12 @@ def _s07(x: dict) -> list[dict]:
                    if multi and "far_gap" in x["lift"] and not facts.is_baseline else "")
                 + "；"
             )
-            + f"二是基差{_ph('basis')}变动导致期货价与现货价偏离；三是到期日与采购结算日错配。"
+            + f"二是基差{_ph('basis')}变动导致期货价与现货价偏离；三是到期日与{'采购' if input_cost else '销售'}结算日错配。"
             f"上述风险需在复核与执行环节持续跟踪。"
         )),
     ]
+    for sentence in _dynamic_disclosure_sentences(x):
+        out.append(_claim("S07.2", sentence, claim_type="MODEL_INTERPRETATION"))
     return out
 
 
@@ -730,22 +1175,55 @@ def _s08(x: dict) -> list[dict]:
     multi = x["multi"]
     facts = x["facts"]
     subject = x["subject"]
+    alt_pre = x["alt"].get("prefix") or ""
+    compare_role = _compare_role(x)
+    ac = x.get("alt_compare") or {}
+    limits = _limit_bits(x)
+    limit_text = "、".join(limits) if limits else "预算与覆盖约束"
     out = [
         _claim("S08.1", "本章把展示方案与备选方案逐项对照，明确备选占优维度，并把实施决策留给内部审批。",
                role="lead", claim_type="MODEL_INTERPRETATION"),
     ]
     if multi:
-        alt_pre = x["alt"].get("prefix") or ""
-        out.append(_claim("S08.1", (
-            f"备选方案取与{subject}最接近的{x['alt_label']}。对照显示：{subject}最差经营贡献为{_ph('worst_contribution')}，"
-            f"备选方案为{{{{mr:CALC-MULTI.{alt_pre}worst}}}}；{subject}权利金占用为{_ph('net_premium')}，"
-            f"备选为{{{{mr:CALC-MULTI.{alt_pre}premium}}}}；{subject}资金峰值为{_ph('liquidity_peak')}，"
-            f"备选为{{{{mr:CALC-MULTI.{alt_pre}peak}}}}。"
-        )))
-        out.append(_claim("S08.1", (
-            "备选方案的优势在于结构更简单、单期保护更集中，若企业只想覆盖单一窗口或希望降低权利金支出，"
-            "备选具备比较价值；其代价是两期敞口未同时纳入管理，极端情景下的最差经营贡献弱于主推。"
-        ), claim_type="MODEL_INTERPRETATION"))
+        if not alt_pre:
+            out.append(_claim("S08.1", (
+                f"本轮在{limit_text}下仅不新增套保（基准）可行，没有其他可行备选，因此不作备选对照。"
+            )))
+            out.append(_claim("S08.1", (
+                "基准保留全部价格波动，不占用权利金与保证金，但不设成本边界；"
+                "限制来自预算与覆盖约束，待约束放宽后需重新测算其他结构。"
+            ), claim_type="MODEL_INTERPRETATION"))
+        else:
+            selection = _selection_sentence(x, with_label=True)
+            if selection and x.get("selection_kind") in ("manual", "model_alternative"):
+                out.append(_claim("S08.1", selection, claim_type="MODEL_INTERPRETATION"))
+            alt_desc = f"{compare_role}{x['alt_label']}（来源：{x['alt_source'] or '按最差经营贡献选取'}）"
+            out.append(_claim("S08.1", (
+                f"{alt_desc}。对照显示：{subject}最差经营贡献为{_ph('worst_contribution')}，"
+                f"{alt_desc}为{{{{mr:CALC-MULTI.{alt_pre}worst}}}}；{subject}权利金占用为{_ph('net_premium')}，"
+                f"{alt_desc}为{{{{mr:CALC-MULTI.{alt_pre}premium}}}}；{subject}资金峰值为{_ph('liquidity_peak')}，"
+                f"{alt_desc}为{{{{mr:CALC-MULTI.{alt_pre}peak}}}}。"
+            )))
+            if ac:
+                cov_text = (
+                    f"{compare_role}覆盖{ac['alt_period_text']}，多于{subject}的{ac['focus_period_text']}"
+                    if ac.get("coverage") == "alt" else
+                    f"{subject}覆盖{ac['focus_period_text']}，多于{compare_role}的{ac['alt_period_text']}"
+                    if ac.get("coverage") == "focus" else
+                    f"两者均覆盖{ac['focus_period_text']}"
+                    if ac.get("coverage") == "tie" else
+                    f"{subject}覆盖{ac['focus_period_text']}，{compare_role}覆盖{ac['alt_period_text']}，覆盖窗口不同"
+                )
+                out.append(_claim("S08.1", (
+                    f"对照结果：覆盖期间{cov_text}；"
+                    f"{_winner_phrase('最差经营贡献', ac.get('worst', 'tie'))}；"
+                    f"{_winner_phrase('权利金占用', ac.get('premium', 'tie'))}；"
+                    f"{_winner_phrase('资金峰值', ac.get('peak', 'tie'))}。"
+                ), claim_type="MODEL_INTERPRETATION"))
+            else:
+                out.append(_claim("S08.1", (
+                    "对照方案量化字段不完整，仅列示已披露指标，需人工复核覆盖期间与占优维度。"
+                ), claim_type="MODEL_INTERPRETATION"))
     else:
         out.append(_claim("S08.1", (
             "本数据包未提供备选方案的量化结果，本节仅就主推结构与基准、期货模式做定性对照。"
@@ -754,16 +1232,32 @@ def _s08(x: dict) -> list[dict]:
             "备选维度上，不新增套保在权利金支出与操作复杂度上占优，期货模式在零权利金与流动性上占优；"
             "主推结构则在成本边界可预期与有利方向保留之间取得平衡。"
         ), claim_type="MODEL_INTERPRETATION"))
+    if facts.is_compare_only:
+        conclusion = "结论止于评估：本轮仅作方案比较，尚未指定主推方案，参考方案与对照方案各有占优维度。"
+    elif facts.is_baseline:
+        if multi and not alt_pre:
+            conclusion = f"结论止于评估：本轮仅不新增套保（基准）可行，未新增合约腿，限制来自{limit_text}。"
+        else:
+            conclusion = "结论止于评估：不新增套保作为比较基准，保留全部价格波动但不设锁定边界。"
+    elif x.get("dominated") and x.get("stronger_count", 0) > 0 and _has(x, "stronger_candidates"):
+        owner = "模型首选方案" if x.get("selection_kind") in ("manual", "model_alternative") else subject
+        conclusion = (
+            f"结论止于评估：{owner}并非在所有维度占优，输入记录显示另有{_ph('stronger_candidates')}个可行方案"
+            "在最差经营贡献、权利金与资金峰值上均不劣且至少一项更优，需复核期限、覆盖与合约条款能否解释取舍，"
+            f"不宜直接认定{owner}更优。"
+        )
+    elif ac:
+        conclusion = (
+            f"结论止于评估：对照结果显示{subject}与{compare_role}在覆盖、最差经营贡献、权利金与资金峰值上各有取舍，"
+            f"是否采用{subject}需结合企业期限、预算与合同安排判断。"
+        )
+    else:
+        conclusion = "结论止于评估：各项指标需结合企业期限、预算与合同安排判断。"
+    if x.get("selection_kind") == "manual" and x.get("primary_label"):
+        conclusion = f"当前展示为人工指定方案，模型首选为{x['primary_label']}；" + conclusion
     out.extend([
         _claim("S08.2", (
-            (
-                "结论止于评估：本轮仅作方案比较，尚未指定主推方案，参考方案与备选方案各有占优维度。"
-                if facts.is_compare_only else
-                "结论止于评估：不新增套保作为比较基准，保留全部价格波动但不设锁定边界。"
-                if facts.is_baseline else
-                "结论止于评估：主推方案在边界可控、有利方向保留与管理成本三项标准上更为均衡，"
-                "但备选方案在部分维度占优。"
-            )
+            conclusion
             + "是否实施、实施规模与时点由企业结合预算、授信与合同安排自行决策"
             "［待人工］；本报告不构成任何投资或交易建议。"
         ), claim_type="MODEL_INTERPRETATION"),

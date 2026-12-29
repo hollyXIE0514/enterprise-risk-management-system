@@ -255,12 +255,19 @@ def _modes_table(view, block_id, owner, info) -> Block:
                 "con": _cell(_t("放弃有利波动；最差经营贡献 "), mr_ref(f"{run_id}.{fut_pre}worst")),
             }))
         if alt_pre:
+            ac = info.get("alt_compare") or {}
+            compare_role = "对照方案" if info.get("selection_kind") in ("manual", "model_alternative") or info.get("alt_source") == "模型首选" else "备选方案"
+            alt_cov = ac.get("alt_period_text") or "部分期间"
+            pro_alt = f"覆盖{alt_cov}"
+            if ac.get("worst") == "alt":
+                pro_alt += "；最差经营贡献较优"
+            con_alt = f"最差经营贡献 " if not ac or ac.get("worst") != "alt" else "最差经营贡献 "
             rows.append(Row(row_id="R3", cells={
-                "mode": _cell(_t(f"单腿/双单腿（{info['alt_label']}）")),
+                "mode": _cell(_t(f"{compare_role}（{info['alt_label']}）")),
                 "cost": _cell(_t("权利金 "), mr_ref(f"{run_id}.{alt_pre}premium"),
                               _t("，资金峰值 "), mr_ref(f"{run_id}.{alt_pre}peak")),
-                "pro": _cell(_t("结构直观、单期保护集中")),
-                "con": _cell(_t("两期未同时覆盖；最差经营贡献 "), mr_ref(f"{run_id}.{alt_pre}worst")),
+                "pro": _cell(_t(pro_alt)),
+                "con": _cell(_t(con_alt), mr_ref(f"{run_id}.{alt_pre}worst")),
             }))
         facts = info["facts"]
         if not facts.is_baseline:
@@ -270,6 +277,10 @@ def _modes_table(view, block_id, owner, info) -> Block:
                 pro, con = "上下边界可控、保留部分有利波动", "让渡部分有利波动；须以现货背景承接卖出义务"
             elif facts.has_sell_leg:
                 pro, con = "卖出权利金可抵扣部分买入支出", "卖出腿义务真实存在"
+            elif input_cost and not facts.has_buy_call and facts.has_buy_put:
+                pro, con = "销售回款下行保护、仅承担买入权利金", "不提供采购成本上限；支付权利金换取保护"
+            elif (not input_cost) and not facts.has_buy_put and facts.has_buy_call:
+                pro, con = "采购成本上行保护、仅承担买入权利金", "不提供销售回款下限；支付权利金换取保护"
             else:
                 pro, con = "边界清晰、仅承担买入权利金", "支付权利金换取保护，无卖出收入抵扣"
             rows.append(Row(row_id="R4", cells={
@@ -277,6 +288,13 @@ def _modes_table(view, block_id, owner, info) -> Block:
                 "cost": _cell(_t("净权利金 "), _mr("net_premium"), _t("，资金峰值 "), _mr("liquidity_peak")),
                 "pro": _cell(_t(pro)),
                 "con": _cell(_t(con)),
+            }))
+        elif not fut_pre and not alt_pre:
+            rows.append(Row(row_id="R2", cells={
+                "mode": _cell(_t("其他模式")),
+                "cost": _cell(_t("—")),
+                "pro": _cell(_t("—")),
+                "con": _cell(_t("本轮预算与覆盖约束下无其他可行方案")),
             }))
     else:
         rows = [
@@ -391,9 +409,13 @@ def _savings_table(view, block_id, owner, info) -> Block | None:
                 "monthly": _cell(_mr(f"scenario_saving_{i}_monthly")),
             }))
     if not rows:
-        return None
+        rows = [Row(row_id="R1", cells={
+            "base": _cell(_t("本轮仅基准可行，无其他可行对照方案")),
+            "saving": _cell(_t("—")),
+            "monthly": _cell(_t("—")),
+        })]
     return _table(block_id, "S05", "lite_tab_s05_saving", owner,
-                  "三层节省与月均折算（金额单位万元）",
+                  "节省额与月均折算（金额单位万元）",
                   [Column(key="base", label="对比基准", width="2.8fr"),
                    Column(key="saving", label="节省额", align="right", width="1.3fr"),
                    Column(key="monthly", label="折算月成本", align="right", width="1.3fr")],
@@ -524,61 +546,86 @@ def _alt_table(view, block_id, owner, info) -> Block:
     rows: list[Row] = []
     if multi:
         alt_pre = info["alt"].get("prefix") or ""
-        pre = next((r["prefix"] for r in info["params"]["rows"] if r["id"] == info["params"]["focus"]), "")
-        fw = nf[pre + "worst"].value
-        aw = nf[alt_pre + "worst"].value
-        fp = nf[pre + "premium"].value
-        ap = nf[alt_pre + "premium"].value
-        fk = nf[pre + "peak"].value
-        ak = nf[alt_pre + "peak"].value
-        winner_w = "主推方案" if fw >= aw else "备选方案"
-        winner_p = "主推方案" if fp <= ap else "备选方案"
-        winner_k = "主推方案" if fk <= ak else "备选方案"
-        rows = [
-            Row(row_id="R1", cells={
-                "dim": _cell(_t("最差经营贡献")),
-                "main": _cell(_mr("worst_contribution")),
-                "alt": _cell(mr_ref(f"{run_id}.{alt_pre}worst")),
-                "winner": _cell(_t(winner_w)),
-            }),
-            Row(row_id="R2", cells={
-                "dim": _cell(_t("权利金占用")),
-                "main": _cell(_mr("net_premium")),
-                "alt": _cell(mr_ref(f"{run_id}.{alt_pre}premium")),
-                "winner": _cell(_t(winner_p)),
-            }),
-            Row(row_id="R3", cells={
-                "dim": _cell(_t("资金峰值")),
-                "main": _cell(_mr("liquidity_peak")),
-                "alt": _cell(mr_ref(f"{run_id}.{alt_pre}peak")),
-                "winner": _cell(_t(winner_k)),
-            }),
-            Row(row_id="R4", cells={
-                "dim": _cell(_t("期间覆盖")),
-                "main": _cell(_t("、".join(f"{p.period_label}{p.name}" for p in info["facts"].parts) or "不新增合约")),
-                "alt": _cell(_t("、".join(
-                    f"{info['facts'].period_label(next((p.key for p in info['facts'].periods.values() if p.date == part.get('period')), ''))}{part.get('name', '')}"
-                    for part in next((r.get("parts") or [] for r in info["params"]["rows"] if r["id"] == info["alt_id"]), [])
-                ) or "不新增合约")),
-                "winner": _cell(_t(
-                    "主推方案" if len(info["facts"].parts) > len(next((r.get("parts") or [] for r in info["params"]["rows"] if r["id"] == info["alt_id"]), []))
-                    else "备选方案" if len(info["facts"].parts) < len(next((r.get("parts") or [] for r in info["params"]["rows"] if r["id"] == info["alt_id"]), []))
-                    else "各有侧重"
-                )),
-            }),
-            Row(row_id="R5", cells={
-                "dim": _cell(_t("结构复杂度")),
-                "main": _cell(_t(f"主推为{info['facts'].structure}，共{len(info['facts'].legs)}条合约腿")),
-                "alt": _cell(_t(f"备选为{info['alt_label']}")),
-                "winner": _cell(_t("待人工评估")),
-            }),
-            Row(row_id="R6", cells={
-                "dim": _cell(_t("结论留白")),
-                "main": _cell(_t("是否实施、规模与时点由企业决策")),
-                "alt": _cell(_t("可作为简化替代路径一并评估")),
-                "winner": _cell(_t("待人工评估")),
-            }),
-        ]
+        compare_role = "对照方案" if info.get("selection_kind") in ("manual", "model_alternative") or info.get("alt_source") == "模型首选" else "备选方案"
+        if not alt_pre:
+            limits = []
+            if _has(info["lift"], "premium_budget"):
+                limits.append("权利金上限")
+            if _has(info["lift"], "liquidity_budget"):
+                limits.append("资金上限")
+            if _has(info["lift"], "max_coverage"):
+                limits.append("覆盖比例上限")
+            limit_text = "、".join(limits) if limits else "预算与覆盖约束"
+            rows = [
+                Row(row_id="R1", cells={
+                    "dim": _cell(_t("备选方案")),
+                    "main": _cell(_t("本轮仅不新增套保（基准）可行")),
+                    "alt": _cell(_t("无其他可行备选")),
+                    "winner": _cell(_t("—")),
+                }),
+                Row(row_id="R2", cells={
+                    "dim": _cell(_t("限制原因")),
+                    "main": _cell(_t(limit_text)),
+                    "alt": _cell(_t("其他模式未通过约束筛选")),
+                    "winner": _cell(_t("待人工评估")),
+                }),
+                Row(row_id="R3", cells={
+                    "dim": _cell(_t("结论留白")),
+                    "main": _cell(_t("是否维持基准由企业决策")),
+                    "alt": _cell(_t("约束放宽后需重新测算")),
+                    "winner": _cell(_t("待人工评估")),
+                }),
+            ]
+        else:
+            ac = info.get("alt_compare") or {}
+            winner_map = {
+                "focus": info["subject"],
+                "alt": compare_role,
+                "tie": "持平",
+                "different": "覆盖窗口不同",
+            }
+
+            def _winner(key: str) -> str:
+                return winner_map.get(ac.get(key, "tie"), "持平")
+
+            rows = [
+                Row(row_id="R1", cells={
+                    "dim": _cell(_t("最差经营贡献")),
+                    "main": _cell(_mr("worst_contribution")),
+                    "alt": _cell(mr_ref(f"{run_id}.{alt_pre}worst")),
+                    "winner": _cell(_t(_winner("worst"))),
+                }),
+                Row(row_id="R2", cells={
+                    "dim": _cell(_t("权利金占用")),
+                    "main": _cell(_mr("net_premium")),
+                    "alt": _cell(mr_ref(f"{run_id}.{alt_pre}premium")),
+                    "winner": _cell(_t(_winner("premium"))),
+                }),
+                Row(row_id="R3", cells={
+                    "dim": _cell(_t("资金峰值")),
+                    "main": _cell(_mr("liquidity_peak")),
+                    "alt": _cell(mr_ref(f"{run_id}.{alt_pre}peak")),
+                    "winner": _cell(_t(_winner("peak"))),
+                }),
+                Row(row_id="R4", cells={
+                    "dim": _cell(_t("期间覆盖")),
+                    "main": _cell(_t(ac.get("focus_period_text") or "、".join(f"{p.period_label}{p.name}" for p in info["facts"].parts) or "不新增合约")),
+                    "alt": _cell(_t(ac.get("alt_period_text") or "—")),
+                    "winner": _cell(_t(_winner("coverage"))),
+                }),
+                Row(row_id="R5", cells={
+                    "dim": _cell(_t("结构复杂度")),
+                    "main": _cell(_t(f"{info['subject']}为{info['facts'].structure}，共{len(info['facts'].legs)}条合约腿")),
+                    "alt": _cell(_t(f"{compare_role}为{info['alt_label']}")),
+                    "winner": _cell(_t("待人工评估")),
+                }),
+                Row(row_id="R6", cells={
+                    "dim": _cell(_t("结论留白")),
+                    "main": _cell(_t("是否实施、规模与时点由企业决策")),
+                    "alt": _cell(_t(f"对照对象来源：{info.get('alt_source') or '按最差经营贡献选取'}")),
+                    "winner": _cell(_t("待人工评估")),
+                }),
+            ]
     else:
         fields = info["lift"]
         hs = fields.get("pessimistic_hedged")
@@ -620,10 +667,13 @@ def _alt_table(view, block_id, owner, info) -> Block:
                 "winner": _cell(_t("待人工评估")),
             }),
         ]
+    alt_col = "备选方案"
+    if multi:
+        alt_col = "对照方案" if info.get("selection_kind") in ("manual", "model_alternative") or info.get("alt_source") == "模型首选" else "备选方案"
     return _table(block_id, "S08", "lite_tab_s08_alt", owner, "方案利弊对比",
                   [Column(key="dim", label="对比维度", width="1.4fr"),
-                   Column(key="main", label="主推方案", width="2.5fr"),
-                   Column(key="alt", label="备选方案", width="2.5fr"),
+                   Column(key="main", label=info["subject"], width="2.5fr"),
+                   Column(key="alt", label=alt_col, width="2.5fr"),
                    Column(key="winner", label="占优方", width="1.1fr")],
                   rows)
 

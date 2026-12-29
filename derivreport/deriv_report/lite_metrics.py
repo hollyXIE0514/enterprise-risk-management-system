@@ -17,6 +17,12 @@ from decimal import Decimal
 from typing import Any
 
 from .contracts.logical import DirectionCode, LogicalView, ValueWithMeta
+from .lite_decision import (
+    extract_pricing_disclosure,
+    extract_recommendation,
+    normalize_dynamic_windows,
+    select_alternative,
+)
 from .lite_facts import build_plan_facts
 
 LITE_RUN_ID = "LITE-001"
@@ -298,6 +304,44 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
             put("premium_budget", _copy(nf["premium_cap"]))
         if nf.get("cap") is not None:
             put("liquidity_budget", _copy(nf["cap"]))
+        if nf.get("max_cover") is not None:
+            put("max_coverage", _copy(nf["max_cover"]))
+        elif params.get("max_cover") is not None:
+            derived("max_coverage", params["max_cover"], "ratio", "%", 2)
+        # 上游换模披露的数值字段原样纳入精炼版命名空间，供复核提示引用
+        for name, vm in nf.items():
+            if name.startswith("pricing_") and name not in out:
+                out[name] = _copy(vm, ref=f"CALC-MULTI.{name}")
+        disclosure, _ = extract_pricing_disclosure(params)
+        groups = disclosure.get("groups") if isinstance(disclosure, dict) else None
+        if isinstance(groups, list) and groups and "pricing_groups" not in out:
+            derived("pricing_groups", len(groups), "组", "组", 0)
+            switched = sum(
+                1 for g in groups if isinstance(g, dict)
+                and (g.get("switched") is True or str(g.get("switched")).strip().lower() in {"true", "1", "yes"})
+            )
+            derived("pricing_switch", switched, "组", "组", 0)
+        rec = extract_recommendation(params)
+        if rec.get("dominated") or rec.get("ai_stronger") is not None:
+            stronger = rec.get("ai_stronger") or 0
+            if stronger == 0 and rec.get("dominated"):
+                focus_vals = [nf.get(pre + suffix) for suffix in ("worst", "premium", "peak")]
+                if all(v is not None for v in focus_vals):
+                    fw, fp, fk = (v.value for v in focus_vals)
+                    for row in params.get("rows") or []:
+                        if row.get("id") in (params.get("focus"), "BASELINE"):
+                            continue
+                        other_pre = str(row.get("prefix") or "")
+                        ov = [nf.get(other_pre + suffix) for suffix in ("worst", "premium", "peak")]
+                        if any(v is None for v in ov):
+                            continue
+                        ow, op, ok = (v.value for v in ov)
+                        not_worse = ow >= fw and op <= fp and ok <= fk
+                        strictly_better = ow > fw or op < fp or ok < fk
+                        if not_worse and strictly_better:
+                            stronger += 1
+            derived("stronger_candidates", stronger, "个", "个", 0,
+                    note="来自上游 recommendation.dominated/ai_stronger")
         far_exp = facts.exposure_for("far")
         if far_exp is not None:
             far_cov = facts.covered_by_period.get("far")
@@ -481,12 +525,13 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
         if focus_worst is not None:
             others = [r for r in params["rows"] if r["id"] not in (params["focus"], "BASELINE")]
             futures_row = next((r for r in others if "期货" in str(r.get("label", ""))), None)
-            alt_row = max(others, key=lambda r: nf.get(r["prefix"] + "worst").value
-                          if nf.get(r["prefix"] + "worst") is not None else Decimal("-1e30")) if others else None
+            alt_row, _ = select_alternative(params, nf, str(params.get("focus")), params["rows"])
             for key, other_pre in (("baseline", base_pre),
                                    ("futures", futures_row["prefix"] if futures_row else None),
-                                   ("alternative", alt_row["prefix"] if alt_row else None)):
+                                   ("alternative", alt_row.get("prefix") if alt_row else None)):
                 if not other_pre or nf.get(other_pre + "worst") is None:
+                    continue
+                if key == "baseline" and params.get("focus") == "BASELINE":
                     continue
                 saving = focus_worst.value - nf[other_pre + "worst"].value
                 out[f"worst_saving_vs_{key}"] = _vm(saving, "元", "万元", 2, source_ref=LITE_RUN_ID, as_of=as_of)
@@ -535,6 +580,18 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
         out[f"unit_cost_futures_{i}"] = _vm(futures_cost, "元/吨", "元/吨", 2, source_ref=LITE_RUN_ID, as_of=as_of)
         improvement = (price - plan_cost) if direction == DirectionCode.INPUT_COST else (plan_cost - price)
         out[f"unit_improvement_{i}"] = _vm(improvement, "元/吨", "元/吨", 2, source_ref=LITE_RUN_ID, as_of=as_of)
+
+    # ---- 动态窗口：当前敏感量 / 未来剩余敞口（与名义覆盖量分开标注）----
+    for window in normalize_dynamic_windows(params):
+        key = window["key"]
+        if window.get("current") is not None:
+            out[f"{key}_current_sensitivity"] = _vm(
+                window["current"], "吨", "吨", 2, source_ref=LITE_RUN_ID, as_of=as_of,
+                assumption_note="当前净敏感量，与名义覆盖量口径不同")
+        if window.get("future") is not None:
+            out[f"{key}_future_exposure"] = _vm(
+                window["future"], "吨", "吨", 2, source_ref=LITE_RUN_ID, as_of=as_of,
+                assumption_note="价格与隐含波动率不变、未提前行权且首次观察完成假设下的未来剩余敞口")
 
     # ---- 情景层面：悲观情景对冲前后 ----
     pess = next((sc for sc in view.scenarios
