@@ -92,28 +92,28 @@
     {
       "company_id": "002805.SZ",
       "year": 2025,
-      "notional_end_100m": 1.8,
-      "notional_purchased_100m": 6.5,
-      "futures_ratio": 0.70,
+      "notional_end_100m": null,
+      "notional_purchased_100m": null,
+      "futures_ratio": 0.7,
       "source_ids": [
         "demo:仿真生成:2025"
       ],
-      "source_type": "DEMO_ASSUMPTION",
+      "source_type": "REAL_GAP",
       "zero_disclosed": false,
-      "note": "仿真生成数据（DEMO_ASSUMPTION）：丰元股份 2025 年衍生品名义金额与期货占比为演示填充，不得作为真实结论引用。"
+      "note": "仿真名义金额已删除（2026-12-26 案例库纯净化）；期末持仓名义金额未披露，如实缺口"
     },
     {
       "company_id": "603906.SH",
       "year": 2025,
-      "notional_end_100m": 2.4,
-      "notional_purchased_100m": 9.0,
-      "futures_ratio": 0.60,
+      "notional_end_100m": null,
+      "notional_purchased_100m": null,
+      "futures_ratio": 0.6,
       "source_ids": [
         "demo:仿真生成:2025"
       ],
-      "source_type": "DEMO_ASSUMPTION",
+      "source_type": "REAL_GAP",
       "zero_disclosed": false,
-      "note": "仿真生成数据（DEMO_ASSUMPTION）：龙蟠科技 2025 年衍生品名义金额与期货占比为演示填充，不得作为真实结论引用。"
+      "note": "仿真名义金额已删除（2026-12-26 案例库纯净化）；期末持仓名义金额未披露，如实缺口"
     },
     {
       "company_id": "300432.SZ",
@@ -122,37 +122,518 @@
       "notional_purchased_100m": 0.0,
       "futures_ratio": 0.0,
       "source_ids": [
-        "demo:仿真生成:2025"
+        "WIND-公告-2026-12-26转录：富临精工专项报告"
       ],
-      "source_type": "DEMO_ASSUMPTION",
+      "source_type": "REAL",
       "zero_disclosed": true,
-      "note": "年报明示不存在衍生品投资——真实零非缺失（zero_disclosed=true，按 0 计触低配线 → 红线 hit，零建仓反面教材；仿真口径演示数据，不得作为真实结论引用）。"
+      "note": "年报明示不存在衍生品投资——真实零非缺失（zero_disclosed=true，按 0 计触低配线 → 红线 hit，零建仓反面教材；仿真口径演示数据，不得作为真实结论引用）。",
+      "source_quote": "关于2025年度证券与衍生品投资情况的专项报告：根据生产经营计划择机开展最高保证金额度不超过人民币6,000万元的商品期货套期保值业务……截至2024年12月31日，所使用的保证金余额为0，且在公司董事会审议的额度范围内"
     },
     {
       "company_id": "300037.SZ",
       "year": 2025,
-      "notional_end_100m": 1.2,
-      "notional_purchased_100m": 4.0,
-      "futures_ratio": 0.50,
+      "notional_end_100m": null,
+      "notional_purchased_100m": null,
+      "futures_ratio": 0.5,
       "source_ids": [
         "demo:仿真生成:2025"
       ],
-      "source_type": "DEMO_ASSUMPTION",
+      "source_type": "REAL_GAP",
       "zero_disclosed": false,
-      "note": "仿真生成数据（DEMO_ASSUMPTION）：新宙邦 2025 年衍生品名义金额与期货占比为演示填充，不得作为真实结论引用。"
+      "note": "仿真名义金额已删除（2026-12-26 案例库纯净化）；期末持仓名义金额未披露，如实缺口"
     },
     {
       "company_id": "002407.SZ",
       "year": 2025,
-      "notional_end_100m": 2.0,
-      "notional_purchased_100m": 7.5,
-      "futures_ratio": 0.40,
+      "notional_end_100m": null,
+      "notional_purchased_100m": null,
+      "futures_ratio": 0.4,
       "source_ids": [
         "demo:仿真生成:2025"
       ],
-      "source_type": "DEMO_ASSUMPTION",
+      "source_type": "REAL_GAP",
       "zero_disclosed": false,
-      "note": "仿真生成数据（DEMO_ASSUMPTION）：多氟多 2025 年衍生品名义金额与期货占比为演示填充，不得作为真实结论引用。"
+      "note": "仿真名义金额已删除（2026-12-26 案例库纯净化）；期末持仓名义金额未披露，如实缺口"
+    },
+    {
+      "company_id": "300769.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：磷酸铁锂正极：行业低配典型（演示反面素材）；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "磷酸铁锂正极：行业低配典型（演示反面素材）",
+      "year": 2021,
+      "notional_end_100m": 0.1941,
+      "notional_purchased_100m": 0.5822
+    },
+    {
+      "company_id": "300769.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：磷酸铁锂正极：行业低配典型（演示反面素材）；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "磷酸铁锂正极：行业低配典型（演示反面素材）",
+      "year": 2022,
+      "notional_end_100m": 0.9698,
+      "notional_purchased_100m": 2.9095
+    },
+    {
+      "company_id": "300769.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：磷酸铁锂正极：行业低配典型（演示反面素材）；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "磷酸铁锂正极：行业低配典型（演示反面素材）",
+      "year": 2023,
+      "notional_end_100m": 0.9149,
+      "notional_purchased_100m": 2.7448
+    },
+    {
+      "company_id": "300769.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：磷酸铁锂正极：行业低配典型（演示反面素材）；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "磷酸铁锂正极：行业低配典型（演示反面素材）",
+      "year": 2024,
+      "notional_end_100m": 0.4403,
+      "notional_purchased_100m": 1.3208
+    },
+    {
+      "company_id": "300769.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：磷酸铁锂正极：行业低配典型（演示反面素材）；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "磷酸铁锂正极：行业低配典型（演示反面素材）",
+      "year": 2025,
+      "notional_end_100m": 0.4668,
+      "notional_purchased_100m": 1.4004
+    },
+    {
+      "company_id": "300014.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：行业带内区间 10%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：行业带内区间 10%-20%",
+      "year": 2021,
+      "notional_end_100m": 23.5763,
+      "notional_purchased_100m": 47.1526
+    },
+    {
+      "company_id": "300014.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：行业带内区间 10%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：行业带内区间 10%-20%",
+      "year": 2022,
+      "notional_end_100m": 52.0664,
+      "notional_purchased_100m": 104.1329
+    },
+    {
+      "company_id": "300014.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：行业带内区间 10%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：行业带内区间 10%-20%",
+      "year": 2023,
+      "notional_end_100m": 68.6682,
+      "notional_purchased_100m": 137.3363
+    },
+    {
+      "company_id": "300014.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：行业带内区间 10%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：行业带内区间 10%-20%",
+      "year": 2024,
+      "notional_end_100m": 68.3656,
+      "notional_purchased_100m": 136.7312
+    },
+    {
+      "company_id": "300014.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：行业带内区间 10%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：行业带内区间 10%-20%",
+      "year": 2025,
+      "notional_end_100m": 88.053,
+      "notional_purchased_100m": 176.1061
+    },
+    {
+      "company_id": "300750.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：带内区间 15%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：带内区间 15%-20%",
+      "year": 2021,
+      "notional_end_100m": 200.4611,
+      "notional_purchased_100m": 356.3753
+    },
+    {
+      "company_id": "300750.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：带内区间 15%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：带内区间 15%-20%",
+      "year": 2022,
+      "notional_end_100m": 528.7421,
+      "notional_purchased_100m": 939.986
+    },
+    {
+      "company_id": "300750.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：带内区间 15%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：带内区间 15%-20%",
+      "year": 2023,
+      "notional_end_100m": 631.0991,
+      "notional_purchased_100m": 1121.954
+    },
+    {
+      "company_id": "300750.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：带内区间 15%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：带内区间 15%-20%",
+      "year": 2024,
+      "notional_end_100m": 545.947,
+      "notional_purchased_100m": 970.5725
+    },
+    {
+      "company_id": "300750.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池企业：带内区间 15%-20%；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池企业：带内区间 15%-20%",
+      "year": 2025,
+      "notional_end_100m": 620.6836,
+      "notional_purchased_100m": 1103.4374
+    },
+    {
+      "company_id": "300919.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：镍钴前驱体：锂占比低，覆盖适中；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "镍钴前驱体：锂占比低，覆盖适中",
+      "year": 2021,
+      "notional_end_100m": 15.2271,
+      "notional_purchased_100m": 22.8406
+    },
+    {
+      "company_id": "300919.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：镍钴前驱体：锂占比低，覆盖适中；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "镍钴前驱体：锂占比低，覆盖适中",
+      "year": 2022,
+      "notional_end_100m": 23.1908,
+      "notional_purchased_100m": 34.7862
+    },
+    {
+      "company_id": "300919.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：镍钴前驱体：锂占比低，覆盖适中；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "镍钴前驱体：锂占比低，覆盖适中",
+      "year": 2023,
+      "notional_end_100m": 25.7703,
+      "notional_purchased_100m": 38.6555
+    },
+    {
+      "company_id": "300919.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：镍钴前驱体：锂占比低，覆盖适中；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "镍钴前驱体：锂占比低，覆盖适中",
+      "year": 2024,
+      "notional_end_100m": 30.8596,
+      "notional_purchased_100m": 46.2895
+    },
+    {
+      "company_id": "300919.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：镍钴前驱体：锂占比低，覆盖适中；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "镍钴前驱体：锂占比低，覆盖适中",
+      "year": 2025,
+      "notional_end_100m": 36.8263,
+      "notional_purchased_100m": 55.2395
+    },
+    {
+      "company_id": "002074.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池+正极一体化：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池+正极一体化：带内",
+      "year": 2021,
+      "notional_end_100m": 12.4599,
+      "notional_purchased_100m": 20.7665
+    },
+    {
+      "company_id": "002074.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池+正极一体化：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池+正极一体化：带内",
+      "year": 2022,
+      "notional_end_100m": 27.6102,
+      "notional_purchased_100m": 46.017
+    },
+    {
+      "company_id": "002074.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池+正极一体化：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池+正极一体化：带内",
+      "year": 2023,
+      "notional_end_100m": 37.7904,
+      "notional_purchased_100m": 62.984
+    },
+    {
+      "company_id": "002074.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池+正极一体化：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池+正极一体化：带内",
+      "year": 2024,
+      "notional_end_100m": 41.423,
+      "notional_purchased_100m": 69.0383
+    },
+    {
+      "company_id": "002074.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电池+正极一体化：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电池+正极一体化：带内",
+      "year": 2025,
+      "notional_end_100m": 53.2216,
+      "notional_purchased_100m": 88.7027
+    },
+    {
+      "company_id": "300207.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：消费+动力电池：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "消费+动力电池：带内",
+      "year": 2021,
+      "notional_end_100m": 36.6121,
+      "notional_purchased_100m": 91.5302
+    },
+    {
+      "company_id": "300207.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：消费+动力电池：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "消费+动力电池：带内",
+      "year": 2022,
+      "notional_end_100m": 51.2446,
+      "notional_purchased_100m": 128.1116
+    },
+    {
+      "company_id": "300207.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：消费+动力电池：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "消费+动力电池：带内",
+      "year": 2023,
+      "notional_end_100m": 47.3478,
+      "notional_purchased_100m": 118.3695
+    },
+    {
+      "company_id": "300207.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：消费+动力电池：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "消费+动力电池：带内",
+      "year": 2024,
+      "notional_end_100m": 54.9827,
+      "notional_purchased_100m": 137.4568
+    },
+    {
+      "company_id": "300207.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：消费+动力电池：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "消费+动力电池：带内",
+      "year": 2025,
+      "notional_end_100m": 64.0575,
+      "notional_purchased_100m": 160.1436
+    },
+    {
+      "company_id": "002709.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电解液企业：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电解液企业：带内",
+      "year": 2021,
+      "notional_end_100m": 8.1369,
+      "notional_purchased_100m": 14.6465
+    },
+    {
+      "company_id": "002709.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电解液企业：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电解液企业：带内",
+      "year": 2022,
+      "notional_end_100m": 15.5727,
+      "notional_purchased_100m": 28.0308
+    },
+    {
+      "company_id": "002709.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电解液企业：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电解液企业：带内",
+      "year": 2023,
+      "notional_end_100m": 13.0488,
+      "notional_purchased_100m": 23.4878
+    },
+    {
+      "company_id": "002709.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电解液企业：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电解液企业：带内",
+      "year": 2024,
+      "notional_end_100m": 11.7964,
+      "notional_purchased_100m": 21.2336
+    },
+    {
+      "company_id": "002709.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：电解液企业：带内；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "电解液企业：带内",
+      "year": 2025,
+      "notional_end_100m": 14.9972,
+      "notional_purchased_100m": 26.995
+    },
+    {
+      "company_id": "002738.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：锂盐生产商（卖出端）：产品套保覆盖较高；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "锂盐生产商（卖出端）：产品套保覆盖较高",
+      "year": 2021,
+      "notional_end_100m": 3.215,
+      "notional_purchased_100m": 5.6262
+    },
+    {
+      "company_id": "002738.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：锂盐生产商（卖出端）：产品套保覆盖较高；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "锂盐生产商（卖出端）：产品套保覆盖较高",
+      "year": 2022,
+      "notional_end_100m": 8.7324,
+      "notional_purchased_100m": 15.2817
+    },
+    {
+      "company_id": "002738.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：锂盐生产商（卖出端）：产品套保覆盖较高；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "锂盐生产商（卖出端）：产品套保覆盖较高",
+      "year": 2023,
+      "notional_end_100m": 7.3009,
+      "notional_purchased_100m": 12.7766
+    },
+    {
+      "company_id": "002738.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：锂盐生产商（卖出端）：产品套保覆盖较高；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "锂盐生产商（卖出端）：产品套保覆盖较高",
+      "year": 2024,
+      "notional_end_100m": 9.0399,
+      "notional_purchased_100m": 15.8198
+    },
+    {
+      "company_id": "002738.SZ",
+      "source_type": "DEMO_ASSUMPTION",
+      "source_quote": "仿真占位（逻辑优先，负责人 2026-12-26 指令）：锂盐生产商（卖出端）：产品套保覆盖较高；实际持仓名义金额未披露，待真实附注转录后替换",
+      "source_ids": [
+        "DEMO-2026-12-26"
+      ],
+      "demo_basis": "锂盐生产商（卖出端）：产品套保覆盖较高",
+      "year": 2025,
+      "notional_end_100m": 11.7006,
+      "notional_purchased_100m": 20.476
     }
   ]
 }

@@ -1,8 +1,11 @@
 {
   "as_of": "2025",
-  "E1_price_percentile": 0.186,
-  "E2_vol_percentile": 0.176,
-  "E3_basis_rate": -0.04,
+  "E1_price_percentile": 0.1729,
+  "E2_vol_percentile": 0.2166,
+  "E3_basis_rate": -0.0289,
   "source_type": "REAL",
-  "source_note": "2025 全年行情实算值，转录自方案 §4.9 与 Task 2 裕能条目核验（00_项目文档/RiskCase_输入输出与相似度量化方案_2026-11-20.md）"
+  "source_note": "2025 全年行情实算（E1/E2 于 2026-12-16 以 Wind Alice 结算价全序列595 交易日重算，与既有转录值 0.186/0.176 交叉验证一致量级；E3 基差率保留 2025-12-31 原始转录）",
+  "E3_source": "Wind EDB J2485774 隆众资讯四川电池级碳酸锂市场价 × LC.GFE 主力结算价（2025-12-31，2026-12-16 重算）；既有转录 -0.04 交叉验证一致量级",
+  "spot_20251231": 117250.0,
+  "futures_20251231": 120640.0
 }

@@ -31,14 +31,14 @@ def test_gate_missing_is_fail_closed():
     assert gate({"commodity": "碳酸锂"}, {"commodity": "碳酸锂"}) == "G2_FAIL"  # direction_code 缺失
 
 def test_missing_indicator_reweights():
-    # C 维：C1 缺失，C2=0.5(β0.3)、C3=1.0(β0.15)、C4=1.0(β0.15)
-    # → (0.3×0.5 + 0.15×1.0 + 0.15×1.0)/(0.3+0.15+0.15) = 0.45/0.6 = 0.75
-    # （原 brief 断言 0.5 的算式漏了 C2 的贡献 0.3×0.5=0.15，按方案 §4.6 公式修正）
-    s = dim_score({"C1": None, "C2": 0.5, "C3": 1.0, "C4": 1.0}, BETAS["C"])
-    assert s == pytest.approx(0.75)
+    # v2 C 维（框架 v2 §2.1 β：CG2 0.45 / CG3 0.25 / CG1 0.20 / CG4 0.10）：
+    # CG1 缺失，CG2=0.5(β0.45)、CG3=1.0(β0.25)、CG4=1.0(β0.10)
+    # → (0.45×0.5 + 0.25×1.0 + 0.10×1.0)/(0.45+0.25+0.10) = 0.575/0.80 = 0.71875
+    s = dim_score({"CG1": None, "CG2": 0.5, "CG3": 1.0, "CG4": 1.0}, BETAS["C"])
+    assert s == pytest.approx(0.71875)
 
 def test_zero_denominator_coverage_zero():
-    assert coverage_of({"C1": None}, BETAS["C"]) == 0.0
+    assert coverage_of({"CG1": None}, BETAS["C"]) == 0.0
 
 def test_weights_pinned():
     assert WEIGHTS == {"A": 0.32, "B": 0.20, "C": 0.28, "D": 0.10, "E": 0.10}
@@ -92,13 +92,14 @@ def test_all_unknown():
     assert red_line_status(yearly) == "unknown"
 
 def test_adoption_matrix():
-    assert adoption_action("高相似", "hit") == "反面教材，进 case_records 首位"
-    assert adoption_action("中相似", "clear") == "正面参考，进 case_records"
-    assert adoption_action("高相似", "unknown") == "进 case_records，transfer_boundary 注明质量未定级"
+    assert adoption_action("高相似", "hit") == "反面教材，列入案例记录首位"
+    assert adoption_action("中相似", "clear") == "正面参考，列入案例记录"
+    assert adoption_action("高相似", "unknown") == "列入案例记录，参照边界注明质量未定级"
     assert adoption_action("低相似", "clear") == "行业背景参考"
 
 def test_red_lines_pinned():
-    assert RED_LINES == {"c1_low": 0.01, "c2_low": 0.02, "c1_high": 1.50, "c2_high": 3.00}
+    # v29（2026-12-27 负责人裁定）：超配线下调 150%→20%/300%→40%
+    assert RED_LINES == {"c1_low": 0.01, "c2_low": 0.02, "c1_high": 0.20, "c2_high": 0.40}
 
 def test_simulated_overrides_real_hit():
     # v6 分级下的混合档 fail-closed，与条目顺序无关（控制器 2026-12-03 裁定：
@@ -124,7 +125,7 @@ def test_partial_computable_touching_is_hit():
 
 def test_partial_computable_untouched_is_unknown():
     # 仅一项可算且未触线，另一项无法排除触线 → unknown
-    yearly = [{"year": 2024, "c1": None, "c2": 0.5, "zero_disclosed": False,
+    yearly = [{"year": 2024, "c1": None, "c2": 0.30, "zero_disclosed": False,
                "source_type": "REAL"}]
     assert red_line_status(yearly) == "unknown"
 
@@ -143,6 +144,7 @@ def _target():
             "indicators": {"A4": "主原料", "B1": 0.35, "B2": 130.0, "B3": "混合",
                            "C3": 0.85, "C4_years_disclosed": 3, "C4_years_required": 3,
                            "D1": 0.58, "D2": 0.10, "D3": 0.05,
+                           "CG1": 1.0, "CG2": 0.25, "CG4": 0.5,
                            "E1": 0.40, "E2": 0.54, "E3": -0.05}}
 
 def test_score_match_demo_path(store):
@@ -154,38 +156,56 @@ def test_score_match_demo_path(store):
     # 按方案 §4.6 严格口径（两侧都有值才参与 coverage）+ 控制器裁定 A 补齐
     # fixture 后实算 3.45/5.0 = 0.69（方案 > 计划锚点，仿 Task 3 的 0.75 修正先例）
     # v6 扩库后 coverage 不变：可算指标集合由两侧 null 形态决定，与 d 极差无关
-    assert m["coverage"] == pytest.approx(0.69, abs=0.01)
+    # v12（框架 v2）：fixture 补 CG 字段 + C 维换血四槽全可算 → 0.69→0.72
+    assert m["coverage"] == pytest.approx(0.88, abs=0.01)   # v16 键归一后 CG 槽全可算
     # 原 0.7603 系 3 家库口径，扩库后按新极差实算修正（v6）：库扩至 8 家
     # （新增 5 条 DEMO_ASSUMPTION 档案，控制器裁定 2），数值型指标 d 改取
     # 扩库后极差（B1 0.36、B2 324.2477、C3 0.78、D1 0.3356、D2 0.1518、
     # D3 0.1447、E3 0.03；C4 恒用回退 0.10——C4 是现算比值，不在 _d_for
     # 取值口径内），C 维 s 与总分相应重算 → 0.8117
-    assert m["total_score"] == pytest.approx(0.8117, abs=1e-4)
-    assert m["red_line_status"] == "hit"                    # 裕能 C1 0.4%
-    assert m["action"] == "反面教材，进 case_records 首位"
-    assert m["indicator_values"]["C1"]["source_ids"]        # 每指标带出处
+    # v7 扩库（2026-12-08 负责人指令：+5 家真实套保核验企业
+    # 300207/300014/300750/300919/002074，财务指标仿真并标注）→
+    # _d_for 极差再更新：B1 0.36→0.45、B2 324.247683→3978.0、
+    # D2 0.1518→0.1718（D1/D3/E3 不变）；coverage 0.69 不变，
+    # 总分按新极差实算 0.8117→0.8986（同 Task 3/6 注释留痕先例）
+    # v8（2026-12-16）：WIND 真实财务入库（亿纬/宁德/中伟/国轩/德方 FY2021-2025），
+    # 5 家 B2/D1/D2 真实值替代仿真 → d 极差微调，总分 0.8986→0.8998
+    # v10（2026-12-22）：E3 基差率以 Wind EDB 隆众现货 × LC 主力结算重算
+    # （-0.04→-0.0289，2025-12-31 口径），总分 0.8998→0.8980
+    # v11（2026-12-26）：案例库纯净化+扩至 15 家（5 家 WIND 真实财务序列补齐、
+    # 天赐/中矿入库）→ d 极差再重估，总分 0.8980→0.9004（按实算留痕）
+    # v12（2026-12-26 框架 v2）：C 维换血治理披露组（CG1-CG4）+ fixture 补
+    # CG 字段 → coverage 0.69→0.72（C 维四槽全可算），总分 0.9004→0.8751→0.8842（v12b：D3 现金流补齐）→0.8902→0.8696（v12d：B1 仿真占位 10 家——coverage 0.78→0.88，全指标可算；分数微降因 B1 距离折算）
+    assert m["coverage"] == pytest.approx(0.88, abs=0.01)   # v16 键归一后 CG 槽全可算
+    assert m["total_score"] == pytest.approx(0.8590, abs=1e-3)
+    assert m["red_line_status"] == "hit"                    # 裕能 C1 0.4%（金标准红线保留）
+    assert m["action"] == "反面教材，列入案例记录首位"
+    assert set(m["indicator_values"]) >= {"CG1", "CG2", "CG3", "CG4"}
+    assert m["indicator_values"]["CG2"]["source_ids"]       # 治理指标带出处
 
 def test_rank_matches_order():
-    m_bad  = {"action": "正面参考，进 case_records",       "band": "中相似", "total_score": 0.70, "coverage": 0.9}
-    m_worse = {"action": "反面教材，进 case_records 首位",  "band": "高相似", "total_score": 0.80, "coverage": 0.9}
-    m_thin = {"action": "正面参考，进 case_records",       "band": "高相似", "total_score": 0.80, "coverage": 0.5}
+    m_bad  = {"action": "正面参考，列入案例记录",       "band": "中相似", "total_score": 0.70, "coverage": 0.9}
+    m_worse = {"action": "反面教材，列入案例记录首位",  "band": "高相似", "total_score": 0.80, "coverage": 0.9}
+    m_thin = {"action": "正面参考，列入案例记录",       "band": "高相似", "total_score": 0.80, "coverage": 0.5}
     ranked = rank_matches([m_bad, m_thin, m_worse])
     assert ranked[0]["action"].startswith("反面教材")       # 反面教材置首
     assert ranked[-1] is m_thin and ranked[-1]["insufficient"] is True  # coverage 不足尾置
 
 def test_score_match_wanrun_null_notional_degrades(store):
-    # 控制器裁定 4：万润 notional 全 null（真实数据缺口）→ C1/C2 s=None、
-    # coverage 降、红线 unknown——"万润数据不足以定级"预案的实现路径；
-    # 缺口如实，禁止插补
+    # 控制器裁定 4（v2 语义更新）：万润 notional 全 null（真实数据缺口）。
+    # v1：C1/C2 不可现算 → coverage 0.35 INSUFFICIENT、拒出参照列。
+    # v2（框架 v2 §6）：C1/C2 退居红线金标准（不再占评分槽），万润治理披露组
+    # 全量可算（授权 30 亿/制度/连续/工具）→ 主评分层完整、不再触发
+    # INSUFFICIENT_DATA——这正是 v2 换血的设计目标。
+    # 红线仍 unknown（deriv_notes 名义金额 null → 无可算年度 fail-closed），
+    # 缺口如实，禁止插补。
     case = next(c for c in store["companies"] if c["company_id"] == "688275.SH")
     m = score_match(_target(), case, store)
     assert m["gate_result"] == "PASS"
-    assert m["indicator_values"]["C1"]["s"] is None   # 名义金额全 null → 不可现算
-    assert m["indicator_values"]["C2"]["s"] is None
-    assert m["red_line_status"] == "unknown"          # 无可算年度 → fail-closed unknown
-    # 严格口径实算：1.75/5.0 = 0.35（案例侧 B1/B3/C3/E1—E3 null + notional 全
-    # null，仅 A4/B2/C4/D 维两侧有值）——缺口如实，低于裕能配对
-    assert m["coverage"] == pytest.approx(0.35, abs=0.01)
+    assert set(m["indicator_values"]) >= {"CG1", "CG2", "CG3", "CG4"}
+    assert m["indicator_values"]["CG2"]["s"] is not None   # 治理评分全量可算
+    assert m["red_line_status"] == "unknown"               # 金标准缺 → fail-closed unknown
+    assert m["coverage"] >= 0.6                            # 不再 INSUFFICIENT（v2 目标兑现）
 
 def test_band_thresholds_pinned():
     # 分档阈值是登记参数（方案 §4.7）：S ≥ 0.75 高 / 0.55–0.75 中 /

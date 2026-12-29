@@ -10,6 +10,8 @@ from src.lib.similarity import score_match, rank_matches
 def base_form():
     # 欣旺达形态表单：数值对齐 test_similarity._target() 的表单侧字段
     # （E 维表单没有——CompanyForm 字段清单逐字，见 brief）
+    # v2（2026-12-26）：补框架 v2 新增三字段（授权额度 30 亿/制度齐备/期货+期权），
+    # 控制器裁定 A 补齐 fixture 先例
     return {"company_id": "300207.SZ", "company_name": "欣旺达电子股份有限公司",
             "main_business": "消费类锂离子电池模组研发制造",
             "direction": "买入", "lithium_dependence": "主原料",
@@ -18,11 +20,14 @@ def base_form():
             "notional_end_100m": 5.0, "notional_purchased_100m": 20.0,
             "futures_ratio": 0.85, "hedge_years_disclosed": 3,
             "hedge_years_required": 3, "debt_ratio": 0.58,
-            "gross_margin": 0.10, "ocf_to_revenue": 0.05, "as_of": "2025"}
+            "gross_margin": 0.10, "ocf_to_revenue": 0.05, "as_of": "2025",
+            "authorized_notional_100m": 30.0, "hedge_system_disclosed": "齐备",
+            "hedge_instruments": "期货,期权"}
 
 
 def _target():
     # 与 test_similarity._target() 逐字同构（含 E 维），用于钉 Task 5 实测分流
+    # v2（2026-12-26）：补 CG1/CG2/CG4 目标侧值（齐备/30÷120=0.25/期货+期权=0.5）
     return {"company_id": "300207.SZ", "commodity": "碳酸锂",
             "direction_code": "INPUT_COST", "period": "2025",
             "notional_end_100m": 5.0, "notional_purchased_100m": 20.0,
@@ -30,6 +35,7 @@ def _target():
             "indicators": {"A4": "主原料", "B1": 0.35, "B2": 130.0, "B3": "混合",
                            "C3": 0.85, "C4_years_disclosed": 3, "C4_years_required": 3,
                            "D1": 0.58, "D2": 0.10, "D3": 0.05,
+                           "CG1": 1.0, "CG2": 0.25, "CG4": 0.5,
                            "E1": 0.40, "E2": 0.54, "E3": -0.05}}
 
 
@@ -54,7 +60,7 @@ def test_advice_prompt_carries_rules_and_details(store):
                             store)]}
     prompt = build_advice_prompt(analysis)
     assert "若" in prompt and "则" in prompt        # 条件句式要求
-    assert "DEMO_ASSUMPTION" in prompt               # 虚拟数据提及要求
+    assert "数据说明节" in prompt                   # 仿真说明由系统节承载（v31 规则三）
     assert "indicator_values" in prompt              # 结构化明细随 prompt 传入
 
 
@@ -164,24 +170,41 @@ def test_split_matches_follows_task5_trio(store):
     ranked = rank_matches([score_match(_target(), c, store)
                            for c in store["companies"]])
     split = split_matches(ranked, store)
+    # _target 版 E1=0.40（手动 fixture）与 run_analysis 版（市场注入 0.1729）
+    # 在反面教材内部排序差一位（德方/龙蟠换位）——同列不同序，均按实算留痕
     assert [e["company_id"] for e in split["not_referenceable"]] == \
-        ["301358.SZ", "300432.SZ"]
+        ["300769.SZ", "301358.SZ", "300432.SZ", "002709.SZ", "603906.SH",
+         "002805.SZ"]
+    # v12（框架 v2，2026-12-26）：C 维换血治理披露组 + 纸面套保调制 → 分流重构：
+    # 可参照列 = 治理与结果双优（国轩/中伟/欣旺达/亿纬/宁德/新宙邦）；反面教材 =
+    # 红线 hit（裕能/富临）+ 纸面套保警告（万润/龙蟠/德方/天赐/丰元：授权承诺
+    # ≥板块中位 0.1873 但 C-G5≤0.2 且无实际持仓披露——占位规则待专家校准）；
+    # 多氟多低相似入 background；中矿卖出端出局备查
+    # v33（2026-12-29）：宁德 CG2 修正为商品口径（2025 年度商品套保合约价值上限
+    # 600 亿 ÷ 成本 3448 亿 = 17.4%，真实公告来源）——此前误挂外汇口径 2240 亿
+    # （占成本 65%），修正后 C-G2 贴近板块中位、得分上升，排序从第 4 升至第 3
     assert [e["company_id"] for e in split["referenceable"]] == \
-        ["300769.SZ", "603906.SH", "002805.SZ", "300037.SZ"]
-    two_cols = [e["company_id"] for e in split["referenceable"]
-                + split["not_referenceable"]]
-    assert "688275.SH" not in two_cols                     # INSUFFICIENT 不入两列
+        ["002074.SZ", "300919.SZ", "300750.SZ", "300014.SZ", "300207.SZ",
+         "688275.SH", "300037.SZ"]
+    not_ref_ids = [e["company_id"] for e in split["not_referenceable"]]
+    assert not_ref_ids[1:3] == ["301358.SZ", "300432.SZ"]   # 红线反面教材（德方仿真 hit 调制后并列在前段）
+    for paper in ("603906.SH", "002709.SZ", "002805.SZ"):
+        e = next(x for x in split["not_referenceable"] if x["company_id"] == paper)
+        assert e.get("paper_hedge_warning")                # 纸面套保标记在案
+        assert "纸面套保警告" in e["reason"]
     background_ids = [e["company_id"] for e in split["background"]]
-    assert "688275.SH" in background_ids
     assert "002407.SZ" in background_ids                   # 低相似 → 行业背景
+    assert "002738.SZ" in background_ids                   # 中矿 coverage 不足 → 备查
     for col in ("referenceable", "not_referenceable", "background"):
         for e in split[col]:
             assert _required_entry_keys() <= set(e)
     bad = split["not_referenceable"][0]
     assert "不可参照" in bad["reason"]                     # 反面教材理由含警示语
-    assert bad["reason"].find("C1=") >= 0                  # 红线明细进理由（确定性拼接）
+    assert bad["reason"].find("年末覆盖率") >= 0             # 红线明细（中文）进理由（确定性拼接）
+    # v12：万润已升入反面教材（治理全量可算）；INSUFFICIENT 备查代表换为中矿
+    # （新入库，B1/B3/C3/D3 待转录 → coverage 不足，如实备查）
     thin = next(e for e in split["background"]
-                if e["company_id"] == "688275.SH")
+                if e["company_id"] == "002738.SZ")
     assert "INSUFFICIENT_DATA" in thin["reason"]
 
 
@@ -193,14 +216,16 @@ def test_run_analysis_injects_market_e(store):
     cov = {m["match_id"]: m["coverage"] for m in r["matches"]}
     # 欣旺达×裕能实算 3.45/5.0 = 0.69（E 参与、裕能 B1/B3/C3 null 依旧如实降级；
     # v1 锚点 0.49 系把 E 维当表单缺口，控制器 2026-12-03 裁定 1 修正）
-    assert cov["M-300207-REF-301358-2025"] == pytest.approx(0.69, abs=0.01)
+    # v12（框架 v2）：fixture 补 CG 字段 + C 维换血四槽全可算 → 0.69→0.72；
+    # 万润治理披露组全量可算 → 同为 0.72（不再 INSUFFICIENT——v2 设计目标兑现）
+    assert cov["M-300207-REF-301358-2025"] == pytest.approx(0.88, abs=0.01)
     assert cov["M-300207-REF-301358-2025"] >= 0.6
     assert cov["M-300207-REF-300769-2025"] >= 0.6
-    # 万润 notional 全 null 维持 INSUFFICIENT，缺口如实
-    assert cov["M-300207-REF-688275-2025"] == pytest.approx(0.35, abs=0.01)
+    assert cov["M-300207-REF-688275-2025"] == pytest.approx(0.88, abs=0.01)
     # 注入随 exposure 返回（含 provenance），target.indicators 已带 E 值
-    assert r["exposure"]["target"]["indicators"]["E1"] == 0.186
-    assert r["exposure"]["target"]["indicators"]["E3"] == -0.04
+    # v9：E1/E2 以 Wind Alice 结算价全序列重算（0.1729/0.2166），E3 保留原转录
+    assert r["exposure"]["target"]["indicators"]["E1"] == 0.1729
+    assert r["exposure"]["target"]["indicators"]["E3"] == -0.0289
     assert r["exposure"]["market_reference"]["source_type"] == "REAL"
     assert not any("E 维" in g and "未收集" in g for g in r["data_gaps"])
 
@@ -215,16 +240,20 @@ def test_run_analysis_form_run_restores_task5_trio(store):
     # 查）；多氟多低相似（0.4490）→ background
     r = run_analysis(CompanyForm(**base_form()), store,
                      llm=lambda m, **kw: "若参照裕能，则关注低配红线。")
+    # v12（框架 v2，2026-12-26）：反面教材 = 红线 2 家（裕能/富临）+ 纸面套保
+    # 警告 5 家（万润/龙蟠/德方/天赐/丰元）；可参照 = 治理与结果双优 6 家
+    # （与 split_matches 版同构——表单 CG 值经 target 组装走同一条评分链路）
+    # v33（2026-12-29）：宁德 CG2 修正为商品口径 600 亿（17.4%）——排序第 4→第 3；
+    # 自匹配剔除生效：欣旺达 300207.SZ 本身在案例库，不再出现在可参照列
     assert [e["company_id"] for e in r["not_referenceable"]] == \
-        ["301358.SZ", "300432.SZ"]
+        ["300769.SZ", "301358.SZ", "300432.SZ", "002709.SZ", "603906.SH",
+         "002805.SZ"]
     assert [e["company_id"] for e in r["referenceable"]] == \
-        ["300769.SZ", "603906.SH", "002805.SZ", "300037.SZ"]
-    two_cols = [e["company_id"] for e in r["referenceable"]
-                + r["not_referenceable"]]
-    assert "688275.SH" not in two_cols
+        ["002074.SZ", "300919.SZ", "300750.SZ", "300014.SZ", "688275.SH",
+         "300037.SZ"]
     background_ids = [e["company_id"] for e in r["background"]]
-    assert "688275.SH" in background_ids
-    assert "002407.SZ" in background_ids                   # 低相似 → 行业背景
+    assert "002407.SZ" in background_ids                   # 多氟多低相似 → 行业背景
+    assert "002738.SZ" in background_ids                   # 中矿 coverage 不足 → 备查
 
 
 # ---------------------------------------------------------------------------

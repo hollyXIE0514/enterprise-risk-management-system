@@ -18,7 +18,8 @@ import json
 from pathlib import Path
 
 TABLES = ("companies", "financials", "deriv_notes", "announcements",
-          "match_results", "market_reference")
+          "match_results", "market_reference", "products", "market_history",
+          "c_governance")
 
 # 项目根 = riskcase-app/（本文件 src/lib/ 上溯两级）。相对路径锚此解析：
 # 从仓库根或任意 CWD 启动不再静默读到空库（终审 2026-12-03 修 1）

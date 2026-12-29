@@ -12,15 +12,21 @@
 密钥只写不回显（GET 仅返回 configured 布尔）。
 """
 import os
+import re
+import json
+import secrets
 import shutil
+import time
+import urllib.parse
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ValidationError
 
-from src.lib import analyze, auth, qa, report, vstore
+from src.lib import analysis_flow, analyze, auth, company_view, pdf_export, qa, report, vstore
 from src.lib.analyze import CompanyForm
 from src.lib.data_store import load_all
 
@@ -171,9 +177,231 @@ def analyze_endpoint(req: AnalyzeRequest,
                                       audience=req.audience, extra_docs=extra_docs)
     except RuntimeError as exc:  # 案例库为空等 fail-loud
         raise HTTPException(500, str(exc)) from exc
-    return {**result,
-            "report_analyst": report.render_report(result, "analyst"),
-            "report_boss": report.render_report(result, "boss")}
+    flow = analysis_flow.build_analysis_flow(result, _STATE["store"],
+                                             PROJECT_ROOT / "data")
+    # v14 D：策略画像层注入 result（报告渲染与前端同源）
+    result["strategy_learning"] = flow.get("strategy_learning")
+    response = {**result,
+                "scatter": company_view.scatter_from_result(result, _STATE["store"]),
+                "analysis_flow": flow,
+                "bundle": analysis_flow.build_bundle(result["exposure"], flow, result, _STATE["store"]),
+                "report_analyst": report.render_report(result, "analyst",
+                                                       risk_quant=flow.get("risk_quant"),
+                                                       scenario_anchor=flow.get("scenario_anchor")),
+                "report_boss": report.render_report(result, "boss",
+                                                    risk_quant=flow.get("risk_quant"),
+                                                    scenario_anchor=flow.get("scenario_anchor"))}
+    # v36：每次分析完整存档（历史可回看/复用）；失败不影响本次响应
+    try:
+        response["history"] = _save_history(response)
+    except Exception:
+        pass
+    return response
+
+
+class ReportPdfRequest(BaseModel):
+    report: str   # render_report 产出的报告文本（report_analyst），确定性转排
+    filename: str | None = None   # 可选指定文件名；缺省从报告编号 RC 推导
+
+
+@app.post("/api/report/pdf")
+def report_pdf_endpoint(req: ReportPdfRequest,
+                        user: dict = Depends(require_roles("admin", "user"))) -> Response:
+    """报告 PDF 导出（v35）：文本 → PDF 确定性转排，不调 LLM、不重算分数。"""
+    if not req.report.strip():
+        raise HTTPException(400, "report 文本为空，无法导出")
+    try:
+        pdf = pdf_export.render_pdf(req.report)
+    except Exception as exc:   # fail-loud：排版失败不能静默返回坏文件
+        raise HTTPException(500, f"PDF 生成失败：{exc}") from exc
+    # v35b：文件名带报告编号（RFC 5987 UTF-8 编码中文，ASCII 兜底名保证老客户端不炸）
+    no = re.search(r"编号 (RC\d+)", req.report)
+    fname = req.filename or (f"RiskCase_套保风险分析报告_{no.group(1)}.pdf"
+                             if no else "RiskCase_套保风险分析报告.pdf")
+    return Response(pdf, media_type="application/pdf",
+                    headers={"Content-Disposition":
+                             "attachment; filename=\"riskcase-report.pdf\"; "
+                             f"filename*=UTF-8''{urllib.parse.quote(fname)}"})
+
+
+# ---------------------------------------------------------------------------
+# v35b：一次性下载令牌——浏览器原生下载不带 Authorization 头，前端先（带
+# 登录态）换一个 120s 单次令牌，再用 GET /api/download?dl= 触发浏览器原生
+# 下载。文件名完全由服务端 Content-Disposition 决定，不经过 blob/anchor
+# download 属性（用户 Edge 实测 blob 方案文件名退化为 GUID——弃用）。
+# ---------------------------------------------------------------------------
+
+_DL_TOKENS: dict[str, dict] = {}   # token -> {kind, report, bundle, filename, exp}
+
+
+class DownloadTokenRequest(BaseModel):
+    kind: str                      # "pdf"（report 转排）| "bundle_json"（原文下发）
+    filename: str | None = None
+    report: str | None = None      # kind=pdf 必填
+    bundle_json: str | None = None  # kind=bundle_json 必填
+
+
+def _issue_download_token(kind: str, filename: str | None,
+                          report: str | None, bundle_json: str | None) -> dict:
+    if kind not in ("pdf", "bundle_json"):
+        raise HTTPException(400, f"未知下载类型：{kind}")
+    if kind == "pdf" and not (report or "").strip():
+        raise HTTPException(400, "report 文本为空，无法导出")
+    if kind == "bundle_json" and not bundle_json:
+        raise HTTPException(400, "bundle_json 为空")
+    token = secrets.token_urlsafe(24)
+    _DL_TOKENS[token] = {"kind": kind, "report": report, "bundle": bundle_json,
+                         "filename": filename, "exp": time.time() + 120}
+    return {"token": token, "url": f"/api/download?dl={token}"}
+
+
+@app.post("/api/download/token")
+def download_token_endpoint(req: DownloadTokenRequest,
+                            user: dict = Depends(require_roles("admin", "user"))) -> dict:
+    return _issue_download_token(req.kind, req.filename, req.report, req.bundle_json)
+
+
+@app.get("/api/download")
+def download_endpoint(dl: str) -> Response:
+    """一次性令牌换取文件（无 Authorization 头——令牌即凭据，120s 单次有效）。"""
+    item = _DL_TOKENS.pop(dl, None)
+    if item is None or item["exp"] < time.time():
+        raise HTTPException(410, "下载令牌无效或已过期，请重新点击下载按钮")
+    if item["kind"] == "pdf":
+        try:
+            data = pdf_export.render_pdf(item["report"])
+        except Exception as exc:
+            raise HTTPException(500, f"PDF 生成失败：{exc}") from exc
+        media = "application/pdf"
+        no = re.search(r"编号 (RC\d+)", item["report"] or "")
+        fname = (item["filename"]
+                 or (f"RiskCase_套保风险分析报告_{no.group(1)}.pdf" if no
+                     else "RiskCase_套保风险分析报告.pdf"))
+        fallback = "riskcase-report.pdf"
+    else:
+        data = (item["bundle"] or "").encode("utf-8")
+        media = "application/json"
+        fname = item["filename"] or "CaseAnalysisBundle.json"
+        fallback = "caseanalysisbundle.json"
+    return Response(data, media_type=media,
+                    headers={"Content-Disposition":
+                             f'attachment; filename="{fallback}"; '
+                             f"filename*=UTF-8''{urllib.parse.quote(fname)}"})
+
+
+@app.get("/api/companies")
+def companies_endpoint(user: dict = Depends(require_roles("admin", "user"))) -> dict:
+    """案例库总览：全部企业卡片（覆盖率与红线状态，确定性计算）。"""
+    return {"companies": [company_view.company_card(c, _STATE["store"])
+                          for c in (_STATE["store"].get("companies") or [])]}
+
+
+# ---------------------------------------------------------------------------
+# v36：分析历史存档——每次 analyze 完整结果落盘（data/analysis_history/，
+# data/ 已 gitignore），可随时打开回看、复用表单参数（负责人需求：免重填）
+# ---------------------------------------------------------------------------
+
+def _hist_dir() -> Path:
+    d = _STATE.get("history_dir") or (PROJECT_ROOT / "data" / "analysis_history")
+    Path(d).mkdir(parents=True, exist_ok=True)
+    return Path(d)
+
+
+def _save_history(result: dict) -> dict:
+    """完整结果落盘 + 索引更新（新条目插队首部，封顶 200 条）。"""
+    saved_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    exp = result.get("exposure") or {}
+    m = re.search(r"编号 (RC\d+)", result.get("report_analyst") or "")
+    report_no = m.group(1) if m else f"RC{datetime.now().strftime('%y%m%d%H%M%S%f')[:10]}"
+    entry = {"report_no": report_no,
+             "saved_at": saved_at,
+             "company_name": exp.get("company_name") or "?",
+             "company_id": exp.get("company_id") or "?",
+             "commodity": exp.get("commodity") or "?",
+             "as_of": str(exp.get("as_of") or "?"),
+             "form": exp.get("form_summary") or {}}
+    path = _hist_dir() / f"{report_no}.json"
+    path.write_text(json.dumps({**result, "history": entry}, ensure_ascii=False),
+                    encoding="utf-8")
+    index_path = _hist_dir() / "index.json"
+    idx: list = []
+    if index_path.exists():
+        try:
+            idx = json.loads(index_path.read_text(encoding="utf-8"))
+        except Exception:
+            idx = []
+    idx = [x for x in idx if x.get("report_no") != report_no]
+    idx.insert(0, entry)
+    index_path.write_text(json.dumps(idx[:200], ensure_ascii=False), encoding="utf-8")
+    return entry
+
+
+@app.get("/api/history")
+def history_list_endpoint(user: dict = Depends(require_roles("admin", "user"))) -> dict:
+    index_path = _hist_dir() / "index.json"
+    if not index_path.exists():
+        return {"items": []}
+    try:
+        items = json.loads(index_path.read_text(encoding="utf-8"))
+    except Exception:
+        items = []
+    return {"items": items}
+
+
+@app.get("/api/history/{report_no}")
+def history_detail_endpoint(report_no: str,
+                            user: dict = Depends(require_roles("admin", "user"))) -> dict:
+    """取回单次分析的完整结果（与 /api/analyze 响应同构，前端可直接渲染）。"""
+    path = _hist_dir() / f"{report_no}.json"
+    if not path.exists():
+        raise HTTPException(404, f"历史报告不存在：{report_no}")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise HTTPException(500, f"历史报告读取失败：{exc}") from exc
+
+
+@app.delete("/api/history/{report_no}")
+def history_delete_endpoint(report_no: str,
+                            user: dict = Depends(require_roles("admin", "user"))) -> dict:
+    path = _hist_dir() / f"{report_no}.json"
+    if path.exists():
+        path.unlink()
+    index_path = _hist_dir() / "index.json"
+    if index_path.exists():
+        try:
+            idx = json.loads(index_path.read_text(encoding="utf-8"))
+        except Exception:
+            idx = []
+        idx = [x for x in idx if x.get("report_no") != report_no]
+        index_path.write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
+    return {"ok": True}
+
+
+@app.get("/api/products")
+def products_endpoint(user: dict = Depends(require_roles("admin", "user"))) -> dict:
+    """产品中心：期货品种列表（品种介绍/用途/交易所交易规则）。"""
+    return {"products": _STATE["store"].get("products") or []}
+
+
+@app.get("/api/products/{product_id}")
+def product_detail_endpoint(product_id: str,
+                            user: dict = Depends(require_roles("admin", "user"))) -> dict:
+    p = next((x for x in (_STATE["store"].get("products") or [])
+              if x.get("product_id") == product_id), None)
+    if p is None:
+        raise HTTPException(404, f"产品中心中不存在品种：{product_id}")
+    return p
+
+
+@app.get("/api/company/{company_id}")
+def company_detail_endpoint(company_id: str,
+                            user: dict = Depends(require_roles("admin", "user"))) -> dict:
+    """企业 Wiki 详情：档案 + 指标 + 缺口 + 相似企业 top N（确定性算分）。"""
+    detail = company_view.company_detail(company_id, _STATE["store"])
+    if detail is None:
+        raise HTTPException(404, f"案例库中不存在企业：{company_id}")
+    return detail
 
 
 @app.post("/api/ask")

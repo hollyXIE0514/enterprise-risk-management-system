@@ -40,12 +40,16 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-sm">
-      <h1 className="text-2xl font-semibold">登录</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        使用分配的账号密码登录后使用风险分析与案例问答。
-      </p>
+      <div className="anim-fade-up">
+        <h1 className="font-display text-3xl font-semibold tracking-wide text-ink">登录</h1>
+        <div className="mt-2.5 flex items-center gap-3">
+          <span className="h-px w-10 bg-brass" />
+          <p className="text-sm text-slate-500">使用分配的账号密码登录后使用风险分析与案例问答。</p>
+        </div>
+      </div>
 
-      <div className="mt-6 rounded-lg border border-slate-200 bg-white p-6">
+      <div className="anim-fade-up mt-6 rounded-xl border border-ink/10 bg-white p-6
+                      shadow-[0_8px_30px_rgba(11,27,43,0.08)]" style={{ animationDelay: "0.08s" }}>
         <label className="block text-sm">
           <span className="text-slate-700">用户名</span>
           <input

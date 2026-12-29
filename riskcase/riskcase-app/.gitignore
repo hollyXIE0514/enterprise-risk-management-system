@@ -1,3 +1,36 @@
-
 # Playwright MCP 测试产物
 .playwright-mcp/
+
+# 数据与运行产物：目录整体忽略，静态案例库数据表白名单放行
+# （入 Git 供 clone 后开箱可用；users.json 含账号哈希、analysis_history/
+#  为运行期产物，保持忽略；scenario_presets.json 为可选运行文件，缺失即兜底）
+data/**
+!data/
+!data/demo_form.yaml
+!data/companies.json
+!data/financials.json
+!data/deriv_notes.json
+!data/c_governance.json
+!data/announcements.json
+!data/market_reference.json
+!data/market_history.json
+!data/products.json
+!data/company_notice_txt/**
+vector_store/
+!vector_store/rows.json
+!vector_store/vectors.npy
+
+# Python / Node 构建产物
+__pycache__/
+*.pyc
+.pytest_cache/
+.next/
+node_modules/
+tsconfig.tsbuildinfo
+
+# 密钥
+.env
+.env*.local
+
+# 用户上传的企业资料 PDF
+uploads/

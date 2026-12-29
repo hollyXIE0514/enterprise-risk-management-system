@@ -64,6 +64,20 @@ def risk_stage(t):
     case = build_riskcase_case(case, ROOT/'derivative/RiskCase_data', garch=s['garch'])
     source = frozen_riskcase()
     result = {}
+
+    # v40：RiskCase→Derivative 数据分析包交付（演示口径）。包内容取自冻结风险包
+    # （合成字段原样透传，不混入真实数据），schema 对齐下游契约 risks() 校验；
+    # 交付件落盘 runtime/workbench/handoff/，前端在风险识别页展示交接过程。
+    from src.lib.delivery import make_handoff_bundle, finalize_sha256, validate_handoff
+    handoff = make_handoff_bundle(source)
+    handoff_sha = finalize_sha256(handoff)
+    handoff_err = validate_handoff(handoff)
+    (HOME/'handoff').mkdir(parents=True, exist_ok=True)
+    handoff_path = HOME/'handoff'/f'riskcase-to-derivative-{t["id"]}.json'
+    handoff_path.write_text(json.dumps(handoff, ensure_ascii=False, indent=1), encoding='utf8')
+    result.update(handoff=dict(file=str(handoff_path), sha256=handoff_sha,
+                               validated=(handoff_err is None),
+                               validation=handoff_err or '下游契约校验通过（risks()）'))
     class Assessed(Exception):
         pass
 

@@ -1,3 +1,106 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ── RiskCase 设计令牌：深墨蓝金融终端 × 铜金点缀 ────────────────── */
+:root {
+  --ink: #0b1b2b;          /* 深墨蓝：页头/主按钮/悬浮球 */
+  --ink-2: #12304a;        /* 深墨蓝-浅一档：渐变端/悬浮层 */
+  --petrol: #0e7490;       /* 石油青：主色（由 cyan-700 深化） */
+  --brass: #b45309;        /* 铜金：品牌点缀/关键强调 */
+  --paper: #f6f5f1;        /* 暖纸底色 */
+  --line: rgba(11, 27, 43, 0.1);
+  --font-display: Georgia, "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+}
+
+body {
+  background-color: var(--paper);
+  /* 细格网纹理：给大面积留白加入金融终端式的秩序感 */
+  background-image:
+    linear-gradient(var(--line) 0.5px, transparent 0.5px),
+    linear-gradient(90deg, var(--line) 0.5px, transparent 0.5px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+
+/* 数字统一等宽（金融数据纪律） */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* 标题衬线字（拉丁 Georgia × 中文宋体，机构报告气质） */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+/* 选区与滚动条：同色系精细化 */
+::selection { background: rgba(14, 116, 144, 0.22); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(11, 27, 43, 0.18);
+  border-radius: 6px;
+  border: 2px solid var(--paper);
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(11, 27, 43, 0.32); }
+
+/* ── 动效 ─────────────────────────────────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-fade-up { animation: fade-up 0.5s ease both; }
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.anim-pop { animation: pop-in 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-msg { animation: msg-in 0.25s ease both; }
+
+/* 悬浮球呼吸光环（克制：低频低透明度） */
+@keyframes halo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.35), 0 8px 24px rgba(11, 27, 43, 0.35); }
+  50% { box-shadow: 0 0 0 10px rgba(180, 83, 9, 0), 0 8px 24px rgba(11, 27, 43, 0.35); }
+}
+.anim-halo { animation: halo 2.6s ease-in-out infinite; }
+
+/* 打字中三点 */
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+.anim-dot { animation: dot-bounce 1.2s ease-in-out infinite; }
+
+
+/* ── 新色板工具类显式定义（theme.extend 加载异常时的兜底，语义与配置一致） ── */
+.bg-ink { background-color: var(--ink); }
+.bg-ink-2 { background-color: var(--ink-2); }
+.hover\:bg-ink-2:hover { background-color: var(--ink-2); }
+.bg-paper { background-color: var(--paper); }
+.bg-paper\/60 { background-color: rgba(246, 245, 241, 0.6); }
+.text-brass { color: var(--brass); }
+.text-brass-light { color: #d97706; }
+.bg-brass { background-color: var(--brass); }
+.bg-brass\/5 { background-color: rgba(180, 83, 9, 0.05); }
+.border-brass { border-color: var(--brass); }
+.border-brass\/40 { border-color: rgba(180, 83, 9, 0.4); }
+.border-brass-light { border-color: #d97706; }
+.hover\:border-brass:hover { border-color: var(--brass); }
+.hover\:border-brass-light:hover { border-color: #d97706; }
+.hover\:bg-brass:hover { background-color: var(--brass); }
+.hover\:text-white { color: #fff; }
+.text-petrol { color: var(--petrol); }
+.bg-petrol { background-color: var(--petrol); }
+.border-petrol { border-color: var(--petrol); }
+.border-petrol\/50 { border-color: rgba(14, 116, 144, 0.5); }
+.hover\:border-petrol\/50:hover { border-color: rgba(14, 116, 144, 0.5); }
+.focus\:border-petrol:focus { border-color: var(--petrol); }
+.focus\:ring-petrol:focus { --tw-ring-color: var(--petrol); }
+.ring-petrol { --tw-ring-color: var(--petrol); }
+.group:hover .group-hover\:bg-petrol { background-color: var(--petrol); }
+.hover\:bg-ink-2:hover { background-color: var(--ink-2); }
