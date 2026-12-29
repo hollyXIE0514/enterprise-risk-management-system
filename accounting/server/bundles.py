@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from engine.models import InstrumentKind, money, ratio
 
-from . import documents, instrument_terms, ratio_policy, service
+from . import documents, instrument_terms, ratio_policy, service, upstream_store
 
 
 class BundleError(ValueError):
@@ -130,6 +130,14 @@ def _terms(proposal: dict, exposure: dict) -> dict:
     return terms
 
 
+def _archive_upstream(conn: sqlite3.Connection, payload: dict) -> None:
+    """把本次导入收到的三份原始包存入血缘档案（同 bundle_id 幂等更新）。"""
+    for bundle_type in ("case", "derivatives", "report"):
+        bundle = payload.get(bundle_type)
+        if isinstance(bundle, dict) and bundle.get("bundle_id"):
+            upstream_store.record(conn, bundle_type, bundle, status="imported")
+
+
 def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: str | None = None) -> dict:
     from . import mode
 
@@ -147,6 +155,9 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
         (case.get("task_id"), case.get("generation_id")),
     ).fetchone()
     if existing_link is not None:
+        # 旧版导入流程可能未存档原始包；重复导入时顺便补齐，不重建关系。
+        _archive_upstream(conn, payload)
+        conn.commit()
         relations = []
         for row in conn.execute(
             "SELECT id, ratio, status FROM hedge_relation WHERE id = ?",
@@ -401,6 +412,7 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
                               {"relations": len(created_relations), "gaps": len(gaps),
                                **({"actor": actor} if actor else {})},
                               deletes, [])
+    _archive_upstream(conn, payload)
     conn.commit()
     return {
         "batchId": batch_id,

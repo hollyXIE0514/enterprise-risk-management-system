@@ -49,6 +49,23 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(link["case_bundle_id"], "CASE-DEMO-0001")
         self.assertEqual(link["derivatives_bundle_id"], "DERIV-DEMO-0001")
 
+    def test_import_archives_upstream_bundles_for_lineage(self):
+        result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        relation_id = result["relations"][0]["relationId"]
+        rows = self.conn.execute(
+            "SELECT bundle_type, bundle_id, payload_hash, status FROM upstream_bundle ORDER BY bundle_type"
+        ).fetchall()
+        self.assertEqual([row["bundle_type"] for row in rows], ["case", "derivatives", "report"])
+        self.assertTrue(all(row["status"] == "imported" and len(row["payload_hash"]) == 64 for row in rows))
+        lineage = service.relation_lineage(self.conn, relation_id)
+        self.assertEqual({item["bundleType"] for item in lineage["upstreamBundles"]},
+                         {"case", "derivatives", "report"})
+        self.assertEqual(len(lineage["upstreamBundles"]), 3)
+        # Re-import is idempotent for both relations and raw archive.
+        duplicate = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
+        self.assertTrue(duplicate["duplicate"])
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM upstream_bundle").fetchone()[0], 3)
+
     def test_imported_instrument_kind_is_chinese(self):
         result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
         relation_id = result["relations"][0]["relationId"]

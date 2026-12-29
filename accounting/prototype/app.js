@@ -1368,14 +1368,17 @@
     const entries = (d.relation && d.relation.entries) || [];
     const reserve = (d.relation && d.relation.reserveRoll) || {};
     const audits = d.audit || [];
+    const emptyBundleMessage = d.bundleLink
+      ? "这条关系有上游链路编号，但上游原始包未存档；请检查导入流程或重新导入。"
+      : "暂无上游原始包；这条关系是手工创建，或尚未导入上游数据包。";
     const bundleRows = bundles.map((b) => `
       <tr class="no-hover">
         <td>${esc(b.bundleType)}</td>
         <td class="mono" style="font-size:11px">${esc(b.bundleId)}</td>
-        <td>${esc(b.producer)}</td>
+        <td>${esc(b.producer || "—")}</td>
         <td>${b.status === "imported" ? '<span class="pill green">已入库</span>' : `<span class="pill amber">${esc(b.status)}</span>`}</td>
         <td class="mono" style="font-size:10px">${esc((b.sha256 || "").slice(0, 16))}…</td>
-      </tr>`).join("") || '<tr class="no-hover"><td colspan="5" class="muted">暂无上游原始包；这条关系是手工创建，或尚未导入上游数据包。</td></tr>';
+      </tr>`).join("") || `<tr class="no-hover"><td colspan="5" class="muted">${esc(emptyBundleMessage)}</td></tr>`;
 
     const auditRows = audits.slice(-20).reverse().map((a) => `
       <div class="tl-item">
@@ -1394,7 +1397,7 @@
     </div>
 
     <div class="grid-4">
-      <div class="card kpi"><div class="label">上游包</div><div class="value">${bundles.length}<small>个</small></div><div class="foot"><span>原始 JSON 已存档</span></div></div>
+      <div class="card kpi"><div class="label">上游包</div><div class="value">${bundles.length}<small>个</small></div><div class="foot"><span>${bundles.length ? "原始 JSON 已存档" : "上游原始包未存档"}</span></div></div>
       <div class="card kpi"><div class="label">估值</div><div class="value">¥ ${fmt0(val.instrumentFV || 0)}</div><div class="foot"><span>工具变动 · 项目 ¥ ${fmt0(val.hedgedPV || 0)}</span></div></div>
       <div class="card kpi"><div class="label">测试</div><div class="value">${tests.length}<small>次</small></div><div class="foot"><span>${tests[0] ? "最近抵销 " + pct(tests[0].offset) : "尚未测试"}</span></div></div>
       <div class="card kpi"><div class="label">凭证 / 储备</div><div class="value">${entries.length}<small>张</small></div><div class="foot"><span>期末储备 ¥ ${fmt0(reserve.closing || 0)}</span></div></div>
