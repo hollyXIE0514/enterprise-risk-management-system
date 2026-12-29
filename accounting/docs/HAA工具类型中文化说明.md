@@ -22,4 +22,4 @@
 
 - 新增 `BundleTests.test_imported_instrument_kind_is_chinese`：同时覆盖新导入和
   模拟旧数据中英文 `instrumentKindLabel` 的兼容。
-- HAA 全量测试：**442 条通过，1 条跳过**。
+- HAA 全量测试：**446 条通过，1 条跳过**。

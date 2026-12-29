@@ -29,4 +29,4 @@ report 的 bundle_id。
 - 新增 `BundleTests.test_import_archives_upstream_bundles_for_lineage`：导入后
   `upstream_bundle` 为 case / derivatives / report 三条，血缘接口返回 3 条，重复导入计数不变。
 - 当前三条湖南裕能账簿和一份期间区间备份均已显示 3 条原始包；默认 demo 无 bundle_link 不受影响。
-- HAA 全量测试：**442 条通过，1 条跳过**。
+- HAA 全量测试：**446 条通过，1 条跳过**。

@@ -21,4 +21,4 @@ HAA 的敞口 `notional` 字段按风险类型表达不同内容：外汇/利率
 
 - `test_tonne_unit_is_displayed_as_tong`：构造 unit=tonne 的上游包，导入后数据库和 bootstrap
   都显示“40 吨”。
-- HAA 全量测试：**442 条通过，1 条跳过**。
+- HAA 全量测试：**446 条通过，1 条跳过**。

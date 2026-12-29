@@ -352,7 +352,7 @@ def reserve_csv(conn: sqlite3.Connection, relation_id: str) -> str:
 
 def _tests(conn: sqlite3.Connection, relation_id: str) -> list[dict]:
     rows = conn.execute(
-        "SELECT * FROM effectiveness_test WHERE relation_id = ? ORDER BY test_date DESC, id DESC",
+        "SELECT * FROM effectiveness_test WHERE relation_id = ? ORDER BY test_date DESC, rowid DESC",
         (relation_id,),
     ).fetchall()
     return [

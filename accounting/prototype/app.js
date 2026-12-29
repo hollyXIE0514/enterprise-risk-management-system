@@ -3708,7 +3708,10 @@
         try {
           const pkg = JSON.parse(String(reader.result || "{}"));
           window.HAAApi.post("/api/bundles/import", pkg)
-            .then((res) => refreshFromApi().then(() => toast(`数据包已接入：${res.relations.length} 条关系，${res.gaps.length} 个缺口`)))
+            .then((res) => refreshFromApi().then(() => toast(
+              res.status === "UPDATED_FOR_REVIEW"
+                ? `上游变更已自动同步：${res.relations.length} 条关系，需重新复核`
+                : `数据包已接入：${res.relations.length} 条关系，${res.gaps.length} 个缺口`)))
             .catch((err) => toast(err.message));
         } catch (err) {
           toast("JSON 解析失败：" + err.message);

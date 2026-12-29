@@ -190,11 +190,14 @@ python3 -m server.market_feed --db server/haa.db
 
 - 只接收 `outcome=SUCCESS`、`identity_status=CONFIRMED` 的包
 - 两个包的 `generation_id` 必须一致，`case_bundle_id` 必须对上
-- 可指定数量 = `open_quantity − hedge_existing`，锁价部分不计
+- 可指定数量 = `open_quantity − hedge_existing`，锁价部分不计；有 `designated_quantity` 时取实际指定量
 - `locked + open ≠ quantity` 或存在未解释差额时拒收
 - 只有 `branch_status=QUANTIFIED` 且模型运行 `CHECKED` 才进入建关系
 - 估值结果缺失时关系照建，缺口写入 `bundle_link.gaps_json`
 - 生成的关系统一为待复核，不自动审批、不自动出凭证
+- 同一 `task_id` 的 DerivativesBundle 内容哈希变化（新 generation 或内容更正）时，按 `exposure_id` 自动同步已有关系，不新建重复关系：数量、比率、日期、对手方、价格条款、估值模型和估值结果一起更新，关系版本加一并送回复核；返回 `status=UPDATED_FOR_REVIEW`
+- 自动同步涉及已关账期间时拒绝且不改数据；已终止关系不自动重开；新增 exposure 不静默新建
+- 原始包哈希不变时仍按 `ALREADY_IMPORTED` 幂等返回
 
 `POST /api/bundles/export` 按关系导出会计包，带 `case_bundle_id`、`derivatives_bundle_id`、`report_bundle_id` 和缺口。
 
