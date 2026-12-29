@@ -189,7 +189,7 @@
 
     const kpis = [
       { label: "在效套期关系", value: active.length, unit: "个", foot: `<span class="delta flat">含预警 ${warning} 个</span><span>覆盖 ${riskCount} 类风险</span>` },
-      { label: "敞口覆盖率", value: String(coverage), unit: "%", foot: `<span class="delta flat">按敞口金额加权</span>` },
+      { label: "敞口覆盖率", value: String(coverage), unit: "%", foot: `<span class="delta flat">按敞口名义规模加权</span>` },
       { label: "现金流量套期储备", value: `¥ ${fmt0(reserve)}`, foot: `<span class="delta up">+60,000</span><span>本月增加</span>` },
       { label: "本期无效部分（净额）", value: `${ineff < 0 ? "−" : ""}¥ ${fmt0(Math.abs(ineff))}`, foot: `<span class="delta down">占工具变动 ${pct(Math.abs(ineff) / totalFV)}</span>` },
     ];
@@ -686,7 +686,7 @@
       return `<div class="grid-4">
         <div class="card kpi"><div class="label">敞口笔数</div><div class="value">${exposures.length}<small>笔</small></div><div class="foot"><span>覆盖 ${risks} 类风险</span></div></div>
         <div class="card kpi"><div class="label">未套保敞口</div><div class="value">${open.length}<small>笔</small></div><div class="foot"><span>${openLabel}</span></div></div>
-        <div class="card kpi"><div class="label">加权覆盖率</div><div class="value">${weighted}<small>%</small></div><div class="foot"><span>按敞口金额加权</span></div></div>
+        <div class="card kpi"><div class="label">加权覆盖率</div><div class="value">${weighted}<small>%</small></div><div class="foot"><span>按敞口名义规模加权</span></div></div>
         <div class="card kpi"><div class="label">待处理异常</div><div class="value">${anomalies}<small>笔</small></div><div class="foot"><span>${anomalies ? "部分套保低于下限" : "无低于下限"}</span></div></div>
       </div>`;
     })()}
@@ -694,7 +694,7 @@
       <div class="card-head"><h2>敞口台账</h2><span class="sub">按到期日排序</span></div>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>敞口</th><th>项目性质</th><th>风险</th><th class="num">金额</th><th>到期日</th><th>套保比例</th><th>状态</th><th>内部对手方</th></tr></thead>
+          <thead><tr><th>敞口</th><th>项目性质</th><th>风险</th><th class="num">名义金额 / 数量</th><th>到期日</th><th>套保比例</th><th>状态</th><th>内部对手方</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
@@ -918,7 +918,7 @@
             <dt>项目描述</dt><dd>${r.hedged.desc}</dd>
             <dt>单据编号</dt><dd>${r.hedged.ref}</dd>
             <dt>项目性质</dt><dd>${r.hedged.kind}</dd>
-            <dt>金额</dt><dd>${r.hedged.amountLabel}</dd>
+            <dt>数量 / 金额</dt><dd>${r.hedged.amountLabel}</dd>
             <dt>预计到期</dt><dd>${r.hedged.period}</dd>
           </dl>
         </div>
@@ -929,7 +929,7 @@
           <dl class="def-list">
             <dt>工具类型</dt><dd>${r.instrument.kind}</dd>
             <dt>合约编号</dt><dd>${r.instrument.ref}</dd>
-            <dt>名义金额</dt><dd>${r.instrument.notionalLabel}</dd>
+            <dt>名义金额 / 数量</dt><dd>${r.instrument.notionalLabel}</dd>
             <dt>价格条款</dt><dd>${r.instrument.rate}</dd>
             <dt>估值模型（上游）</dt><dd>${esc(r.valuation.modelLabel || "上游未提供")}${r.valuation.model ? ` <span class="hint">${esc(r.valuation.model)}</span>` : ""}</dd>
             <dt>存续期间</dt><dd>${r.instrument.start} 至 ${r.instrument.end}</dd>
@@ -2443,7 +2443,7 @@
       { key: "doc", label: "书面指定文件", ok: !!exp, note: "提交后自动生成指定备忘录，双人复核" },
       { key: "econ", label: "经济关系成立", ok: !!exp, note: exp ? "工具与项目面临同一被套期风险，方向相反" : "待选择敞口后判断" },
       { key: "credit", label: "信用风险不占主导", ok: !!exp, note: "对手方为 AA 级以上金融机构" },
-      { key: "ratio", label: "套期比率合理", ok: !!exp && ratio >= 0.8 && ratio <= 1.25, warn: !exp || ratio < 0.8, note: exp ? `当前比率 ${ratio.toFixed(2)}，内控区间 0.80–1.25` : "待选择敞口并填写名义金额" },
+      { key: "ratio", label: "套期比率合理", ok: !!exp && ratio >= 0.8 && ratio <= 1.25, warn: !exp || ratio < 0.8, note: exp ? `当前比率 ${ratio.toFixed(2)}，内控区间 0.80–1.25` : "待选择敞口并填写名义金额 / 数量" },
     ];
     return { exp, notional, ratio, items };
   }
@@ -2501,7 +2501,7 @@
         </select>
       </div>
       <div class="field">
-        <label>名义金额（原币）</label>
+        <label>名义金额 / 数量（原币）</label>
         <input id="f-notional" type="number" value="${d.notional}" placeholder="例如 2400000">
       </div>
       <div class="field">
@@ -2529,7 +2529,7 @@
         <dt>套期类型</dt><dd>${d.hedgeType === "fair_value" ? "公允价值套期" : "现金流量套期"}</dd>
         <dt>被套期项目</dt><dd>${exp.desc}（${exp.ref}）</dd>
         <dt>项目性质</dt><dd>${exp.kind}</dd>
-        <dt>金额</dt><dd>${exp.amountLabel}</dd>
+        <dt>名义规模</dt><dd>${exp.amountLabel}</dd>
         <dt>套期工具</dt><dd>${d.type}，名义 ${Number(d.notional).toLocaleString("zh-CN")} ${exp.currency}</dd>
         <dt>价格条款</dt><dd>${esc(d.rate) || "—"}</dd>
         <dt>对手方</dt><dd>${d.counterparty}</dd>
@@ -3454,7 +3454,7 @@
       designatedAt: "2026-12-31",
       method: "定性经济关系分析 + 美元抵销法",
       objective: `对冲${exp.desc}的${exp.risk}，降低报表波动。`,
-      strategy: `按敞口金额 ${d.notional} 指定${d.type}，期限与敞口到期日匹配。`,
+      strategy: `按敞口名义规模 ${d.notional} 指定${d.type}，期限与敞口到期日匹配。`,
       ineffectiveReason: "工具与项目的期限或点数存在小幅差异。",
       ratioBasis: `工具名义金额 ${d.notional} 与敞口 ${exp.amountLabel} 之比。`,
       valuation: { instrumentFV: 0, hedgedPV: 0, effective: 0, ineffective: 0, offset: 1, reserve: 0 },

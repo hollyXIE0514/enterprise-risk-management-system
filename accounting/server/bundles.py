@@ -260,8 +260,9 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
             relation_id = f"{base_id}-{suffix}"
 
         quantity_unit = "吨" if unit == terms.get("notional_unit") == "tonne" else ""
+        display_unit = quantity_unit or ("吨" if str(unit).strip().lower() == "tonne" else unit)
         commodity = exposure.get('commodity_role', {}).get('value', '商品')
-        description = f"{commodity} {eligible} {quantity_unit or unit}".strip()
+        description = f"{commodity} {eligible} {display_unit}".strip()
         relation = {
             "id": relation_id,
             "name": f"{case['company_name']} {description} 套期",
@@ -314,7 +315,7 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
             (exposure["exposure_id"], company_id, exposure["exposure_id"], description, hedged_kind,
              relation["hedged"]["risk"], terms["currency"], str(eligible), maturity.isoformat(),
              float(cover), json.dumps({"desc": description, "pair": description,
-                                       "amountLabel": f"{eligible} {unit}".strip(),
+                                       "amountLabel": f"{eligible} {display_unit}".strip(),
                                        "direction": "付" if exposure.get("direction", {}).get("value") == "INPUT_COST" else "收",
                                        "relationId": relation_id}, ensure_ascii=False)),
         )
@@ -340,7 +341,7 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
              str(cover), relation["designated_on"], relation["method"], relation["hedged"]["risk"],
              description, "按上游敞口与产品建议指定套期关系。", "以未锁价、未对冲部分为限。",
              f"工具 {instrument_notional} / 可指定 {eligible}", json.dumps(relation, ensure_ascii=False),
-             json.dumps({"amountLabel": f"{eligible} {quantity_unit or unit}".strip(),
+             json.dumps({"amountLabel": f"{eligible} {display_unit}".strip(),
                          "quantityUnit": quantity_unit,
                          "notionalLabel": f"{instrument_notional} {quantity_unit or terms['currency']}",
                          "rate": instrument_terms.price_summary(terms), "instrumentKindLabel": InstrumentKind(kind).label,

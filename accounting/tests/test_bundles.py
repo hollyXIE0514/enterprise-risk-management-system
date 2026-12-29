@@ -68,6 +68,19 @@ class BundleTests(unittest.TestCase):
         self.assertTrue(duplicate["duplicate"])
         self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM upstream_bundle").fetchone()[0], 3)
 
+    def test_tonne_unit_is_displayed_as_tong(self):
+        package = deepcopy(PACKAGE)
+        exposure = package["derivatives"]["exposures"][0]
+        exposure["open_quantity"]["unit"] = "tonne"
+        exposure["quantity"]["unit"] = "tonne"
+        package["derivatives"]["proposals"][0]["contract_terms"]["notional_unit"] = "tonne"
+        bundles.import_package(self.conn, package, self.accountant)
+        row = self.conn.execute("SELECT display_json FROM exposure WHERE id = ?", ("EXP-CU-001",)).fetchone()
+        self.assertIn("40 吨", row["display_json"])
+        data = service.bootstrap(self.conn)
+        exp = next(x for x in data["exposures"] if x["id"] == "EXP-CU-001")
+        self.assertEqual(exp["amountLabel"], "40 吨")
+
     def test_imported_instrument_kind_is_chinese(self):
         result = bundles.import_package(self.conn, deepcopy(PACKAGE), self.accountant)
         relation_id = result["relations"][0]["relationId"]

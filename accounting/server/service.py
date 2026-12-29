@@ -1136,7 +1136,7 @@ def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
                 "ref": row["ref"],
                 "risk": RISK_LABEL.get(row["risk"], row["risk"]),
                 "pair": display.get("pair", row["currency"]),
-                "amountLabel": display.get("amountLabel", ""),
+                "amountLabel": str(display.get("amountLabel", "")).replace("tonne", "吨"),
                 "amount": float(row["notional"]),
                 "currency": row["currency"],
                 "date": row["maturity"],

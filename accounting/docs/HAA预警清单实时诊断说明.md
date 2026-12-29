@@ -29,4 +29,4 @@
 
 - `tests/test_alert_consistency.py`：清空 `alert` 表后 `bootstrap` 仍根据诊断给出预警；
   终止关系不贡献过期预警。
-- 运行时指标 alert 计数统一；HAA 全量测试 **439 条通过，1 条跳过**。
+- 运行时指标 alert 计数统一；HAA 全量测试 **440 条通过，1 条跳过**。

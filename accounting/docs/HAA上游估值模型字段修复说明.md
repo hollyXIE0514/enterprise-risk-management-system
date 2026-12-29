@@ -27,4 +27,4 @@ Derivative 已在每个期权分腿选择定价模型：
 
 - `tests/test_valuation_models.py`：模型提取去重、空模型明确显示“上游未提供”、未知代码原样保留。
 - `tests/test_bundles.py`：期权导入后关系 API 的 model/modelLabel 正确；无 model 的导入为空。
-- HAA 全量测试：**439 条通过，1 条跳过**。
+- HAA 全量测试：**440 条通过，1 条跳过**。

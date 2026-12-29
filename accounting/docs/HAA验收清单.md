@@ -203,7 +203,7 @@ python3 -m unittest discover -s tests
 当前基线：
 
 ```text
-439 条通过，1 条跳过
+440 条通过，1 条跳过
 ```
 
 ## 服务自检
@@ -299,7 +299,7 @@ http://127.0.0.1:8790/api/v1/health/ready
 `instrumentKindLabel` 曾保存为 `forward` / `option` / `swap` / `futures` 英文代码，
 API 读取时映射为“远期 / 期权 / 互换 / 期货 / 非衍生工具”；已存在的中文自定义标签
 （如“买入期权”）原样保留。新建及上游导入时也改为保存中文标签。套期关系详情顶部和
-档案页签的“工具类型”因此都显示中文。新增一条回归测试，HAA 测试共 439 条。
+档案页签的“工具类型”因此都显示中文。新增一条回归测试，HAA 测试共 440 条。
 
 
 ## 套期关系档案：期权“价格条款”从上游条款汇总
@@ -354,4 +354,12 @@ HAA 导入上游包时原先没有把 Derivative 的定价模型写入 `valuatio
 `diagnosis.causes` 实时生成，按 high/medium/low 映射 red/amber/blue，并加上估值日来源；若关系
 状态为 warning 却没有诊断项，也有保底预警。`metrics.business_counts` 的 alert 计数也使用同一
 实时列表。旧的 `alert` 表仅保留为历史种子数据，不再作为工作台预警清单来源。新增
-`tests/test_alert_consistency.py` 2 项；HAA 测试 439 条通过。
+`tests/test_alert_consistency.py` 2 项；HAA 测试 440 条通过。
+
+
+## 敞口名义规模与单位表达
+
+敞口台账的“金额”列改为“名义金额 / 数量”，因为商品敞口存的是公吨数而非人民币金额。
+“按敞口金额加权”改为“按敞口名义规模加权”；新建关系、关系档案的对应字段也改为“名义金额 / 数量”
+或“数量 / 金额”。上游的 `unit: "tonne"` 在导入时统一显示为“吨”，当前 4 个湖南裕能账簿里
+原有的 `50.0 tonne` / `45.0 tonne` 已回填为中文；并新增测试防止回归。
