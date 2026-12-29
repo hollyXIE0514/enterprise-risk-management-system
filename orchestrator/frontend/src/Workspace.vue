@@ -72,6 +72,8 @@ function activate(id:string,returning=false){
 const frameUrl=computed(()=>frames.value[frame.value]?.src);
 const currentRow=computed(()=>archives.value.find(row=>row.stamp===current.value));
 const isTask=computed(()=>['home','risk','plans','report','ledger','trace','book','review','edit','verify','ai','derivative'].includes(page.value));
+// v37：RiskCase 分析台页面——切换时不丢失任务上下文（侧边栏保持任务态布局）
+const isRCPage=computed(()=>['ranalyze','rproducts','rmanage','rsettings'].includes(page.value));
 let revision=0;
 let poll:ReturnType<typeof setTimeout>;
 function navigate(where:string,stamp=current.value,extra=''){
@@ -118,6 +120,7 @@ async function open(){
  if(oldForm)page.value='new';
  if(isTask.value&&!id)page.value='start';
  if(isTask.value||page.value==='cases')current.value=id||'';
+ if(isRCPage.value&&id)current.value=id;
  if(!current.value)detail.value=undefined;
  if(page.value==='start'||page.value==='guide')return;
  if(page.value==='new'){
