@@ -427,6 +427,50 @@ def _period_legs(facts: PlanFacts, period_key: str | None) -> list[LegFact]:
     return [leg for leg in facts.legs if leg.period_key == period_key]
 
 
+# 期货持仓陈述：“买入/卖出/为/配置/持有/开仓/新增/建仓”+可选修饰词+“期货”。
+# 排除“期货合约价/期货价格/期货行情/期货结算/期货基差”等参考口径（结算说明不是持仓陈述）。
+_FUTURE_MENTION_RE = _re.compile(
+    r"(买入|卖出|为|配置|持有|开仓|新增|建仓)([^，。；：、\s]{0,6}?)期货"
+    r"(?!合约价|价格|价|市场|行情|结算|基差|点)"
+)
+
+
+def _leg_brief(leg: LegFact) -> str:
+    side = "买入" if leg.side == "BUY" else "卖出"
+    if leg.is_future:
+        return f"{side}期货"
+    style = {"AMERICAN": "美式", "EUROPEAN": "欧式"}.get((leg.exercise_style or "").upper(), "")
+    kind = {"CALL": "看涨", "PUT": "看跌"}.get(leg.option_type, "")
+    if kind:
+        return f"{side}{style}{kind}期权"
+    return f"{side}{leg.product or '合约'}"
+
+
+def _check_future_positions(facts: PlanFacts, text: str, period_key: str | None,
+                            legs: list[LegFact]) -> list[str]:
+    """明确持仓陈述必须与实际期货腿一致：期间、期货品种、方向同腿匹配。"""
+    problems: list[str] = []
+    label = facts.period_label(period_key) if period_key else "本方案"
+    for match in _FUTURE_MENTION_RE.finditer(text):
+        verb, modifier, phrase = match.group(1), match.group(2), match.group(0)
+        want_side = {"买入": "BUY", "卖出": "SELL"}.get(verb)
+        if want_side is None:
+            if "防涨" in modifier:
+                want_side = "BUY"
+            elif "防跌" in modifier:
+                want_side = "SELL"
+        futures = [leg for leg in legs if leg.is_future]
+        if not futures:
+            actual = "、".join(_leg_brief(leg) for leg in legs) or "无合约腿"
+            problems.append(
+                f"产品/期间：原文“{phrase}”描述期货持仓，但{label}实际为{actual}，未配置期货腿")
+        elif want_side and not any(leg.side == want_side for leg in futures):
+            actual = "、".join(_leg_brief(leg) for leg in futures)
+            problems.append(
+                f"方向/期间：原文“{phrase}”与{label}实际期货方向不符（实际为{actual}）")
+    return problems
+
+
 def _check_clause(facts: PlanFacts, clause: str, period_key: str | None) -> list[str]:
     """返回该分句违反的核对维度（空列表表示通过）。"""
     text = clause.strip()
@@ -479,6 +523,9 @@ def _check_clause(facts: PlanFacts, clause: str, period_key: str | None) -> list
         problems.append("结构：不新增套保不应描述期权权利或义务")
     if (facts.is_futures_only or (facts.is_baseline and not facts.legs)) and option_roles:
         problems.append("结构：不符合实际方案结构")
+
+    # 期货持仓陈述：品种、期间与方向必须与实际期货腿一致
+    problems.extend(_check_future_positions(facts, text, period_key, legs))
     return problems
 
 

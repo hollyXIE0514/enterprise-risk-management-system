@@ -333,14 +333,20 @@ def _selection_sentence(x: dict, *, with_label: bool = False) -> str:
 
 
 def _domination_sentence(x: dict) -> str:
-    if not (x.get("dominated") and x.get("stronger_count", 0) > 0 and _has(x, "stronger_candidates")):
+    if not x.get("dominated"):
         return ""
     owner = "模型首选方案" if x.get("selection_kind") in ("manual", "model_alternative") else x["subject"]
     ref = "模型首选" if x.get("selection_kind") in ("manual", "model_alternative") else "当前方案"
+    if x.get("stronger_count", 0) > 0 and _has(x, "stronger_candidates"):
+        return (
+            f"复核提示：{owner}的记录显示另有{_ph('stronger_candidates')}个可行方案在最差经营贡献、"
+            f"权利金与资金峰值上均不劣于{ref}且至少一项更优，需核对期限、覆盖与合约条款能否解释取舍，"
+            "不能据此认定当前方案更优。"
+        )
     return (
-        f"复核提示：{owner}的记录显示另有{_ph('stronger_candidates')}个可行方案在最差经营贡献、"
-        f"权利金与资金峰值上均不劣于{ref}且至少一项更优，需核对期限、覆盖与合约条款能否解释取舍，"
-        "不能据此认定当前方案更优。"
+        f"复核提示：{owner}带有主导性标记，可能存在各项指标均不劣于{ref}的可行方案，"
+        "具体数量以详细版测算记录为准，需核对期限、覆盖与合约条款能否解释取舍，"
+        f"不能据此认定{ref}更优。"
     )
 
 

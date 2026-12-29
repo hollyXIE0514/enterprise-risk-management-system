@@ -142,8 +142,6 @@ def extract_recommendation(params: dict) -> dict:
             stronger = int(float(str(stronger_raw)))
         except (TypeError, ValueError):
             stronger = None
-    if dominated and stronger is None:
-        stronger = 0
     if stronger is not None and stronger > 0:
         dominated = True
     return {"primary_id": primary, "alternative_id": alternative,

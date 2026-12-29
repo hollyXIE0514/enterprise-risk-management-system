@@ -321,27 +321,18 @@ def _build(view: LogicalView) -> dict[str, ValueWithMeta]:
                 and (g.get("switched") is True or str(g.get("switched")).strip().lower() in {"true", "1", "yes"})
             )
             derived("pricing_switch", switched, "组", "组", 0)
+        # 更优候选数量只取交接包明确给出的值：numeric_fields.ai_stronger 优先，
+        # 其次 recommendation.ai_stronger；都读不到时不输出数量，避免把缺失当已核实的 0。
         rec = extract_recommendation(params)
-        if rec.get("dominated") or rec.get("ai_stronger") is not None:
-            stronger = rec.get("ai_stronger") or 0
-            if stronger == 0 and rec.get("dominated"):
-                focus_vals = [nf.get(pre + suffix) for suffix in ("worst", "premium", "peak")]
-                if all(v is not None for v in focus_vals):
-                    fw, fp, fk = (v.value for v in focus_vals)
-                    for row in params.get("rows") or []:
-                        if row.get("id") in (params.get("focus"), "BASELINE"):
-                            continue
-                        other_pre = str(row.get("prefix") or "")
-                        ov = [nf.get(other_pre + suffix) for suffix in ("worst", "premium", "peak")]
-                        if any(v is None for v in ov):
-                            continue
-                        ow, op, ok = (v.value for v in ov)
-                        not_worse = ow >= fw and op <= fp and ok <= fk
-                        strictly_better = ow > fw or op < fp or ok < fk
-                        if not_worse and strictly_better:
-                            stronger += 1
+        stronger = None
+        ai_vm = nf.get("ai_stronger")
+        if ai_vm is not None:
+            stronger = int(ai_vm.value)
+        elif rec.get("ai_stronger") is not None:
+            stronger = int(rec["ai_stronger"])
+        if stronger is not None:
             derived("stronger_candidates", stronger, "个", "个", 0,
-                    note="来自上游 recommendation.dominated/ai_stronger")
+                    note="来自交接包 numeric_fields.ai_stronger")
         far_exp = facts.exposure_for("far")
         if far_exp is not None:
             far_cov = facts.covered_by_period.get("far")

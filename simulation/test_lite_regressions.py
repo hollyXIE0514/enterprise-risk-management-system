@@ -458,6 +458,75 @@ class LiteRegressionTest(unittest.TestCase):
         )])
         self.assertTrue(contract_mismatches_doc(view, doc))
 
+    # ------------------------------------------------------------------
+    # 第四轮复审：期货品种/期间/方向持仓校验（合并前最小修改意见一）
+    # ------------------------------------------------------------------
+    def test_r09_futures_position_acceptance_table(self):
+        from deriv_report.lite_facts import contract_mismatches_claims
+
+        dual = self._dual_buy_view()               # 样本A：近端买入看跌12/远端买入看涨11，无期货腿
+        premium = self._focused_view("premium")    # 样本B：仅远端买入期货11
+        cases = [
+            ("A", dual, "主推方案远端为防涨期货。", True),
+            ("A", dual, "主推方案远端买入期货。", True),
+            ("B", premium, "主推方案近端为防涨期货。", True),
+            ("B", premium, "主推方案远端卖出期货。", True),
+            ("A", dual, "主推方案远端买入美式看涨期权。", False),
+            ("A", dual, "行权后所得期货即刻平仓。", False),
+            ("A", dual, "主推方案不含期货腿。", False),
+            ("B", premium, "主推方案远端为防涨期货。", False),
+            ("A", dual, "主推方案远端卖出美式看涨期权。", True),
+        ]
+        for sample, view, text, should_block in cases:
+            with self.subTest(sample=sample, text=text):
+                mismatches = contract_mismatches_claims(view, [
+                    {"claim_id": "CLAIM-9001", "section": "S05.1", "claim_text": text}])
+                self.assertEqual(bool(mismatches), should_block, mismatches)
+
+    def test_r09_futures_edit_and_publish_gate(self):
+        # 验收表第一行分别经过 N7b 与 N8；纠正后再次发布应成功
+        from deriv_report.claims import lite
+        from deriv_report.graph.nodes.n4_render import n4_render
+        from deriv_report.graph.nodes.n7b_apply_edit import n7b_apply_edit
+        from deriv_report.graph.nodes.n8_publish import n8_publish
+
+        view = self._dual_buy_view()
+        claims = lite.claims(view)
+        for idx, claim in enumerate(claims, start=1):
+            claim["claim_id"] = f"CLAIM-{idx:04d}"
+        from deriv_report.config import settings as dr_settings
+        if not (Path(dr_settings.TYPST_TEMPLATE_DIR) / "template.typ").exists():
+            dr_settings.TYPST_TEMPLATE_DIR = str(ROOT / "derivreport" / "typst")
+        state = {
+            "task_id": "SYN-LITE-FUTURE-GATE", "report_type": "SYNTHETIC_MULTIBATCH",
+            "report_edition": "lite", "local_simulation": True, "workspace_copy": False,
+            "logical_view": view.model_dump_json(), "claims": claims,
+            "sections": [], "input_refs": {}, "run_id": view.pricing_result.run_id,
+            "report_date": view.market_snapshot.as_of.isoformat(),
+        }
+        state.update(n4_render(state))
+        blocks = state["doc_model"]["blocks"]
+        idx = next(i for i, bl in enumerate(blocks) if bl["type"] == "paragraph")
+        bad = "主推方案远端为防涨期货。"
+        edited = [dict(b) for b in blocks]
+        seg = dict(edited[idx]["segments"][0])
+        seg["v"] = bad
+        edited[idx] = dict(edited[idx], segments=[seg])
+
+        result = n7b_apply_edit(dict(state, edit_payload={"blocks": edited}))
+        self.assertFalse(result.get("edit_ok"), result.get("edit_report"))
+        rules = {f.get("rule") for f in (result.get("edit_report") or {}).get("findings", [])}
+        self.assertIn("E15", rules)
+
+        blocked = n8_publish(dict(state, doc_model=dict(state["doc_model"], blocks=edited)))
+        self.assertTrue(blocked.get("publish_blocked"), blocked)
+        self.assertFalse(blocked.get("output_paths"))
+
+        # 纠正回与实际合约一致的表述后重新发布
+        published = n8_publish(state)
+        self.assertFalse(published.get("publish_blocked"), published.get("compile_log"))
+        self.assertTrue(published.get("output_paths"), published.get("compile_log"))
+
 
 if __name__ == "__main__":
     unittest.main()
