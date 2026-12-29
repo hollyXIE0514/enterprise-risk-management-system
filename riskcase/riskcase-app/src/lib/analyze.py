@@ -65,6 +65,7 @@ from typing import Callable, Literal
 
 from pydantic import BaseModel
 
+from src.lib import scenario_presets
 from src.lib.llm import chat
 from src.lib.similarity import RED_LINES, rank_matches, red_line_status, score_match
 from src.lib.verify import check_numbers
@@ -87,15 +88,42 @@ class CompanyForm(BaseModel):
     revenue_100m: float
     cost_total_100m: float
     procurement_mode: Literal["长协为主", "混合", "散单为主"]
-    notional_end_100m: float | None
-    notional_purchased_100m: float | None
-    futures_ratio: float | None
-    hedge_years_disclosed: int | None
-    hedge_years_required: int = 3
+    # 缺口字段可缺省（v13b：宁德等企业实际持仓名义金额未披露是常态——
+    # 留空提交 → None → C1/C2 不可现算 → 红线 fail-closed unknown，缺口如实）
+    notional_end_100m: float | None = None
+    notional_purchased_100m: float | None = None
+    futures_ratio: float | None = None
+    hedge_years_disclosed: int | None = None
+    hedge_years_required: int | None = None   # v24：默认留空（用户填写），None → 连续性不折算
+    # v24 套保情况参数重设计（依据公告披露口径 + 企业自有不公开参数）
+    authorized_margin_cap_100m: float | None = None   # 公告口径：保证金及权利金上限（亿元）
+    margin_used_100m: float | None = None             # 企业自有：实际占用保证金（亿元，可不填）
+    target_coverage_ratio: float | None = None        # 企业自有：目标覆盖率（0-1，可不填）
+    # v24 财务韧性补充参数（选填，画像展示用，不进评分）
+    net_profit_100m: float | None = None              # 净利润（亿元）
+    revenue_growth: float | None = None               # 营收同比增速（0-1）
+    inventory_days: float | None = None               # 存货周转天数
+    current_ratio: float | None = None                # 流动比率
+    # 框架 v2 新增（设计文档 §7）：套保治理披露组目标侧字段。
+    # authorized 为公告现成数字（股东大会授权额度），填报负担低于翻附注找持仓；
+    # 三字段均可缺（None → 对应 CG 指标 None，coverage 如实降级，不插补）。
+    authorized_notional_100m: float | None = None   # 股东大会批准的商品衍生品授权额度（亿元，合约价值口径）
+    hedge_system_disclosed: Literal["无", "仅提及", "齐备"] | None = None
+    hedge_instruments: str | None = None            # 逗号分隔：期货,期权,掉期,远期
+    # v13 情景预设（负责人 2026-12-26 确认）：经营情景三选一，决定目标自报
+    # 红线的判定线值（参数包）；系统按毛利率给建议（suggest_scenario），
+    # 以用户选择为准。preset_custom_key 为企业自定义参数包 key（大企业专家
+    # 创设自己的预设），空则用系统预设。
+    business_scenario: Literal["pessimistic", "normal", "optimistic"] = "normal"
+    preset_custom_key: str | None = None
+    # v14 E：无套保企业支持——从未开展套保的企业只填基本信息即可分析：
+    # 覆盖率按 0 计（明确未建仓）→ 低配红线触发（完全裸露），
+    # 需求生成"从零建立套保体系"路线，量化照常（净敞口=全额裸露）
+    hedging_started: Literal["已开展", "未开展"] = "已开展"
     debt_ratio: float
     gross_margin: float
     ocf_to_revenue: float
-    as_of: str
+    as_of: str = "2025"  # 资料基准日默认最近完整年度（行情基准同口径）；UI 留空即用
     commodity: str = "碳酸锂"  # 2026-12-03 起表单可选品种（此前固定碳酸锂，裁定 6 口径仍适用）
 
 
@@ -117,6 +145,23 @@ def _year_of(value) -> int | None:
     """期间值 → 年份整数（取前 4 位数字）；取不到 → None。"""
     s = str(value) if value is not None else ""
     return int(s[:4]) if len(s) >= 4 and s[:4].isdigit() else None
+
+
+# 框架 v2：制度披露表述 → C-G1 分级（设计文档 §2：无 0 / 仅提及 0.5 / 齐备 1）
+_SYSTEM_LEVEL = {"无": 0.0, "仅提及": 0.5, "齐备": 1.0}
+
+# v14 口径中文化：方向代码 → 中文（报告与 prompt 显示层用；内部枚举不变）
+_DIRECTION_CN_MAP = {"INPUT_COST": "成本端（买入套保）", "OUTPUT_REVENUE": "销售端（卖出套保）"}
+
+
+def _instruments_score(raw: str | None) -> float | None:
+    """工具清单字符串 → C-G4 得分 n/4（期货/期权/掉期/远期）；空 → None。"""
+    if not raw:
+        return None
+    known = {"期货", "期权", "掉期", "远期"}
+    items = {s.strip() for s in str(raw).replace("，", ",").split(",") if s.strip()}
+    hit = items & known
+    return round(len(hit) / 4, 4) if hit else None
 
 
 def _ratio(numerator, denominator):
@@ -141,15 +186,25 @@ def judge_exposure(form: CompanyForm) -> dict:
     或 hit（可算项触线优先），与案例方判定同规。
     """
     direction_code = _DIRECTION_CODES[form.direction]
-    c1 = _ratio(form.notional_end_100m, form.cost_total_100m)
-    c2 = _ratio(form.notional_purchased_100m, form.cost_total_100m)
+    # v14 E：未开展套保 → 明确未建仓，覆盖率按 0 计（不是缺失——是事实性零）
+    if form.hedging_started == "未开展":
+        c1 = c2 = 0.0
+        zero_disclosed = True
+    else:
+        c1 = _ratio(form.notional_end_100m, form.cost_total_100m)
+        c2 = _ratio(form.notional_purchased_100m, form.cost_total_100m)
+        zero_disclosed = False
+    # v13（情景预设）：目标自报红线按所选经营情景参数包的四线值判——
+    # 同样 C1=3%，正常情景 clear、悲观情景 hit_low（低配线收紧至 5%）
+    preset = scenario_presets.get_preset(form.business_scenario,
+                                         getattr(form, "preset_custom_key", None))
     red_line = red_line_status([{
         "year": _year_of(form.as_of),
         "c1": c1,
         "c2": c2,
-        "zero_disclosed": False,          # 表单不收集零持仓声明，按未声明处理
+        "zero_disclosed": zero_disclosed,
         "source_type": "USER_PROVIDED",   # 自报数据 = 真实口径（设计 §10-1）
-    }])
+    }], red_lines=preset["red_lines"])
 
     target = {
         "company_id": form.company_id,
@@ -170,6 +225,10 @@ def judge_exposure(form: CompanyForm) -> dict:
             "D1": form.debt_ratio,
             "D2": form.gross_margin,
             "D3": form.ocf_to_revenue,
+            # 框架 v2 C 维治理披露组目标侧值（缺失 → None，不插补）
+            "CG1": _SYSTEM_LEVEL.get(form.hedge_system_disclosed),
+            "CG2": _ratio(form.authorized_notional_100m, form.cost_total_100m),
+            "CG4": _instruments_score(form.hedge_instruments),
             "E1": None,   # E 维预置 None（v2 裁定 1）：由 run_analysis 从
             "E2": None,   # market_reference 注入市场共享行情值，不插补、
             "E3": None,   # 缺参考才降级并记缺口
@@ -199,6 +258,25 @@ def judge_exposure(form: CompanyForm) -> dict:
             "c1": c1,
             "c2": c2,
             "red_line_status": red_line,
+            "hedging_started": form.hedging_started,
+            # v33：保证金占用比例确定性预计算（此前 LLM 自算 27.03% 这类衍生值，
+            # 违反"LLM 不算分"纪律——明细先算好，LLM 照读）
+            "margin_usage_pct": ((form.margin_used_100m / form.authorized_margin_cap_100m * 100)
+                                 if (form.margin_used_100m and form.authorized_margin_cap_100m
+                                     and form.authorized_margin_cap_100m > 0) else None),
+            "hedging_note": ("企业尚未开展套保业务：覆盖率按 0 计（明确未建仓），"
+                             "这是\"完全没有保障\"的警示，非操作不当；建议按\"从零建立套保体系\""
+                             "路线推进" if form.hedging_started == "未开展" else None),
+            # v13 情景预设：所用参数包可追溯 + 系统建议（用户选择优先）
+            "scenario": {
+                "business_scenario": form.business_scenario,
+                "preset_id": preset["preset_id"],
+                "preset_name": preset["name"],
+                "preset_status": preset.get("param_status"),
+                "emphasis": preset.get("emphasis"),
+                "red_lines_applied": preset["red_lines"],
+                "suggest": scenario_presets.suggest_scenario(form.gross_margin),
+            },
             "target": target,
             "form_summary": form.model_dump(),
             "data_gaps": gaps}
@@ -216,20 +294,30 @@ def _fmt(v) -> str:
 
 
 def _line_note(c1, c2) -> str:
-    """案例方 C1/C2 相对红线四线值的确定性描述（复用 similarity.RED_LINES）。"""
+    """案例方覆盖率相对红线四线值的确定性描述（全中文表述，v14 口径中文化）。"""
     notes = []
-    for name, v, lo, hi in (("C1", c1, "c1_low", "c1_high"),
-                            ("C2", c2, "c2_low", "c2_high")):
+    for name, v, lo, hi in (("年末覆盖率", c1, "c1_low", "c1_high"),
+                            ("年内动用覆盖率", c2, "c2_low", "c2_high")):
         if v is None:
             continue
         r = round(v, 4)
         if r < RED_LINES[lo]:
-            notes.append(f"{name}={_fmt(v)} 低于低配线")
+            notes.append(f"{name} {_pct_cn(v)}，低于低配线")
         elif r > RED_LINES[hi]:
-            notes.append(f"{name}={_fmt(v)} 超过超配线")
+            notes.append(f"{name} {_pct_cn(v)}，超过超配线")
         else:
-            notes.append(f"{name}={_fmt(v)} 带内")
-    return "、".join(notes) if notes else "案例方 C1/C2 不可现算（名义金额未披露，禁止插补）"
+            notes.append(f"{name} {_pct_cn(v)}，处于带内")
+    return "、".join(notes) if notes else "案例方覆盖率不可现算（名义金额未披露，禁止插补）"
+
+
+def _pct_cn(v) -> str:
+    """0.004 → "0.4%"（红线明细中文表述用）。"""
+    return f"{round(float(v) * 100, 2):g}%"
+
+
+def _rl_cn(rl) -> str:
+    """红线枚举 → 中文（未定/触发/未触发/未知）。"""
+    return {"hit": "触发", "clear": "未触发", "unknown": "未定"}.get(rl, "未定")
 
 
 def _reason(m: dict) -> str:
@@ -241,19 +329,28 @@ def _reason(m: dict) -> str:
     line = _line_note((iv.get("C1") or {}).get("case"),
                       (iv.get("C2") or {}).get("case"))
     if action.startswith("反面教材"):
-        head = (f"{band}且红线状态 hit（{line}），套保操作触红线——不可参照其操作，"
+        head = (f"{band}，套保保障判定：存在风险（{line}）——不可参照其操作，"
                 f"作反面教材警示")
     elif action.startswith("正面参考"):
-        head = f"{band}且红线状态 clear（{line}）——披露与套保行为可正面参照"
+        head = f"{band}，套保保障判定：正常（{line}）——披露与套保行为可正面参照"
     elif action.startswith("行业背景"):
-        head = f"{band}（红线状态 {rl}）——相似度不足，仅作行业背景参考，不构成可参照案例"
-    elif action.startswith("进 case_records"):
-        head = f"{band}但红线状态 unknown（{line}）——质量未定级，参照前须核对原始披露"
+        head = f"{band}（红线：{_rl_cn(rl)}）——相似度不足，仅作行业背景参考，不构成可参照案例"
+    elif action.startswith("列入案例记录"):
+        head = f"{band}，套保保障判定：无法判定（{line}）——质量未定级，参照前须核对原始披露"
     else:  # 出局（ACTION_OUT）
         head = f"{band}（{action}）"
     if m.get("insufficient") is True:
         head += "；coverage 不足 0.6（INSUFFICIENT_DATA），仅备查、不出案例记录"
     return head
+
+
+def _paper_hedge_flags_safe(store: dict) -> dict:
+    """纸面套保标志（similarity._paper_hedge_flags 包装：store 无治理表时静默空）。"""
+    try:
+        from src.lib.similarity import _paper_hedge_flags
+        return _paper_hedge_flags(store)
+    except Exception:
+        return {}
 
 
 def split_matches(ranked: list[dict], store: dict) -> dict:
@@ -270,6 +367,7 @@ def split_matches(ranked: list[dict], store: dict) -> dict:
     """
     companies = {str(c.get("company_id") or "").split(".")[0]: c
                  for c in store.get("companies", [])}
+    paper_flags = _paper_hedge_flags_safe(store)
     referenceable: list[dict] = []
     not_referenceable: list[dict] = []
     background: list[dict] = []
@@ -286,13 +384,27 @@ def split_matches(ranked: list[dict], store: dict) -> dict:
                  "action": action,
                  "insufficient": m.get("insufficient") is True,
                  "reason": _reason(m)}
+        # 框架 v2 §5 纸面套保警告（占位规则待专家校准）：承诺高+结果差+无实际
+        # 持仓披露 → 强制降入反面教材，理由注明触发依据（确定性规则，非 LLM）
+        flag = paper_flags.get(str(company.get("company_id") or "").split(".")[0])
+        if flag and not entry["insufficient"] and (
+                action.startswith("正面参考") or action.startswith("列入案例记录")):
+            entry["paper_hedge_warning"] = flag
+            entry["reason"] = (
+                f"纸面套保警告：授权承诺强度 {round(flag['cg2_ratio'] * 100, 1):g}%（不低于板块中位 "
+                f"{round(flag['block_median'] * 100, 1):g}%），但毛利波动结果代理仅 "
+                f"{round(flag['cg5_score'] * 100, 1):g} 分（结果剧烈波动），"
+                "且无实际持仓披露——公告与授权齐备、财务结果剧烈波动，疑似纸面套保，"
+                "不可参照其操作（占位规则待专家校准）")
+            not_referenceable.append(entry)
+            continue
         if action.startswith("反面教材"):
             not_referenceable.append(entry)
         elif action.startswith("行业背景"):
             background.append(entry)
         elif m.get("insufficient") is True:
             background.append(entry)
-        elif action.startswith("正面参考") or action.startswith("进 case_records"):
+        elif action.startswith("正面参考") or action.startswith("列入案例记录"):
             referenceable.append(entry)
         # 出局：不进任何列
     return {"referenceable": referenceable,
@@ -306,18 +418,23 @@ def split_matches(ranked: list[dict], store: dict) -> dict:
 
 # 四规则逐字（控制器 2026-12-01 裁定 3；改动即纪律变更，须走计划变更）
 ADVICE_RULES = (
-    "一、只依据明细，数字照读不许增删改。\n"
+    "一、只依据明细，数字照读不许增删改——数字必须按明细中的原样写法照抄："
+    "禁止补零或改写小数位数（如把 600 写成 600.00、把 18.6 写成 18.60）；"
+    "禁止自选百分比/小数换算形态（明细给 0.32 就写 0.32、给 32% 就写 32%）；"
+    "禁止自己计算明细中没有的数字（如用两数相除得出占比——明细没有的数值一律视为暂无数据）。\n"
     "二、条件推断必须“若……则……”句式表达，禁用断言词"
     "[将导致/必然/已造成/实际亏损/公司损失]（直接来源支撑的事实平叙除外）。\n"
-    "三、存在 DEMO_ASSUMPTION 数据时必须向用户说明哪些是仿真填充。\n"
-    "四、资料没有的答“暂无数据”并说明缺口。"
+    "三、仿真数据的统一说明由系统在报告尾部数据说明节呈现，建议正文不必重复生成数据缺口或仿真说明类章节。\n"
+    "四、资料没有的答“暂无数据”并说明缺口。\n"
+    "五、全文使用中文表述，禁止出现任何项目内部专用词——包括指标代码（C1/C2/B1/B2/CG1/CG2/CG3/CG4、A3、E1 等）、方向代码（INPUT_COST/OUTPUT_REVENUE）、红线、红线状态、低配、超配等内部词汇——一律换用通俗中文：覆盖率（年末覆盖率/年内动用覆盖率）、碳酸锂成本占比、套保额度占年成本比例、套保制度披露、成本端（买入套保）、销售端（卖出套保）、相似度分档、套保保障判定。\n"
+    "六、建议正文的子标题使用描述性短语（如【当前保障评估】【改进方向】），禁止使用中文数字序号（一、二、三），也不要复述系统各章节的标题结构。"
 )
 
 # 读者身份附加规则（2026-12-03 负责人需求：结论一致、表述分层）。
-# boss 版追加第五条——只动表述层，数字照读与四规则纪律不变；
+# boss 版追加——只动表述层，数字照读与纪律规则不变；
 # audience 参数（"analyst"/"boss"）由 CLI 读者选择传入。
 AUDIENCE_BOSS_RULE = (
-    "五、读者是企业经营者：用经营语言表达，避免指标代码与金融术语，"
+    "六、读者是企业经营者：用经营语言表达，避免金融术语，"
     "结论先行；数字仍须照读原文。"
 )
 
@@ -338,7 +455,15 @@ def build_advice_prompt(analysis: dict, audience: str = "analyst",
     if summary is None:
         summary = {k: exposure.get(k) for k in
                    ("company_id", "company_name", "direction", "direction_code", "as_of")}
-    nine = [{k: m.get(k) for k in MATCH_KEYS} for m in matches]
+    # v33：九键里的 red_line_status 裸枚举（clear/hit）译成中文再进 prompt——
+    # LLM 有照抄输入明细的前科（"判定为 clear"泄漏），bundle 输出不受影响
+    _rl_cn_p = {"hit": "存在风险", "clear": "正常", "unknown": "无法判定"}
+    nine = []
+    for m in matches:
+        d = {k: m.get(k) for k in MATCH_KEYS}
+        if d.get("red_line_status"):
+            d["red_line_status"] = _rl_cn_p.get(d["red_line_status"], d["red_line_status"])
+        nine.append(d)
     rules = ADVICE_RULES + ("\n" + AUDIENCE_BOSS_RULE if audience == "boss" else "")
     lines = ["【角色】企业套保风险分析助手，基于结构化明细撰写分析建议。",
              "【输出纪律】",
@@ -347,10 +472,24 @@ def build_advice_prompt(analysis: dict, audience: str = "analyst",
         lines += ["【用户上传资料】（企业自行提供，视为已核实用户提供数据，"
                   "引用时注明出自用户上传文件）"]
         lines += [f"- {d['filename']}：{d['text'][:1500]}" for d in extra_docs]
+    # v33：判定枚举先译成中文再进 prompt（此前裸值 clear/hit 会原文泄漏进建议——
+    # 规则五禁内部词，但 LLM 照抄了输入明细里的英文枚举）
+    rl_cn = {"hit": "存在风险", "clear": "正常", "unknown": "无法判定"}.get(
+        exposure.get("red_line_status") or "", "无法判定")
+    # v33：保证金口径预计算值随敞口判断进 prompt（LLM 照读，不自算）
+    mu = summary.get("margin_used_100m")
+    mc = summary.get("authorized_margin_cap_100m")
+    margin_line = (f"，保证金占用比例（已用 {mu:g} 亿 ÷ 授权上限 {mc:g} 亿）"
+                   f"＝ {exposure['margin_usage_pct']:.1f}%"
+                   if exposure.get("margin_usage_pct") is not None else "")
     lines += ["【目标企业表单摘要】",
              json.dumps(summary, ensure_ascii=False),
-             f"【敞口判断】方向 {exposure.get('direction_code')}，"
-             f"目标自身红线状态 {exposure.get('red_line_status') or '未判定'}",
+             f"【敞口判断】方向 {exposure.get('direction') or '?'}"
+             f"（{_DIRECTION_CN_MAP.get(exposure.get('direction_code') or '', '未判定')}），"
+             f"套保保障程度判定：{rl_cn}"
+             + (f"，年末覆盖率 {exposure['c1'] * 100:.2f}%、年内动用覆盖率 {exposure['c2'] * 100:.2f}%"
+                if exposure.get("c1") is not None and exposure.get("c2") is not None else "")
+             + margin_line,
              "【匹配明细】（九键结构化 JSON，全部分数由确定性代码算定）",
              json.dumps(nine, ensure_ascii=False),
              "【缺口清单】",
@@ -449,12 +588,20 @@ def run_analysis(form: CompanyForm, store: dict,
     exp = judge_exposure(form)
     missing_e = _inject_market_e(exp, store)
     target = exp["target"]
+    # v33：自匹配剔除——目标企业本身也在案例库（如宁德 300750.SZ 既是用户
+    # 也是案例）时，自己不能做自己的参照标杆（与档案页相似企业同规剔除）。
+    # 键归一为交易所前缀，兼容 .SZ/.SH 后缀写法差异。
+    target_code = str(form.company_id or "").split(".")[0]
     matches = [score_match(target, company, store)
-               for company in store.get("companies", [])]
+               for company in store.get("companies", [])
+               if str(company.get("company_id") or "").split(".")[0] != target_code]
+    self_excluded = len(matches) < len(store.get("companies", []))
     ranked = rank_matches(matches)
     split = split_matches(ranked, store)
-
     gaps = list(exp["data_gaps"])
+    if self_excluded:
+        gaps.insert(0, f"目标企业 {form.company_name}（{form.company_id}）本身在案例库内，"
+                       "相似度与参照结论已剔除自匹配（自己不做自己的标杆）")
     if missing_e:
         gaps.append("目标侧 E 维（" + "、".join(missing_e) + "）共享行情参考缺值"
                     "（data/market_reference.json 未配置），置 null，配对 coverage 相应下降")
@@ -480,10 +627,68 @@ def run_analysis(form: CompanyForm, store: dict,
     if flagged:
         advice = advice + "\n\n" + _unverified_note(flagged)
 
+    # v30：建议子标题去中文数字序号（与报告主节头区分）——行首"一、二、…"→"▍"
+    cn_head = re.compile(r"^([一二三四五六七八九十]+)、", re.M)
+    advice = cn_head.sub("▍", advice)
+
     return {"exposure": exp,
             "matches": ranked,
             "referenceable": split["referenceable"],
             "not_referenceable": split["not_referenceable"],
             "background": split["background"],
             "advice": advice,
-            "data_gaps": gaps}
+            "data_gaps": gaps,
+            "data_statement": _data_statement(store, exp)}
+
+
+# v14 A5：报告尾部"数据说明"统一节（老师要求：仿真数据报告最后说清楚）
+_FIELD_CN = {
+    "B1_lithium_cost_ratio": "碳酸锂成本占比",
+    "B3_procurement_mode": "采购模式",
+    "notional_end_100m": "年末持仓名义金额",
+    "notional_purchased_100m": "期内购入名义金额",
+    "inventory_100m": "期末存货",
+    "inventory_days": "存货周转天数",
+}
+
+
+def _data_statement(store: dict, exp: dict) -> dict:
+    """数据来源统计（确定性）：真实 / WIND 实算 / 仿真占位 三类计数 + 声明。"""
+    demo_fields: dict[str, int] = {}
+    real_fields = 0
+    for c in (store.get("companies") or []):
+        for note in (c.get("transcription_notes") or []):
+            if note.get("source_type") == "DEMO_ASSUMPTION":
+                fcn = _FIELD_CN.get(note.get("field") or "", note.get("field") or "")
+                demo_fields[fcn] = demo_fields.get(fcn, 0) + 1
+            else:
+                real_fields += 1
+    deriv_rows = store.get("deriv_notes") or []
+    deriv_demo = sum(1 for r in deriv_rows if r.get("source_type") == "DEMO_ASSUMPTION")
+    deriv_real = sum(1 for r in deriv_rows if r.get("source_type") == "REAL")
+    fin_rows = store.get("financials") or []
+    inv_sim = sum(1 for r in fin_rows if r.get("inventory_simulated"))
+    target_id = exp.get("company_id")
+    target_demo = target_id in {c.get("company_id") for c in (store.get("companies") or [])
+                                if any(n.get("source_type") == "DEMO_ASSUMPTION"
+                                       for n in (c.get("transcription_notes") or []))}
+    return {
+        "kind": "DataStatement",
+        "real": {
+            "financial_series": len({r.get("company_id") for r in fin_rows
+                                     if r.get("source_type") == "REAL"}),
+            "deriv_notes_real_rows": deriv_real,
+            "transcription_real_entries": real_fields,
+        },
+        "simulated": {
+            "c1_c2_companies": len({r.get("company_id") for r in deriv_rows
+                                    if r.get("source_type") == "DEMO_ASSUMPTION"}),
+            "deriv_notes_demo_rows": deriv_demo,
+            "inventory_rows": inv_sim,
+            "fields_by_name": demo_fields,
+        },
+        "target_in_library": target_id in {c.get("company_id") for c in (store.get("companies") or [])},
+        "declaration": ("本报告采用\"逻辑优先\"演示口径：推理链完整呈现，库内缺失数据以仿真值占位"
+                        "（严格标注），真实数据与仿真数据在上方分类列明。仿真值系行业合理区间推断，"
+                        "不得作为真实结论引用；全部真实替换后将逐字段公示来源。"),
+    }

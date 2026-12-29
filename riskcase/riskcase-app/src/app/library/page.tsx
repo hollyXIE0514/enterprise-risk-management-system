@@ -1,18 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { API_BASE, apiFetch, clearSession, useRequireAuth } from "@/lib/auth-client";
+import Link from "next/link";
+import { API_BASE, apiFetch, clearSession, getRole, useRequireAuth } from "@/lib/auth-client";
 
 export default function LibraryPage() {
   const router = useRouter();
-  // 认证 + 管理员守卫：/api/me 服务器侧验证会话与角色（服务端 403 兜底）
-  const ready = useRequireAuth("admin");
+  // 认证守卫（登录即可进入页面；管理员判定在本页给出明确提示，不静默跳转）
+  const ready = useRequireAuth();
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [companyCode, setCompanyCode] = useState("");
   const [files, setFiles] = useState<FileList | null>(null);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<string>("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setIsAdmin(getRole() === "admin");
+  }, []);
 
   const ingest = async () => {
     const code = companyCode.split(".")[0].trim();
@@ -51,6 +57,28 @@ export default function LibraryPage() {
 
   // 会话与角色校验通过前不渲染页面内容
   if (!ready) return null;
+
+  // 非管理员：明确告知权限边界（服务端 ingest 403 兜底），不再静默跳转
+  if (isAdmin === false) {
+    return (
+      <div className="rounded-lg border border-amber-300 bg-amber-50 p-6 text-sm text-amber-800">
+        <div className="font-medium">案例库扩充为管理员功能</div>
+        <p className="mt-2">
+          当前登录账号（{getRole() === "admin" ? "管理员" : "普通用户"}）无入库权限。
+          公告 PDF 入库会重建向量库，仅限管理员操作；如需扩充案例库，请使用
+          <span className="font-medium"> admin 账号</span>登录。
+        </p>
+        <div className="mt-3 flex gap-3 text-xs">
+          <Link href="/companies" className="rounded-md border border-amber-300 bg-white px-3 py-1.5 hover:border-amber-500">
+            去逛案例库（全部企业）
+          </Link>
+          <Link href="/analyze" className="rounded-md border border-amber-300 bg-white px-3 py-1.5 hover:border-amber-500">
+            去风险分析
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

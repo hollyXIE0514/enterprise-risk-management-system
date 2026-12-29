@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AuthNav from "@/components/auth-nav";
+import FloatingAssistant from "@/components/floating-assistant";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 
 const NAV = [
   { href: "/analyze", label: "风险分析" },
-  { href: "/ask", label: "案例问答" },
+  { href: "/companies", label: "案例库" },
+  { href: "/products", label: "产品中心" },
   { href: "/library", label: "案例库管理" },
   { href: "/settings", label: "设置" },
 ];
@@ -19,34 +21,35 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-CN">
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-3">
-            <Link
-              href="/"
-              className="font-semibold text-cyan-700 transition-colors hover:text-cyan-600"
-            >
-              RiskCase 套保风险案例问答
+        <header className="border-b border-black/20 bg-ink">
+          <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-3.5">
+            <Link href="/" className="group flex items-baseline gap-2">
+              <span className="font-display text-xl font-semibold tracking-wide text-white">
+                RiskCase
+              </span>
+              <span className="text-xs text-brass-light">套保风险案例问答</span>
             </Link>
-            <div className="flex items-center gap-3">
-              <nav className="flex gap-1">
+            <div className="flex items-center gap-1">
+              <nav className="flex items-center gap-0.5">
                 {NAV.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="cursor-pointer rounded-md px-3 py-2 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                    className="cursor-pointer px-3 py-2 text-sm text-white/65 transition-colors
+                               hover:border-b-2 hover:border-brass hover:text-white hover:pb-1.5"
                   >
                     {item.label}
                   </Link>
                 ))}
               </nav>
+              <span className="mx-2 h-4 w-px bg-white/20" />
               <AuthNav />
             </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-4xl px-6 py-8">{children}</main>
-        <footer className="mx-auto max-w-4xl px-6 py-6 text-xs text-slate-400">
-          结论由确定性规则计算生成；标注“仿真”的数据仅作演示用途。
-        </footer>
+        <FloatingAssistant />
+
       </body>
     </html>
   );

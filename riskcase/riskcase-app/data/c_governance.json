@@ -1,0 +1,1117 @@
+{
+  "kind": "CGovernanceTable",
+  "spec": "框架 v2 §2（RiskCase_相似度框架v2_C维套保治理披露组设计_2026-12-26.md）",
+  "transcription": "WIND get_company_announcements，2026-12-26 批量转录，原文落盘 02_脚本与检查/../data_raw/cg_announcements/",
+  "params": {
+    "cg1_levels": [
+      0,
+      0.5,
+      1.0
+    ],
+    "cg3_window": "2021-2026",
+    "cg4_max": 4
+  },
+  "companies": {
+    "002074": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "国轩高科:2025年半年度报告",
+            "date": "2025-08-30"
+          },
+          {
+            "title": "国轩高科:2024年年度报告",
+            "date": "2025-04-25"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": null,
+        "margin_cap_yi": null,
+        "cap_year": null,
+        "cap_kind": null,
+        "cost_total_100m": null,
+        "ratio": null,
+        "cost_is_demo": null,
+        "gaps": []
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 5,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "远期"
+        ],
+        "n": 3,
+        "score": 0.75,
+        "source_type": "wind_transcript"
+      },
+      "gaps": [],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 0.9,
+        "score": 1.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 1,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "002407": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "多氟多:2024年年度报告",
+            "date": "2025-04-24"
+          },
+          {
+            "title": "多氟多:2025年年度报告",
+            "date": "2026-04-16"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 1.0,
+        "margin_cap_yi": null,
+        "cap_year": 2026,
+        "cap_kind": "contract",
+        "cost_total_100m": 92.986459,
+        "ratio": 0.0108,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "多氟多:关于开展2026年度套期保值业务及可行性分析的公告",
+          "date": "2026-01-10"
+        }
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2022,
+          2025,
+          2026
+        ],
+        "n_years": 3,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "wind_transcript"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 7.25,
+        "score": 0.1241,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 1,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "002709": {
+      "cg1_system": {
+        "level": 0.5,
+        "note": "有套保公告、未检索到制度名（分级 0.5）",
+        "sources": []
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 30.0,
+        "margin_cap_yi": null,
+        "cap_year": 2026,
+        "cap_kind": "contract",
+        "cost_total_100m": 149.972114,
+        "ratio": 0.2,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "天赐材料:关于增加商品期货套期保值业务额度的公告",
+          "date": "2026-01-09"
+        }
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2023,
+          2024,
+          2026
+        ],
+        "n_years": 3,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 3,
+        "score": 0.75,
+        "source_type": "wind_transcript"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 8.05,
+        "score": 0.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 0,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "002738": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "中矿资源:公司关于开展商品期货期权和衍生品套期保值业务的公告",
+            "date": "2026-12-05"
+          },
+          {
+            "title": "中矿资源:公司关于开展铜商品期货期权和衍生品套期保值业务的公告",
+            "date": "2025-05-20"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 50.0,
+        "margin_cap_yi": null,
+        "cap_year": 2027,
+        "cap_kind": "contract",
+        "cost_total_100m": 58.502845,
+        "ratio": 0.8547,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "中矿资源:公司关于开展商品期货期权和衍生品套期保值业务的公告",
+          "date": "2026-12-05"
+        }
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 3,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "wind_transcript"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 11.98,
+        "score": 0.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 0,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "002805": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "丰元股份:中泰证券股份有限公司关于山东丰元化学股份有限公司开展商品期货套期保值业务的核查意见",
+            "date": "2023-12-28"
+          },
+          {
+            "title": "华润材料:关于公司2024年度证券与衍生品投资情况的专项报告",
+            "date": "2025-04-24"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 15.0,
+        "margin_cap_yi": null,
+        "cap_year": 2025,
+        "cap_kind": "contract",
+        "cost_total_100m": 27.344073,
+        "ratio": 0.5486,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "丰元股份:关于开展商品期货套期保值业务的公告",
+          "date": "2025-04-29.txt"
+        },
+        "rolling": true,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 4,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 11.83,
+        "score": 0.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 3,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "300014": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "亿纬锂能:关于调整商品套期保值业务额度的公告",
+            "date": "2025-10-27"
+          },
+          {
+            "title": "亿纬锂能:关于调整商品套期保值业务额度的公告",
+            "date": "2026-02-27"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 30.0,
+        "margin_cap_yi": null,
+        "cap_year": 2025,
+        "cap_kind": "contract",
+        "cost_total_100m": 587.020254,
+        "ratio": 0.0511,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "关于开展套期保值业务的公告",
+          "date": "2025-06-16.txt"
+        },
+        "rolling": true,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 4,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 1.55,
+        "score": 1.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 0,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "300037": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "新宙邦:2023年年度报告",
+            "date": "2024-04-02"
+          },
+          {
+            "title": "新宙邦:关于开展衍生品投资的可行性分析报告",
+            "date": "2024-04-02"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 4.0,
+        "margin_cap_yi": null,
+        "cap_year": 2025,
+        "cap_kind": "contract",
+        "cost_total_100m": 84.970195,
+        "ratio": 0.0471,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "关于开展商品期货套期保值业务的公告",
+          "date": "2024-12-27"
+        },
+        "rolling": true,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 5,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 2.36,
+        "score": 0.9333,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 0,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "300207": {
+      "cg1_system": {
+        "level": 0.5,
+        "note": "有套保公告、未检索到制度名（分级 0.5）",
+        "sources": []
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 24.0,
+        "margin_cap_yi": null,
+        "cap_year": 2025,
+        "cap_kind": "contract",
+        "cost_total_100m": 640.574514,
+        "ratio": 0.0375,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "关于公司开展套期保值业务的公告",
+          "date": "2025-02-14.txt"
+        },
+        "rolling": true,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 5,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 1.21,
+        "score": 1.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 1,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "300432": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "富临精工:第五届监事会第十六次会议决议公告",
+            "date": "2024-12-17"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": null,
+        "margin_cap_yi": 0.6,
+        "cap_year": 2025,
+        "cap_kind": "margin",
+        "cost_total_100m": 128.355684,
+        "ratio": 0.0047,
+        "cost_is_demo": false,
+        "gaps": [],
+        "note": "仅披露保证金口径，未换算合约口径",
+        "source": {
+          "title": "富临精工:关于2025年度证券与衍生品投资情况的专项报告",
+          "date": "2026-04-29"
+        }
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2023,
+          2024,
+          2025
+        ],
+        "n_years": 3,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 3,
+        "score": 0.75,
+        "source_type": "wind_transcript"
+      },
+      "gaps": [],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 6.23,
+        "score": 0.2929,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 1,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "300750": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "寧德時代<03750> - 海外監管公告 - 第四届董事會第十四次會議决議公告、關於2025年度利潤分配預案的公告、關於",
+            "date": "2026-03-10"
+          },
+          {
+            "title": "宁德时代:关于2025年度证券投资及衍生品交易情况的专项说明",
+            "date": "2026-03-10"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 600.0,
+        "margin_cap_yi": 240.0,
+        "cap_year": 2025,
+        "cap_kind": "contract",
+        "cost_total_100m": 3448.24196,
+        "ratio": 0.174,
+        "cost_is_demo": false,
+        "gaps": [],
+        "note": "商品套保口径：2025 年度商品套保保证金及权利金上限 240 亿元、任一交易日最高合约价值 600 亿元（2025 年度证券投资及衍生品交易情况专项说明，2026-03-10）；此前误挂外汇口径 2240 亿已纠正",
+        "source": {
+          "title": "宁德时代:关于2025年度证券投资及衍生品交易情况的专项说明",
+          "date": "2026-03-10",
+          "url": "https://m.wind.com.cn/mobwftweb/M/?code=E94FBD02E771&lan=zh&device=pc&terminaltype=COM.WINDRAG&version=26.5.0.39845&gateway=na#/NA/7B8CA2735CB2056889E58B89373BECFE"
+        }
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 6,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 2.99,
+        "score": 0.829,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 0,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "300769": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "德方纳米:关于开展套期保值业务的公告",
+            "date": "2026-04-29"
+          },
+          {
+            "title": "德方纳米:2023年度证券与衍生品投资情况的专项报告",
+            "date": "2024-04-24"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 19.68,
+        "margin_cap_yi": null,
+        "cap_year": 2026,
+        "cap_kind": "contract",
+        "cost_total_100m": 93.363263,
+        "ratio": 0.2108,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "德方纳米:关于开展套期保值业务的公告",
+          "date": "2026-04-29"
+        }
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2021,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 5,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "wind_transcript"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 11.01,
+        "score": 0.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 3,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "300919": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "中伟股份:关于调整商品套期保值业务额度的公告",
+            "date": "2022-08-26"
+          },
+          {
+            "title": "中伟股份:关于开展2025年度套期保值业务的公告",
+            "date": "2025-03-08"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": null,
+        "margin_cap_yi": 40.0,
+        "cap_year": 2025,
+        "cap_kind": "margin",
+        "cost_total_100m": 460.329059,
+        "ratio": 0.0869,
+        "cost_is_demo": false,
+        "gaps": [],
+        "note": "仅披露保证金口径，未换算合约口径",
+        "source": {
+          "title": "中伟新材:关于公司2025年度证券与衍生品交易情况的专项说明",
+          "date": "2026-03-31"
+        }
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "n_years": 5,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "wind_transcript"
+      },
+      "gaps": [],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 1.11,
+        "score": 1.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 0,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "301358": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "湖南裕能:2024年年度报告",
+            "date": "2025-03-15"
+          },
+          {
+            "title": "湖南裕能:2026年半年度报告",
+            "date": "2026-08-20"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 15.0,
+        "margin_cap_yi": 10.0,
+        "cap_year": 2025,
+        "cap_kind": "contract",
+        "cost_total_100m": 327.298284,
+        "ratio": 0.0458,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "关于 2025 年度开展商品期货套期保值业务的公告",
+          "date": "2025-03-15"
+        },
+        "rolling": true,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 4,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 5.04,
+        "score": 0.4898,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 0,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "603906": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "龙蟠科技:期货和衍生品套期保值业务管理制度",
+            "date": "2024-10-01"
+          },
+          {
+            "title": "龙蟠科技:关于新增期货套期保值额度及品种的可行性分析报告",
+            "date": "2023-07-01"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 20.0,
+        "margin_cap_yi": null,
+        "cap_year": 2025,
+        "cap_kind": "contract",
+        "cost_total_100m": 89.716198,
+        "ratio": 0.2229,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "关于调整套期保值业务相关事项的公告",
+          "date": "2024-10-01"
+        },
+        "rolling": false,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 4,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "掉期",
+          "期权",
+          "期货",
+          "远期"
+        ],
+        "n": 4,
+        "score": 1.0,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 9.88,
+        "score": 0.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 3,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    },
+    "688275": {
+      "cg1_system": {
+        "level": 1.0,
+        "note": "公告内提及套保/衍生品管理制度",
+        "sources": [
+          {
+            "title": "万润新能:关于调整商品期货期权套期保值业务额度的公告",
+            "date": "2026-02-07"
+          },
+          {
+            "title": "万润新能:2024年半年度报告",
+            "date": "2024-08-30"
+          }
+        ]
+      },
+      "cg2_commitment": {
+        "contract_cap_yi": 10.0,
+        "margin_cap_yi": 1.0,
+        "cap_year": 2025,
+        "cap_kind": "contract",
+        "cost_total_100m": 118.111724,
+        "ratio": 0.0847,
+        "cost_is_demo": false,
+        "gaps": [
+          "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+        ],
+        "source": {
+          "title": "关于开展商品期货期权套期保值业务的公告",
+          "date": "2024-12-11"
+        },
+        "rolling": false,
+        "source_type": "REAL_LOCAL_PDF"
+      },
+      "cg3_continuity": {
+        "years_disclosed": [
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "n_years": 4,
+        "score": 1.0,
+        "note": "承接 v1 C4 语义：已披露年数/应披露 3 年（窗口 2021-2026）"
+      },
+      "cg4_instruments": {
+        "instruments": [
+          "期权",
+          "期货"
+        ],
+        "n": 2,
+        "score": 0.5,
+        "source_type": "wind_transcript"
+      },
+      "gaps": [
+        "商品衍生品授权额度未检索到（仅外汇或其他口径）"
+      ],
+      "cg5_result": {
+        "available": true,
+        "vol_pp": 9.0,
+        "score": 0.0,
+        "n_years": 5,
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "negative_years": 0,
+        "note": "",
+        "q25_used": 1.96,
+        "q25_source": "板块 25 分位（15 家有效序列）",
+        "penalized_negative": false
+      }
+    }
+  }
+}

@@ -9,11 +9,12 @@
       "debt_ratio": 0.6898000000000001,
       "ocf_to_revenue": -0.076853,
       "source_ids": [
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2021-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2021-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2021-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2021-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2021-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2021-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2021-12-31]"
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2021-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2021-12-31] 逐字值：706762.07",
@@ -22,7 +23,8 @@
         "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2021-12-31] 逐字值：68.98",
         "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2021-12-31] 逐字值：-54317.01"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": 11.841201
     },
     {
       "company_id": "301358.SZ",
@@ -33,11 +35,12 @@
       "debt_ratio": 0.7837999999999999,
       "ocf_to_revenue": -0.065042,
       "source_ids": [
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2022-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2022-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2022-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2022-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2022-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2022-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2022-12-31]"
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2022-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2022-12-31] 逐字值：4279036.13",
@@ -46,7 +49,8 @@
         "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2022-12-31] 逐字值：78.38",
         "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2022-12-31] 逐字值：-278317.06"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": 30.061871
     },
     {
       "company_id": "301358.SZ",
@@ -57,11 +61,12 @@
       "debt_ratio": 0.5777,
       "ocf_to_revenue": 0.01212,
       "source_ids": [
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2023-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2023-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2023-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2023-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2023-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2023-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2023-12-31]"
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2023-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2023-12-31] 逐字值：4135767.1",
@@ -70,7 +75,8 @@
         "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2023-12-31] 逐字值：57.77",
         "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2023-12-31] 逐字值：50124.38"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": 15.805084
     },
     {
       "company_id": "301358.SZ",
@@ -81,11 +87,12 @@
       "debt_ratio": 0.6157,
       "ocf_to_revenue": -0.046119,
       "source_ids": [
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2024-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2024-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2024-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2024-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2024-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2024-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2024-12-31]"
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2024-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2024-12-31] 逐字值：2259852.72",
@@ -94,7 +101,8 @@
         "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2024-12-31] 逐字值：61.57",
         "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2024-12-31] 逐字值：-104221.51"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": 5.899541
     },
     {
       "company_id": "301358.SZ",
@@ -105,11 +113,12 @@
       "debt_ratio": 0.6689,
       "ocf_to_revenue": -0.04466,
       "source_ids": [
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2025-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2025-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总成本]列[2025-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2025-12-31]",
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[营业总收入]列[2025-12-31]",
         "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[资产负债率(%)]列[2025-12-31]",
-        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[经营活动现金净流量]列[2025-12-31]"
+        "301358_财务摘要_2021-2025_2026-11-08.xlsx#行[销售毛利率(%)]列[2025-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[营业总收入]列[2025-12-31] 逐字值：3462476.83",
@@ -118,7 +127,11 @@
         "debt_ratio": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[资产负债率(%)]列[2025-12-31] 逐字值：66.89",
         "ocf_to_revenue": "301358_财务摘要_2021-2025_2026-11-08.xlsx 行[经营活动现金净流量]列[2025-12-31] 逐字值：-154635.03"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": 12.670537,
+      "inventory_100m": 76.17,
+      "inventory_days": 84.9,
+      "inventory_simulated": true
     },
     {
       "company_id": "688275.SH",
@@ -129,11 +142,12 @@
       "debt_ratio": 0.6629999999999999,
       "ocf_to_revenue": -0.164157,
       "source_ids": [
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2021-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2021-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2021-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2021-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2021-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2021-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2021-12-31]"
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2021-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2021-12-31] 逐字值：222940.21",
@@ -142,7 +156,8 @@
         "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2021-12-31] 逐字值：66.3",
         "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2021-12-31] 逐字值：-36597.18"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": 3.53093
     },
     {
       "company_id": "688275.SH",
@@ -153,11 +168,12 @@
       "debt_ratio": 0.5608,
       "ocf_to_revenue": -0.206508,
       "source_ids": [
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2022-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2022-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2022-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2022-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2022-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2022-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2022-12-31]"
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2022-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2022-12-31] 逐字值：1235145.23",
@@ -166,7 +182,8 @@
         "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2022-12-31] 逐字值：56.08",
         "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2022-12-31] 逐字值：-255067.42"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": 9.538982
     },
     {
       "company_id": "688275.SH",
@@ -177,11 +194,12 @@
       "debt_ratio": 0.6607999999999999,
       "ocf_to_revenue": -0.12798,
       "source_ids": [
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2023-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2023-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2023-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2023-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2023-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2023-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2023-12-31]"
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2023-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2023-12-31] 逐字值：1217419.51",
@@ -190,7 +208,8 @@
         "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2023-12-31] 逐字值：66.08",
         "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2023-12-31] 逐字值：-155805.11"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": -15.472187
     },
     {
       "company_id": "688275.SH",
@@ -201,11 +220,12 @@
       "debt_ratio": 0.6839,
       "ocf_to_revenue": 0.209144,
       "source_ids": [
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2024-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2024-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2024-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2024-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2024-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2024-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2024-12-31]"
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2024-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2024-12-31] 逐字值：752259.25",
@@ -214,7 +234,8 @@
         "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2024-12-31] 逐字值：68.39",
         "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2024-12-31] 逐字值：157330.47"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": -9.059803
     },
     {
       "company_id": "688275.SH",
@@ -225,11 +246,12 @@
       "debt_ratio": 0.7356,
       "ocf_to_revenue": 0.048888,
       "source_ids": [
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2025-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2025-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总成本]列[2025-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2025-12-31]",
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[营业总收入]列[2025-12-31]",
         "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[资产负债率(%)]列[2025-12-31]",
-        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[经营活动现金净流量]列[2025-12-31]"
+        "688275_财务摘要_2021-2025_2026-12-01.xlsx#行[销售毛利率(%)]列[2025-12-31]",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
       "source_quote": {
         "revenue_100m": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[营业总收入]列[2025-12-31] 逐字值：1149178.39",
@@ -238,72 +260,1025 @@
         "debt_ratio": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[资产负债率(%)]列[2025-12-31] 逐字值：73.56",
         "ocf_to_revenue": "688275_财务摘要_2021-2025_2026-12-01.xlsx 行[经营活动现金净流量]列[2025-12-31] 逐字值：56181.35"
       },
-      "source_type": "REAL"
+      "source_type": "REAL",
+      "net_profit_100m": -4.750107,
+      "inventory_100m": 25.28,
+      "inventory_days": 78.1,
+      "inventory_simulated": true
     },
     {
-      "company_id": "002805.SZ",
-      "year": 2025,
-      "revenue_100m": 22.0,
-      "cost_total_100m": 21.0,
-      "gross_margin": 0.10,
-      "debt_ratio": 0.55,
-      "ocf_to_revenue": 0.03,
+      "company_id": "300014.SZ",
+      "year": 2021,
+      "revenue_100m": 168.998041,
+      "cost_total_100m": 157.175167,
+      "gross_margin": 0.069959,
+      "debt_ratio": 0.542197,
+      "ocf_to_revenue": 0.110229,
       "source_ids": [
-        "demo:仿真生成:2025"
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
-      "source_type": "DEMO_ASSUMPTION"
+      "source_type": "REAL",
+      "net_profit_100m": 31.494945
     },
     {
-      "company_id": "603906.SH",
-      "year": 2025,
-      "revenue_100m": 75.0,
-      "cost_total_100m": 70.0,
-      "gross_margin": 0.06,
-      "debt_ratio": 0.65,
-      "ocf_to_revenue": 0.02,
+      "company_id": "300014.SZ",
+      "year": 2022,
+      "revenue_100m": 363.039478,
+      "cost_total_100m": 347.109618,
+      "gross_margin": 0.043879,
+      "debt_ratio": 0.603526,
+      "ocf_to_revenue": 0.078785,
       "source_ids": [
-        "demo:仿真生成:2025"
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
-      "source_type": "DEMO_ASSUMPTION"
+      "source_type": "REAL",
+      "net_profit_100m": 36.71894
     },
     {
-      "company_id": "300432.SZ",
-      "year": 2025,
-      "revenue_100m": 65.0,
-      "cost_total_100m": 60.0,
-      "gross_margin": 0.14,
-      "debt_ratio": 0.45,
-      "ocf_to_revenue": 0.06,
+      "company_id": "300014.SZ",
+      "year": 2023,
+      "revenue_100m": 487.835872,
+      "cost_total_100m": 457.787745,
+      "gross_margin": 0.061595,
+      "debt_ratio": 0.597211,
+      "ocf_to_revenue": 0.177852,
       "source_ids": [
-        "demo:仿真生成:2025"
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
-      "source_type": "DEMO_ASSUMPTION"
+      "source_type": "REAL",
+      "net_profit_100m": 45.202659
     },
     {
-      "company_id": "300037.SZ",
-      "year": 2025,
-      "revenue_100m": 89.0,
-      "cost_total_100m": 75.0,
-      "gross_margin": 0.20,
-      "debt_ratio": 0.40,
-      "ocf_to_revenue": 0.10,
+      "company_id": "300014.SZ",
+      "year": 2024,
+      "revenue_100m": 486.145565,
+      "cost_total_100m": 455.770797,
+      "gross_margin": 0.062481,
+      "debt_ratio": 0.593627,
+      "ocf_to_revenue": 0.091202,
       "source_ids": [
-        "demo:仿真生成:2025"
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
-      "source_type": "DEMO_ASSUMPTION"
+      "source_type": "REAL",
+      "net_profit_100m": 42.214027
+    },
+    {
+      "company_id": "300014.SZ",
+      "year": 2025,
+      "revenue_100m": 614.696308,
+      "cost_total_100m": 587.020254,
+      "gross_margin": 0.045024,
+      "debt_ratio": 0.641783,
+      "ocf_to_revenue": 0.121883,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 43.021414,
+      "inventory_100m": 135.23,
+      "inventory_days": 84.1,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "300750.SZ",
+      "year": 2021,
+      "revenue_100m": 1303.557964,
+      "cost_total_100m": 1113.672906,
+      "gross_margin": 0.145667,
+      "debt_ratio": 0.698953,
+      "ocf_to_revenue": 0.329161,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 178.607301
+    },
+    {
+      "company_id": "300750.SZ",
+      "year": 2022,
+      "revenue_100m": 3285.939875,
+      "cost_total_100m": 2937.45632,
+      "gross_margin": 0.106053,
+      "debt_ratio": 0.705619,
+      "ocf_to_revenue": 0.186275,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 334.571435
+    },
+    {
+      "company_id": "300750.SZ",
+      "year": 2023,
+      "revenue_100m": 4009.170449,
+      "cost_total_100m": 3506.106175,
+      "gross_margin": 0.125478,
+      "debt_ratio": 0.693401,
+      "ocf_to_revenue": 0.231534,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 467.610345
+    },
+    {
+      "company_id": "300750.SZ",
+      "year": 2024,
+      "revenue_100m": 3620.12554,
+      "cost_total_100m": 3033.03899,
+      "gross_margin": 0.162173,
+      "debt_ratio": 0.652382,
+      "ocf_to_revenue": 0.26792,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 540.06794
+    },
+    {
+      "company_id": "300750.SZ",
+      "year": 2025,
+      "revenue_100m": 4237.01834,
+      "cost_total_100m": 3448.24196,
+      "gross_margin": 0.186163,
+      "debt_ratio": 0.619393,
+      "ocf_to_revenue": 0.314419,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 767.86309,
+      "inventory_100m": 932.14,
+      "inventory_days": 98.7,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "300919.SZ",
+      "year": 2021,
+      "revenue_100m": 200.724913,
+      "cost_total_100m": 190.3387,
+      "gross_margin": 0.051744,
+      "debt_ratio": 0.62331,
+      "ocf_to_revenue": -0.082637,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 9.381992
+    },
+    {
+      "company_id": "300919.SZ",
+      "year": 2022,
+      "revenue_100m": 303.437416,
+      "cost_total_100m": 289.884989,
+      "gross_margin": 0.044663,
+      "debt_ratio": 0.622398,
+      "ocf_to_revenue": -0.163248,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 15.343454
+    },
+    {
+      "company_id": "300919.SZ",
+      "year": 2023,
+      "revenue_100m": 342.732226,
+      "cost_total_100m": 322.129058,
+      "gross_margin": 0.060114,
+      "debt_ratio": 0.550967,
+      "ocf_to_revenue": 0.127948,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 20.994937
+    },
+    {
+      "company_id": "300919.SZ",
+      "year": 2024,
+      "revenue_100m": 402.228905,
+      "cost_total_100m": 385.745438,
+      "gross_margin": 0.04098,
+      "debt_ratio": 0.596174,
+      "ocf_to_revenue": 0.098028,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 17.874409
+    },
+    {
+      "company_id": "300919.SZ",
+      "year": 2025,
+      "revenue_100m": 481.399766,
+      "cost_total_100m": 460.329059,
+      "gross_margin": 0.04377,
+      "debt_ratio": 0.588003,
+      "ocf_to_revenue": 0.028534,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 16.113312,
+      "inventory_100m": 105.91,
+      "inventory_days": 84.0,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "002074.SZ",
+      "year": 2021,
+      "revenue_100m": 103.560812,
+      "cost_total_100m": 103.832586,
+      "gross_margin": -0.002624,
+      "debt_ratio": 0.55577,
+      "ocf_to_revenue": 0.102182,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 0.769264
+    },
+    {
+      "company_id": "002074.SZ",
+      "year": 2022,
+      "revenue_100m": 230.517015,
+      "cost_total_100m": 230.084937,
+      "gross_margin": 0.001874,
+      "debt_ratio": 0.662692,
+      "ocf_to_revenue": 0.03476,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 3.656402
+    },
+    {
+      "company_id": "002074.SZ",
+      "year": 2023,
+      "revenue_100m": 316.0549,
+      "cost_total_100m": 314.920063,
+      "gross_margin": 0.003591,
+      "debt_ratio": 0.719039,
+      "ocf_to_revenue": 0.076528,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 9.690989
+    },
+    {
+      "company_id": "002074.SZ",
+      "year": 2024,
+      "revenue_100m": 353.918171,
+      "cost_total_100m": 345.191468,
+      "gross_margin": 0.024657,
+      "debt_ratio": 0.722771,
+      "ocf_to_revenue": 0.076446,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 11.541342
+    },
+    {
+      "company_id": "002074.SZ",
+      "year": 2025,
+      "revenue_100m": 450.704618,
+      "cost_total_100m": 443.513539,
+      "gross_margin": 0.015955,
+      "debt_ratio": 0.709889,
+      "ocf_to_revenue": 0.080417,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 22.884189,
+      "inventory_100m": 99.16,
+      "inventory_days": 81.6,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "300769.SZ",
+      "year": 2021,
+      "revenue_100m": 48.418783,
+      "cost_total_100m": 38.810334,
+      "gross_margin": 0.198445,
+      "debt_ratio": 0.553363,
+      "ocf_to_revenue": -0.133022,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 8.043512
+    },
+    {
+      "company_id": "300769.SZ",
+      "year": 2022,
+      "revenue_100m": 225.570781,
+      "cost_total_100m": 193.965495,
+      "gross_margin": 0.140112,
+      "debt_ratio": 0.633627,
+      "ocf_to_revenue": -0.272019,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 24.074047
+    },
+    {
+      "company_id": "300769.SZ",
+      "year": 2023,
+      "revenue_100m": 169.725089,
+      "cost_total_100m": 182.986574,
+      "gross_margin": -0.078135,
+      "debt_ratio": 0.579617,
+      "ocf_to_revenue": 0.353127,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -19.817296
+    },
+    {
+      "company_id": "300769.SZ",
+      "year": 2024,
+      "revenue_100m": 76.129412,
+      "cost_total_100m": 88.050132,
+      "gross_margin": -0.156585,
+      "debt_ratio": 0.613479,
+      "ocf_to_revenue": 0.018794,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -16.017829
+    },
+    {
+      "company_id": "300769.SZ",
+      "year": 2025,
+      "revenue_100m": 87.164924,
+      "cost_total_100m": 93.363263,
+      "gross_margin": -0.07111,
+      "debt_ratio": 0.6393,
+      "ocf_to_revenue": -0.088079,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -10.865736,
+      "inventory_100m": 19.18,
+      "inventory_days": 75.0,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "300207.SZ",
+      "year": 2021,
+      "revenue_100m": 373.587235,
+      "cost_total_100m": 366.120709,
+      "gross_margin": 0.019986,
+      "debt_ratio": 0.67749,
+      "ocf_to_revenue": 0.043743,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 8.54993
+    },
+    {
+      "company_id": "300207.SZ",
+      "year": 2022,
+      "revenue_100m": 521.622693,
+      "cost_total_100m": 512.446358,
+      "gross_margin": 0.017592,
+      "debt_ratio": 0.646864,
+      "ocf_to_revenue": 0.010712,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 7.582153
+    },
+    {
+      "company_id": "300207.SZ",
+      "year": 2023,
+      "revenue_100m": 478.62227,
+      "cost_total_100m": 473.47802,
+      "gross_margin": 0.010748,
+      "debt_ratio": 0.590662,
+      "ocf_to_revenue": 0.075596,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 3.307462
+    },
+    {
+      "company_id": "300207.SZ",
+      "year": 2024,
+      "revenue_100m": 560.206341,
+      "cost_total_100m": 549.827027,
+      "gross_margin": 0.018528,
+      "debt_ratio": 0.634381,
+      "ocf_to_revenue": 0.058735,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 5.202007
+    },
+    {
+      "company_id": "300207.SZ",
+      "year": 2025,
+      "revenue_100m": 632.462521,
+      "cost_total_100m": 640.574514,
+      "gross_margin": -0.012826,
+      "debt_ratio": 0.712515,
+      "ocf_to_revenue": 0.057426,
+      "source_ids": [
+        "WIND-Alice-2026-12-16",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -6.587344,
+      "inventory_100m": 139.14,
+      "inventory_days": 79.3,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "002407.SZ",
+      "year": 2021,
+      "revenue_100m": 78.088558,
+      "cost_total_100m": 61.877905,
+      "gross_margin": 0.207593,
+      "debt_ratio": 0.507086,
+      "ocf_to_revenue": 0.252924,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 12.62185
+    },
+    {
+      "company_id": "002407.SZ",
+      "year": 2022,
+      "revenue_100m": 123.580061,
+      "cost_total_100m": 98.788295,
+      "gross_margin": 0.200613,
+      "debt_ratio": 0.561723,
+      "ocf_to_revenue": 0.141858,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 20.227168
+    },
+    {
+      "company_id": "002407.SZ",
+      "year": 2023,
+      "revenue_100m": 119.366385,
+      "cost_total_100m": 112.564032,
+      "gross_margin": 0.056987,
+      "debt_ratio": 0.48381,
+      "ocf_to_revenue": 0.027661,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 6.408073
+    },
+    {
+      "company_id": "002407.SZ",
+      "year": 2024,
+      "revenue_100m": 82.069483,
+      "cost_total_100m": 84.85633,
+      "gross_margin": -0.033957,
+      "debt_ratio": 0.527928,
+      "ocf_to_revenue": -0.037987,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -4.874823
     },
     {
       "company_id": "002407.SZ",
       "year": 2025,
-      "revenue_100m": 120.0,
-      "cost_total_100m": 112.0,
-      "gross_margin": 0.18,
-      "debt_ratio": 0.50,
-      "ocf_to_revenue": 0.08,
+      "revenue_100m": 94.342476,
+      "cost_total_100m": 92.986459,
+      "gross_margin": 0.014373,
+      "debt_ratio": 0.558839,
+      "ocf_to_revenue": 0.021103,
       "source_ids": [
-        "demo:仿真生成:2025"
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
       ],
-      "source_type": "DEMO_ASSUMPTION"
+      "source_type": "REAL",
+      "net_profit_100m": 1.843768,
+      "inventory_100m": 20.76,
+      "inventory_days": 81.5,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "002805.SZ",
+      "year": 2021,
+      "revenue_100m": 8.030477,
+      "cost_total_100m": 7.223373,
+      "gross_margin": 0.100505,
+      "debt_ratio": 0.389822,
+      "ocf_to_revenue": -0.064287,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 0.530503
+    },
+    {
+      "company_id": "002805.SZ",
+      "year": 2022,
+      "revenue_100m": 17.357325,
+      "cost_total_100m": 15.242097,
+      "gross_margin": 0.121864,
+      "debt_ratio": 0.381697,
+      "ocf_to_revenue": -0.851927,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 1.508438
+    },
+    {
+      "company_id": "002805.SZ",
+      "year": 2023,
+      "revenue_100m": 27.767898,
+      "cost_total_100m": 29.649385,
+      "gross_margin": -0.067758,
+      "debt_ratio": 0.533299,
+      "ocf_to_revenue": -0.53591,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -4.323281
+    },
+    {
+      "company_id": "002805.SZ",
+      "year": 2024,
+      "revenue_100m": 14.896501,
+      "cost_total_100m": 18.659977,
+      "gross_margin": -0.252642,
+      "debt_ratio": 0.573134,
+      "ocf_to_revenue": 0.029869,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -4.45935
+    },
+    {
+      "company_id": "002805.SZ",
+      "year": 2025,
+      "revenue_100m": 23.266013,
+      "cost_total_100m": 27.344073,
+      "gross_margin": -0.17528,
+      "debt_ratio": 0.68624,
+      "ocf_to_revenue": -0.09163,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -5.382024,
+      "inventory_100m": 5.12,
+      "inventory_days": 68.3,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "300037.SZ",
+      "year": 2021,
+      "revenue_100m": 69.51272,
+      "cost_total_100m": 54.71434,
+      "gross_margin": 0.212887,
+      "debt_ratio": 0.37361,
+      "ocf_to_revenue": 0.06461,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 13.644754
+    },
+    {
+      "company_id": "300037.SZ",
+      "year": 2022,
+      "revenue_100m": 96.607135,
+      "cost_total_100m": 76.676119,
+      "gross_margin": 0.20631,
+      "debt_ratio": 0.43193,
+      "ocf_to_revenue": 0.187323,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 18.227452
+    },
+    {
+      "company_id": "300037.SZ",
+      "year": 2023,
+      "revenue_100m": 74.839502,
+      "cost_total_100m": 63.373685,
+      "gross_margin": 0.153205,
+      "debt_ratio": 0.453469,
+      "ocf_to_revenue": 0.460707,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 10.106715
+    },
+    {
+      "company_id": "300037.SZ",
+      "year": 2024,
+      "revenue_100m": 78.46787,
+      "cost_total_100m": 67.5312,
+      "gross_margin": 0.139378,
+      "debt_ratio": 0.41993,
+      "ocf_to_revenue": 0.104299,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 9.520914
+    },
+    {
+      "company_id": "300037.SZ",
+      "year": 2025,
+      "revenue_100m": 96.391678,
+      "cost_total_100m": 84.970195,
+      "gross_margin": 0.11849,
+      "debt_ratio": 0.431564,
+      "ocf_to_revenue": 0.121244,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 10.991121,
+      "inventory_100m": 21.21,
+      "inventory_days": 91.1,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "300432.SZ",
+      "year": 2021,
+      "revenue_100m": 26.56371,
+      "cost_total_100m": 23.470499,
+      "gross_margin": 0.116445,
+      "debt_ratio": 0.515284,
+      "ocf_to_revenue": -0.031955,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 3.991826
+    },
+    {
+      "company_id": "300432.SZ",
+      "year": 2022,
+      "revenue_100m": 73.467324,
+      "cost_total_100m": 65.154444,
+      "gross_margin": 0.113151,
+      "debt_ratio": 0.420401,
+      "ocf_to_revenue": -0.025337,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 6.459869
+    },
+    {
+      "company_id": "300432.SZ",
+      "year": 2023,
+      "revenue_100m": 57.612659,
+      "cost_total_100m": 60.054952,
+      "gross_margin": -0.042392,
+      "debt_ratio": 0.558915,
+      "ocf_to_revenue": 0.052924,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -5.828063
+    },
+    {
+      "company_id": "300432.SZ",
+      "year": 2024,
+      "revenue_100m": 84.702449,
+      "cost_total_100m": 80.642827,
+      "gross_margin": 0.047928,
+      "debt_ratio": 0.555503,
+      "ocf_to_revenue": 0.067886,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 4.02385
+    },
+    {
+      "company_id": "300432.SZ",
+      "year": 2025,
+      "revenue_100m": 134.822781,
+      "cost_total_100m": 128.355684,
+      "gross_margin": 0.047967,
+      "debt_ratio": 0.634264,
+      "ocf_to_revenue": 0.066509,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 4.788671,
+      "inventory_100m": 29.66,
+      "inventory_days": 84.3,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "603906.SH",
+      "year": 2021,
+      "revenue_100m": 40.535054,
+      "cost_total_100m": 35.522296,
+      "gross_margin": 0.123665,
+      "debt_ratio": 0.588006,
+      "ocf_to_revenue": -0.100795,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 4.33154
+    },
+    {
+      "company_id": "603906.SH",
+      "year": 2022,
+      "revenue_100m": 140.71643,
+      "cost_total_100m": 127.850749,
+      "gross_margin": 0.09143,
+      "debt_ratio": 0.618161,
+      "ocf_to_revenue": -0.2309,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 10.299729
+    },
+    {
+      "company_id": "603906.SH",
+      "year": 2023,
+      "revenue_100m": 87.294786,
+      "cost_total_100m": 99.304888,
+      "gross_margin": -0.137581,
+      "debt_ratio": 0.757293,
+      "ocf_to_revenue": 0.101452,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -15.142335
+    },
+    {
+      "company_id": "603906.SH",
+      "year": 2024,
+      "revenue_100m": 76.730511,
+      "cost_total_100m": 82.745501,
+      "gross_margin": -0.078391,
+      "debt_ratio": 0.751187,
+      "ocf_to_revenue": 0.106798,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -7.989961
+    },
+    {
+      "company_id": "603906.SH",
+      "year": 2025,
+      "revenue_100m": 89.37777,
+      "cost_total_100m": 89.716198,
+      "gross_margin": -0.003786,
+      "debt_ratio": 0.797703,
+      "ocf_to_revenue": 0.044042,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": -1.511759,
+      "inventory_100m": 19.66,
+      "inventory_days": 80.0,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "002709.SZ",
+      "year": 2021,
+      "revenue_100m": 110.908017,
+      "cost_total_100m": 81.369388,
+      "gross_margin": 0.266334,
+      "debt_ratio": 0.469763,
+      "ocf_to_revenue": 0.184531,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 23.073668
+    },
+    {
+      "company_id": "002709.SZ",
+      "year": 2022,
+      "revenue_100m": 223.169356,
+      "cost_total_100m": 155.726737,
+      "gross_margin": 0.302204,
+      "debt_ratio": 0.49717,
+      "ocf_to_revenue": 0.186578,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 58.440416
+    },
+    {
+      "company_id": "002709.SZ",
+      "year": 2023,
+      "revenue_100m": 154.046395,
+      "cost_total_100m": 130.487601,
+      "gross_margin": 0.152933,
+      "debt_ratio": 0.433635,
+      "ocf_to_revenue": 0.147632,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 18.422216
+    },
+    {
+      "company_id": "002709.SZ",
+      "year": 2024,
+      "revenue_100m": 125.182973,
+      "cost_total_100m": 117.964378,
+      "gross_margin": 0.057664,
+      "debt_ratio": 0.443729,
+      "ocf_to_revenue": 0.07042,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 4.784331
+    },
+    {
+      "company_id": "002709.SZ",
+      "year": 2025,
+      "revenue_100m": 166.498926,
+      "cost_total_100m": 149.972114,
+      "gross_margin": 0.099261,
+      "debt_ratio": 0.330176,
+      "ocf_to_revenue": 0.071006,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 13.441793,
+      "inventory_100m": 36.63,
+      "inventory_days": 89.1,
+      "inventory_simulated": true
+    },
+    {
+      "company_id": "002738.SZ",
+      "year": 2021,
+      "revenue_100m": 23.940858,
+      "cost_total_100m": 16.074984,
+      "gross_margin": 0.328554,
+      "debt_ratio": 0.337567,
+      "ocf_to_revenue": 0.273234,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 5.561591
+    },
+    {
+      "company_id": "002738.SZ",
+      "year": 2022,
+      "revenue_100m": 80.412239,
+      "cost_total_100m": 43.662109,
+      "gross_margin": 0.457022,
+      "debt_ratio": 0.343831,
+      "ocf_to_revenue": 0.25493,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 32.945783
+    },
+    {
+      "company_id": "002738.SZ",
+      "year": 2023,
+      "revenue_100m": 60.133241,
+      "cost_total_100m": 36.504643,
+      "gross_margin": 0.392937,
+      "debt_ratio": 0.230494,
+      "ocf_to_revenue": 0.499241,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 22.022914
+    },
+    {
+      "company_id": "002738.SZ",
+      "year": 2024,
+      "revenue_100m": 53.638547,
+      "cost_total_100m": 45.199314,
+      "gross_margin": 0.157335,
+      "debt_ratio": 0.273648,
+      "ocf_to_revenue": 0.09322,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 7.538125
+    },
+    {
+      "company_id": "002738.SZ",
+      "year": 2025,
+      "revenue_100m": 65.451939,
+      "cost_total_100m": 58.502845,
+      "gross_margin": 0.106171,
+      "debt_ratio": 0.313997,
+      "ocf_to_revenue": 0.244724,
+      "source_ids": [
+        "WIND-Alice-2026-12-26",
+        "WIND-Alice-2026-12-26-cashflow"
+      ],
+      "source_type": "REAL",
+      "net_profit_100m": 4.59372,
+      "inventory_100m": 14.4,
+      "inventory_days": 89.8,
+      "inventory_simulated": true
     }
   ]
 }

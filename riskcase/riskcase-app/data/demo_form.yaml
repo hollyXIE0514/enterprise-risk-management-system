@@ -37,6 +37,16 @@ debt_ratio: 0.58                     # demo_assumption: true
 gross_margin: 0.10                   # demo_assumption: true
 ocf_to_revenue: 0.05                 # demo_assumption: true
 
+# ---- 框架 v2 新增字段（2026-12-26） ----
+authorized_notional_100m: 24.0       # 真实转录：欣旺达 2025 年度商品衍生品授权（合约价值
+                                     #   上限 24 亿，WIND 公告 2026-12-26 转录，data_raw/cg_announcements/）
+hedge_system_disclosed: 齐备         # 真实口径：2025-12 修订《套期保值内部控制制度》（核验文档）
+hedge_instruments: 期货,期权,掉期,远期   # 真实转录：2025 年度公告披露工具组合
+hedging_started: 已开展              # 套保业务状态（v14 E）：已开展/未开展——未开展企业只填基本信息即可分析（覆盖率按 0 计，走"从零建立套保体系"路线）
+business_scenario: normal            # 情景预设：按正常经营线值评价（v13；系统按毛利率
+                                     #   10% 建议正常，与用户选择一致；企业用户可自选三情景，
+                                     #   大企业专家可在 data/scenario_presets.json 创设自定义参数包）
+
 # ---- 仿真字段清单（机检块，test_cli.py 校验与逐字段注释一致） ----
 demo_assumptions:
   - lithium_cost_ratio

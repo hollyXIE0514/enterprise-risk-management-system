@@ -37,7 +37,7 @@ export default function AuthNav() {
     return (
       <Link
         href="/login"
-        className="rounded-md border border-cyan-600 px-3 py-1.5 text-sm text-cyan-700 transition-colors hover:bg-cyan-600 hover:text-white"
+        className="rounded-md border border-brass-light px-3 py-1.5 text-sm text-brass-light transition-colors hover:bg-brass hover:text-white"
       >
         登录
       </Link>
@@ -45,10 +45,10 @@ export default function AuthNav() {
   }
   return (
     <div className="flex items-center gap-2 text-sm">
-      <span className="text-slate-600">{username}</span>
+      <span className="text-white/85">{username}</span>
       <button
         onClick={logout}
-        className="cursor-pointer rounded-md border border-slate-300 px-2.5 py-1 text-xs text-slate-600 transition-colors hover:border-slate-500"
+        className="cursor-pointer rounded-md border border-white/30 px-2.5 py-1 text-xs text-white/80 transition-colors hover:border-white/70 hover:text-white"
       >
         退出
       </button>

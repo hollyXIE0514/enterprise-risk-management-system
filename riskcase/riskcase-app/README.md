@@ -103,7 +103,7 @@ python -c "from src.lib.ingest import ingest_all; r = ingest_all({'301358.SZ': '
 python -m pytest src/tests -q
 ```
 
-预期：**有数据全过**（本机基线 117 passed）；**无数据部分用例自动 skip 不报错**——依赖 `data/` 数据表的用例缺数据时 conftest 自动 skip 并给指引，纯逻辑用例任何环境都应全过。大量 skip 不是故障，按"数据文件说明"一节补数据即可消掉。
+预期：**有数据全过**（本机基线 170 passed）；**无数据部分用例自动 skip 不报错**——依赖 `data/` 数据表的用例缺数据时 conftest 自动 skip 并给指引，纯逻辑用例任何环境都应全过。大量 skip 不是故障，按"数据文件说明"一节补数据即可消掉。
 
 ### 6. 运行
 
@@ -144,7 +144,9 @@ npm run dev
 
 | 页面 | 说明 | 权限 |
 | --- | --- | --- |
-| 风险分析 | 18 字段企业资料表 + 上传自家 PDF + 报告读者身份（专业分析师 / 企业管理者）双版本报告 | 登录即可 |
+| 风险分析 | 28 字段企业资料表（五组，关键参数带悬浮解释）+ 上传自家 PDF + 四层逻辑总览（画像→路径→需求→量化）+ 风险量化表 + 相似企业条形图 + 套保策略五维度学习建议 + 历史报告存档（打开回看 / 复用参数 / 删除）+ 报告 PDF 与 CaseAnalysisBundle JSON 导出 | 登录即可 |
+| 案例库 | 15 家企业档案卡片（覆盖率 / 红线状态），点击进企业档案 Wiki（制度 / 流程 / 经验教训 / 策略画像 / 效果验证） | 登录即可 |
+| 产品中心 | 期货品种介绍（碳酸锂 / 黄金：用途 / 规则 / 合约要素） | 登录即可 |
 | 案例问答 | 自然语言提问，回答带原文出处；数据缺口行仅管理员可见 | 登录即可 |
 | 设置 | DeepSeek API 密钥 / 模型 / 服务地址，写入 `.env` 即时生效；**推荐在这里配 key**，无需手改文件 | 登录可看，保存仅管理员 |
 | 案例库扩充 | 上传公告 PDF 入库（重建向量库，需独占执行） | 仅管理员 |
@@ -168,10 +170,12 @@ npm run dev
 
 | 路径 | 内容 | 获取方式 |
 | --- | --- | --- |
-| `data/*.json` | 案例库六个数据表：`companies.json`（企业档案）、`financials.json`（财务指标）、`deriv_notes.json`（衍生品附注）、`announcements.json`（公告摘要）、`match_results.json`（预匹配结果）、`market_reference.json`（行情基准） | 团队内部数据，需向团队索取；放入 `data/` 即生效。缺个别表按空表处理不报错，唯独 `companies.json` 缺失（案例库为空）会让 `analyze`/`ask` 直接报错 |
+| `data/*.json` | 案例库数据表：`companies.json`（15 家企业档案）、`financials.json`（五年财务序列）、`deriv_notes.json`（衍生品附注，真实 / 仿真口径分行）、`c_governance.json`（套保治理专表 C-G1~G5）、`announcements.json`（公告摘要）、`market_reference.json`（行情基准）、`market_history.json`（LC 结算价历史）、`scenario_presets.json`（三情景参数包）、`products.json`（产品中心）、`users.json`（账号，首启自动生成） | 团队内部数据，需向团队索取；放入 `data/` 即生效。缺个别表按空表处理不报错，唯独 `companies.json` 缺失（案例库为空）会让 `analyze`/`ask` 直接报错 |
+| `data/company_notice_txt/` | WIND 公告转录 txt（133 份，问答向量路语料） | 随团队数据一并获取 |
+| `data/analysis_history/` | 分析历史存档（运行期自动生成，无需获取） | 自动生成 |
 | `data/demo_form.yaml` | 欣旺达演示表单——**唯一例外，已入 Git**，clone 即有，`analyze` 的演示入口 | 无需获取 |
-| `vector_store/` | 本地向量库（numpy 落盘，本机实测约 2800 块，三家公司公告） | 可由第 4 步 ingest 重建，前提是有公告 PDF 语料 |
-| `../RiskCase/01_原始资料/` | 公告 PDF 等原始语料 | 团队内部数据，仓库外留存 |
+| `vector_store/` | 本地向量库（公告语料分块嵌入落盘） | 可由第 4 步 ingest 重建，前提是有公告 PDF 语料 |
+| `../RiskCase/01_原始资料/` | 公告 PDF 等原始语料（238 份，巨潮通道下载） | 团队内部数据，仓库外留存 |
 
 进 Git 的代码与文档：`src/`（引擎与测试）、`data/demo_form.yaml`、`CLAUDE.md`（项目宪法，含数据规范与可审计红线）、`docs/superpowers/`（设计文档与实施计划）、`requirements.txt`、`.env.example`、`check_env.py`。
 
