@@ -83,16 +83,23 @@ def _summary(result):
     lines = []
     tail = inputs['policy']['tail_fraction']
     profiles = result['profiles']
-    for profile in profiles.values():
+    for profile_id, profile in profiles.items():
         catalog = profile['candidates']
-        chosen = catalog[profile['reference_id']]
+        focus = profile.get('recommendation_id',profile['reference_id'])
+        chosen = catalog[focus]
+        if 'recommendation_id' in profile:
+            advice = result['advice']
+            lines.extend(['## 模型推荐与程序复核',f"首选 · {_plan(chosen)}",
+                          "备选 · "+(_plan(catalog[advice['backup']]) if advice['backup'] else "无其他可行方案"),
+                          "取舍 · "+advice['rationale'], "程序参照 · "+_plan(catalog[profile['reference_id']]),
+                          advice['review'],''])
         if len(profiles) > 1:
             lines.extend([f"### {profile['label']}", ''])
         lines.extend([f'## 展示方案｜{_plan(chosen)}',
                       f"视角为{result['evaluation_protocol']['objective_label']}，未采纳，未指定会计关系。",
                       f"固定情景最差经营贡献 {_money(chosen['worst_contribution_cny'])}，"
                       f"新增资金峰值 {_money(chosen['peak_cny'])}。", ''])
-        for leg in profile['selected_contract']['legs']:
+        for leg in profile['comparison_contracts'][focus]['legs']:
             side, quantity = ('买入' if leg['side'] == 'LONG' else '卖出'), leg['quantity_tonnes']
             if leg['right'] == 'FUTURE':
                 lines.append(f"- {side}期货 {quantity} 吨 · {leg['contract_month']} · 建仓价 {leg['entry_cny_per_tonne']:,.2f} 元/吨")
@@ -101,12 +108,31 @@ def _summary(result):
         lines.extend(['',
                       '分期剩余敏感量（正值怕跌、负值怕涨） ' + ' / '.join(
                           f'{day} {amount:+g} 吨' for day, amount in profile['residual_tonnes'].items()),
-                      '逐条移出评分后影响展示方案的情景 ' + ('、'.join(profile['sensitive_scenarios']) or '无')])
+                      '逐条移出评分后影响程序参照的情景 ' + ('、'.join(profile['sensitive_scenarios']) or '无')])
         if chosen['tail_shortfall_cny'] is not None:
             lines.append(f"最差 {tail * 100:g}% 路径平均目标缺口从 {_money(catalog[BASELINE]['tail_shortfall_cny'])} "
                          f"变为 {_money(chosen['tail_shortfall_cny'])}。")
         if chosen['review_windows']:
             lines.append('资金需复核。部分模拟路径超过新增资金预算。')
+        trials = result.get('pricing_assessment', {}).get('comparisons', {}).get(profile_id, {})
+        if trials:
+            lines.extend(['', '### 定价模型复核', '',
+                          '主估值沿用对数正态期货模型。各组匹配同期限仿真平值价格，只替换适用且通过复核的报价。曲面、因子、随机波动和跳跃参数均为研究假设。'
+                          '没有同期独立期权报价，无法评价市场 RMSE。'])
+            for key, title in [('OTC_COLLAR','正态 · 仅场外领口'), ('ALL_OPTIONS','正态 · 全部可对照期权'),
+                               ('BLACK_SMILE','Black-76 微笑'), ('HESTON','Heston'), ('MERTON','Merton'),
+                               ('BATES','Bates'), ('SCHWARTZ_SMITH','Schwartz–Smith'), ('DUPIRE','Dupire')]:
+                if key not in trials:
+                    continue
+                item = trials[key]
+                lines.append(f"- {title} · 换模 {len(item['replaced'])} 档，缺失 {len(item['unavailable'])} 档。可行 {item['eligible']} 个，新增 {len(item['added'])} 个，"
+                             f"退出 {len(item['removed'])} 个，共同可行方案中 {item['changed']} 个防护名次变化。"
+                             + ('有视角首选改变。' if item['switched'] else '三个视角首选不变。'))
+                if item.get("barrier_check"):
+                    audit = item["barrier_check"]
+                    lines.append(f"  - 障碍腿改用离散积分后，两组可行方案分别为 {audit['primary_eligible']}、"
+                                 f"{audit['eligible']} 个。")
+            lines.append('路径估值存在抽样误差，接近限额的方案需复核。')
     model = result['market_model']
     counts = model['path_counts']
     if not counts:
@@ -251,6 +277,10 @@ def _candidate_comparison(result):
         for key in profile['comparison_ids']:
             row = profile['candidates'][key]
             labels = [OBJECTIVES[name] for name, k in profile['perspectives'].items() if k == key]
+            if key==profile.get("recommendation_id"):
+                labels.append("模型推荐")
+            if key==profile.get("backup_id"):
+                labels.append("模型备选")
             if key == BASELINE:
                 labels.append('比较基准')
             frequency = row['liquidity_over_budget_frequency']
@@ -276,10 +306,10 @@ def _outputs(result, *, all_days=False):
     for profile in result['profiles'].values():
         catalog = profile['candidates']
         ranking = profile['ranking']
-        chosen = profile['reference_id']
+        chosen = profile.get('recommendation_id',profile['reference_id'])
         lines.extend(['', f"### {profile['label']}", '',
                       f"共 {len(catalog)} 个方案，{len(ranking)} 个通过仿真门槛，均含不新增套保。"])
-        lines.extend(_contract_output(profile['selected_contract']))
+        lines.extend(_contract_output(profile['comparison_contracts'][chosen]))
         selected = catalog[chosen]
         if selected['p95_liquidity_cny'] is not None:
             lines.append(f"展示方案资金 P95 {_money(selected['p95_liquidity_cny'])}，"
@@ -300,7 +330,7 @@ def _outputs(result, *, all_days=False):
             lines.append(f"- {WINDOWS.get(window, window)} · 不新增套保尾部缺口 {_money(baseline)} · "
                          f"展示方案 {_money(checks[chosen]['tail_shortfall_cny'])} · "
                          f"展示方案模型资金超限 {checks[chosen]['liquidity_over_budget_frequency']:.1%}。")
-        if replay := profile.get('historical_proxy_replay'):
+        if replay := profile.get('replays',{}).get(chosen,profile.get('historical_proxy_replay')):
             lines.extend(_replay_output(replay, all_days))
     return lines
 
@@ -415,10 +445,8 @@ def main():
             def assess(legs, residual, existing, policy):
                 advisor.result["riskcase"] = analyze(advisor.session, frozen_riskcase(), legs, residual, existing, policy)
 
-        result = run_multibatch(case, progress=emit, propose=advisor.propose if advisor else None,
+        result = run_multibatch(case, progress=emit, advisor=advisor,
                                 assess=assess if advisor else None)
-        if advisor:
-            result["advice"] = advisor.review(result["profiles"]["BASE"])
         if not args.riskcase:
             emit('REPLAY', 'SKIP', '旧案例没有 RiskCase 历史代理行情')
         emit('SAVE', 'START', '生成合约明细、日表、选品说明和输入快照')

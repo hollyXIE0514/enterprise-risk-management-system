@@ -12,14 +12,17 @@ export interface Settings {
 interface Peer {name:string;score:number;case_id:string}
 interface Usage {attempts:number;tokens:number|null;stage:string;
   calls:{stage:string;ok:boolean;tokens:number|null;ms:number;id?:string}[]}
-interface Option {id:string;positions:{contract_month:string;direction:number;product:string;quantity_tonnes:number}[]}
+interface Option {id:string;positions:{contract_month:string;direction:number;product:string;quantity_tonnes:number}[];
+  metrics?:{worst_contribution_cny:number;peak_cny:number;net_paid_premium_budget_cny:number;risk_status:string;
+    p95_liquidity_cny:number|null;liquidity_over_budget_frequency:number|null}}
 export interface Task extends TaskRow {
   sources?:{file:string;sha256:string}[];
   settings:Settings;readonly?:boolean;legacy?:boolean;error?:string;selected?:string;
   progress?:Usage;usage?:Usage;expect?:string;feedback?:string;
   risk?:{checksum?:string;facts:{source?:string;path?:string;windows:{date:string;net:number;direction:string;existing?:number}[]};
     note?:{transmission:string;requirement:string;labels:string[];reference:Peer;caution:Peer;lesson:string;warning:string;gap:string};usage?:Usage};
-  result?:{count:number;eligible:number;options:Option[];reference:string;advice?:{candidate:string};rules:object;model:object};
+  result?:{count:number;eligible:number;options:Option[];reference:string;recommendation?:string;backup?:string;
+    advice?:{candidate:string;rationale?:string;priority?:string;explanation_source?:string};rules:object;model:object};
   events:{rev:number;time:string;label:string;actor:string;note:string;available:boolean;phase:string}[];
   draft?:{stamp:string;titles:string[]};paragraphs?:Record<string,string>;
   relations?:{relationId:string;effectiveness:{conclusion:string};measurement:{instrumentFV:number;hedgedPV:number;reserve:number};

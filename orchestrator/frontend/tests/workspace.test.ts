@@ -83,7 +83,8 @@ test('analysis uses the selected archive without loading the last global run',as
     expect(control('garch').checked).toBe(false);
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(root.querySelector('.sidebar')).toBeNull();
-    expect(root.querySelectorAll('dialog')).toHaveLength(3);
+    expect(Array.from(root.querySelectorAll('dialog'),dialog=>dialog.id).sort()).toEqual(
+      ['greeks-dialog','pricing-dialog','record-dialog','replay-dialog']);
   }finally{view.unmount()}
 });
 

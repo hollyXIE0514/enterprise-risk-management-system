@@ -43,9 +43,16 @@ def calculate(args):
     inputs["riskcase_context"] = context
     advice = (expected or {}).get("advice")
     require(bool(advice)==bool(getattr(args,"online",False)), "网页模式与复算模式不匹配")
-    from backend.app.derivative.portfolio_ai import replay, checked_review, checked_design
-    result = run_multibatch(inputs,propose=replay(advice) if advice else None)
+    from backend.app.derivative.portfolio_ai import replay, checked_review, checked_design, FrozenAdvisor, DYNAMIC_VERSIONS, SUPPORTED
+    modern = advice and advice.get("version") in SUPPORTED
+    if advice and "version" in advice and not modern:
+        raise ValueError("不支持的推荐版本")
+    result = run_multibatch(inputs,advisor=FrozenAdvisor(advice) if modern else None,
+                            dynamic=not expected or "dynamic_assessment" in expected or (advice or {}).get("version") in DYNAMIC_VERSIONS,
+                            propose=replay(advice) if advice and not modern else None)
     if advice:
+        if modern:
+            advice = result["advice"]
         if "riskcase" in advice:
             from src.lib.workbench_analysis import verify
             verify(advice["riskcase"], source, result)
@@ -55,7 +62,29 @@ def calculate(args):
         review = checked_review(result["profiles"]["BASE"],advice["candidate"],advice.get("checks",()))
         result["advice"] = dict(advice,review=review)
     if expected:
-        for name in ("profiles","protocol_hash","market_model","path_hashes","quotes","stress_paths"):
+        names = ["profiles","protocol_hash","market_model","path_hashes","quotes","stress_paths"]
+        if "dynamic_hash" in expected or "dynamic_assessment" in expected or "dynamic_assessment" in result:
+            from backend.app.derivative.simulation_multibatch import _digest
+            data = expected.get("dynamic_assessment")
+            require(isinstance(data,dict) and data.get("input_hash")==_digest(saved)
+                    and expected.get("dynamic_hash")==_digest(data)
+                    and result.get("dynamic_assessment")==dict(data,input_hash=result["input_hash"]),
+                    "网页分期敏感性复算不一致")
+        if "pricing_hash" in expected or "pricing_assessment" in expected:
+            # The report bridge adds riskcase_context after verifying the original
+            # web snapshot. Validate both bindings, then compare all pricing evidence.
+            from backend.app.derivative.simulation_multibatch import _digest
+            original_hash = _digest(saved)
+            require(expected.get("input_hash") == original_hash and
+                    expected.get("pricing_hash") == _digest(expected.get("pricing_assessment")),
+                    "网页定价复核摘要无效")
+            for name in ("pricing_assessment", "pricing_routes"):
+                source_record = expected.get(name)
+                require(isinstance(source_record,dict) and source_record.get("input_hash") == original_hash
+                        and result[name] == {**source_record, "input_hash":result["input_hash"]},
+                        "网页定价复核与报告不符 "+name)
+        for name in names:
+            require(name in expected, "网页结果缺少字段 "+name)
             require(digest(result[name]) == digest(expected[name]), "网页结果复算不一致 "+name)
     return source, result
 
@@ -87,8 +116,12 @@ def run(args, *, review=None, edition="detailed"):
         previous = advice["usage"]
         session = Session(previous=previous["calls"])
         from src.lib.workbench_analysis import STAGES
-        stages = [*STAGES,"Derivative · 方案设计约束"] if "riskcase" in advice else ["Derivative · 需求分析"]
-        stages.extend(["Derivative · 候选组合设计","Derivative · 方案复核"])
+        stages = list(STAGES) if "riskcase" in advice else []
+        if "trace" in advice:
+            stages.extend(entry["stage"] for entry in advice["trace"])
+        else:
+            stages.extend(["Derivative · 方案设计约束" if "riskcase" in advice else "Derivative · 需求分析",
+                           "Derivative · 候选组合设计","Derivative · 方案复核"])
         require(session.config.model==previous["model"] and session.config.test==previous["test"]
                 and [c["stage"] for c in session.calls if c["ok"]]==stages, "在线分析与报告模型不一致，请重新运行")
         identity = [args.source_run,args.expect,bundle["content_hash"],session.config.model,session.config.test]
@@ -96,6 +129,9 @@ def run(args, *, review=None, edition="detailed"):
             identity.append(review["job"])
         publication = digest(identity)
         session.resume_report(DERIV/"runtime"/args.source_run/("pending-"+publication+".json"))
+        # Keep unverified free text in the calculation audit only.
+        if advice.get("explanation_source")=="VERIFIED_METRICS":
+            advice = {k:v for k,v in advice.items() if k!="trace"}
         live = prepare(session,a,b,advice, revision=review and review.get("revision"))
         b["model_runs"][0]["parameters"]["online_research"] = live
         online = dict(**live["usage"],advice={k:v for k,v in advice.items() if k!="usage"})

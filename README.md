@@ -64,7 +64,7 @@ python -m venv .venv
 完成上面的代码下载和 Python 环境安装后，还需准备 **Node.js 22.12 或更高版本、MongoDB 服务端和 Redis**。请让启动器能在 `PATH` 中找到 `mongod` 和 `redis-server`。MongoDB 也可安装在 Windows 默认位置。
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install langgraph-checkpoint-sqlite==3.0.3 aiosqlite==0.22.1 sqlite-vec==0.1.6
+.\.venv\Scripts\python.exe -m pip install -r accounting\requirements.txt langgraph-checkpoint-sqlite==3.0.3 aiosqlite==0.22.1 sqlite-vec==0.1.6
 .\run_workbench.cmd --prepare
 .\run_workbench.cmd
 ```

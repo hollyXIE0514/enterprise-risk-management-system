@@ -110,10 +110,9 @@ def plan_stage(t):
             times.append(dict(stage=stage,label=STAGES[stage],status=status,
                 elapsed_ms=(monotonic()-starts.get(stage,monotonic()))*1000,detail=detail))
     began = monotonic()
-    result = run_multibatch(case, progress=emit, assess=check, propose=advisor.propose if advisor else None)
+    result = run_multibatch(case, progress=emit, assess=check, advisor=advisor)
     if advisor:
         verify(risk["note"], frozen_riskcase(), result)
-        result["advice"] = advisor.review(result["profiles"]["BASE"])
     name = "Derivative网页仿真_"+stamp().replace("-","_")+"_"+uuid4().hex[:8]
     out = RUNS/name
     out.mkdir(parents=True)

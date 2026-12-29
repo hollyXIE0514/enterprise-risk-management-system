@@ -14,7 +14,7 @@ const active=computed(()=>relations[period.value]);
 const file=(kind:string)=>'/desk/archive/'+data.stamp+'/file/'+kind;
 const types:Record<string,string>={report:'报告 PDF',sheet:'核查单',audit:'审计包',receipt:'运行回执',journal:'仿真凭证',memo:'会计备忘录',accounting:'会计结果包'};
 const names:Record<string,string>={protection:'控制极端亏损',liquidity:'降低资金峰值',premium:'降低权利金'};
-const label=(p:Plan)=>p.id===s.online?.advice.candidate?'模型候选':p.id==='BASELINE'?'比较基准':p.views.map(v=>names[v]).join(' · ')||'敏感性对照';
+const label=(p:Plan)=>p.id===s.online?.advice.candidate?(s.online?.advice.version?'AI 首选':'模型候选'):p.id===s.online?.advice.backup?'AI 备选':p.id==='BASELINE'?'比较基准':p.views.map(v=>names[v]).join(' · ')||'敏感性对照';
 const steps=[['risk','风险识别',data.exposures.length?data.exposures.length+' 期净敞口':'采购期货案例'],['plans','方案比较',(s.eligible??s.candidates)+(s.eligible?' 个可行方案':' 个候选')],
  ['report','报告交付',s.anchors.valid+' 处引用通过'],['ledger','套期关系',relations.length?relations.length+' 条仿真关系':account.journal?'期货凭证已复核':s.selected_id?'不新增关系':'未指定方案']];
 const charts=computed(()=>{
@@ -96,7 +96,9 @@ function inspectRelation(i:number){period.value=i;emit('go','ledger')}
  <p class="sub">本机仿真 · {{editionLabel(s.report_edition)}} · {{data.chapters.length}} 章 · {{s.guard.blocking}} 项阻断 · {{s.guard.warnings}} 项警告。编辑在独立复核稿中保存，原件保持不变。</p>
  <details v-if="s.online" class="online-receipt">
   <summary>{{s.online.test?'本机接口测试':'在线分析与写作'}} · {{s.online.model}} · {{s.online.attempts}} 次请求 · {{s.online.tokens?.toLocaleString()??'未返回'}} Token · 接口耗时 {{(s.online.elapsed_ms/1000).toFixed(1)}} 秒</summary>
-  <p><b>模型候选</b>　{{data.plans.find(p=>p.id===s.online?.advice.candidate)?.label}} · {{s.online.advice.candidate===s.focus_id?'本次展示':'本次另选方案'}}</p>
+  <p><b>{{s.online.advice.version?'AI 首选':'模型候选'}}</b>　{{data.plans.find(p=>p.id===s.online?.advice.candidate)?.label}} · {{s.online.advice.candidate===s.focus_id?'本次展示':'本次另选方案'}}</p>
+  <p v-if="s.online.advice.rationale">{{s.online.advice.rationale}}</p>
+  <p v-if="s.online.advice.backup"><b>AI 备选</b>　{{data.plans.find(p=>p.id===s.online?.advice.backup)?.label}} · {{s.online.advice.backup_when}}</p>
   <p>{{s.online.advice.need}}</p><p>{{s.online.advice.reason}}</p><p>{{s.online.advice.review}}</p>
   <div class="scroll"><table><thead><tr><th>调用阶段</th><th>校验</th><th>耗时</th><th>Token</th><th>响应编号</th></tr></thead>
   <tbody><tr v-for="(call,i) in s.online.calls" :key="i"><td>{{call.stage}}</td><td>{{call.ok?'通过':'未通过'}}</td><td>{{(call.ms/1000).toFixed(1)}} 秒</td><td>{{call.tokens??'未返回'}}</td><td>{{call.id||'—'}}</td></tr></tbody></table></div>

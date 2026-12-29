@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from engine.models import money, ratio
 
-from . import documents, service
+from . import documents, ratio_policy, service
 
 
 class BundleError(ValueError):
@@ -286,10 +286,12 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
                 },
             },
             "ratio": float(cover),
-            "designated_on": hedged_cfg.get("designated_on") or derivatives.get("as_of"),
+            # 没有显式指定日时按准则以套期工具开始日作为指定日，不用报告日倒签。
+            "designated_on": hedged_cfg.get("designated_on") or start.isoformat(),
             "method": "美元抵销法",
             "correlation": 0.95,
         }
+        ratio_policy.snapshot_relation(conn, relation)
 
         conn.execute(
             """INSERT INTO exposure

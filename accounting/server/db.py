@@ -81,6 +81,8 @@ def _migrate_journal(conn) -> None:
         conn.execute("ALTER TABLE attachment ADD COLUMN IF NOT EXISTS is_final INTEGER NOT NULL DEFAULT 0")
         conn.execute("ALTER TABLE hedge_relation ADD COLUMN IF NOT EXISTS rule_pack TEXT NOT NULL DEFAULT 'CAS24-2017'")
         conn.execute("ALTER TABLE valuation ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT '系统快照'")
+        conn.execute("ALTER TABLE approval ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 1")
+        conn.execute("ALTER TABLE exposure ADD COLUMN IF NOT EXISTS counterparty_entity_id TEXT REFERENCES entity(id)")
         return
 
     cols = [row[1] for row in conn.execute("PRAGMA table_info(journal_entry)").fetchall()]
@@ -117,6 +119,14 @@ def _migrate_journal(conn) -> None:
         conn.execute("ALTER TABLE audit_log ADD COLUMN prev_hash TEXT")
         conn.execute("ALTER TABLE audit_log ADD COLUMN hash TEXT")
 
+    exp_cols = [row[1] for row in conn.execute("PRAGMA table_info(exposure)").fetchall()]
+    if exp_cols and "counterparty_entity_id" not in exp_cols:
+        conn.execute("ALTER TABLE exposure ADD COLUMN counterparty_entity_id TEXT REFERENCES entity(id)")
+
+    appr_cols = [row[1] for row in conn.execute("PRAGMA table_info(approval)").fetchall()]
+    if appr_cols and "version" not in appr_cols:
+        conn.execute("ALTER TABLE approval ADD COLUMN version INTEGER NOT NULL DEFAULT 1")
+
     led = [row[1] for row in conn.execute("PRAGMA table_info(reserve_ledger)").fetchall()]
     if led and "opening_cents" not in led:
         conn.execute("DROP TABLE IF EXISTS reserve_ledger")
@@ -132,6 +142,8 @@ def init(target: str | Path, demo: bool = True, admin_password: str | None = Non
             seed(conn)
     else:
         seed_minimal(conn, admin_password)
+    from .disclosure_template import seed_disclosure_template
+    seed_disclosure_template(conn)
     audit.ensure_chain(conn)
     conn.commit()
     return conn
