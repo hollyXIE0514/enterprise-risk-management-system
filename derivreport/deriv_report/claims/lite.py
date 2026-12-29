@@ -200,6 +200,9 @@ def _info(view: LogicalView) -> dict[str, Any]:
         "subject": display_subject,
         "alt_label": alt.get("label", "备选方案") if multi else "不新增套保",
         "selection_kind": selection_kind,
+        # 主导性标记与更优候选数量来自模型首选的交接记录：归属只按真实编号判定，
+        # 人工改选（含改选基准）时不得把该结论套到当前展示方案上。
+        "is_model_primary": bool(primary_id and focus_id == primary_id),
         "primary_id": primary_id,
         "primary_label": primary_label,
         "dominated": dominated,
@@ -335,13 +338,15 @@ def _selection_sentence(x: dict, *, with_label: bool = False) -> str:
 def _domination_sentence(x: dict) -> str:
     if not x.get("dominated"):
         return ""
-    owner = "模型首选方案" if x.get("selection_kind") in ("manual", "model_alternative") else x["subject"]
-    ref = "模型首选" if x.get("selection_kind") in ("manual", "model_alternative") else "当前方案"
+    if x.get("is_model_primary"):
+        owner, ref = x["subject"], "当前方案"
+    else:
+        owner, ref = "模型首选方案", "模型首选"
     if x.get("stronger_count", 0) > 0 and _has(x, "stronger_candidates"):
         return (
-            f"复核提示：{owner}的记录显示另有{_ph('stronger_candidates')}个可行方案在最差经营贡献、"
+            f"复核提示：{owner}的记录显示另有{_ph('stronger_candidates')}可行方案在最差经营贡献、"
             f"权利金与资金峰值上均不劣于{ref}且至少一项更优，需核对期限、覆盖与合约条款能否解释取舍，"
-            "不能据此认定当前方案更优。"
+            f"不能据此认定{ref}更优。"
         )
     return (
         f"复核提示：{owner}带有主导性标记，可能存在各项指标均不劣于{ref}的可行方案，"
@@ -367,7 +372,7 @@ def _pricing_disclosure_sentence(x: dict) -> str:
         if "feasible" in check and not _flag(check.get("feasible")):
             bits.append("换模后展示方案不再满足预算资格，需复核预算约束")
         if _has(x, "pricing_groups") and _has(x, "pricing_switch"):
-            bits.append(f"换模对照覆盖{_ph('pricing_groups')}组，其中{_ph('pricing_switch')}组改变首选")
+            bits.append(f"换模对照覆盖{_ph('pricing_groups')}，其中{_ph('pricing_switch')}改变首选")
         if _flag(check.get("barrier_integral")) and (
             _has(x, "pricing_integral_added") or _has(x, "pricing_integral_removed")
         ):
@@ -380,7 +385,7 @@ def _pricing_disclosure_sentence(x: dict) -> str:
     if disc and not bits:
         groups = disc.get("groups")
         if isinstance(groups, list) and groups and _has(x, "pricing_groups") and _has(x, "pricing_switch"):
-            bits.append(f"换模对照覆盖{_ph('pricing_groups')}组，其中{_ph('pricing_switch')}组改变首选，部分候选的预算资格需复核")
+            bits.append(f"换模对照覆盖{_ph('pricing_groups')}，其中{_ph('pricing_switch')}改变首选，部分候选的预算资格需复核")
         if str(disc.get("market_status") or "").upper() in ("NO_INDEPENDENT_QUOTES", "NO_QUOTES") or _flag(disc.get("no_independent_quotes")):
             bits.append("缺少同期独立报价，模型差异不能替代独立询价")
     if disc:
@@ -1246,9 +1251,9 @@ def _s08(x: dict) -> list[dict]:
         else:
             conclusion = "结论止于评估：不新增套保作为比较基准，保留全部价格波动但不设锁定边界。"
     elif x.get("dominated") and x.get("stronger_count", 0) > 0 and _has(x, "stronger_candidates"):
-        owner = "模型首选方案" if x.get("selection_kind") in ("manual", "model_alternative") else subject
+        owner = subject if x.get("is_model_primary") else "模型首选方案"
         conclusion = (
-            f"结论止于评估：{owner}并非在所有维度占优，输入记录显示另有{_ph('stronger_candidates')}个可行方案"
+            f"结论止于评估：{owner}并非在所有维度占优，输入记录显示另有{_ph('stronger_candidates')}可行方案"
             "在最差经营贡献、权利金与资金峰值上均不劣且至少一项更优，需复核期限、覆盖与合约条款能否解释取舍，"
             f"不宜直接认定{owner}更优。"
         )

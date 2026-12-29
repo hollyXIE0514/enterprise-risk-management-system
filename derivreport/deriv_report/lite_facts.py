@@ -455,7 +455,13 @@ def _check_future_positions(facts: PlanFacts, text: str, period_key: str | None,
         verb, modifier, phrase = match.group(1), match.group(2), match.group(0)
         want_side = {"买入": "BUY", "卖出": "SELL"}.get(verb)
         if want_side is None:
-            if "防涨" in modifier:
+            # “为卖出期货/持有卖出期货头寸”等复合句：优先从修饰语提取明确买卖方向，
+            # 没有明确方向时再依据“防涨/防跌”判断。
+            if "卖出" in modifier:
+                want_side = "SELL"
+            elif "买入" in modifier:
+                want_side = "BUY"
+            elif "防涨" in modifier:
                 want_side = "BUY"
             elif "防跌" in modifier:
                 want_side = "SELL"

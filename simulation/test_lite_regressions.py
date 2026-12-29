@@ -353,7 +353,12 @@ class LiteRegressionTest(unittest.TestCase):
             update={"value": Decimal("300000")})
         claims = self._assert_claims_ok(view)
         text = "\n".join(c["claim_text"] for c in claims)
-        self.assertIn("另有{{mr:LITE-001.stronger_candidates}}个可行方案", text)
+        self.assertIn("另有{{mr:LITE-001.stronger_candidates}}可行方案", text)
+        from deriv_report.render.placeholders import PlaceholderResolver
+        resolver = PlaceholderResolver(view)
+        resolved = "\n".join(resolver.resolve(c["claim_text"]) for c in claims)
+        self.assertIn("另有5 个可行方案", resolved)
+        self.assertNotIn("个个", resolved)
         self.assertIn("来源：模型指定备选", text)
         self.assertNotIn("更为均衡", text)
 
@@ -370,6 +375,38 @@ class LiteRegressionTest(unittest.TestCase):
         self.assertIn("当前展示为人工指定方案", manual_text)
         self.assertIn("模型风险提示归属模型首选", manual_text)
         self.assertIn("来源：模型指定备选", manual_text)
+
+    # ------------------------------------------------------------------
+    # 第四轮复审：基准不套模型首选结论、复合句期货方向、重复单位
+    # ------------------------------------------------------------------
+    def test_r10_baseline_not_model_primary(self):
+        from decimal import Decimal
+        view = self._focused_view("baseline")
+        p = view.pricing_result.parameters
+        fields = view.pricing_result.numeric_fields
+        primary = next(r["id"] for r in p["rows"] if "BARRIER_PUT" in r["id"])
+        p["recommendation"] = {"primary": primary, "dominated": True}
+        fields["ai_stronger"] = fields["pricing_groups"].model_copy(
+            update={"value": Decimal("5")})
+        for claim in self._assert_claims_ok(view):
+            text = claim["claim_text"]
+            if "stronger_candidates" in text:
+                self.assertIn("模型首选", text)
+                self.assertNotIn("均不劣于当前方案", text)
+
+    def test_r10_nested_futures_direction(self):
+        from deriv_report.lite_facts import contract_mismatches_claims
+        view = self._focused_view("premium")
+        for phrase, reject in [
+            ("主推方案远端为卖出期货。", True),
+            ("主推方案远端持有卖出期货头寸。", True),
+            ("主推方案远端持有买入期货头寸。", False),
+            ("主推方案远端为防涨期货。", False),
+        ]:
+            with self.subTest(phrase=phrase):
+                rows = [{"claim_id": "CLAIM-9010", "section": "S05.1",
+                         "claim_text": phrase}]
+                self.assertEqual(bool(contract_mismatches_claims(view, rows)), reject)
 
     def test_r06_alternative_comparison_reversal_and_baseline_only(self):
         view = self._focused_view("liquidity")
