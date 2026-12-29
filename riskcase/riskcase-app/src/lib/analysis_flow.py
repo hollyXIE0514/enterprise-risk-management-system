@@ -460,7 +460,28 @@ def build_risk_quant(exp: dict, data_dir: Path) -> dict:
         if worst and worst.get("gm_impact_pp") is not None:
             headline += (f"；近三年最大年度冲击为 {worst['year']} 年的 {worst['label']}"
                          f"（毛利率 {abs(worst['gm_impact_pp']):g} 个百分点）")
+    # ---- 量化结论（v40）：直接回答"企业目前面临什么风险？敞口有多大？" ----
+    _is_buy = exp.get("direction") == "买入"
+    main_risk = "碳酸锂价格上行带来的采购成本挤压" if _is_buy else "碳酸锂价格下行带来的销售端跌价"
+    sub_risk = "下行存货跌价与基差波动" if _is_buy else "上行成本挤压与基差波动"
+    net_pct = round((net_ratio or 0) * 100, 2)
+    net_yi = round(lithium_cost_yi * (net_ratio or 0), 2)
+    _up = ((var_block or {}).get("rows") or [None, None])[1] if var_block else None   # rows[1]=99% 上行
+    conclusion = (
+        f"企业当前面临的首要风险是{main_risk}（敞口方向：{exp.get('direction' ) or '?'}），"
+        + f"次要风险为{sub_risk}。敞口规模：碳酸锂年采购成本 {lithium_cost_yi:g} 亿元，"
+        + (f"当前覆盖后仍有约 {net_pct:g}%（≈{net_yi:g} 亿元）处于价格裸露状态"
+           if net_ratio is not None else "覆盖率不可现算，裸露规模未知（缺口如实声明）")
+        + "。"
+        + (f"价格 +30% 情景下毛利率净压缩 {abs(up30['net_gm_impact_pp']):g} 个百分点"
+           if up30 and up30.get("net_gm_impact_pp") is not None else "")
+        + (f"；单日极端上行（99% VaR，{_up['label']}）成本端冲击 {_up['cost_impact_yi']:g} 亿元"
+           if _up else "")
+        + "。"
+    )
+
     framing = {
+        "conclusion": conclusion,
         "positioning": ("本节回答「价格动 X%，利润动多少」——以自报成本/收入结构为基数的"
                         "价格敏感性确定性映射；输出是 ±10%~±50% 的敏感性区间与近年真实"
                         "年度的重放结果，不是对未来价格的单点预测"),

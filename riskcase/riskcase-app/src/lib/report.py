@@ -122,6 +122,8 @@ def _quant_section(q: dict | None) -> list[str]:
             out.append(vol_line)
         return out
     out = []
+    if fr.get("conclusion"):
+        out.append(f"- **量化结论**：{fr['conclusion']}")
     if fr.get("positioning"):
         out.append(f"- **量化定位**：{fr['positioning']}")
     if vol_line:

@@ -123,6 +123,7 @@ type RiskQuant = {
                  gm_impact_pp: number | null; net_gm_impact_pp: number | null }[];
          note?: string };
   relation_note?: string;
+  framing?: { conclusion?: string; positioning?: string; headline?: string };
 };
 
 type AnalysisResult = {
@@ -805,6 +806,11 @@ export default function AnalyzePage() {
                     </div>
                   ) : (
                     <>
+                      {q.framing?.conclusion && (
+                        <div className="mt-4 rounded-lg border-l-4 border-cyan-600 bg-cyan-50/70 p-4 text-sm leading-relaxed text-cyan-950">
+                          <b>量化结论——面临什么风险、敞口多大：</b>{q.framing.conclusion}
+                        </div>
+                      )}
                       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <div className="rounded-lg bg-paper/80 p-4">
                           <div className="text-xs font-medium text-brass">LC 年化波动率</div>
