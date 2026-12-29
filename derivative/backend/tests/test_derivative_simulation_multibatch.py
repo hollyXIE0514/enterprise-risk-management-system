@@ -15,6 +15,15 @@ class MultibatchSimulationTests(unittest.TestCase):
         cls.case['market']['path_count'] = 100
         cls.result = simulation.run_multibatch(cls.case)
 
+    def test_pricing_routes_match_actual_methods_without_changing_offer_terms(self):
+        routes = self.result['pricing_routes']
+        self.assertEqual(routes['input_hash'], self.result['input_hash'])
+        self.assertEqual(set(routes['by_quote']), set(self.result['quotes']))
+        for profile in self.result['profiles'].values():
+            for contract in profile['comparison_contracts'].values():
+                for leg in contract['legs']:
+                    self.assertEqual(routes['by_quote'][leg['offer_id']]['method_id'], leg['model'])
+
     def test_position_is_calculated_by_date_and_existing_hedge_once(self):
         self.assertEqual((self.result['dates'][0], self.result['dates'][-1]), ('2026-06-22', '2026-08-12'))
         self.assertEqual(self.result['market_model']['method'], 'GARCH_1_1_SYNTHETIC_SHOCK_RESAMPLING')

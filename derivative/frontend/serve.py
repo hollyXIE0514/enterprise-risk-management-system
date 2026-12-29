@@ -20,10 +20,18 @@ from uuid import uuid4
 
 FRONTEND = Path(__file__).resolve().parent
 ROOT = FRONTEND.parent
+if __package__ == 'derivative.frontend':
+    from ..backend.app.derivative.decision_view import decision_view, positions
+else:
+    if not __package__:
+        sys.path.insert(0, str(ROOT))
+    from backend.app.derivative.decision_view import decision_view, positions
+
 ASSETS = {
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/styles.css': ('styles.css', 'text/css; charset=utf-8'),
     '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
+    '/decision.js': ('decision.js', 'text/javascript; charset=utf-8'),
 }
 PROGRESS = re.compile(r'^\[(\d+)/(\d+)\] (.+?) · (开始|完成|跳过|停估) · (.+)$')
 EXCERPT_FROM = '2026-06-26'
@@ -69,6 +77,38 @@ def load_result(output):
     profile = saved['profiles']['BASE']
     if record['input_snapshot_sha256'] != saved['input_file_sha256']:
         raise ValueError('运行记录与输入摘要不一致')
+    review = saved.get('pricing_assessment')
+    pricing = None
+    if review is not None or 'pricing_hash' in saved:
+        digest = sha256(json.dumps(review, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+        if (not isinstance(review, dict) or digest != saved.get('pricing_hash')
+                or review.get('input_hash') != saved['input_hash']
+                or review.get('protocol_hash') != saved['protocol_hash']
+                or review.get('version') not in ('SYNTHETIC_MODEL_REVIEW_V1','SYNTHETIC_MODEL_REVIEW_V2')):
+            raise ValueError('定价复核记录与本轮输入或规则不符')
+        pricing = {'records': review['by_quote'], 'trials': review['comparisons']['BASE'],
+                   'market': review['market_validation']}
+    dynamic = saved.get('dynamic_assessment')
+    advice = saved.get('advice') or {}
+    modern = advice.get('version') in ('CONSTRAINED_PORTFOLIO_V4','CONSTRAINED_PORTFOLIO_V5')
+    if dynamic is not None or 'dynamic_hash' in saved or modern:
+        digest = sha256(json.dumps(dynamic, sort_keys=True, ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+        if (not isinstance(dynamic, dict) or digest != saved.get('dynamic_hash')
+                or dynamic.get('input_hash') != saved['input_hash']
+                or dynamic.get('protocol_hash') != saved['protocol_hash']
+                or dynamic.get('version') != 'WINDOW_SENSITIVITY_V1'
+                or set(dynamic['plans']) != set(profile['comparison_ids'])
+                or set(dynamic['screen']) != set(profile['ranking'])):
+            raise ValueError('分期敏感性与本轮方案或输入不符')
+        if modern:
+            option_ids = {k for k in profile['comparison_ids'] if any(
+                leg['product']!='FUTURE' for leg in profile['candidates'][k]['legs'])}
+            if set(advice.get('pricing_views',{}))!=option_ids:
+                raise ValueError('定价研判与展示方案不符')
+            views = advice.get('dynamic_views',{})
+            if set(views)!=set(dynamic['plans']) or any(v not in dynamic['plans'][k] for k,v in views.items()):
+                raise ValueError('分期复核意见与展示方案不符')
+        dynamic = {k:v for k,v in dynamic.items() if k!='screen'}
     options = []
     for key in profile['comparison_ids']:
         row = profile['candidates'][key]
@@ -78,8 +118,7 @@ def load_result(output):
             raise ValueError('展示方案未通过资格或来源核对')
         options.append({
             'id': key, 'contract': contract,
-            'positions': [{name: leg[name] for name in ('contract_month', 'product', 'direction', 'quantity_tonnes')}
-                          for leg in row['legs']],
+            'positions': positions(row),
             'views': [name for name, value in profile['perspectives'].items() if value == key],
             'metrics': {name: row[name] for name in (
                 'worst_contribution_cny', 'worst_scenario', 'peak_cny', 'net_paid_premium_budget_cny',
@@ -89,14 +128,24 @@ def load_result(output):
             'neighbours': profile['quantity_sensitivity'][key],
             'holdouts': {name: values[key] for name, values in profile['holdouts'].items()},
         })
+    if advice.get("version")=="CONSTRAINED_PORTFOLIO_V5":
+        # Keep the raw model responses in the local audit, outside of the browser.
+        advice = dict(advice,trace=[{"stage":step["stage"]} for step in advice["trace"]])
+        if advice.get("explanation_source")!="VERIFIED_METRICS":
+            advice.update(rationale="本次原始说明尚未核对，请以方案测算卡片为准。",
+                          backup_when="请核对首备选测算结果。",exception=None,supplement=None)
     return {
-        'advice': saved.get('advice'),
+        'advice': advice or None,
+        'decision': decision_view(profile, saved['evaluation_protocol']),
+        'pricing': pricing,
+        'dynamic': dynamic,
         'snapshot_sha256': sha256(raw).hexdigest(),
         'valuation_date': saved['inputs']['as_of'], 'exposure': profile['residual_tonnes'],
         'tail_fraction': saved['inputs']['policy']['tail_fraction'],
         'rules': saved['evaluation_protocol'], 'model': saved['market_model'],
         'count': len(profile['candidates']), 'eligible': len(profile['ranking']),
         'sensitivity': profile['leave_one_out'], 'reference': profile['reference_id'],
+        'recommendation': profile.get('recommendation_id'), 'backup': profile.get('backup_id'),
         'options': options, 'run_record': {
             'elapsed_ms': record['elapsed_ms'],
             'stages': [{field: stage[field] for field in ('stage', 'label', 'status', 'elapsed_ms')}

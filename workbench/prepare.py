@@ -11,7 +11,7 @@ def build(project, dest, pages):
     source = ROOT / project / "frontend"
     inputs = [p for p in source.iterdir() if p.is_file()]
     if project == "orchestrator":
-        inputs.extend(ROOT/"derivative/frontend"/name for name in ("app.js", "index.html", "styles.css"))
+        inputs.extend(ROOT/"derivative/frontend"/name for name in ("app.js", "decision.js", "index.html", "styles.css"))
     for folder in ("src", "public"):
         inputs.extend(p for p in (source/folder).rglob("*") if p.is_file())
     if (all((dest/p).is_file() for p in pages) and (dest/"assets").is_dir()

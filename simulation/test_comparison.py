@@ -11,7 +11,7 @@ import unittest
 
 from .prepare import ROOT, CASE_PATH, digest_file, read
 from .settlement import package
-from orchestrator.backend.app.comparison import assemble, verify
+from orchestrator.backend.app.comparison import assemble, verify, report_view
 from orchestrator.backend.app.v1_bridge import bridge
 
 sys.path.extend(str(ROOT / folder) for folder in ("derivative", "riskcase/riskcase-app", "derivreport"))
@@ -60,7 +60,7 @@ class PortfolioTest(unittest.TestCase):
         self.assertEqual(v3["model_runs"][0]["parameters"]["narrative_version"], "research-v3")
         paragraphs = load(self.dir/"checks.json")["sections"]
         counts = load(self.dir/"verification-final.json")["counts"]
-        self.assertEqual((counts["chapters"],counts["figures"],counts["tables"]),(12,10,10))
+        self.assertEqual((counts["chapters"],counts["figures"],counts["tables"]),(12,10,12))
         self.assertGreaterEqual(counts["paragraphs"],110)
         self.assertEqual(len({p["subsection"] for p in paragraphs if p["subsection"]}),33)
         self.assertEqual(len(v3["instrument"]["legs"]),3)
@@ -78,6 +78,37 @@ class PortfolioTest(unittest.TestCase):
         catalog = {"case":{"CR-603906.SH":["industry"]}}
         self.assertTrue(anchor_valid_in_catalog("case:CR-603906.SH",catalog))
         self.assertFalse(anchor_valid_in_catalog("case:CR-603906.SZ",catalog))
+
+    def test_model_prices_and_budget_ranges_reach_report(self):
+        run = load(self.dir/"derivative-v3.json")["model_runs"][0]
+        params, numbers = run["parameters"], run["numeric_fields"]
+        review = self.result["pricing_assessment"]
+        info = params["pricing_disclosure"]
+        self.assertEqual(params["pricing_hash"],self.bundle["pricing_hash"])
+        self.assertEqual(len(info["contracts"]),2)
+        for q in info["contracts"]:
+            mark = review["by_quote"][q["quote_id"]]
+            self.assertEqual(q["selected"],mark["selected"])
+            self.assertEqual(set(q["methods"]),set(mark["models"]))
+            for model,m in mark["models"].items():
+                item = numbers[q["prefix"]+model]
+                self.assertEqual(float(item["value"]), m["net"])
+                self.assertIn(q["quote_id"],item["source_ref"])
+            self.assertEqual(float(numbers[q["prefix"]+"spread"]["value"]),mark["dispersion"]["spread"])
+        self.assertNotIn("mark1_relative",numbers)
+        self.assertEqual(len(info["groups"]),8)
+        for t in info["groups"]:
+            ref = review["comparisons"]["BASE"][t["name"]]
+            self.assertEqual(float(numbers[t["prefix"]+"premium"]["value"]),ref["options"][self.cid]["premium"])
+            self.assertEqual(t["switched"],ref["switched"])
+        sections = load(self.dir/"checks.json")["sections"]
+        for ch, label in (("S01","模型风险复核"),("S08","最终采用"),("S08","RMSE"),("S08","净价区间包含零")):
+            self.assertTrue(any(p["section_id"]==ch and label in p["text"] for p in sections))
+        import pypdfium2 as pdfium
+        with pdfium.PdfDocument(self.pdf) as pdf:
+            text = "".join(page.get_textpage().get_text_bounded() for page in pdf)
+        for name in ("Black","Bachelier","Heston","Merton","Bates","Schwartz","Dupire","4,622.78","306.37"):
+            self.assertIn(name,text)
 
     def test_edit_research_copy(self):
         from deriv_report.adapters.upstream_v3 import build_logical_view
@@ -185,6 +216,11 @@ class PortfolioTest(unittest.TestCase):
                 self.assertEqual(s["model_status"], "DISABLED")
                 self.assertEqual(s["comparison_ids"], self.summary["comparison_ids"])
                 self.assertTrue((folder/s["pdf"]).is_file())
+                if status=="NO_NEW_HEDGE":
+                    calc = load(folder/"derivative-v3.json")["model_runs"][0]
+                    self.assertEqual(calc["parameters"]["pricing_disclosure"]["contracts"],[])
+                    self.assertNotIn("focus_premium_min",calc["numeric_fields"])
+                    self.assertIn("没有新增衍生品合约",read(folder/"checks.json"))
                 for file in ("simulation.sqlite","journal.json","accounting-input.json","report-for-accounting.json"):
                     self.assertFalse((folder/file).exists())
 
@@ -193,6 +229,77 @@ class PortfolioTest(unittest.TestCase):
             case, b = assemble(self.source,self.result,choice)
             chosen = [p for p in b["proposals"] if p["candidate_id"] == b["selected_id"]]
             self.assertEqual(len(measurements(self.result,b["selected_id"],chosen)),1)
+
+    def test_model_review_and_repricing_boundaries(self):
+        result = self.result
+        review = result["pricing_assessment"]
+        self.assertEqual(review["market_validation"]["status"], "NO_INDEPENDENT_QUOTES")
+        self.assertIsNone(review["market_validation"]["metrics"])
+        self.assertEqual(sum(r["status"] == "COMPARED" for r in review["by_quote"].values()),20)
+        t = review["comparisons"]["BASE"]
+        for name, count in (("BLACK_SMILE",2),("HESTON",6),("MERTON",6),("BATES",6),
+                            ("SCHWARTZ_SMITH",8),("DUPIRE",8)):
+            self.assertEqual(len(t[name]["replaced"]),count)
+            self.assertFalse(t[name]["unavailable"])
+            self.assertFalse(t[name]["switched"])
+            self.assertEqual(len(t[name]["out_of_scope"]),10-count)
+            self.assertEqual(t[name]["eligible"],129-len(t[name]["removed"])+len(t[name]["added"]))
+            self.assertIn(self.cid,t[name]["options"])
+        self.assertEqual((t["OTC_COLLAR"]["changed"], t["OTC_COLLAR"]["eligible"]), (18,129))
+        self.assertAlmostEqual(t["OTC_COLLAR"]["options"][self.cid]["premium"],242419.19,places=2)
+        all_options = t["ALL_OPTIONS"]
+        self.assertFalse(all_options["switched"])
+        self.assertEqual((all_options["eligible"],len(all_options["removed"])),(127,2))
+        self.assertEqual(all_options["status"],"REVIEW_REQUIRED")
+        self.assertEqual(all_options["relative_changed"],40)
+        self.assertEqual(all_options["barrier_check"]["eligible"],128)
+        self.assertEqual(len(all_options["barrier_check"]["removed"]),1)
+        for row in all_options["eligibility_changes"].values():
+            self.assertEqual(row["alternative"]["issues"],["premium_budget_exceeded"])
+            self.assertGreater(row["alternative"]["premium_se_bound_cny"],0)
+        self.assertIn("共同可行",read(self.dir/"checks.json"))
+        self.assertEqual(self.bundle["pricing_hash"], result["pricing_hash"])
+        broken = deepcopy(result)
+        broken["pricing_assessment"]["comparisons"]["BASE"]["ALL_OPTIONS"]["changed"] = 0
+        with self.assertRaisesRegex(ValueError,"定价复核"):
+            assemble(self.source,broken,self.cid)
+        with self.assertRaisesRegex(ValueError,"定价复核"):
+            report_view(self.case,self.bundle,broken,[(self.case["as_of"],0)],{})
+
+    def test_dynamic_protection(self):
+        evidence = self.result["dynamic_assessment"]
+        profile = self.result["profiles"]["BASE"]
+        self.assertEqual(set(evidence["screen"]),set(profile["ranking"]))
+        self.assertEqual(set(evidence["plans"]),set(profile["comparison_ids"]))
+        self.assertEqual(self.bundle["dynamic_hash"],self.result["dynamic_hash"])
+        for key,windows in evidence["plans"].items():
+            self.assertEqual(set(windows),set(profile["residual_tonnes"]))
+            for end,w in windows.items():
+                self.assertEqual(len(w["points"]),25)
+                self.assertEqual(w["before"],profile["residual_tonnes"][end])
+                self.assertEqual(w["points"][12],w["current"])
+                self.assertEqual(w["checkpoint"]["date"],evidence["plans"]["BASELINE"][end]["checkpoint"]["date"])
+                self.assertEqual(w["checkpoint"]["before"],evidence["plans"]["BASELINE"][end]["checkpoint"]["before"])
+                legs = [l for l in profile["comparison_contracts"][key]["legs"] if l["expiry"]==end]
+                for g in ("delta","gamma","vega"):
+                    values = [l["greeks"][g]["position"] for l in legs]
+                    if None not in values:
+                        self.assertAlmostEqual(w["current"][g],sum(values))
+                for point in w["points"]:
+                    if point["delta"] is not None:
+                        self.assertAlmostEqual(point["net"],w["before"]+point["delta"])
+        near,far = sorted(evidence["plans"][self.cid].values(),key=lambda w:w["checkpoint"]["date"])
+        self.assertAlmostEqual(near["checkpoint"]["before"],50*10/14)
+        self.assertAlmostEqual(far["checkpoint"]["before"],-70+5+20*18/23)
+        self.assertIn("barrier_hit",near["checkpoint"]["points"][0]["observation"])
+        self.assertTrue(near["reversals"])
+        self.assertIn("分期保护复核",read(self.dir/"checks.json"))
+        broken = deepcopy(self.result)
+        broken["dynamic_assessment"]["plans"].pop(self.cid)
+        with self.assertRaisesRegex(ValueError,"分期敏感性"):
+            assemble(self.source,broken,self.cid)
+        with self.assertRaisesRegex(ValueError,"分期敏感性"):
+            report_view(self.case,self.bundle,broken,[(self.case["as_of"],0)],{})
 
     def test_selection_and_legacy_guard(self):
         with self.assertRaises(ValueError):

@@ -4,6 +4,106 @@ from math import fsum, isclose
 from statistics import fmean
 
 
+def _pricing_disclosure(review, focus, p, put, primary):
+    """One column per held structure. A collar is one net price, never two positions."""
+    trials = review["comparisons"]["BASE"]
+    book = p["pricing_disclosure"] = dict(version=review["version"], contracts=[], groups=[],
+        has_futures=any(q["product_type"] == "FUTURE" for q in focus),
+        market_status=review["market_validation"]["status"])
+    root = "calculation.json#pricing_assessment/"
+    for proposal in focus:
+        leg = proposal["structure"]
+        key = leg["quote_id"]
+        record = review["by_quote"][key]
+        if leg["product"] == "FUTURE":
+            if record["selected"] != "LINEAR_FUTURE":
+                raise ValueError("期货线性估值标识不符")
+            continue
+        models = record["models"]
+        pre = "mark" + str(len(book["contracts"])) + "_"
+        source = root + "by_quote/" + key
+        item = dict(prefix=pre, quote_id=key, label=proposal["label"], selected=record["selected"],
+                    methods={}, excluded=list(record["excluded"]), skipped=list(record.get("out_of_scope",{})),
+                    sampling_noise=record.get("within_sampling_noise",False))
+        book["contracts"].append(item)
+        for model, mark in models.items():
+            ref = source+"/models/"+model
+            item["methods"][model] = list(dict.fromkeys(x["method"] for x in mark["legs"]))
+            put(pre+model,mark["net"],"元/吨",source=ref+"/net")
+            put(pre+model+"_se",mark["standard_error"],"元/吨",source=ref+"/standard_error")
+        stats = record["dispersion"]
+        if len(models) == 1 and stats is None:
+            continue
+        lo = min(models,key=lambda m:models[m]["net"])
+        hi = max(models,key=lambda m:models[m]["net"])
+        if (not stats or stats["min"] != models[lo]["net"] or stats["max"] != models[hi]["net"]
+                or not isclose(stats["spread"],stats["max"]-stats["min"],abs_tol=1e-8)):
+            raise ValueError("合约净价与换模区间不符")
+        item.update(low=lo,high=hi)
+        for name in ("min","max","spread","std"):
+            put(pre+name,stats[name],"元/吨",source=source+"/dispersion/"+name)
+        if stats["relative"] is not None:
+            put(pre+"relative",stats["relative"],"ratio",2,"%",source+"/dispersion/relative")
+        put(pre+"impact",stats["spread"]*leg["quantity_tonnes"],"元",source=source+"/dispersion/spread")
+
+    premiums = [primary["net_paid_premium_budget_cny"]]
+    for name, trial in trials.items():
+        row = trial["options"][p["focus"]]
+        pre = "swap" + str(len(book["groups"])) + "_"
+        source = root+"comparisons/BASE/"+name
+        book["groups"].append(dict(prefix=pre, name=name, switched=trial["switched"],
+            partial=bool(trial["unavailable"]), issues=row["issues"], affected=bool(row["replaced_positions"])))
+        for field, n in (("count",len(trial["replaced"])),("allowed",trial["eligible"]),
+                         ("added",len(trial["added"])),("removed",len(trial["removed"])),
+                         ("relative",trial["relative_changed"]),("positions",row["replaced_positions"])):
+            put(pre+field,n,precision=0,source=source)
+        for field in ("premium","peak"):
+            put(pre+field,row[field],"元",2,"万元",source+"/options/"+p["focus"]+"/"+field)
+        if row["replaced_positions"]:
+            premiums.append(row["premium"])
+    if len(premiums)>1:
+        for name, value in (("min",min(premiums)),("max",max(premiums))):
+            put("focus_premium_"+name,value,"元",source=root+"comparisons/BASE")
+        spread = max(premiums)-min(premiums)
+        put("focus_premium_spread",spread,"元",source=root+"comparisons/BASE")
+        put("focus_swap_count",len(premiums)-1,precision=0,source=root+"comparisons/BASE")
+        if premiums[0]>=0.01:
+            put("focus_premium_ratio",spread/premiums[0],"ratio",3,"%",root+"comparisons/BASE")
+
+
+def _dynamic_disclosure(result, p, put):
+    evidence = result["dynamic_assessment"]
+    focus = p["focus"]
+    advice = result.get("advice") or {}
+    priority = advice.get("dynamic_views",{}).get(focus)
+    p["dynamic_hash"] = result["dynamic_hash"]
+    periods = p["dynamic_windows"] = []
+    for label,(end,w) in zip(("近端","远端"), sorted(evidence["plans"][focus].items())):
+        prefix = "dyn_"+str(len(periods))+"_"
+        root = "calculation.json#dynamic_assessment/plans/"+focus+"/"+end+"/"
+        item = dict(label=label, end=end, prefix=prefix, priority=end==priority,
+                    test=bool(advice.get("usage",{}).get("test")), missing=any(w["missing"].values()),
+                    reversed=bool(w["reversals"]), amplified=bool(w["amplified"]))
+        periods.append(item)
+        def number(key, value, field, unit="吨", precision=2):
+            if value is not None:
+                put(prefix+key,value,unit,precision,source=root+field)
+        number("before",w["before"],"before")
+        number("current",w["current"]["net"],"current/net")
+        number("gamma",w["max_gamma"],"max_gamma",precision=4)
+        number("vega",w["max_vega"],"max_vega","元")
+        adverse = w["adverse"]
+        if adverse:
+            number("adverse",adverse["net"],"adverse/net")
+            put(prefix+"move",adverse["move"]/100,"ratio",0,"%",root+"adverse/move")
+            number("vol",adverse["vol_pp"],"adverse/vol_pp","无量纲",0)
+        cp = w["checkpoint"]
+        if cp:
+            item["checkpoint"] = cp["date"]
+            item["growing"] = (cp.get("absolute_change") or 0)>0
+            number("later",cp["points"][1]["net"],"checkpoint/points/1/net")
+
+
 def enrich(case, bundle, result, a, b, val):
     calc = b["model_runs"][0]
     p, fields = calc["parameters"], calc["numeric_fields"]
@@ -20,6 +120,30 @@ def enrich(case, bundle, result, a, b, val):
 
     for key, source in (("spot", "spot_price"), ("future", "futures_price")):
         fields[key] = b["market_snapshot"][source]
+    review = result.get("pricing_assessment")
+    if review:
+        trial = review["comparisons"]["BASE"].get("ALL_OPTIONS")
+        p["pricing_hash"] = bundle["pricing_hash"]
+        if trial:
+            option = trial["options"][p["focus"]]
+            p["pricing_check"] = dict(switched=bool(trial["switched"]), partial=bool(trial["unavailable"]),
+                                      affected=bool(option["replaced_positions"]), feasible=not option["issues"])
+            for name, value in (("common", trial["common"]), ("changed", trial["changed"]),
+                                ("added", len(trial["added"])), ("removed", len(trial["removed"]))):
+                put("pricing_"+name, value, "无量纲", 0)
+            put("pricing_delta", option["theory_change"], "元", 2)
+            extra = [t for k,t in review["comparisons"]["BASE"].items() if k not in ("OTC_COLLAR","ALL_OPTIONS")]
+            if extra:
+                p["pricing_check"]["extended"] = True
+                put("pricing_groups", len(extra), "无量纲", 0)
+                put("pricing_low", min(t["eligible"] for t in extra), "无量纲", 0)
+                put("pricing_high", max(t["eligible"] for t in extra), "无量纲", 0)
+                put("pricing_switch", sum(bool(t["switched"]) for t in extra), "无量纲", 0)
+            if trial.get("barrier_check"):
+                audit = trial["barrier_check"]
+                p["pricing_check"]["barrier_integral"] = True
+                put("pricing_integral_removed", len(audit["removed"]), "无量纲", 0)
+                put("pricing_integral_added", len(audit["added"]), "无量纲", 0)
     # Only records actually admitted by the case bridge can enter the report.
     included = {x["case_id"] for x in a["top_cases"]}
     for record in case["case_records"]:
@@ -41,6 +165,34 @@ def enrich(case, bundle, result, a, b, val):
     focus = [q for q in bundle["proposals"] if q["candidate_id"] == p["focus"]]
     if bool(focus) != (p["focus"] != "BASELINE"):
         raise ValueError("展示方案条款与编号不符")
+    if review:
+        _pricing_disclosure(review,focus,p,put,result["profiles"]["BASE"]["candidates"][p["focus"]])
+    profile = result["profiles"]["BASE"]
+    if result.get("dynamic_assessment"):
+        _dynamic_disclosure(result,p,put)
+    if profile.get("recommendation_id"):
+        advice = result["advice"]
+        if not (profile["recommendation_id"]==advice["candidate"] and
+                profile["backup_id"]==advice["backup"] and
+                p["focus"]==(p["selected"] or advice["candidate"])):
+            raise ValueError("展示方案与推荐、人工指定不一致")
+        main = advice["audit"][advice["candidate"]]
+        if advice["version"] in ("CONSTRAINED_PORTFOLIO_V3","CONSTRAINED_PORTFOLIO_V4","CONSTRAINED_PORTFOLIO_V5"):
+            option_ids = {k for k in profile["comparison_ids"] if any(
+                leg["product"]!="FUTURE" for leg in profile["candidates"][k]["legs"])}
+            if set(advice["pricing_views"])!=option_ids:
+                raise ValueError("定价研判与展示方案不匹配")
+            if p["focus"] in option_ids:
+                p["pricing_disclosure"]["assessment"] = advice["pricing_views"][p["focus"]]
+                p["pricing_disclosure"]["test"] = bool(advice["usage"].get("test"))
+        p["recommendation"] = dict(primary=advice["candidate"],backup=advice["backup"],
+            reference=profile["reference_id"],priority=advice["priority"],source=main["source"],
+            dominated=bool(main["dominated_by"]),breached=bool(main["metrics"]["breaches"]),
+            revised=bool(advice["previous"]))
+        for key,value in (("structures",len(advice["designs"])), ("passes",advice["coverage"]["designed"]),
+                          ("extras",advice["coverage"]["extra"]),("stronger",len(main["dominated_by"])),
+                          ("rank",main["rank"])):
+            put("ai_"+key,value,precision=0,source="calculation.json#advice")
     mapping = []
     for index, exposure in enumerate(bundle["exposures"]):
         period = exposure["maturity"]

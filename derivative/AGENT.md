@@ -4,7 +4,7 @@
 
 ## 接手时的阅读顺序
 
-1. [README.md](README.md)：项目目标、仓库状态和建设路线。
+1. 每次修改先执行 [README.md 的三项业务价值审查](README.md#每次修改前必读三项业务价值审查)。未通过或依据不足时，在实施前通过当前对话提醒使用者。再核对项目目标、仓库状态和建设路线。
 2. [本项目设计](docs/superpowers/specs/2026-11-08-derivative-standalone-project-design.md)与[2026-11-08 职责补充](docs/superpowers/specs/2026-11-08-risk-diagnosis-to-exposure-handoff.md)：本仓库范围及 RiskCase→Derivative 边界。
 3. [总体方案](docs/superpowers/specs/2026-10-29-enterprise-risk-management-system-design.md)与[Derivative 专题设计](docs/superpowers/specs/2026-11-06-commodity-derivative-agent-design.md)：完整系统目标、产品能力和验收门槛。
 4. [契约草案](docs/d0/contracts.md)、[v2 Schema 草案](docs/d0/agent-bundles.v2.schema.json)、[上游字段口径](docs/team/2026-11-07-RiskCase交付Derivative字段与口径.md)及[词汇表](GLOSSARY.md)。草案已区分上游 `exposure_inputs[]` 和下游 `exposures[]`，仍待跨负责人评审。

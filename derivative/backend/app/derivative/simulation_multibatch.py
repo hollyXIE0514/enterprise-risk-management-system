@@ -1,6 +1,5 @@
 """Dated business exposure and portfolio comparison for the versioned synthetic case."""
 
-from collections import Counter
 from dataclasses import dataclass
 from datetime import date, timedelta
 from hashlib import sha256
@@ -12,9 +11,15 @@ from random import Random
 from statistics import fmean, pstdev
 
 from . import stress_comparison as comparison
+from .exposure_windows import allocations
 from .market_risk_paths import GarchState, sample_aligned_shocks, simulate_garch
-from .simulation_multibatch_contract import pricing_inputs, selected_contract, vanilla_mark
-from .simulation_path_options import path_option_mark, path_option_state
+from .pricing_model_registry import pricing_routes
+from . import pricing_ensemble as pricing
+from . import pricing_extensions
+from . import model_robustness
+from .pricing_validation import market_errors
+from .simulation_multibatch_contract import selected_contract
+from .simulation_path_options import path_option_state
 
 
 TEST_ONLY = 'SYNTHETIC_TEST_ONLY'
@@ -116,15 +121,11 @@ def _exposure(legs, series):
     spot = dict.fromkeys(ends, 0.0)
     futures_business = dict.fromkeys(ends, 0.0)
     existing = dict.fromkeys(ends, 0.0)
-    for leg in legs:
-        if leg['price_basis'] == 'FIXED':
-            continue
-        counts = Counter(next(end for end in ends if day <= end) for day in leg['dates'])
+    for end, leg, amount in allocations(legs, ends):
         ledger = spot if leg['price_basis'] == 'SPOT' else futures_business
         if leg['kind'] == '已有期货':
             ledger = existing
-        for end, count in counts.items():
-            ledger[end] += leg['sensitivity_tonnes'] * (count / len(leg['dates']))
+        ledger[end] += amount
     # The combined coefficient assumes parallel 1 CNY/t moves within each window.
     return spot, futures_business, existing, {day: spot[day] + futures_business[day] + existing[day] for day in ends}
 
@@ -226,17 +227,12 @@ def _market_paths(case, dates, series):
     return stress, windows, model
 
 
-def _quotes(case, series):
+def _quote_terms(case, series):
     params = case['quotes']
     quotes = {}
-    spread = params['option_half_spread_cny_per_tonne']
     distance = params['collar_otm_cny_per_tonne']
     for key, contract in series.items():
         forward, expiry = contract['forward'], contract['hedge_end']
-        factors = pricing_inputs(params, forward, case['as_of'], expiry)
-
-        def option(right, strike, venue):
-            return vanilla_mark(factors, right, strike, venue == 'EXCHANGE')
 
         def offer(family, direction, venue, **terms):
             quote_id = f'{key}:{family}:{direction}'
@@ -249,9 +245,8 @@ def _quotes(case, series):
             offer('FUTURE', direction, 'EXCHANGE', entry_cny_per_tonne=forward, premium=0)
             listed_atm = min((_listed_strike(forward, -1), _listed_strike(forward, 1)),
                              key=lambda strike: abs(strike - forward))
-            theoretical = option(right, listed_atm, 'EXCHANGE')
             offer(f'AMERICAN_{right}', direction, 'EXCHANGE', right=right, exercise_style='AMERICAN',
-                  strike_cny_per_tonne=listed_atm, theoretical=theoretical, premium=theoretical + spread)
+                  strike_cny_per_tonne=listed_atm)
             sold = 'PUT' if right == 'CALL' else 'CALL'
             for family, venue in (('LISTED_COLLAR', 'EXCHANGE'), ('OTC_COLLAR', 'OTC')):
                 bought_strike = forward + direction * distance
@@ -259,11 +254,8 @@ def _quotes(case, series):
                 if venue == 'EXCHANGE':
                     bought_strike = _listed_strike(bought_strike, direction)
                     sold_strike = _listed_strike(sold_strike, -direction)
-                ask = option(right, bought_strike, venue) + spread
-                bid = max(0, option(sold, sold_strike, venue) - spread)
                 offer(family, direction, venue, right=right, strike_cny_per_tonne=bought_strike,
-                      sold_right=sold, sold_strike=sold_strike, bought_ask=ask, sold_bid=bid,
-                      premium=ask - bid, option_fee_legs=2,
+                      sold_right=sold, sold_strike=sold_strike, option_fee_legs=2,
                       exercise_style='AMERICAN' if venue == 'EXCHANGE' else 'EUROPEAN')
             for style in ('ASIAN', 'BARRIER'):
                 family = f'OTC_{style}_{right}'
@@ -273,8 +265,7 @@ def _quotes(case, series):
                     terms.update(barrier_type='UP_IN' if direction == 1 else 'DOWN_IN',
                                  barrier_cny_per_tonne=forward + direction * params['barrier_distance_cny_per_tonne'],
                                  touch_rule='AT_OR_BEYOND')
-                theoretical = path_option_mark(terms, **factors).value
-                offer(family, direction, 'OTC', theoretical=theoretical, premium=theoretical + spread,
+                offer(family, direction, 'OTC',
                       exercise_style='EUROPEAN', **{k: v for k, v in terms.items() if k not in {'expiry', 'product'}})
     return quotes
 
@@ -368,7 +359,7 @@ def _metrics(actions, samples, baseline, policy):
                                                    for x in liquidity) / len(liquidity)}
 
 
-def _evaluate_profile(legs, series, quotes, indices, stress, windows, cash_stress, cash_windows, policy, rules, propose=None):
+def _evaluate_profile(legs, series, quotes, indices, stress, windows, cash_stress, cash_windows, policy, rules, propose=None, recommend=None):
     spot, futures_business, existing, residual = _exposure(legs, series)
     by_window = []
     for key, contract in series.items():
@@ -393,6 +384,23 @@ def _evaluate_profile(legs, series, quotes, indices, stress, windows, cash_stres
     candidates = {key: deterministic(plan) for key, plan in plans.items()}
     decision = comparison.compare(candidates, rules)
     picks = decision['comparison_ids']
+    # Freeze eligibility and reference before computing optional simulation diagnostics.
+    if 'DECISION' in windows:
+        baseline = [_margin(legs,path,indices) for path in windows['DECISION']]
+        for key, row in candidates.items():
+            row.update(_metrics(plans[key],cash_windows['DECISION'],baseline,policy))
+    else:
+        for row in candidates.values():
+            row.update(tail_shortfall_cny=None, contribution_shortfall_frequency=None, expected_cost_cny=None,
+                       p95_liquidity_cny=None, liquidity_over_budget_frequency=None)
+    if recommend:
+        choices = recommend(dict(**decision,candidates=candidates))
+        for key in choices:
+            if key not in decision['ranking'] or candidates[key]['issues']:
+                raise ValueError('推荐不在通过硬约束的集合内')
+            if key not in picks:
+                picks.append(key)
+        decision.update(recommendation_id=choices[0],backup_id=choices[1] if len(choices)>1 else None)
     if propose:
         candidate = propose(legs, residual, candidates, decision, rules)
         if candidate not in decision['ranking'] or candidates[candidate]['issues']:
@@ -417,19 +425,14 @@ def _evaluate_profile(legs, series, quotes, indices, stress, windows, cash_stres
                                   issues=row['issues'], worst_cny=row['worst_contribution_cny'], peak_cny=row['peak_cny']))
         neighbours[key] = moves
 
-    # Only now attach model diagnostics. Neither window may change eligibility or ranking.
+    # Holdouts remain invisible to both the advisor and the reference calculation.
     holdouts = {}
     for label, paths in windows.items():
+        if label == 'DECISION':
+            continue
         baseline = [_margin(legs, path, indices) for path in paths]
-        if label == 'DECISION':  # archived input name, retained for seed reproducibility
-            for key, row in candidates.items():
-                row.update(_metrics(plans[key], cash_windows[label], baseline, policy))
-        else:
-            holdouts[label] = {key: _metrics(plans[key], cash_windows[label], baseline, policy) for key in picks}
+        holdouts[label] = {key: _metrics(plans[key], cash_windows[label], baseline, policy) for key in picks}
     for key, row in candidates.items():
-        if not windows:
-            row.update(tail_shortfall_cny=None, contribution_shortfall_frequency=None, expected_cost_cny=None,
-                       p95_liquidity_cny=None, liquidity_over_budget_frequency=None)
         samples = [row, *(values[key] for values in holdouts.values() if key in values)]
         row['review_windows'] = [name for name, sample in zip(['PRIMARY', *holdouts], samples)
                                  if sample['liquidity_over_budget_frequency']]
@@ -517,7 +520,7 @@ def _replay_candidate(profile, selected, cash, path, indices, dates, anchor, rel
         'cost_cny': cost, 'peak_liquidity_cny': liquidity, 'settlements': settlements, 'daily': daily}
 
 
-def run_multibatch(case, *, progress=None, propose=None, assess=None):
+def run_multibatch(case, *, progress=None, propose=None, assess=None, advisor=None, dynamic=True):
     """Return candidate terms, deterministic selections and independent synthetic comparisons."""
     emit = progress or (lambda *_: None)
     emit('EXPOSURE', 'START', '核对业务腿、定价日、期货月份与预算')
@@ -564,9 +567,23 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
     stress, windows, market_model = _market_paths(case, dates, series)
     emit('PATHS', 'DONE', f'{len(windows)} 组模型窗口 × 每组 {len(windows.get("DECISION", ())):,} 条路径，另有 {len(stress)} 条固定压力路径')
     rules = comparison.protocol(policy, stress)
-    emit('QUOTES', 'START', '按统一隐波与合约条款生成仿真报价')
-    quotes = _quotes(case, series)
-    emit('QUOTES', 'DONE', f'生成 {len(quotes)} 档期货、普通期权、领口及路径期权报价')
+    emit('QUOTES', 'START', '核验条款、复核主估值，按行权方式和观察日期选择适用的对照模型')
+    terms = _quote_terms(case, series)
+    input_hash = _digest(case)
+    routes = pricing_routes(case, series, terms, input_hash)
+    if advisor:
+        if propose:
+            raise ValueError("旧版候选回放与新版推荐不能混用")
+        advisor.design(ledgers["BASE"],_exposure(ledgers["BASE"],series)[-1],terms,rules)
+    quotes, alternatives, records = pricing.evaluate_book(case, series, terms, routes)
+    pricing_extensions.extend(case, records)
+    for key, record in records.items():
+        route = routes['by_quote'][key]
+        route.update(comparison_status=record['status'], comparison_models=list(record['models'])[1:],
+                     out_of_scope=record.get('out_of_scope',{}), excluded_models=record['excluded'])
+    compared = sum(r['status']=='COMPARED' for r in records.values())
+    emit('QUOTES', 'DONE', f'{len(quotes)} 档可用，{compared} 档完成跨模型对照，'
+         f'{len(terms)-len(quotes)} 档停估')
     day_fractions = [(date.fromisoformat(right) - date.fromisoformat(left)).days / 365
                      for left, right in zip(dates, dates[1:])]
 
@@ -576,9 +593,46 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
     emit('RANK', 'START', '计算套保现金流，检查权利金与压力资金门槛后排序')
     cash_stress = {key: per_unit(path) for key, path in stress.items()}
     cash_windows = {key: [per_unit(path) for path in paths] for key, paths in windows.items()}
-    results = {key: {'label': profiles[key]['label'], **_evaluate_profile(
-        legs, series, quotes, indices, stress, windows, cash_stress, cash_windows, policy, rules, propose if key=="BASE" else None)}
-        for key, legs in ledgers.items()}
+    # Retain the full original candidate grid; do not resample business or market paths.
+    def comparison_run(legs, overrides):
+        trial_cash = {name: {**cash_stress[name], **{
+            key: _unit_cash(offer, path, indices, day_fractions, params)
+            for key, offer in overrides.items()}} for name, path in stress.items()}
+        return _evaluate_profile(legs, series, {**quotes, **overrides}, indices, stress, {},
+                                 trial_cash, {}, policy, rules)
+
+    results, trials = {}, {}
+    sensitivity, screen = None, {}
+    if dynamic and "BASE" in ledgers:
+        from .dynamic_risk import WindowRisk
+        sensitivity = WindowRisk(case,series,_exposure(ledgers["BASE"],series)[-1],ledgers["BASE"])
+
+    def recommend(book):
+        expanded = dict(book,comparison_ids=book["ranking"])
+        trials["BASE"] = model_robustness.assess(expanded,alternatives,records,
+                          lambda overrides: comparison_run(ledgers["BASE"],overrides))
+        if sensitivity:
+            screen.update(sensitivity.screen(book))
+            book["dynamic"] = screen
+        return advisor.recommend(book,trials["BASE"],records)
+
+    for key,legs in ledgers.items():
+        row = _evaluate_profile(legs,series,quotes,indices,stress,windows,cash_stress,cash_windows,policy,rules,
+            propose if key=="BASE" else None, recommend if key=="BASE" and advisor else None)
+        results[key] = dict(label=profiles[key]['label'], **row)
+        if key in trials:
+            # Persist only the comparison rows consumed by the viewer and report.
+            for t in trials[key].values():
+                t["options"] = {k:t["options"][k] for k in row["comparison_ids"]}
+        else:
+            trials[key] = model_robustness.assess(row,alternatives,records,
+                          lambda overrides: comparison_run(legs,overrides))
+    # No independent quote sample exists in this case. Never score synthetic asks.
+    market_check = market_errors([], (pricing.BASE,pricing.NORMAL,*pricing_extensions.MODELS),
+                                 calibration_ids=(), minimum_count=1)
+    review = dict(version=pricing.VERSION, input_hash=input_hash, by_quote=records,
+                  comparisons=trials, protocol_hash=_digest({'rules': rules, 'stress': stress}),
+                  market_validation=market_check)
     emit('RANK', 'DONE', f'共比较 {sum(len(row["candidates"]) for row in results.values())} 个方案，'
          f'{sum(len(row["ranking"]) for row in results.values())} 个通过仿真门槛')
     emit('CONTRACT', 'START', '逐腿生成合约条款、理论价值及五项希腊字母')
@@ -587,6 +641,11 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
                                        for key in row['comparison_ids']}
         # Local v2 viewer alias only. No downstream designation is made.
         row['selected_contract'] = row['comparison_contracts'][row['reference_id']]
+    analysis = {}
+    if sensitivity:
+        base = results["BASE"]
+        evidence = sensitivity.details(base,screen or sensitivity.screen(base),input_hash,review["protocol_hash"])
+        analysis.update(dynamic_assessment=evidence,dynamic_hash=_digest(evidence))
     done = sum(row['selected_contract']['greeks']['status'] == 'COMPLETE' for row in results.values())
     emit('CONTRACT', 'DONE', f'{len(results)} 个场景完成合约结果，{done} 个场景完成全部五项希腊字母')
     if case.get('observed_market'):
@@ -594,8 +653,11 @@ def run_multibatch(case, *, progress=None, propose=None, assess=None):
         _add_historical_replay(results, case, series, dates, indices, per_unit)
         complete = sum(row['historical_proxy_replay']['status'] == 'COMPLETE' for row in results.values())
         emit('REPLAY', 'DONE', f'{complete}/{len(results)} 个场景完成 {dates[0]} 至 {dates[-1]} 的历史代理回放与逐日对账')
-    return {'status': 'SYNTHETIC_MULTIBATCH_COMPLETE', 'classification': TEST_ONLY, 'input_hash': _digest(case),
+    return {'status': 'SYNTHETIC_MULTIBATCH_COMPLETE', 'classification': TEST_ONLY, 'input_hash': input_hash,
+            **({'advice':advisor.finish()} if advisor else {}),
+            **analysis, 'pricing_routes': routes,
+            'pricing_assessment': review, 'pricing_hash': _digest(review),
             'inputs': case, 'quotes': quotes, 'dates': dates, 'stress_paths': stress, 'market_model': market_model,
             'path_hashes': {key: _digest(paths) for key, paths in windows.items()},
             'decision_method': comparison.VERSION, 'evaluation_protocol': rules,
-            'protocol_hash': _digest({'rules': rules, 'stress': stress}), 'profiles': results}
+            'protocol_hash': review['protocol_hash'], 'profiles': results}

@@ -1,14 +1,33 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue';
 import AnalysisPane from './AnalysisPane.vue';
+import PlanHistory from './PlanHistory.vue';
 import {caption,status,nextPage,submit,locked,type Task} from './tasks';
 import {cny,pct,wan} from './desk';
 const props=defineProps<{t:Task;page:string}>();
 const emit=defineEmits<{go:[page:string,version?:number];reload:[where?:string];copy:[];open:[page:string,stamp:string]}>();
 const actor=ref('本机复核员'),note=ref(''),error=ref(''),sending=ref(false);
-const cfg=ref({...props.t.settings});
+const original=props.t.settings;
+const cfg=ref({...original,premium:original.premium/10000,liquidity:original.liquidity/10000,
+  coverage:Number((original.coverage*100).toFixed(8))});
+const initial={...cfg.value};
+const adjusted=computed(()=>({...cfg.value,
+  premium:cfg.value.premium===initial.premium?original.premium:Math.round(cfg.value.premium*1e6)/100,
+  liquidity:cfg.value.liquidity===initial.liquidity?original.liquidity:Math.round(cfg.value.liquidity*1e6)/100,
+  coverage:cfg.value.coverage===initial.coverage?original.coverage:cfg.value.coverage/100}));
+const previewing=ref(false);
+const adjustments=ref<HTMLDetailsElement>();
+function prepare(key:'short_options'|'premium'|'liquidity',value:number|boolean){
+  if(!adjustments.value||sending.value)return;
+  if(changed.value&&!window.confirm('用预览条件替换尚未提交的表单改动？'))return;
+  cfg.value={...initial};
+  if(key==='short_options')cfg.value.short_options=Boolean(value);
+  else cfg.value[key]=Number(value)/10000;
+  adjustments.value.open=true;
+  jump();
+}
 const viewKey='v3:inspect:'+props.t.id+':'+props.t.run;
-const picked=ref(sessionStorage.getItem(viewKey)||props.t.selected||props.t.result?.reference||'');
+const picked=ref(props.t.selected||sessionStorage.getItem(viewKey)||props.t.result?.recommendation||props.t.result?.reference||'');
 function inspect(id:string){
   picked.value=id;
   sessionStorage.setItem(viewKey,id);
@@ -23,12 +42,19 @@ const active=computed(()=>props.page===current.value||(props.page==='plans'&&pro
 const path=computed(()=>'/desk/tasks/'+props.t.id+'/draft?version='+props.t.rev);
 const stages=[['risk','风险识别'],['derivative','方案测算'],['report','风险管理报告'],['ledger','套期会计']];
 const currentStep=computed(()=>({start:0,risk:0,plan:1,report:2,designation:3,entries:3,done:4} as Record<string,number>)[props.t.phase]);
-const changed=computed(()=>JSON.stringify(cfg.value)!==JSON.stringify(props.t.settings));
+const changed=computed(()=>JSON.stringify(cfg.value)!==JSON.stringify(initial));
 const selected=computed(()=>props.t.result?.options.find(o=>o.id===props.t.selected));
+const viewed=computed(()=>props.t.result?.options.find(o=>o.id===picked.value));
+const reportFocus=computed(()=>props.t.result?.options.find(o=>o.id===(props.t.result?.recommendation||props.t.result?.reference)));
 const tickets=computed(()=>[...props.t.events].reverse());
 watch(paragraph,key=>text.value=props.t.paragraphs?.[key]||'');
 async function act(action:string){
   if(sending.value)return;
+  if(previewing.value && props.t.phase==='plan')return;
+  if(action==='returnRisk' && adjustments.value){
+    const bad=adjustments.value.querySelector<HTMLInputElement>('input:invalid');
+    if(bad){adjustments.value.open=true;bad.reportValidity();return}
+  }
   const t=props.t;
   error.value='';
   if(!actor.value.trim()){error.value='请填写复核人';return}
@@ -46,7 +72,7 @@ async function act(action:string){
   try{
     await submit({id:t.id,rev:t.rev,actor:actor.value,note:note.value,action,
       ...(action==='select'?{selected:picked.value}:{}),
-      ...(action==='returnRisk'?{settings:cfg.value}:{}),
+      ...(action==='returnRisk'?{settings:adjusted.value}:{}),
       ...(action==='rewrite'?{targets:targets.value}:{}),
       ...(action==='edit'?{edits:{[paragraph.value]:text.value}}:{})});
     const after:Record<string,string>={returnRisk:'risk',returnPlan:'derivative',returnBook:'ledger',redesign:'derivative',rewrite:'report',edit:'report',compare:'report',select:'report',skip:'report'};
@@ -119,10 +145,13 @@ async function act(action:string){
   <template v-if="t.result">
    <section class="roles">
     <div><small>程序参照</small><b>{{caption(t.result.options.find(o=>o.id===t.result?.reference))}}</b></div>
-    <div><small>AI 候选</small><b>{{t.result.advice?caption(t.result.options.find(o=>o.id===t.result?.advice?.candidate)):'本轮无模型候选'}}</b></div>
+    <div><small>{{t.test?'模拟接口':'AI'}} {{t.result.recommendation?'首选':'候选'}}</small><b>{{t.result.advice?caption(t.result.options.find(o=>o.id===t.result?.advice?.candidate)):'离线模式，仅提供量化参照'}}</b>
+      <template v-if="t.result.backup"><small>{{t.test?'模拟接口':'AI'}} 备选</small><b>{{caption(t.result.options.find(o=>o.id===t.result?.backup))}}</b></template></div>
     <div><small>人工指定</small><b>{{selected?caption(selected):'未指定'}}</b></div>
    </section>
-   <AnalysisPane class="review-result" :task="t" :compare="page==='plans'" :viewed="picked" @inspect="inspect"/>
+   <PlanHistory :task="t"/>
+   <AnalysisPane class="review-result" :task="t" :compare="page==='plans'" :viewed="picked" @inspect="inspect"
+     @preview="previewing=$event" @prepare="prepare"/>
    <button class="link" @click="emit('go',page==='plans'?'derivative':'plans')">{{page==='plans'?'查看合约、敏感度和回放':'单独查看方案比较'}} →</button>
   </template>
   <section v-else>风险识别审核通过后，才会生成本轮候选方案。</section>
@@ -159,19 +188,33 @@ async function act(action:string){
 
  <section v-if="t.status==='waiting'&&!t.readonly&&active&&t.phase!=='done'" class="audit" ref="audit">
   <div class="flex"><h2>人工审核 · {{status(t)}}</h2><span class="badge">本机仿真</span></div>
-  <p v-if="t.phase==='plan'">当前查看　<b>{{caption(t.result?.options.find(o=>o.id===picked))}}</b>　仅在确认指定后采用。</p>
+  <template v-if="t.phase==='plan'">
+   <p v-if="previewing" role="status" class="callout">当前处于条件预览。请先在方案比较区恢复本轮，或将预设填入重算表单。</p>
+   <div class="windows">
+    <div><small>确认指定后采用 · 当前查看</small><b>{{caption(viewed)}}</b></div>
+    <div><small>仅生成比较报告 · {{t.result?.recommendation?'首选':'程序参照'}}</small><b>{{caption(reportFocus)}}</b></div>
+   </div>
+   <template v-for="o in (viewed===reportFocus?[viewed]:[viewed,reportFocus])" :key="o?.id">
+    <p v-if="o?.metrics?.risk_status==='REVIEW'" class="callout">
+     {{o===viewed?'当前查看':'比较报告'}} · 资金需复核。固定压力峰值 {{wan(o.metrics.peak_cny)}} 万元，预算 {{wan(t.settings.liquidity)}} 万元，
+     主样本 P95 {{wan(o.metrics.p95_liquidity_cny)}} 万元，超预算频率 {{pct(o.metrics.liquidity_over_budget_frequency)}}。请资金部门核对结算日可用额度。
+    </p>
+   </template>
+   <p class="sub">仅比较或指定不新增时，不建立新套期关系。指定新增方案后，仍需审核归档并确认会计演练。</p>
+  </template>
   <label>复核人<input v-model.trim="actor" maxlength="24"></label>
   <label>审核意见（退回或修改时必填）<textarea v-model.trim="note" rows="3" maxlength="600" placeholder="请写明需调整的依据、限制或章节。在线处理时请勿输入敏感信息。"></textarea></label>
-  <details v-if="['risk','plan'].includes(t.phase)"><summary>补充或调整条件 · 变更后重新审核风险</summary>
+  <details v-if="['risk','plan'].includes(t.phase)" ref="adjustments"><summary>补充或调整条件 · 变更后重新审核风险</summary>
    <div class="inputs">
-    <label>权利金上限（元）<input type="number" v-model.number="cfg.premium" min="0"></label>
-    <label>资金上限（元）<input type="number" v-model.number="cfg.liquidity" min="0"></label>
-    <label>保护比例（0 至 1）<input type="number" step="0.01" v-model.number="cfg.coverage" min="0" max="1"></label>
+    <label>权利金上限（万元）<input type="number" v-model.number="cfg.premium" min="0" step="0.000001" required></label>
+    <label>新增资金上限（万元）<input type="number" v-model.number="cfg.liquidity" min="0" step="0.000001" required></label>
+    <label>每期保护上限（%）<input type="number" step="any" v-model.number="cfg.coverage" min="0.000001" max="100" required></label>
     <label>目标<select v-model="cfg.objective"><option value="compare">并列比较</option><option value="protection">降低极端亏损</option><option value="premium">降低权利金</option><option value="liquidity">降低资金峰值</option></select></label>
     <label><input type="checkbox" v-model="cfg.short_options">允许卖出期权</label>
     <label><input type="checkbox" v-model="cfg.path_options">允许路径期权</label>
     <label><input type="checkbox" v-model="cfg.garch">GARCH 补充评估</label>
    </div>
+   <button v-if="changed" class="link" @click="cfg={...initial}">撤销表单改动</button>
   </details>
   <template v-if="t.phase==='report'&&t.online">
     <details><summary>按章节退回重写</summary>
@@ -186,12 +229,12 @@ async function act(action:string){
   </template>
   <p v-if="t.phase==='report'&&!t.online" class="sub">离线稿使用规则排版，可退回调整方案，归档后可在独立编辑副本修订。</p>
   <div class="actions">
-    <button v-if="['risk','plan','report'].includes(t.phase)" class="line" :disabled="sending" @click="act('returnRisk')">{{changed?'提交新条件并重新识别':'退回风险识别'}}</button>
+    <button v-if="['risk','plan','report'].includes(t.phase)" class="line" :disabled="sending||previewing" @click="act('returnRisk')">{{changed?'提交新条件并重新识别':'退回风险识别'}}</button>
     <button v-if="['report','designation','entries'].includes(t.phase)" class="line" :disabled="sending" @click="act('returnPlan')">退回方案选择</button>
     <template v-if="t.phase==='plan'">
-      <button v-if="!t.legacy" class="line" :disabled="sending||changed" @click="act('redesign')">退回重新设计</button>
-      <button class="line" :disabled="sending||changed" @click="act('compare')">仅生成比较报告</button>
-      <button class="primary" :disabled="sending||changed||!picked" @click="act('select')">{{picked==='BASELINE'?'确认不新增并生成草稿':'指定当前方案并生成草稿'}}</button>
+      <button v-if="!t.legacy" class="line" :disabled="sending||changed||previewing" @click="act('redesign')">退回重新设计</button>
+      <button class="line" :disabled="sending||changed||previewing" @click="act('compare')">仅生成比较报告</button>
+      <button class="primary" :disabled="sending||changed||previewing||!viewed" @click="act('select')">{{picked==='BASELINE'?'确认不新增并生成草稿':'指定当前方案并生成草稿'}}</button>
     </template>
     <template v-else>
       <button v-if="t.phase==='entries'" class="line" :disabled="sending" @click="act('returnBook')">退回套期关系</button>

@@ -62,6 +62,11 @@ def field(value, unit="tonne"):
                                 verification_status="CHECKED", reference_id="SYN-LEDGER", version="2.3"))
 
 
+def derivative_hash(value):
+    raw = json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True)
+    return sha256(raw.encode()).hexdigest()
+
+
 def assemble(source, result, selection=None):
     profile = result["profiles"]["BASE"]
     rules = result["evaluation_protocol"]
@@ -69,10 +74,6 @@ def assemble(source, result, selection=None):
     check(result["classification"] == inputs["classification"] == TEST and
           result["decision_method"] == "STRESS_COMPARISON_V1" and inputs["case_id"] == "RISKCASE_YUNENG_202606"
           and inputs["as_of"] == "2026-06-22" and source["as_of"] < inputs["as_of"], "不支持的仿真来源")
-    def derivative_hash(value):
-        raw = json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True)
-        return sha256(raw.encode()).hexdigest()
-
     check(derivative_hash(inputs) == result["input_hash"] and
           derivative_hash(dict(rules=rules, stress=result["stress_paths"])) == result["protocol_hash"],
           "计算输入或压力规则摘要无效")
@@ -81,11 +82,57 @@ def assemble(source, result, selection=None):
           and profile["adopted_id"] is None, "比较集合异常")
     selected = profile["perspectives"].get(selection, selection)
     check(selection is None or selected in ids, "必须明确指定本轮可行的比较方案")
-    focus = selected or profile["reference_id"]
+    recommendation = profile.get("recommendation_id")
+    advice = result.get("advice") or {}
+    if recommendation or "version" in advice:
+        check(advice.get("version") in ("CONSTRAINED_PORTFOLIO_V2","CONSTRAINED_PORTFOLIO_V3",
+                                        "CONSTRAINED_PORTFOLIO_V4","CONSTRAINED_PORTFOLIO_V5") and recommendation in ids
+              and recommendation==advice.get("candidate") and profile.get("backup_id")==advice.get("backup"),
+              "推荐与复核记录不匹配")
+        choices = [recommendation] + ([advice["backup"]] if len(profile["ranking"])>1 else [])
+        check(len(set(choices))==len(choices) and set(choices)==set(advice["audit"])
+              and all(k in ids and k in profile["ranking"] and advice["audit"][k]["verified"] for k in choices),
+              "推荐或备选未通过资格复核")
+    focus = selected or recommendation or profile["reference_id"]
     check(focus in ids and set(rules["scenarios"]) == set(SCENARIOS), "缺失参考方案或压力情景")
     risk = risks(source)
     check(risk == inputs["riskcase_context"], "风险输入与计算快照不一致")
     identity = [source, result["input_hash"], result["protocol_hash"], selected, ids]
+    review = result.get("pricing_assessment")
+    if review is not None or "pricing_hash" in result:
+        check(isinstance(review, dict) and review.get("version") in ("SYNTHETIC_MODEL_REVIEW_V1","SYNTHETIC_MODEL_REVIEW_V2")
+              and review.get("input_hash") == result["input_hash"]
+              and review.get("protocol_hash") == result["protocol_hash"]
+              and derivative_hash(review) == result.get("pricing_hash"), "定价复核记录或来源摘要不符")
+        marks = review["by_quote"]
+        check(set(marks) == set(result["pricing_routes"]["by_quote"]) and
+              set(result["quotes"]) == {k for k,v in marks.items() if v["status"] != "VALUATION_SUSPENDED"},
+              "定价覆盖不完整")
+        for trial in review["comparisons"]["BASE"].values():
+            check(set(trial["options"]) == set(ids) and
+                  trial["eligible"] == len(profile["ranking"]) + len(trial["added"]) - len(trial["removed"]),
+                  "换模方案或可行集合不一致")
+        identity.append(result["pricing_hash"])
+    dynamic = result.get("dynamic_assessment")
+    modern = advice.get("version") in ("CONSTRAINED_PORTFOLIO_V4","CONSTRAINED_PORTFOLIO_V5")
+    if modern or dynamic is not None or "dynamic_hash" in result:
+        check(isinstance(dynamic,dict) and dynamic.get("version")=="WINDOW_SENSITIVITY_V1"
+              and dynamic.get("input_hash")==result["input_hash"]
+              and dynamic.get("protocol_hash")==result["protocol_hash"]
+              and derivative_hash(dynamic)==result.get("dynamic_hash")
+              and set(dynamic["plans"])==set(ids) and set(dynamic["screen"])==set(profile["ranking"]),
+              "分期敏感性或来源摘要不符")
+        for key, windows in dynamic["plans"].items():
+            legs = {leg["expiry"]:leg["quote_id"] for leg in profile["candidates"][key]["legs"]}
+            check({d:w["before"] for d,w in windows.items()}==profile["residual_tonnes"]
+                  and all(w["quote_id"]==legs.get(d) for d,w in windows.items()), "分期敞口或合约不符")
+        if modern:
+            option_ids = {k for k in ids if any(leg["product"]!="FUTURE" for leg in profile["candidates"][k]["legs"])}
+            check(set(advice.get("pricing_views",{}))==option_ids, "定价研判与展示方案不符")
+            views = advice.get("dynamic_views",{})
+            check(set(views)==set(ids) and all(v in dynamic["plans"][k] for k,v in views.items()),
+                  "分期意见与复核方案不符")
+        identity.append(result["dynamic_hash"])
     if "advice" in result:
         check(result["advice"]["candidate"] in ids, "模型候选与本轮比较不符")
         identity.append(result["advice"])
@@ -110,6 +157,10 @@ def assemble(source, result, selection=None):
                   exposures=[], proposals=[], model_runs=[], comparisons=[], model_status=result["market_model"]["status"],
                   sensitivity=profile["sensitive_scenarios"], reference_ids=["SYN-LEDGER"])
     exposures = {}
+    if review is not None:
+        bundle["pricing_hash"] = result["pricing_hash"]
+    if dynamic is not None:
+        bundle["dynamic_hash"] = result["dynamic_hash"]
     for day, net in sorted(profile["residual_tonnes"].items()):
         existing = profile["existing_sensitivity_tonnes"][day]
         gross = profile["spot_sensitivity_tonnes"][day] + profile["futures_priced_business_sensitivity_tonnes"][day]
@@ -138,6 +189,16 @@ def assemble(source, result, selection=None):
             exp = exposures[day]
             net = exp["net_sensitive_tonnes"]
             components = [l for l in contract["legs"] if l["offer_id"] == leg["quote_id"]]
+            if review is not None and leg["product"] != "FUTURE":
+                mark = marks[leg["quote_id"]]
+                check(mark["selected"] == "LOGNORMAL_FUTURES" and mark["selected"] in mark["models"],
+                      "定价主模型不符")
+                priced = mark["models"][mark["selected"]]
+                check(priced["premium"] == leg["premium"] and len(priced["legs"]) == len(components)
+                      and all(x["method"] == c["model"] and x["right"] == c["right"]
+                              and x["strike"] == c["strike_cny_per_tonne"]
+                              and isclose(x["price"]*x["sign"], c["model_value_per_tonne"], abs_tol=1e-7)
+                              for x,c in zip(priced["legs"],components)), "定价复核与合约腿不符")
             check({k:v for k,v in leg.items() if k != "quantity_tonnes"} == result["quotes"][leg["quote_id"]],
                   "条款与报价不一致")
             check(day not in seen and net * leg["direction"] < 0 and 0 < qty <= abs(net)*rules["max_coverage"]+1e-9
@@ -174,6 +235,13 @@ def report_view(case, bundle, result, points, history_source):
     verify(bundle)
     check(not validate_pair(case, bundle), "基座交接不一致")
     check(bundle["protocol_hash"] == result["protocol_hash"] and points[-1][0] <= case["as_of"], "行情或规则错配")
+    check(bundle.get("pricing_hash") == result.get("pricing_hash"), "报告定价版本不匹配")
+    if "dynamic_hash" in bundle or "dynamic_assessment" in result or "dynamic_hash" in result:
+        check(bundle.get("dynamic_hash")==result.get("dynamic_hash")==derivative_hash(result.get("dynamic_assessment")),
+              "报告分期敏感性版本不匹配")
+    if "pricing_hash" in bundle or "pricing_assessment" in result:
+        check(derivative_hash(result.get("pricing_assessment")) == bundle.get("pricing_hash"),
+              "报告定价复核内容与比较包不符")
     # Give the single-contract bridge only the evidence envelope.
     evidence = {**bundle, "proposals": [], "exposures": [], "model_runs": []}
     evidence.pop("comparisons")
