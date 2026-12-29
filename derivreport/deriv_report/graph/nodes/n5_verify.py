@@ -12,7 +12,7 @@ from ...rules import blocking, run_rules
 from ...verify.disclosure import check_disclaimer
 from ...verify.numeric import find_raw_numbers
 from ...verify.semantic import verify_claims
-from ..state import ReportState, get_view
+from ..state import ReportState, get_view, model_calls_allowed
 
 _VERIFY_RULES = [
     "V02_refs_resolvable",
@@ -101,6 +101,25 @@ def n5_verify(state: ReportState) -> dict:
                 }
             )
 
+    # 精炼版发布前合约一致性核对：主方案的权利义务必须与实际输入合约一致
+    from ...report_spec import REPORT_EDITION_LITE, normalize_edition
+
+    if normalize_edition(state.get("report_edition")) == REPORT_EDITION_LITE:
+        from ...lite_facts import contract_mismatches_claims
+
+        for mismatch in contract_mismatches_claims(view, state.get("claims") or []):
+            blocking_records.append(
+                {
+                    "claim_id": mismatch.get("claim_id"),
+                    "block_id": mismatch.get("block_id"),
+                    "rule_id": "N5_PLAN_CONTRACT_MISMATCH",
+                    "reason": mismatch.get("reason", "主推方案与输入合约不一致"),
+                    "severity": "BLOCKING",
+                    "dimension": mismatch.get("dimension"),
+                    "facts": mismatch.get("facts"),
+                }
+            )
+
     # 承接 N4 的占位符阻断
     blocking_records.extend(state.get("blocking", []))
 
@@ -114,7 +133,7 @@ def n5_verify(state: ReportState) -> dict:
         if (semantic["unsupported"] or {x["claim_id"] for x in semantic["results"]} !=
                 {c["claim_id"] for c in claims if c.get("research_ai")}):
             raise ValueError("语义核验未通过或主张已变更")
-    elif settings.SEMANTIC_ENABLED and claims:
+    elif settings.SEMANTIC_ENABLED and claims and model_calls_allowed(state):
         checked, options = claims, {}
         if state.get("research_ai"):
             from ...claims.research_ai import key_for_copy
@@ -122,6 +141,9 @@ def n5_verify(state: ReportState) -> dict:
             checked = [c for c in claims if c.get("research_ai")] if state.get("review_decision")!="edit" else []
             if checked:
                 options["api_key"] = key_for_copy(state)
+        elif state.get("model_writing") and not live:
+            # 主链路只把模型扩写的主张送入语义核验，确定性模板仍由锚点规则约束。
+            checked = [c for c in claims if c.get("research_ai")] or checked
         if checked:
             semantic = verify_claims(checked, view, task_id=state.get("task_id", ""), **options)
         threshold = settings.SEMANTIC_BLOCK_RATIO

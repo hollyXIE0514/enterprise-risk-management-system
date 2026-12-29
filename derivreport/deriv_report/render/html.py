@@ -15,7 +15,19 @@ from typing import Callable
 
 from ..contracts.doc_model import DocModel, Segment
 from ..contracts.logical import LogicalView
-from ..report_spec import SECTION_TITLE, SUB_TITLE, chapter_label, section_label, sub_label
+from ..report_spec import (
+    REPORT_EDITION_LITE,
+    SECTION_TITLE,
+    SUB_TITLE,
+    chapter_label,
+    chapter_seq_for,
+    edition_index,
+    normalize_edition,
+    section_label,
+    section_label_for,
+    sub_label,
+    sub_label_for,
+)
 from .charts import (
     case_shock_comparison,
     clause_match_matrix,
@@ -142,15 +154,22 @@ def _table_html(block, data: dict, label: str) -> str:
     )
 
 
-def _figure_html(view: LogicalView, block, label: str) -> str:
+def _figure_html(view: LogicalView, block, label: str, edition: str = "detailed") -> str:
     chart = _CHARTS.get(block.chart_id or "")
-    from ..claims.research import enabled
-    if enabled(view):
-        from .research import figure
-        svg = figure(view,block.chapter_id)
-    elif chart:
-        svg = chart(view)
+    if normalize_edition(edition) == REPORT_EDITION_LITE:
+        from .lite import LITE_FIGURES
+        entry = LITE_FIGURES.get(block.chapter_id or "")
+        svg = entry[0](view) if entry else ""
     else:
+        from ..claims.research import enabled
+        if enabled(view):
+            from .research import figure
+            svg = figure(view, block.chapter_id)
+        elif chart:
+            svg = chart(view)
+        else:
+            return ''
+    if not svg:
         return ''
     caption = f"{label}　{block.figure_caption or ''}"
     return (
@@ -161,22 +180,34 @@ def _figure_html(view: LogicalView, block, label: str) -> str:
 
 def _number_labels(doc: DocModel) -> dict[str, str]:
     """块 → 图/表编号（与 PDF 同规则：图 N-M / 表 N-M）。"""
-    from ..report_spec import CHAPTER_SEQ
+    chapter_seq = chapter_seq_for(getattr(doc, "report_edition", "detailed"))
 
     labels: dict[str, str] = {}
     counters: dict[tuple[str, str], int] = {}
     for block in doc.blocks:
         if block.type in ("figure", "table"):
             chapter = block.chapter_id or "S01"
-            seq = CHAPTER_SEQ.get(chapter, 1)
+            seq = chapter_seq.get(chapter, 1)
             counters[(chapter, block.type)] = counters.get((chapter, block.type), 0) + 1
             prefix = "图" if block.type == "figure" else "表"
             labels[block.block_id] = f"{prefix} {seq}-{counters[(chapter, block.type)]}"
     return labels
 
 
+_LITE_CSS = (
+    ".cover-card{display:inline-block;text-align:left;margin-top:1.5rem;"
+    "border-left:3px solid var(--accent);background:#f7f9fc;padding:.8rem 1.2rem;font-size:.9rem;}"
+    ".cover-card h4{margin:0 0 .4rem;font-size:.95rem;}"
+    ".cover-card td{padding:.2rem .8rem .2rem 0;vertical-align:top;}"
+    ".cover-card td.k{color:#5a6b82;white-space:nowrap;}"
+)
+
+
 def _toc(doc: DocModel) -> str:
     """按文档顺序输出：章节 → 其下小节（不跨章堆叠）。"""
+    edition = normalize_edition(getattr(doc, "report_edition", "detailed"))
+    index = edition_index(edition)
+    is_lite = edition == REPORT_EDITION_LITE
     items: list[str] = []
     seen: set[str] = set()
     for block in doc.blocks:
@@ -187,9 +218,10 @@ def _toc(doc: DocModel) -> str:
             )
         elif block.type == "paragraph" and block.section_id and block.section_id not in seen:
             seen.add(block.section_id)
+            label = section_label_for(block.section_id, edition) if is_lite else section_label(block.section_id)
+            title = index["section_titles"].get(block.section_id, "")
             items.append(
-                f"<li class='lv2'>{_escape(section_label(block.section_id))} "
-                f"{_escape(SECTION_TITLE.get(block.section_id, ''))}</li>"
+                f"<li class='lv2'>{_escape(label)} {_escape(title)}</li>"
             )
     return "<nav class='toc'><h2>目录</h2><ol>" + "".join(items) + "</ol></nav>"
 
@@ -199,6 +231,13 @@ def render_report_html(view: LogicalView, doc: DocModel, data: dict, task_id: st
     company = view.company_profile.company_name
     report_date = doc.report_date
     labels = _number_labels(doc)
+    edition = normalize_edition(getattr(doc, "report_edition", "detailed"))
+    index = edition_index(edition)
+    is_lite = edition == REPORT_EDITION_LITE
+    if is_lite:
+        from .lite_html import render_lite_report_html
+
+        return render_lite_report_html(view, doc, data, task_id)
 
     body: list[str] = []
     current_section: str | None = None
@@ -208,7 +247,7 @@ def render_report_html(view: LogicalView, doc: DocModel, data: dict, task_id: st
         if block.type == "chapter":
             current_section = None
             current_sub = None
-            title = block.segments[0].v if block.segments else ""
+            title = block.segments[0].v if block.segments else index["titles"].get(block.chapter_id, "")
             body.append(
                 f"<h1 class='chapter'>{_escape(chapter_label(block.chapter_id))} {_escape(title)}</h1>"
             )
@@ -218,18 +257,23 @@ def render_report_html(view: LogicalView, doc: DocModel, data: dict, task_id: st
             if block.section_id and block.section_id != current_section:
                 current_section = block.section_id
                 current_sub = None
+                label = section_label_for(block.section_id, edition) if is_lite else section_label(block.section_id)
                 body.append(
-                    f"<h2 class='sec'>{_escape(section_label(block.section_id))} "
-                    f"{_escape(SECTION_TITLE.get(block.section_id, ''))}</h2>"
+                    f"<h2 class='sec'>{_escape(label)} "
+                    f"{_escape(index['section_titles'].get(block.section_id, ''))}</h2>"
                 )
             if block.sub_id and block.sub_id != current_sub:
                 current_sub = block.sub_id
+                label = sub_label_for(block.sub_id, edition) if is_lite else sub_label(block.sub_id)
                 body.append(
-                    f"<h3 class='subsec'>{_escape(sub_label(block.sub_id))} "
-                    f"{_escape(SUB_TITLE.get(block.sub_id, ''))}</h3>"
+                    f"<h3 class='subsec'>{_escape(label)} "
+                    f"{_escape(index['sub_titles'].get(block.sub_id, ''))}</h3>"
                 )
-            cls = "lead" if block.role == "lead" else "para"
-            body.append(f"<p class='{cls}'>{_segments_html(block.segments, data, labels)}</p>")
+            if block.role == "quote":
+                body.append(f"<blockquote class='note'>{_segments_html(block.segments, data, labels)}</blockquote>")
+            else:
+                cls = "lead" if block.role == "lead" else "para"
+                body.append(f"<p class='{cls}'>{_segments_html(block.segments, data, labels)}</p>")
             continue
 
         if block.type == "table":
@@ -237,8 +281,16 @@ def render_report_html(view: LogicalView, doc: DocModel, data: dict, task_id: st
             continue
 
         if block.type == "figure":
-            body.append(_figure_html(view, block, labels.get(block.block_id, "")))
+            body.append(_figure_html(view, block, labels.get(block.block_id, ""), edition))
             continue
+
+    cover_items_html = ""
+    if getattr(doc, "cover_items", None):
+        rows = "".join(
+            f"<tr><td class='k'>{_escape(item.label)}</td><td>{_segments_html(item.segments, data, labels)}</td></tr>"
+            for item in doc.cover_items
+        )
+        cover_items_html = f"<div class='cover-card'><h4>方案要素卡</h4><table>{rows}</table></div>"
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -246,7 +298,7 @@ def render_report_html(view: LogicalView, doc: DocModel, data: dict, task_id: st
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{_escape(company)} · 衍生品风险管理方案报告</title>
-<style>{_CSS}</style>
+<style>{_CSS}{_LITE_CSS if cover_items_html else ''}</style>
 </head>
 <body>
 <section class="cover">
@@ -258,6 +310,7 @@ def render_report_html(view: LogicalView, doc: DocModel, data: dict, task_id: st
     <div>任务：{_escape(task_id)}</div>
     <div>日期：{_escape(report_date)}</div>
   </div>
+  {cover_items_html}
   <div class="confidential">机 密 · 仅供内部风险管理决策使用</div>
 </section>
 {_toc(doc)}

@@ -35,11 +35,22 @@ def n6_finalize(state: ReportState) -> dict:
     claims = state.get("claims", [])
     sections = state.get("sections", [])
 
-    from ...claims.futures_demo import titles
-    from ...claims.comparison import TITLES, TYPE
-    from ...claims.research import headings as research_headings
-    headings = research_headings(view, TITLES) if state.get("report_type") == TYPE and state.get("local_simulation") else (
-        titles() if state.get("local_simulation") else CHAPTER_TITLES)
+    from ...report_spec import (
+        LITE_CHAPTER_TITLES,
+        LITE_TEMPLATE_VERSION,
+        REPORT_EDITION_LITE,
+        normalize_edition,
+    )
+
+    edition = normalize_edition(state.get("report_edition"))
+    if edition == REPORT_EDITION_LITE:
+        headings = dict(LITE_CHAPTER_TITLES)
+    else:
+        from ...claims.futures_demo import titles
+        from ...claims.comparison import TITLES, TYPE
+        from ...claims.research import headings as research_headings
+        headings = research_headings(view, TITLES) if state.get("report_type") == TYPE and state.get("local_simulation") else (
+            titles() if state.get("local_simulation") else CHAPTER_TITLES)
     chapters = [
         Chapter(chapter_id=cid, title=title, status=ChapterStatus.CONTENT)
         for cid, title in headings.items()
@@ -63,7 +74,7 @@ def n6_finalize(state: ReportState) -> dict:
         model=live["usage"]["model"] if live else (settings.DEEPSEEK_MODEL if settings.DEEPSEEK_API_KEY or state.get("llm_used") else "none"),
         contract="v1-provisional",
         rules="1.0.0",
-        template=settings.TEMPLATE_VERSION,
+        template=(f"lite-{LITE_TEMPLATE_VERSION}" if edition == REPORT_EDITION_LITE else settings.TEMPLATE_VERSION),
         typst=settings.TYPST_VERSION,
     )
 

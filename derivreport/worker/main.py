@@ -37,6 +37,12 @@ HIGH_STREAM_TMPL = "dr:queue:reports:{mode}:high"
 CONFLICT_KEY = "dr:stat:lease_conflicts"
 
 
+def _as_bool(value) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+
 def enqueue_task(
     task: dict, mode: str = "live", redis_url: str = settings.REDIS_URL, priority: str = "normal"
 ) -> str:
@@ -328,11 +334,30 @@ def _process(r, db, checkpointer, stream, group, consumer, msg_id, fields) -> No
         # 未知类型：直接确认，避免被误当成 submit 跑图（新旧版本混跑时的保护）
         r.xack(stream, group, msg_id)
         return
-    if msg_type in ("resume", "edit"):
-        # 编辑也走 resume：图上从 review_gate 唤醒 → n7b → n7a（P6 统一路径）
-        _process_resume(r, db, checkpointer, stream, group, consumer, msg_id, fields)
-    else:
-        _process_submit(r, db, checkpointer, stream, group, consumer, msg_id, fields)
+    try:
+        if msg_type in ("resume", "edit"):
+            # 编辑也走 resume：图上从 review_gate 唤醒 → n7b → n7a（P6 统一路径）
+            _process_resume(r, db, checkpointer, stream, group, consumer, msg_id, fields)
+        else:
+            _process_submit(r, db, checkpointer, stream, group, consumer, msg_id, fields)
+    except Exception as exc:
+        task_id = fields.get("task_id")
+        _wlog(event="task_failed", task_id=task_id, msg_type=msg_type,
+              error=f"{type(exc).__name__}: {str(exc)[:500]}")
+        if task_id:
+            try:
+                db["dr_tasks"].update_one(
+                    {"task_id": task_id},
+                    {"$set": {"status": "FAILED", "outcome": "FAILED",
+                              "error": str(exc)[:1000],
+                              "finished_at": datetime.now(timezone.utc)}},
+                )
+            except Exception:
+                pass
+        try:
+            r.xack(stream, group, msg_id)
+        except Exception:
+            pass
 
 
 def _save_report_version(db, task_id, html, outcome, label) -> None:
@@ -367,6 +392,7 @@ def _process_submit(r, db, checkpointer, stream, group, consumer, msg_id, fields
             {"task_id": task_id},
             {"$set": {"status": "RUNNING", "started_at": started}},
         )
+        online_mode = _as_bool(fields.get("online_mode", False))
         result = run_report(
             task_id,
             fields.get("case_bundle_path", ""),
@@ -374,6 +400,8 @@ def _process_submit(r, db, checkpointer, stream, group, consumer, msg_id, fields
             fields.get("report_type", "HEDGE_STRATEGY_EVAL"),
             checkpointer=checkpointer,
             on_progress=lambda node: _record_progress(db, task_id, node),
+            report_edition=fields.get("report_edition", "detailed"),
+            online_mode=online_mode,
         )
         finished = datetime.now(timezone.utc)
 
@@ -400,6 +428,8 @@ def _process_submit(r, db, checkpointer, stream, group, consumer, msg_id, fields
                         "task_id": task_id, "status": status,
                         "outcome": result.get("outcome"),
                         "report_type": fields.get("report_type"),
+                        "report_edition": result.get("report_edition") or fields.get("report_edition", "detailed"),
+                        "online_mode": bool(result.get("online_mode")) or online_mode,
                         "tenant": fields.get("tenant", "default"),
                         "worker_id": consumer, "finished_at": finished,
                         # ---- P4：编辑所需的状态 ----
@@ -454,6 +484,7 @@ def _persist_draft_state(db, task_id: str, result: dict, *, status: str, extra: 
         "numbering": result.get("numbering"),
         "page_map": result.get("page_map") or {},
         "edit_round": int(result.get("edit_round") or 0),
+        "report_edition": result.get("report_edition") or "detailed",
         # n7b 已经算好权威 revision；不要用 python dump 重算（会与 json 哈希不一致）
         "edit_revision": result.get("edit_revision")
         or (revision_of_payload(doc_payload) if doc_payload else ""),

@@ -101,7 +101,54 @@ def _renumber(claims: list[dict]) -> list[dict]:
     return claims
 
 
+def _n2_lite(state: ReportState) -> dict:
+    """精炼版主张路径：确定性八章底稿 + 在线扩写/在线研究稿。"""
+    from ...claims import lite as lite_claims
+    from ...report_spec import REPORT_EDITION_LITE, normalize_edition  # noqa: F401
+    from ..state import get_view, live_record
+
+    view = get_view(state)
+    claims = lite_claims.claims(view, report_type=state.get("report_type"))
+    ai = False
+    if state.get("local_simulation"):
+        live = live_record(state)
+        if live:
+            from ...claims.lite_live import combine
+            claims = combine(claims, live["additions"])
+            ai = True
+        elif state.get("research_ai") or state.get("model_writing"):
+            from ...claims import lite_ai
+            if lite_ai.writing_key(state):
+                try:
+                    claims = lite_ai.enhance(state, view, claims,
+                                             feedback=state.get("review_feedback", ""))
+                    ai = True
+                except Exception as exc:  # 模型写作失败保留确定性底稿，由规则核验继续约束
+                    print(f"[n2-lite] 模型扩写失败，保留确定性底稿: {exc}")
+    else:
+        from ...claims import lite_ai
+        if lite_ai.writing_key(state):
+            try:
+                claims = lite_ai.enhance(state, view, claims,
+                                         feedback=state.get("review_feedback", ""))
+                ai = True
+            except Exception as exc:
+                print(f"[n2-lite] 模型扩写失败，保留确定性底稿: {exc}")
+    return {
+        "claims": _renumber(claims),
+        "claims_gap": [],
+        "claims_autofixed": [],
+        "llm_used": ai,
+        "review_feedback": "",
+        "review_targets": [],
+    }
+
+
 def n2_build_claims(state: ReportState) -> dict:
+    from ...report_spec import REPORT_EDITION_LITE, normalize_edition
+
+    if normalize_edition(state.get("report_edition")) == REPORT_EDITION_LITE:
+        return _n2_lite(state)
     if state.get("local_simulation"):
         from ...claims.futures_demo import purchase_claims
         from ..state import get_view
@@ -119,12 +166,30 @@ def n2_build_claims(state: ReportState) -> dict:
         if live:
             from ...claims.live import combine
             claims = combine(claims,live["additions"])
-        elif ai:
+        elif state.get("research_ai"):
             from ...claims.research_ai import enhance
             claims = enhance(state, view, claims, build_claims_with_llm)
+        elif state.get("model_writing") and enabled(view):
+            from ...claims.research_ai import enhance, writing_key
+            if writing_key(state):
+                claims = enhance(state, view, claims, build_claims_with_llm)
+                ai = True
         claims.append(disclaimer)
         return {"claims": _renumber(claims), "llm_used": ai, "claims_gap": [],
                 "review_feedback": "", "review_targets": []}
+    from ..state import model_calls_allowed
+
+    if not model_calls_allowed(state):
+        claims = _stub_claims()
+        return {
+            "claims": _renumber(claims),
+            "llm_used": False,
+            "claims_gap": [],
+            "claims_autofixed": [],
+            "review_feedback": "",
+            "review_targets": [],
+            "budget_exceeded": False,
+        }
     writing_guide = state.get("writing_guide", {})
     feedback = state.get("review_feedback", "")
     targets = state.get("review_targets") or []

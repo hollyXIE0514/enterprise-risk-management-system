@@ -107,6 +107,10 @@ def n3_debate(state: ReportState) -> dict:
         from ...claims.research_ai import key_for_copy
         options["api_key"] = key_for_copy(state)
         pool = [c for c in claims if c.get("research_ai")]
+    elif state.get("model_writing"):
+        authored = [c for c in claims if c.get("research_ai")]
+        if authored:
+            pool = authored
     candidates = select_candidates(pool, limit)
     if not candidates:
         return {
@@ -119,9 +123,17 @@ def n3_debate(state: ReportState) -> dict:
     paths = anchor_path_ids(view)
     catalog = _anchor_catalog(view)
 
-    results = live["debate"] if live else debate_with_llm(
-        candidates, catalog, task_id=state.get("task_id", ""), **options
-    ) or debate_fallback(candidates)
+    from ..state import model_calls_allowed
+
+    if live:
+        results = live["debate"]
+    elif model_calls_allowed(state):
+        results = debate_with_llm(
+            candidates, catalog, task_id=state.get("task_id", ""), **options
+        ) or debate_fallback(candidates)
+    else:
+        # 离线/未获在线授权的任务显式走本地规则辩论，不触发任何模型调用
+        results = debate_fallback(candidates)
     by_id = {r["claim_id"]: r for r in results}
     if live and set(by_id)!={c["claim_id"] for c in candidates}:
         raise ValueError("审核记录与本轮主张不一致")

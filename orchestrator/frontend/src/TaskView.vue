@@ -2,7 +2,7 @@
 import {computed,ref,watch} from 'vue';
 import AnalysisPane from './AnalysisPane.vue';
 import PlanHistory from './PlanHistory.vue';
-import {caption,status,nextPage,submit,locked,type Task} from './tasks';
+import {caption,status,nextPage,submit,locked,editions,editionLabel,type Task} from './tasks';
 import {cny,pct,wan} from './desk';
 const props=defineProps<{t:Task;page:string}>();
 const emit=defineEmits<{go:[page:string,version?:number];reload:[where?:string];copy:[];open:[page:string,stamp:string]}>();
@@ -28,6 +28,9 @@ function prepare(key:'short_options'|'premium'|'liquidity',value:number|boolean)
 }
 const viewKey='v3:inspect:'+props.t.id+':'+props.t.run;
 const picked=ref(props.t.selected||sessionStorage.getItem(viewKey)||props.t.result?.recommendation||props.t.result?.reference||'');
+const edition=ref(props.t.report_edition||'detailed');
+watch(()=>props.t.report_edition,e=>{edition.value=e||'detailed'});
+watch(()=>props.t.id,()=>{edition.value=props.t.report_edition||'detailed'});
 function inspect(id:string){
   picked.value=id;
   sessionStorage.setItem(viewKey,id);
@@ -64,6 +67,7 @@ async function act(action:string){
   const paid=t.online&&(['returnRisk','redesign','rewrite','edit','compare','select'].includes(action)||
     (action==='approve'&&t.phase==='risk')||action==='retry');
   let hint=paid?'本次将继续调用 DeepSeek，可能计费。相关仿真材料及适用的审核意见会发给模型，请勿填写敏感信息。':'';
+  if(['compare','select'].includes(action))hint+='\n报告类型：'+editionLabel(edition.value)+'。';
   if(action==='select')hint+='\n确认指定 '+caption(t.result?.options.find(o=>o.id===picked.value))+' 用于本机仿真？';
   if(action==='approve'&&t.phase==='report')hint+='审核通过后将归档当前版本。';
   if(action==='approve'&&t.phase==='entries')hint+='确认已核对本轮关系、计量和全部凭证？';
@@ -71,6 +75,7 @@ async function act(action:string){
   sending.value=true;
   try{
     await submit({id:t.id,rev:t.rev,actor:actor.value,note:note.value,action,
+      ...(['compare','select'].includes(action)?{report_edition:edition.value}:{}),
       ...(action==='select'?{selected:picked.value}:{}),
       ...(action==='returnRisk'?{settings:adjusted.value}:{}),
       ...(action==='rewrite'?{targets:targets.value}:{}),
@@ -158,11 +163,11 @@ async function act(action:string){
  </template>
 
  <template v-if="page==='report'">
-  <section v-if="t.archive" class="flex"><div><h2>本轮报告已归档</h2><p>{{t.archive}} · {{selected?caption(selected):'仅比较，不指定'}}</p></div>
+  <section v-if="t.archive" class="flex"><div><h2>本轮报告已归档</h2><p>{{t.archive}} · {{editionLabel(t.report_edition)}} · {{selected?caption(selected):'仅比较，不指定'}}</p></div>
    <a v-if="!t.test&&t.readonly" class="link" :href="'/desk/archive/'+t.archive+'/file/report'" target="_blank" rel="noopener">只读查看归档原件 ↗</a>
    <button v-else-if="!t.test" class="primary" @click="emit('open','report',t.archive)">阅读原件、编辑与复核 →</button></section>
   <section v-else-if="t.draft&&t.status==='waiting'">
-   <div class="flex"><h2>报告草稿 · {{t.draft.titles.length}} 章 · 尚未发布</h2><a class="link" :href="path" target="_blank">新窗口阅读 ↗</a></div>
+   <div class="flex"><h2>报告草稿 · {{editionLabel(t.report_edition)}} · {{t.draft.titles.length}} 章 · 尚未发布</h2><a class="link" :href="path" target="_blank">新窗口阅读 ↗</a></div>
    <p>草稿通过程序校验，等待人工核对。{{selected?'已选 '+caption(selected):'仅比较，未指定方案。'}}</p>
    <iframe title="本轮报告草稿" :src="path"></iframe>
   </section>
@@ -201,6 +206,7 @@ async function act(action:string){
     </p>
    </template>
    <p class="sub">仅比较或指定不新增时，不建立新套期关系。指定新增方案后，仍需审核归档并确认会计演练。</p>
+   <label class="edition">报告类型<select v-model="edition" :disabled="sending"><option v-for="e in editions" :key="e.value" :value="e.value">{{e.label}}</option></select></label>
   </template>
   <label>复核人<input v-model.trim="actor" maxlength="24"></label>
   <label>审核意见（退回或修改时必填）<textarea v-model.trim="note" rows="3" maxlength="600" placeholder="请写明需调整的依据、限制或章节。在线处理时请勿输入敏感信息。"></textarea></label>
@@ -248,7 +254,7 @@ async function act(action:string){
   <h2>来源与交接</h2>
   <dl><dt>企业资料</dt><dd>湖南裕能 · 冻结风险包 {{t.risk?.facts.source}}</dd><dt>业务假设</dt><dd>合成购销台账与已有保护 · 历史行情仅供回放</dd>
   <template v-for="src in t.sources"><dt>{{src.file}}</dt><dd>{{src.sha256}}</dd></template>
-  <dt>输入摘要</dt><dd>{{t.risk?.checksum||'见原始运行'}}</dd><dt>测算编号</dt><dd>{{t.run||'待生成'}}</dd>
+  <dt>输入摘要</dt><dd>{{t.risk?.checksum||'见原始运行'}}</dd><dt>测算编号</dt><dd>{{t.run||'待生成'}}</dd><dt>报告类型</dt><dd>{{editionLabel(t.report_edition)}}</dd>
   <dt>测算摘要</dt><dd>{{t.expect||'待生成'}}</dd><dt>报告版本</dt><dd>{{t.archive||t.draft?.stamp||'待生成'}}</dd></dl>
   <button v-if="t.archive&&!t.test&&!t.readonly" class="link" @click="emit('open','trace',t.archive)">查看报告来源与审计包 →</button>
  </section>
@@ -275,6 +281,7 @@ async function act(action:string){
 .windows>div,.roles>div{flex:1;min-width:190px}.windows>div{background:#f3f7fa;border-radius:8px;padding:14px}
 .inputs label{flex:1;min-width:190px}input[type=checkbox]{display:inline;width:auto;margin-right:8px;accent-color:var(--accent)}
 textarea,select{display:block;width:100%;max-width:100%;padding:10px;color:inherit;border:1px solid #c5d4df;border-radius:6px;margin-top:8px;background:white;font:inherit}
+.audit .edition select{max-width:320px}
 .event{display:grid;grid-template-columns:145px 1fr auto;padding:14px 0;border-bottom:1px solid var(--line);gap:10px;align-items:center}
 [role=alert]{color:#a13927}.memo{white-space:pre-wrap}iframe{height:70vh}
 button:disabled{opacity:.5;cursor:not-allowed}

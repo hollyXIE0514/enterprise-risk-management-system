@@ -13,6 +13,12 @@
         </option>
       </select>
 
+      <label>报告类型</label>
+      <select v-model="form.report_edition">
+        <option value="detailed">详细版（12 章，默认）</option>
+        <option value="lite">精炼版（8 章，模板 v0.2）</option>
+      </select>
+
       <label>Case 包路径（相对仓库根目录）</label>
       <input
         v-model="form.case_bundle_path"
@@ -47,6 +53,7 @@ const selected = ref('')
 
 const form = reactive({
   task_id: 'MY-' + Date.now().toString(36).toUpperCase(),
+  report_edition: 'detailed',
   case_bundle_path: '',
   derivative_bundle_path: '',
 })

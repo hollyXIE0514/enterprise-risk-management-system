@@ -267,8 +267,17 @@ def build_doc_model(
     report_type: str = "HEDGE_STRATEGY_EVAL",
     data: dict | None = None,
     futures_demo: bool = False,
+    report_edition: str = "detailed",
 ) -> DocModel:
     """把 claims 与视图装配成可渲染的 Document Model。"""
+    from ..report_spec import REPORT_EDITION_LITE, normalize_edition
+
+    if normalize_edition(report_edition) == REPORT_EDITION_LITE:
+        from .lite import build_doc_model as build_lite_doc_model
+
+        return build_lite_doc_model(
+            view, claims, task_id=task_id, report_date=report_date, report_type=report_type
+        )
     from .inline import parse_segments
 
     blocks: list[Block] = []

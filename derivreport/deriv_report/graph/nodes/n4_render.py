@@ -55,6 +55,7 @@ def n4_render(state: ReportState) -> dict:
         report_date=view.market_snapshot.as_of.isoformat(),
         report_type=state.get("report_type", "HEDGE_STRATEGY_EVAL"),
         futures_demo=state.get("local_simulation", False),
+        report_edition=state.get("report_edition", "detailed"),
     )
 
     return {

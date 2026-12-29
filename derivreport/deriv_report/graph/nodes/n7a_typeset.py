@@ -53,6 +53,7 @@ def n7a_typeset(state: ReportState) -> dict:
         out_dir=out_dir,
         draft=True,
         doc=_state_doc(state),
+        report_edition=state.get("report_edition", "detailed"),
     )
 
     typ_file = result.workdir / "report.typ"

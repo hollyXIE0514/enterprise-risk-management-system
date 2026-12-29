@@ -1,5 +1,6 @@
 """Run the existing report graph in process, with local evidence and a simulated reviewer."""
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -28,12 +29,14 @@ def remap_report(result, case, selected, a, b, signature):
                 outcome=result["outcome"], chapters=result["chapters"])
 
 
-def generate(case, selected, a, b, *, checkpoint_store=None, reviewer=None):
+def generate(case, selected, a, b, *, checkpoint_store=None, reviewer=None, edition="detailed", online=False):
+    from deriv_report.report_spec import REPORT_EDITION_LITE, normalize_edition
     from deriv_report.store.audit_package import verify_package
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.types import Command
     from worker.runner import build_compiled
 
+    edition = normalize_edition(edition)
     task = case["task_id"]
     multi = task.startswith("SYN-MB-") and b.get("instrument", {}).get("instrument_type") == "MULTIBATCH"
     if multi:
@@ -49,8 +52,13 @@ def generate(case, selected, a, b, *, checkpoint_store=None, reviewer=None):
               "derivative_bundle_path":str(save("derivative-v3.json",b))}
     hashes = {k:digest_file(v) for k,v in inputs.items()}
     if not reviewer:
-        graph.invoke({"local_simulation":True, "task_id":task, "report_type":"SYNTHETIC_MULTIBATCH" if multi else "SYNTHETIC_FUTURES",
-                  "input_refs":inputs, "debate_enabled":True}, config=cfg)
+        online_mode = bool(online)
+        graph.invoke({"local_simulation":True, "online_mode":online_mode,
+                  "task_id":task, "report_type":"SYNTHETIC_MULTIBATCH" if multi else "SYNTHETIC_FUTURES",
+                  "report_edition":edition,
+                  "input_refs":inputs, "debate_enabled":True,
+                  "model_writing": online_mode and os.environ.get("WORKBENCH_MAIN_CHAIN_AI") == "1"
+                                    and bool(os.environ.get("DEEPSEEK_API_KEY"))}, config=cfg)
     checkpoint = graph.get_state(cfg)
     draft = checkpoint.values
     save("checks.json", {k:draft.get(k) for k in ("verification_records","blocking","outcome","compile_log",
@@ -60,7 +68,9 @@ def generate(case, selected, a, b, *, checkpoint_store=None, reviewer=None):
     require(not draft.get("blocking") and not draft.get("injection_findings") and not draft.get("removed_claims"),
             "报告存在核验阻断或移除的主张，请查看 checks.json")
     result = json.loads(draft["result"])
-    require(len(result["chapters"]) == 12 and len({s["section_id"] for s in draft["sections"]}) == 12,
+    expected_chapters = 8 if edition == REPORT_EDITION_LITE else 12
+    require(len(result["chapters"]) == expected_chapters
+            and len({s["section_id"] for s in draft["sections"]}) == expected_chapters,
             "报告章节不完整")
     snap = json.loads(Path("verification-draft.json").read_text(encoding="utf-8"))
     require(snap["guard"]["ok"] and snap["anchors"]["total"] > 0 and not snap["anchors"]["invalid_count"]
@@ -87,6 +97,7 @@ def generate(case, selected, a, b, *, checkpoint_store=None, reviewer=None):
     require(verified["guard"]["ok"] and digest_file(pdf) == signature["pdf_sha256"], "最终核查或文件摘要异常")
     save("result-v3.json",result)
     envelope = remap_report(result,case,selected,a,b,signature)
+    envelope["report_edition"] = edition
     if not multi:
         save("report-for-accounting.json",envelope)
     return envelope, pdf

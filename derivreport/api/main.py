@@ -137,8 +137,19 @@ class TaskCreateRequest(BaseModel):
     case_bundle_path: str
     derivative_bundle_path: str
     report_type: str = "HEDGE_STRATEGY_EVAL"
+    report_edition: str = "detailed"
+    online_mode: bool = False
     mode: str = "live"
     priority: str = "normal"
+
+
+def _normalized_edition(value: str | None) -> str:
+    from deriv_report.report_spec import normalize_edition
+
+    try:
+        return normalize_edition(value or "detailed")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.post("/api/tasks")
@@ -150,6 +161,7 @@ def create_task(
     allowed, quota_info = quotas.check_task_quota(principal.user_id)
     if not allowed:
         raise HTTPException(status_code=429, detail={"message": "当日任务配额已用尽", **quota_info})
+    edition = _normalized_edition(req.report_edition)
 
     # 先落 QUEUED 记录，再入队：否则 worker 可能在记录创建前消费并更新状态（v9.2）
     get_db()["dr_tasks"].update_one(
@@ -160,6 +172,8 @@ def create_task(
                 "status": "QUEUED",
                 "outcome": None,
                 "report_type": req.report_type,
+                "report_edition": edition,
+                "online_mode": bool(req.online_mode),
                 "case_bundle_path": req.case_bundle_path,
                 "derivative_bundle_path": req.derivative_bundle_path,
                 "tenant": principal.user_id,
@@ -174,6 +188,8 @@ def create_task(
             "case_bundle_path": req.case_bundle_path,
             "derivative_bundle_path": req.derivative_bundle_path,
             "report_type": req.report_type,
+            "report_edition": edition,
+            "online_mode": bool(req.online_mode),
             "tenant": principal.user_id,
         },
         mode=req.mode,
@@ -214,6 +230,8 @@ def retry_task(
                 "status": "QUEUED",
                 "outcome": None,
                 "report_type": doc.get("report_type") or "HEDGE_STRATEGY_EVAL",
+                "report_edition": doc.get("report_edition") or "detailed",
+                "online_mode": bool(doc.get("online_mode", False)),
                 "case_bundle_path": doc.get("case_bundle_path") or "",
                 "derivative_bundle_path": doc.get("derivative_bundle_path") or "",
                 "tenant": principal.user_id,
@@ -229,6 +247,8 @@ def retry_task(
             "case_bundle_path": doc.get("case_bundle_path") or "",
             "derivative_bundle_path": doc.get("derivative_bundle_path") or "",
             "report_type": doc.get("report_type") or "HEDGE_STRATEGY_EVAL",
+            "report_edition": doc.get("report_edition") or "detailed",
+            "online_mode": bool(doc.get("online_mode", False)),
             "tenant": principal.user_id,
         },
         mode="live",
@@ -255,6 +275,7 @@ def list_tasks():
                 "status": 1,
                 "outcome": 1,
                 "report_type": 1,
+                "report_edition": 1,
                 "created_at": 1,
                 "report_version": 1,
                 "edit_round": 1,
@@ -323,6 +344,7 @@ def get_task(task_id: str):
     doc = db["dr_tasks"].find_one({"task_id": task_id}, {"_id": 0})
     if doc is None:
         raise HTTPException(status_code=404, detail="任务不存在或未完成")
+    doc.setdefault("report_edition", "detailed")
     return doc
 
 
@@ -573,6 +595,7 @@ def create_version(
             "case_bundle_path": task.get("case_bundle_path"),
             "derivative_bundle_path": task.get("derivative_bundle_path"),
             "report_type": task.get("report_type") or "HEDGE_STRATEGY_EVAL",
+            "report_edition": task.get("report_edition") or "detailed",
         }
     )
     db["dr_tasks"].update_one(
@@ -585,6 +608,7 @@ def create_version(
                 "case_bundle_path": task.get("case_bundle_path"),
                 "derivative_bundle_path": task.get("derivative_bundle_path"),
                 "report_type": task.get("report_type") or "HEDGE_STRATEGY_EVAL",
+                "report_edition": task.get("report_edition") or "detailed",
                 "status": "QUEUED",
             }
         },
@@ -766,19 +790,29 @@ def diff_versions(task_id: str, a: int, b: int):
 
 
 @app.get("/api/chapters")
-def chapters():
-    """固定 12 章清单（前端驳回时选重生成范围用）。"""
-    return {"chapters": [{"id": k, "title": v} for k, v in CHAPTER_TITLES.items()]}
+def chapters(edition: str = "detailed"):
+    """章清单（详细版 12 章；精炼版 8 章，前端驳回时选重生成范围用）。"""
+    from deriv_report.report_spec import chapter_titles_for, normalize_edition
+
+    try:
+        titles = chapter_titles_for(normalize_edition(edition))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"chapters": [{"id": k, "title": v} for k, v in titles.items()]}
 
 
 @app.get("/api/report-spec")
-def report_spec_endpoint():
+def report_spec_endpoint(edition: str = "detailed"):
     """完整章节结构（编辑器渲染二三级标题/目录用，v9.1-D）。"""
-    from deriv_report.report_spec import CHAPTER_SEQ, REPORT_SPEC
+    from deriv_report.report_spec import edition_index, normalize_edition
 
+    try:
+        index = edition_index(normalize_edition(edition))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     chapters_payload = []
-    for chapter in REPORT_SPEC:
-        num = CHAPTER_SEQ[chapter.chapter_id]
+    for chapter in index["spec"]:
+        num = index["seq"][chapter.chapter_id]
         sections = []
         for section in chapter.sections:
             seq = section.key.split(".")[-1]

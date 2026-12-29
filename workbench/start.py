@@ -57,7 +57,7 @@ def show_workbench(open_browser):
             input("按回车继续…")
 
 
-def wait_for(test, label, timeout=32):
+def wait_for(test, label, timeout=90):
     until = time.monotonic()+timeout
     while time.monotonic() < until:
         try:
@@ -136,13 +136,17 @@ def launch(open_browser=False):
     from simulation.online import configuration
     model_config = configuration()
     os.environ.pop("WORKBENCH_MODEL_KEY",None)
-    research_key = (model_config.key if not model_config.test and os.environ.get("WORKBENCH_REPORT_AI")=="1" else "")
+    # 模型写作主链路默认开启：根目录 .env 配置 DEEPSEEK_API_KEY 即可。
+    # 如需完全离线确定性稿，可显式设置 WORKBENCH_REPORT_AI=0 后重启。
+    writing = bool(model_config.key) and not model_config.test and os.environ.get("WORKBENCH_REPORT_AI", "1") != "0"
+    writing_key = model_config.key if writing else ""
     os.environ.pop("WORKBENCH_RESEARCH_KEY", None)
     os.environ.update(PYTHONUTF8="1",PYTHONDONTWRITEBYTECODE="1",PYTHONPATH=os.pathsep.join(
         str(ROOT/p) for p in ["","runtime/workbench/packages","derivreport","accounting"]),
         MONGO_URI=mongo_uri,MONGO_URL=mongo_uri,MONGO_DATABASE="workbench_runs",MONGO_DB="workbench_reports",
         REDIS_URL="redis://127.0.0.1:16387/0",REDIS_STREAM="workbench:runs",REDIS_GROUP="workbench-workers",
         HEDGE_ACCOUNTING_BASE_URL="",HAA_MODE="standalone",OPENAI_API_KEY="",DEEPSEEK_API_KEY="",
+        WORKBENCH_MAIN_CHAIN_AI="0",
         JWT_SECRET=secrets.token_urlsafe(40),TYPST_BIN="python:typst",TYPST_VERSION=version("typst"),
         TYPST_CACHE="false",RENDER_BACKEND="typst",TYPST_TEMPLATE_DIR=str(ROOT/"derivreport/typst"),
         TYPST_WORK_ROOT=str(HOME/"reports/build"),MPLCONFIGDIR=str(HOME/"mpl"),
@@ -173,9 +177,13 @@ def launch(open_browser=False):
         resources.callback(shutdown)
         for name,role,flags in [('relay','relay',[]),('live','worker',[]),('demo','worker',['--demo-fixture'])]:
             module(name,'orchestrator.backend.app.cli',role,*flags,WORKER_ID="workbench-"+name)
-        module("report","workbench.reports","api",cwd=HOME/"reports",WORKBENCH_AI_AVAILABLE="1" if research_key else "0")
-        module("worker","workbench.reports","worker",cwd=HOME/"reports",WORKBENCH_RESEARCH_KEY=research_key,DEEPSEEK_MODEL=model_config.model,DEEPSEEK_BASE_URL=model_config.endpoint)
-        model_env = dict(WORKBENCH_MODEL_KEY=model_config.key,DEEPSEEK_MODEL=model_config.model)
+        main_ai = dict(DEEPSEEK_API_KEY=writing_key, WORKBENCH_MAIN_CHAIN_AI="1" if writing else "0")
+        module("report","workbench.reports","api",cwd=HOME/"reports",WORKBENCH_AI_AVAILABLE="1" if writing_key else "0",
+               DEEPSEEK_MODEL=model_config.model,DEEPSEEK_BASE_URL=model_config.endpoint,**main_ai)
+        module("worker","workbench.reports","worker",cwd=HOME/"reports",WORKBENCH_RESEARCH_KEY=writing_key,
+               DEEPSEEK_MODEL=model_config.model,DEEPSEEK_BASE_URL=model_config.endpoint,**main_ai)
+        model_env = dict(WORKBENCH_MODEL_KEY=model_config.key,DEEPSEEK_MODEL=model_config.model,
+                         DEEPSEEK_BASE_URL=model_config.endpoint,**main_ai)
         module("v3","workbench.tasks",**model_env)
         module("ledger","workbench.ledger","default","8792",cwd=HOME/"accounting",**model_env)
         module("derivative","derivative.frontend.serve","--port","8793","--workbench",WORKBENCH_MODEL_KEY=model_config.key,DEEPSEEK_MODEL=model_config.model)

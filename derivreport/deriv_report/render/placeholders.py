@@ -64,6 +64,13 @@ class PlaceholderResolver:
                 }.items()
                 if v is not None
             }
+        # 精炼版模板原指标（月采购敞口 / 净权利金 / 月度管理成本 / 有效成本带等）
+        # 由确定性派生层统一注入；详细版不引用该命名空间，行为不变。
+        from ..lite_metrics import LITE_RUN_ID, build_lite_numeric
+
+        lite_fields = build_lite_numeric(view)
+        if lite_fields:
+            self.mr[LITE_RUN_ID] = lite_fields
 
         # case: case_id → CaseRecord
         self.cases = {c.case_id: c for c in view.case_records}

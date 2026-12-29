@@ -306,6 +306,11 @@ def _parse_date(raw: Optional[str]):
         return date.today()
 
 
+#: 新版交接包可能在参数或运行记录顶层携带的决策/披露字段，统一透传到 pricing.parameters
+_PASSTHROUGH_KEYS = ("recommendation", "decision", "decision_view", "pricing_disclosure",
+                     "pricing_check", "dynamic_windows", "exposure_windows")
+
+
 def _split_model_runs(runs: list) -> tuple[PricingResult, list[Scenario], DirectionCheck, CoverageCheck]:
     pricing = PricingResult(run_id="", market_as_of=_parse_date(None))
     scenarios: list[Scenario] = []
@@ -316,11 +321,15 @@ def _split_model_runs(runs: list) -> tuple[PricingResult, list[Scenario], Direct
         rid = r.get("run_id", "")
         nf = {k: _vm(v) for k, v in r.get("numeric_fields", {}).items() if isinstance(v, dict)}
         if rt == "PRICING" or rid.startswith("CALC-"):
+            params = dict(r.get("parameters", {}))
+            for key in _PASSTHROUGH_KEYS:
+                if key in r and key not in params:
+                    params[key] = r[key]
             pricing = PricingResult(
                 run_id=rid,
                 market_as_of=_parse_date(r.get("market_as_of") or None),
                 numeric_fields=nf,
-                parameters=dict(r.get("parameters", {})),
+                parameters=params,
             )
         elif rt == "SCENARIO" or rid.startswith("SCN-"):
             scenarios.append(
@@ -399,6 +408,9 @@ def build_logical_view(case_bundle: dict, derivative_bundle: dict) -> LogicalVie
     pricing, scenarios, direction, coverage = _split_model_runs(
         derivative_bundle.get("model_runs", [])
     )
+    for key in _PASSTHROUGH_KEYS:
+        if key in derivative_bundle and key not in pricing.parameters:
+            pricing.parameters[key] = derivative_bundle[key]
 
     return LogicalView(
         meta=BundleMeta(

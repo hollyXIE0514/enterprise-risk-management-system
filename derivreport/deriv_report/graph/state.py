@@ -14,11 +14,14 @@ from ..contracts.result import DerivReportResultV1
 
 class ReportState(TypedDict, total=False):
     local_simulation: bool  # Deterministic synthetic claims and tables
+    online_mode: bool  # 本轮任务明确选择在线分析；离线任务禁止调用任何模型入口
     research_ai: bool  # Explicit opt-in for the separate paired report task
+    model_writing: bool  # Main-chain LLM writing on top of research-v3 base claims
     workspace_copy: bool  # Use normal persistence for a separate editable review task
     # ---- 标识 ----
     task_id: str
     report_type: str
+    report_edition: str  # detailed（12章）/ lite（精炼版：封面要素卡+8章）
     thread_id: str
 
     # ---- 输入 ----
@@ -104,6 +107,13 @@ class ReportState(TypedDict, total=False):
     budget: dict[str, Any]
     trace_id: str
     node_fingerprints: dict[str, str]
+
+
+def model_calls_allowed(state: ReportState) -> bool:
+    """本轮任务是否允许触达外部模型；独立研究稿副本视为一次显式在线授权。"""
+    if state.get("research_ai"):
+        return True
+    return bool(state.get("online_mode") and state.get("model_writing"))
 
 
 def get_view(state: ReportState) -> LogicalView:

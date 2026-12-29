@@ -89,8 +89,10 @@ def calculate(args):
     return source, result
 
 
-def run(args, *, review=None):
+def run(args, *, review=None, edition="detailed"):
+    from deriv_report.report_spec import REPORT_EDITION_LITE, normalize_edition
     from orchestrator.backend.app.comparison import assemble, report_view, digest
+    edition = normalize_edition(edition)
     print("[1/4] 核对 RiskCase 来源与企业资料，重算分期净敞口和所有候选", flush=True)
     source, result = calculate(args)
     save("calculation.json", result)
@@ -106,7 +108,10 @@ def run(args, *, review=None):
     online = None
     if "advice" in result:
         from .online import Session
-        from deriv_report.claims.live import prepare
+        if edition == REPORT_EDITION_LITE:
+            from deriv_report.claims.lite_live import prepare
+        else:
+            from deriv_report.claims.live import prepare
         advice = result["advice"]
         previous = advice["usage"]
         session = Session(previous=previous["calls"])
@@ -130,16 +135,20 @@ def run(args, *, review=None):
         live = prepare(session,a,b,advice, revision=review and review.get("revision"))
         b["model_runs"][0]["parameters"]["online_research"] = live
         online = dict(**live["usage"],advice={k:v for k,v in advice.items() if k!="usage"})
+    run_mode_online = bool(getattr(args, "online", False) or getattr(args, "model_writing", False))
     if review:
-        return generate(case, bundle, a, b, checkpoint_store=review["store"])
-    envelope, pdf = generate(case,bundle,a,b)
-    finish(args.source_run, case, bundle, result, envelope, pdf, online)
+        return generate(case, bundle, a, b, checkpoint_store=review["store"], edition=edition,
+                        online=run_mode_online)
+    envelope, pdf = generate(case,bundle,a,b, edition=edition, online=run_mode_online)
+    finish(args.source_run, case, bundle, result, envelope, pdf, online, edition=edition,
+           run_mode=run_mode_online)
     if online:
         session.save_pending(finished=True)
     return 0
 
 
-def finish(source_run, case, bundle, result, envelope, pdf, online, *, task=None):
+def finish(source_run, case, bundle, result, envelope, pdf, online, *, task=None, edition="detailed",
+           run_mode=False):
     from orchestrator.backend.app.comparison import digest
     envelope.update(selected_id=bundle["selected_id"], comparison_hash=bundle["content_hash"])
     save("comparison-report.json", envelope)
@@ -164,7 +173,9 @@ def finish(source_run, case, bundle, result, envelope, pdf, online, *, task=None
         pdf=str(pdf), pdf_sha256=envelope["pdf_sha256"], chapters=checks["counts"]["chapters"],
         anchors=checks["anchors"], guard=checks["guard"], release_override=checks["release_override"],
         verify_sheet=str(pdf.parent/"verify-sheet.pdf"), audit_package=str(pdf.parent/"audit-package.json"),
-        accounting=ledger)
+        accounting=ledger, report_edition=edition,
+        run_mode="online" if (run_mode or online) else "offline",
+        online_mode=bool(run_mode or online))
     if online:
         summary["online"] = online
     if task:

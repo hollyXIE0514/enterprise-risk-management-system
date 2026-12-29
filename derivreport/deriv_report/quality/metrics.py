@@ -17,18 +17,21 @@ from collections import Counter
 from ..contracts.logical import LogicalView
 from ..contracts.result import CHAPTER_TITLES
 from ..render.inline import PLACEHOLDER_RE
+from ..report_spec import chapter_titles_for, normalize_edition
 from ..rules.edit_guard import find_literal_numbers
 from .anchors import anchor_stats
 
 VALID_TYPES = {"FACT", "MODEL_RESULT", "MODEL_INTERPRETATION", "CASE_CONCLUSION", "DISCLAIMER"}
 
 
-def claim_metrics(claims: list[dict], view: LogicalView | None = None) -> dict:
+def claim_metrics(claims: list[dict], view: LogicalView | None = None,
+                  edition: str = "detailed") -> dict:
     """核心质量指标。`view` 缺失时跳过锚点解析（仍统计总量）。"""
     total = len(claims)
     ids = [c.get("claim_id", "") for c in claims]
     sections = sorted({c.get("section_id", "") for c in claims})
-    missing_sections = [sid for sid in CHAPTER_TITLES if sid not in sections]
+    chapter_titles = chapter_titles_for(normalize_edition(edition))
+    missing_sections = [sid for sid in chapter_titles if sid not in sections]
 
     by_type = Counter(c.get("claim_type", "") for c in claims)
     by_role = Counter(c.get("role", "body") for c in claims)
@@ -130,7 +133,7 @@ def format_report(metrics: dict) -> str:
     """人读摘要（脚本与失败信息复用）。"""
     lines = [
         f"主张数：{metrics['count']}",
-        f"章节覆盖：{len(metrics['sections_covered'])}/{len(CHAPTER_TITLES)}"
+        f"章节覆盖：{len(metrics['sections_covered'])}/{len(chapter_titles)}"
         + (f"（缺 {metrics['sections_missing']}）" if metrics["sections_missing"] else ""),
         f"类型分布：{metrics['by_type']}",
         f"占位符总数：{metrics['placeholder_total']}",

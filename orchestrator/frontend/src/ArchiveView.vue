@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ReportReader from './ReportReader.vue';
 import {ref,computed} from 'vue';
-import {cny,wan,pct,planName,scenarios,stampText,type Detail,type Plan} from './desk';
+import {cny,wan,pct,planName,scenarios,stampText,editionLabel,type Detail,type Plan} from './desk';
 const {data,page}=defineProps<{data:Detail;page:string}>();
 const emit=defineEmits<{go:[page:string,target?:string]}>();
 const s=data.summary,account=s.accounting,relations=account.relations||[];
@@ -93,7 +93,7 @@ function inspectRelation(i:number){period.value=i;emit('go','ledger')}
  <div class="actions"><span class="badge">{{s.anchors.valid}} / {{s.anchors.total}} 处引用通过</span>
  <a class="link" :href="file('report')" target="_blank" rel="noopener">打开报告 PDF ↗</a>
  </div></div>
- <p class="sub">本机仿真 · {{data.chapters.length}} 章 · {{s.guard.blocking}} 项阻断 · {{s.guard.warnings}} 项警告。编辑在独立复核稿中保存，原件保持不变。</p>
+ <p class="sub">本机仿真 · {{editionLabel(s.report_edition)}} · {{data.chapters.length}} 章 · {{s.guard.blocking}} 项阻断 · {{s.guard.warnings}} 项警告。编辑在独立复核稿中保存，原件保持不变。</p>
  <details v-if="s.online" class="online-receipt">
   <summary>{{s.online.test?'本机接口测试':'在线分析与写作'}} · {{s.online.model}} · {{s.online.attempts}} 次请求 · {{s.online.tokens?.toLocaleString()??'未返回'}} Token · 接口耗时 {{(s.online.elapsed_ms/1000).toFixed(1)}} 秒</summary>
   <p><b>{{s.online.advice.version?'AI 首选':'模型候选'}}</b>　{{data.plans.find(p=>p.id===s.online?.advice.candidate)?.label}} · {{s.online.advice.candidate===s.focus_id?'本次展示':'本次另选方案'}}</p>
@@ -119,6 +119,6 @@ function inspectRelation(i:number){period.value=i;emit('go','ledger')}
  <p class="sub">{{account.limits}}</p></template>
  <section v-else><h2>期货仿真结果 · {{account.conclusion}}</h2><p>仿真储备 {{cny(account.reserve||0)}} 元</p></section></template>
 </template>
-<section v-if="page==='trace'"><h2>来源与版本</h2><dl><dt>企业主体</dt><dd>{{data.company}}</dd><dt>归档时间</dt><dd>{{stampText(data.stamp)}}</dd><dt>原始运行</dt><dd>{{s.source_run||'本机脚本'}}</dd><dt>任务编号</dt><dd>{{s.task_id}}</dd><dt>分析代次</dt><dd>{{s.generation_id}}</dd><dt>报告包</dt><dd>{{s.report_bundle}}</dd><dt>原报告 SHA-256</dt><dd>{{s.pdf_sha256}}</dd><dt>回放代次</dt><dd>{{account.generation_id||'无独立回放代次'}}</dd></dl><a class="link" :href="file('audit')">下载审计包</a></section>
+<section v-if="page==='trace'"><h2>来源与版本</h2><dl><dt>企业主体</dt><dd>{{data.company}}</dd><dt>报告类型</dt><dd>{{editionLabel(s.report_edition)}}</dd><dt>归档时间</dt><dd>{{stampText(data.stamp)}}</dd><dt>原始运行</dt><dd>{{s.source_run||'本机脚本'}}</dd><dt>任务编号</dt><dd>{{s.task_id}}</dd><dt>分析代次</dt><dd>{{s.generation_id}}</dd><dt>报告包</dt><dd>{{s.report_bundle}}</dd><dt>原报告 SHA-256</dt><dd>{{s.pdf_sha256}}</dd><dt>回放代次</dt><dd>{{account.generation_id||'无独立回放代次'}}</dd></dl><a class="link" :href="file('audit')">下载审计包</a></section>
 <footer>本机仿真 · 合成业务台账与模拟合约，不用于交易或真实记账　/　{{s.task_id}}</footer>
 </template>

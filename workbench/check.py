@@ -45,9 +45,18 @@ def check():
     assert call(8790,"/api/v1/health/ready")["status"]=="ready"
     items=call(8790,"/desk/archive")["items"]
     print(len(items),"runs")
-    stamp=next(x["stamp"] for x in items if x["relations"]==2)
+    stamp=next((x["stamp"] for x in items if x["relations"]==2 and x.get("edition")=="lite"),
+               next(x["stamp"] for x in items if x["relations"]==2))
     path="/desk/archive/"+stamp
     summary=call(8790,path)
+    from deriv_report.report_spec import REPORT_EDITION_LITE, spec_for_edition
+
+    edition=summary.get("edition") or (summary.get("summary") or {}).get("report_edition") or "detailed"
+    spec=spec_for_edition(edition)
+    expected_chapters=[c.chapter_id for c in spec]
+    expected_sections=sum(len(c.sections) for c in spec)
+    expected_figures=sum(1 for c in spec for b in c.deterministic_blocks if "figure" in b)
+    expected_tables=10 if edition==REPORT_EDITION_LITE else 7
     for name in summary["files"]:
         data=call(8790,path+"/file/"+name,raw=True)
         assert data and (name not in ("report","sheet") or data.startswith(b"%PDF-"))
@@ -87,14 +96,15 @@ def check():
         assert call(8791,"/api/tasks/"+task+"/"+name,token=token,raw=True)
     draft=call(8791,"/api/tasks/"+task+"/draft",token=token)
     blocks=draft["doc_model"]["blocks"]
-    assert [b["chapter_id"] for b in blocks if b["type"]=="chapter"]==[f"S{i:02}" for i in range(1,13)]
+    assert (row.get("report_edition") or "detailed")==edition, (row.get("report_edition"), edition)
+    assert [b["chapter_id"] for b in blocks if b["type"]=="chapter"]==expected_chapters
     if draft["edit_round"]==0:
         assert sum(b["type"]=="paragraph" for b in blocks)==sum(len(c["body"]) for c in summary["chapters"])
-    if task.endswith("-v3") and draft["edit_round"]==0:
-        assert len({b["section_id"] for b in blocks if b.get("section_id")})==33
-        assert sum(b["type"]=="figure" for b in blocks)==10
-        assert sum(b["type"]=="table" for b in blocks)>=7
-        print("research sections and exhibits verified")
+    if ("-v3" in task or edition==REPORT_EDITION_LITE) and draft["edit_round"]==0:
+        assert len({b["section_id"] for b in blocks if b.get("section_id")})==expected_sections
+        assert sum(b["type"]=="figure" for b in blocks)==expected_figures
+        assert sum(b["type"]=="table" for b in blocks)>=expected_tables
+        print("research sections and exhibits verified", edition)
     assert {b["type"] for b in blocks} >= {"table","figure","paragraph"}
     assert call(8791,"/api/tasks/"+task+"/draft-pdf",token=token,raw=True).startswith(b"%PDF-")
     print("draft PDF verified")

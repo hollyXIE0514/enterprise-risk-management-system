@@ -56,6 +56,41 @@ def load(stamp, verify=False):
     return folder, s
 
 
+def resolve_archive_edition(folder, s):
+    """确定归档原件的报告版本；证据冲突或结构不明时显式失败，避免默认落到详细版。"""
+    from deriv_report.report_spec import (
+        REPORT_EDITIONS,
+        normalize_edition,
+        spec_for_edition,
+    )
+
+    raw = s.get("report_edition")
+    reported = normalize_edition(raw) if raw else None
+    result_path = folder / "result-v3.json"
+    observed = None
+    if result_path.is_file():
+        chapters = read(result_path).get("chapters") or []
+        chapter_ids = [str(c.get("chapter_id") or "") for c in chapters]
+        if chapter_ids:
+            matches = [
+                ed for ed in REPORT_EDITIONS
+                if chapter_ids == [ch.chapter_id for ch in spec_for_edition(ed)]
+            ]
+            if len(matches) == 1:
+                observed = matches[0]
+            elif len(matches) > 1:
+                raise ValueError("归档章节结构无法唯一确认报告版本")
+            else:
+                raise ValueError("归档章节结构与任何报告版本规格不一致")
+    if reported and observed and reported != observed:
+        raise ValueError(f"归档版本证据冲突：回执为 {reported}，文档结构为 {observed}")
+    if reported:
+        return reported
+    if observed:
+        return observed
+    raise ValueError("归档缺少可识别的报告版本记录")
+
+
 def files(folder, s):
     paths = dict(report=s["pdf"], sheet=s["verify_sheet"], audit=s["audit_package"], receipt="summary.json")
     if s["accounting"].get("relations") or s["accounting"].get("journal"):
@@ -74,6 +109,7 @@ def listing():
             case = read(checked(folder, "case-v1.json"))
             rows.append(dict(stamp=f.name, company=case["company_name"], task=s["task_id"],
                 online=bool(s.get("online")), workbench=s.get("workbench_task"), date=case["as_of"], selected=s.get("selected_id"), focus=s.get("focus_id"),
+                edition=resolve_archive_edition(folder, s),
                 multi="comparison_ids" in s, model=s.get("model_status"), anchors=s["anchors"]["valid"],
                 status=s["accounting"]["status"], relations=len(s["accounting"].get("relations",[]))))
         except (ValueError, KeyError, OSError, TypeError):
@@ -83,12 +119,14 @@ def listing():
 
 def details(stamp):
     folder,s = load(stamp, True)
+    edition = resolve_archive_edition(folder, s)
+    s = {**s, "report_edition": edition}
     def get(name):
         return read(checked(folder, name+".json"))
     case = get("case-v1")
     chapters = get("result-v3")["chapters"]
     sections = get("checks")["sections"]
-    data = dict(stamp=stamp, summary=s, company=case["company_name"], date=case["as_of"],
+    data = dict(stamp=stamp, edition=edition, summary=s, company=case["company_name"], date=case["as_of"],
                 chapters=[dict(title=c["title"], body=[x["text"] for x in sections
                           if x["section_id"] == c["chapter_id"]]) for c in chapters],
                 files=list(files(folder,s)), plans=[], exposures=[], journals={})

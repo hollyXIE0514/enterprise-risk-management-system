@@ -9,7 +9,7 @@ import re
 from time import monotonic
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MODEL = "deepseek-flash"
+DEFAULT_MODEL = "deepseek-chat"
 
 
 class OnlineError(ValueError):
@@ -129,7 +129,20 @@ class Session:
         if "sections" in payload and "notes" in payload:
             # Internal references are attached by the renderer, never copied by the writer.
             prompt = re.sub(r"\{\{(?:mr|fact):[^{}]+\}\}","（数值见底稿）",prompt)
-            system += "小节编号只作键名。各段完整写出至少一百个汉字。避免使用任何英文字母或引述底稿字段。"
+            if "精炼版" in stage:
+                example = json.dumps(
+                    {"sections": {sid: ["单段延伸分析"] for sid in payload.get("sections", {})}},
+                    ensure_ascii=False,
+                )
+                system += (
+                    "小节编号只作键名。每个小节只写一段完整的中文延伸分析（约一百至一百六十字），"
+                    "必须放在长度为 1 的字符串数组中，不要拆成多段，不要返回对象、字典或嵌套结构。"
+                    "传入多个小节时，严格按此结构只输出 JSON："
+                    + example
+                    + "。避免使用任何英文字母或引述底稿字段。"
+                )
+            else:
+                system += "小节编号只作键名。各段完整写出至少一百个汉字。避免使用任何英文字母或引述底稿字段。"
         retry = ""
         for attempt in range(2):
             if self.max_requests and len(self.calls) >= self.max_requests:
@@ -186,6 +199,11 @@ class Session:
                 if attempt:
                     raise OnlineError(f"{stage} · 模型回答连续两次未通过格式或证据校验，{hint}") from None
                 retry = "\n上次输出未通过校验，"+hint+"。逐项检查字段、数量、引用及格式，正文禁止手写数值、英文缩写和未提供的事实。"
+                if "精炼版" in stage and "sections" in payload:
+                    retry += (
+                        " 每个小节必须返回中文字符串数组（如 [\"延伸分析段落\"]），"
+                        "不要返回对象或嵌套结构；优先只写一段，确有必要时最多四段，每段六十至三百六十字。"
+                    )
             finally:
                 entry["ms"] = round((monotonic()-start)*1000)
                 self.calls.append(entry)

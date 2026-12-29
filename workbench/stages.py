@@ -151,6 +151,7 @@ def draft_stage(t):
         require(cfg.model == t["model"] and cfg.test == t["test"], "请恢复测算时使用的模型和运行模式")
     folder = (ROOT/"runtime/online-tests" if t["test"] else ARCHIVE)/stamp()
     folder.mkdir(parents=True)
+    edition = t.get("report_edition") or "detailed"
     with chdir(folder), SqliteSaver.from_conn_string("review.sqlite") as store:
         review["store"] = store
         os.environ["TYPST_WORK_ROOT"]=str(folder/"build")
@@ -158,7 +159,7 @@ def draft_stage(t):
         settings.TYPST_WORK_ROOT = str(folder/"build")
         args = SimpleNamespace(source_run=t["run"],expect=t["expect"],no_garch=False,
                                online=t["online"],select=t["selected"])
-        draft = run(args,review=review)
+        draft = run(args,review=review,edition=edition)
         shutil.copyfile(draft["draft_pdf"],"draft.pdf")
         chapters = json.loads(draft["result"])["chapters"]
         usage = read("derivative-v3.json")["model_runs"][0]["parameters"].get("online_research",{}).get("usage")
@@ -172,6 +173,7 @@ def publish_stage(t):
     from simulation.comparison import finish
     from langgraph.checkpoint.sqlite import SqliteSaver
     folder = validate_draft(t)
+    edition = t.get("report_edition") or "detailed"
     with chdir(folder):
         os.environ["TYPST_WORK_ROOT"]=str(folder/"build")
         from deriv_report.config import settings
@@ -182,12 +184,15 @@ def publish_stage(t):
             checkpoint = folder/("approve-"+uuid4().hex+".sqlite")
             shutil.copyfile("review.sqlite",checkpoint)
             with SqliteSaver.from_conn_string(str(checkpoint)) as store:
-                envelope,pdf = generate(case,bundle,a,b,checkpoint_store=store,reviewer=t["actor"])
+                envelope,pdf = generate(case,bundle,a,b,checkpoint_store=store,reviewer=t["actor"],
+                                        edition=edition,online=bool(t.get("online")))
             live = b["model_runs"][0]["parameters"].get("online_research")
             online = dict(**live["usage"],advice=live["advice"]) if live else None
-            finish(t["run"],case,bundle,result,envelope,pdf,online,task=t["id"])
+            finish(t["run"],case,bundle,result,envelope,pdf,online,task=t["id"],edition=edition,
+                   run_mode=bool(t.get("online")))
         summary = read("summary.json")
         require(summary["workbench_task"]==t["id"] and summary["source_run"]==t["run"],"报告任务错配")
+        require((summary.get("report_edition") or "detailed")==edition,"报告类型与草稿不一致")
     return dict(archive=folder.name,phase="designation" if t["selected"] not in (None,"BASELINE") else "done")
 
 

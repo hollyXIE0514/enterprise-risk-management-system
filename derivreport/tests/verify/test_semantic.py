@@ -72,6 +72,8 @@ def _state(view, claims):
         "report_type": "HEDGE_STRATEGY_EVAL",
         "logical_view": view.model_dump_json(),
         "claims": claims,
+        "online_mode": True,
+        "model_writing": True,
     }
 
 
