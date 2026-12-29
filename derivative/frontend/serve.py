@@ -20,10 +20,18 @@ from uuid import uuid4
 
 FRONTEND = Path(__file__).resolve().parent
 ROOT = FRONTEND.parent
+if __package__ == 'derivative.frontend':
+    from ..backend.app.derivative.decision_view import decision_view, positions
+else:
+    if not __package__:
+        sys.path.insert(0, str(ROOT))
+    from backend.app.derivative.decision_view import decision_view, positions
+
 ASSETS = {
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/styles.css': ('styles.css', 'text/css; charset=utf-8'),
     '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
+    '/decision.js': ('decision.js', 'text/javascript; charset=utf-8'),
 }
 PROGRESS = re.compile(r'^\[(\d+)/(\d+)\] (.+?) · (开始|完成|跳过|停估) · (.+)$')
 EXCERPT_FROM = '2026-06-26'
@@ -110,8 +118,7 @@ def load_result(output):
             raise ValueError('展示方案未通过资格或来源核对')
         options.append({
             'id': key, 'contract': contract,
-            'positions': [{name: leg[name] for name in ('contract_month', 'product', 'direction', 'quantity_tonnes')}
-                          for leg in row['legs']],
+            'positions': positions(row),
             'views': [name for name, value in profile['perspectives'].items() if value == key],
             'metrics': {name: row[name] for name in (
                 'worst_contribution_cny', 'worst_scenario', 'peak_cny', 'net_paid_premium_budget_cny',
@@ -129,6 +136,7 @@ def load_result(output):
                           backup_when="请核对首备选测算结果。",exception=None,supplement=None)
     return {
         'advice': advice or None,
+        'decision': decision_view(profile, saved['evaluation_protocol']),
         'pricing': pricing,
         'dynamic': dynamic,
         'snapshot_sha256': sha256(raw).hexdigest(),

@@ -7,6 +7,7 @@ from unittest.mock import patch
 from backend.app.derivative import simulation_riskcase as rc
 from backend.app.derivative import simulation_multibatch as mb
 from backend.app.derivative import stress_comparison as sc
+from backend.app.derivative.decision_view import decision_view
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -20,13 +21,12 @@ class ComparisonTests(unittest.TestCase):
 
     def test_model_switch_and_primary_seed_do_not_change_comparison(self):
         case = deepcopy(self.template)
-        with patch.object(mb, 'selected_contract', return_value={'greeks': {'status': 'TEST'}}):
-            enabled = mb.run_multibatch(case)
-            case['market']['windows'][0]['path_seed'] += 10
-            changed = mb.run_multibatch(case)
-            case['market'] = {'stress': case['market']['stress'], 'garch_enabled': False}
-            with patch.object(mb, 'simulate_garch', side_effect=AssertionError):
-                disabled = mb.run_multibatch(case)
+        enabled = mb.run_multibatch(case)
+        case['market']['windows'][0]['path_seed'] += 10
+        changed = mb.run_multibatch(case)
+        case['market'] = {'stress': case['market']['stress'], 'garch_enabled': False}
+        with patch.object(mb, 'simulate_garch', side_effect=AssertionError):
+            disabled = mb.run_multibatch(case)
         self.assertNotEqual(enabled['path_hashes']['DECISION'], changed['path_hashes']['DECISION'])
         for result in (changed, disabled):
             self.assertEqual(result['protocol_hash'], enabled['protocol_hash'])
@@ -44,6 +44,8 @@ class ComparisonTests(unittest.TestCase):
                               allow_path_options=False, max_coverage=0.4)
         result = mb.run_multibatch(case)
         p = result['profiles']['BASE']
+        self.assertNotIn("short_options", [x["key"] for x in decision_view(
+            p, result["evaluation_protocol"])["previews"]])
         self.assertEqual(result['market_model']['status'], 'DISABLED')
         self.assertEqual(p['reference_id'], p['perspectives']['premium'])
         self.assertEqual(p['conditional_id'], p['reference_id'])
@@ -68,6 +70,28 @@ class ComparisonTests(unittest.TestCase):
         result = mb.run_multibatch(case)
         self.assertEqual(result['market_model']['status'], 'UNAVAILABLE')
         self.assertEqual(result['profiles']['BASE']['comparison_ids'], ['BASELINE'])
+        view = decision_view(result["profiles"]["BASE"], result["evaluation_protocol"])
+        self.assertTrue(all(x["same"] and not x["positions"] for x in view["previews"]))
+
+    def test_decision_view_is_read_only_and_uses_fixed_constraints(self):
+        case = rc.build_riskcase_case(self.template, ROOT / 'RiskCase_data', garch=False)
+        result = mb.run_multibatch(case, dynamic=False)
+        profile, rules = result["profiles"]["BASE"], result["evaluation_protocol"]
+        before = deepcopy(result)
+        view = decision_view(profile, rules)
+        self.assertEqual(result, before)
+        self.assertEqual([[v["tonnes"] for v in rows] for rows in view["windows"].values()],
+                         [[30, 20], [-40, -30, 20, 5]])
+        self.assertEqual([(p["key"],p["eligible"],round(p["worst"],2)) for p in view["previews"]],
+                         [("short_options",71,-442574.62),("liquidity",88,-503096.12),("premium",78,-728363.07)])
+        self.assertTrue(all(p["reasons"] and not p["same"] for p in view["previews"]))
+        self.assertIsNone(decision_view(profile, {}))
+        policy = dict(rules, allow_short_options=False, incremental_liquidity_budget_cny=600000,
+                      premium_budget_cny=199999)
+        self.assertEqual(decision_view(profile,policy)["previews"], [])
+        profile["business_legs"][-1]["sensitivity_tonnes"] += 1
+        with self.assertRaisesRegex(ValueError, "净敞口"):
+            decision_view(profile, rules)
 
     def test_limits_and_quantity_grid(self):
         rules = sc.protocol(self.template['policy'], ['FLAT', 'UP'])

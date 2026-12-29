@@ -8,7 +8,8 @@ import {mountAnalysis} from '../../../derivative/frontend/app.js';
 
 import {submit, type Task} from './tasks';
 const props=defineProps<{source?:Detail;task?:Task;compare?:boolean;viewed?:string}>();
-const emit=defineEmits<{archived:[stamp:string,active:boolean];inspect:[id:string];created:[id:string]}>();
+const emit=defineEmits<{archived:[stamp:string,active:boolean];inspect:[id:string];created:[id:string];
+  preview:[active:boolean];prepare:[key:'short_options'|'premium'|'liquidity',value:number|boolean]}>();
 const panel=ref<HTMLElement>();
 let active=true;
 let dispose:(()=>void)|undefined;
@@ -34,7 +35,7 @@ onMounted(()=>{
     main.querySelector('#policy')?.setAttribute('hidden','');
     main.querySelector('.handoff')?.setAttribute('hidden','');
     main.querySelector('.run-status')?.setAttribute('hidden','');
-    if(props.compare)for(const id of ['#online-notes','#overview-panel','.result-grid']){
+    if(props.compare)for(const id of ['#online-notes','.result-grid']){
       const item=main.querySelector(id);
       if(item instanceof HTMLElement)item.style.display='none';
     }
@@ -46,6 +47,9 @@ onMounted(()=>{
   dispose=mountAnalysis(root,{
     initial:rules ? {rules,model:{status:props.source?.summary.model_status}} : undefined,
     workflow:{viewed:props.viewed,selected:props.task?.selected,run:props.task?.run,result:props.task?.result,inspect:id=>emit('inspect',id),
+      preview:active=>emit('preview',active),
+      prepare:props.task?.phase==='plan' && props.task.status==='waiting' && !props.task.readonly
+        ? (key,value)=>emit('prepare',key,value) : undefined,
       async start({online=false,...settings}){
         const id=await submit({action:'create',online,settings});
         emit('created',id);

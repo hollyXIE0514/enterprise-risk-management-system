@@ -1,4 +1,5 @@
 "use strict";
+import {decisionPanels} from "./decision.js";
 
 // Both entry points share the controls, validation, run polling and result rendering.
 export function mountAnalysis(root, { service = "", archived, initial, workflow, active = () => true } = {}) {
@@ -100,8 +101,9 @@ const scenarioNames = {
   DOWN_THEN_UP: "先跌后涨", SPOT_BASIS_UP: "现货基差上升", SPOT_BASIS_DOWN: "现货基差下降",
 };
 const priorities = { protection: "控制极端亏损", liquidity: "降低资金峰值", premium: "降低权利金" };
+const modelSource = result => result.advice?.usage?.test ? "模拟接口" : "AI";
 const labelOf = (option, result) => [
-  ...(result.recommendation===option.id ? ["AI 首选"] : result.backup===option.id ? ["AI 备选"] :
+  ...(result.recommendation===option.id ? [modelSource(result)+" 首选"] : result.backup===option.id ? [modelSource(result)+" 备选"] :
     !result.recommendation && result.advice?.candidate===option.id ? ["模型候选"] : []),
   ...(result.reference===option.id ? ["程序参照"] : []),
   ...option.views.map((name) => priorities[name]), ...(option.id === "BASELINE" ? ["比较基准"] : []),
@@ -111,12 +113,29 @@ const captionOf = (option) => option.positions.map((p) =>
   p.quantity_tonnes + " 吨").join(" ＋ ") || "不新增套保";
 const frequency = (value) => isNumber(value) ? format(value * 100) + "%" : "—";
 const inWan = (value) => isNumber(value) ? format(value / 10000) : "—";
+let previewing = false;
+const decisions = decisionPanels({
+  byId, element, captionOf, scenarioNames, inWan, frequency, signed, labelOf,
+  preview(active) {
+    previewing = active;
+    workflow?.preview?.(active);
+    toggleExport(false);
+  },
+  prepare: workflow ? workflow.prepare : (key, value) => {
+    if (byId("dirty").textContent) return;
+    if (key === "short_options") byId("short-options").checked = value;
+    else byId(key).value = value / 10000;
+    byId("policy").dispatchEvent(new Event("input"));
+    byId("policy").scrollIntoView({block:"center"});
+  }
+});
 
 function inspect(result, option) {
   const base = result.options.find((item) => item.id === "BASELINE").metrics;
   const m = option.metrics;
   const rules = result.rules;
   const excerpt = option.historical_excerpt;
+  decisions.inspect(result, option, base);
   const rows = root.querySelectorAll("#comparison tbody tr");
   byId("inspect").value = option.id;
   workflow?.inspect?.(option.id);
@@ -173,6 +192,7 @@ function inspect(result, option) {
 }
 
 function comparison(result) {
+  decisions.start(result);
   const rules = result.rules;
   byId("valuation").textContent = "碳酸锂 · 估值日 " + result.valuation_date;
   byId("scope").textContent = rules.objective_label + " · " + result.eligible + " / " + result.count +
@@ -202,14 +222,15 @@ function comparison(result) {
   picker.onchange = () => inspect(result, result.options.find((o) => o.id === picker.value));
   byId("method").textContent = "防护视角先比较最大亏损及极端情景平均亏损。低资金和低权利金视角要求改善基准最差贡献。未找到改善方案时保留基准。" +
     "GARCH 与期后回放不参与程序排序。切换仅用于查看，未采纳或记账。" +
-    (result.recommendation?"仅生成比较报告时按 AI 首选展示。人工另选须确认指定。":"");
+    (result.recommendation?"仅生成比较报告时按 "+modelSource(result)+" 首选展示。人工另选须确认指定。":"");
   const current = result.options.find(o => o.id === (workflow?.selected || workflow?.viewed));
   inspect(result, current || result.options.find((o) => o.id === (result.recommendation||result.reference)));
 }
 
 function toggleExport(busy) {
   const dirty = !!byId("dirty").textContent;
-  byId("designate").disabled = byId("report-only").disabled = busy || dirty;
+  byId("designate").disabled = byId("report-only").disabled = busy || dirty || previewing;
+  byId("decision-preview").querySelectorAll("button").forEach(b => { b.disabled = busy || dirty; });
   runButton.disabled = byId("inputs").disabled = byId("inspect").disabled = busy;
   byId("comparison").querySelectorAll("button").forEach(button => { button.disabled = busy; });
 }
@@ -328,8 +349,8 @@ function showAdvice(result) {
       return line;
     };
     const grid=element("div",undefined,"choice-grid");
-    grid.append(review(candidate,"AI 首选"));
-    if(backup)grid.append(review(backup,"AI 备选"));
+    grid.append(review(candidate,modelSource(result)+" 首选"));
+    if(backup)grid.append(review(backup,modelSource(result)+" 备选"));
     body.append(grid);
     const verified = advice.explanation_source==="VERIFIED_METRICS";
     paragraph([verified?"智能体侧重与测算复核":"模型取舍 · "+advice.priority+"　",advice.rationale]);
@@ -425,8 +446,8 @@ function settings() {
     ...(online() ? {online:true} : {}),
     objective: byId("objective").value, garch: byId("garch").checked,
     short_options: byId("short-options").checked, path_options: byId("path-options").checked,
-    premium: Math.round(byId("premium").valueAsNumber * 10000),
-    liquidity: Math.round(byId("liquidity").valueAsNumber * 10000),
+    premium: Math.round(byId("premium").valueAsNumber * 1000000) / 100,
+    liquidity: Math.round(byId("liquidity").valueAsNumber * 1000000) / 100,
     coverage: byId("coverage").valueAsNumber / 100,
   };
 }
@@ -439,7 +460,7 @@ function showSettings(result) {
   byId("path-options").checked = r.allow_path_options;
   byId("premium").value = r.premium_budget_cny / 10000;
   byId("liquidity").value = r.incremental_liquidity_budget_cny / 10000;
-  byId("coverage").value = Math.round(r.max_coverage * 100);
+  byId("coverage").value = Number((r.max_coverage * 100).toFixed(8));
   byId("dirty").textContent = "";
 }
 
@@ -1204,6 +1225,7 @@ let runId;
 
 function selectView(view) {
   const overviewVisible = view === "overview";
+  if (!overviewVisible) decisions.reset();
   (root.body || root.host).dataset.view = view;
   for (const button of viewButtons) {
     if (button.dataset.view === view) {
@@ -1214,6 +1236,8 @@ function selectView(view) {
     }
   }
   byId("overview-panel").hidden = !overviewVisible;
+  byId("decision-context").hidden = !overviewVisible || !activeResult?.decision;
+  byId("decision-outcome").hidden = byId("decision-preview").hidden = !overviewVisible || !activeResult?.decision;
   byId("contract").hidden = !overviewVisible && view !== "contract";
   byId("result-side").hidden = view === "contract";
   byId("greeks").hidden = !overviewVisible && view !== "greeks";
@@ -1254,6 +1278,7 @@ function renderState(state) {
   byId("run-panel").dataset.state = state.status;
   progress.hidden = !working;
   results.hidden = !complete;
+  if (!complete) byId("decision-context").hidden = true;
   byId("start-panel").hidden = complete;
   byId("run-id").hidden = !complete;
   byId("valuation").hidden = !complete;
@@ -1345,6 +1370,7 @@ for (const button of root.querySelectorAll("[data-detail]")) {
 
 byId("policy").addEventListener("input", () => {
   if (!results.hidden) {
+    decisions.reset();
     byId("dirty").textContent = "条件已变更，重新运行后更新结果";
     byId("receipt").replaceChildren();
     toggleExport(false);

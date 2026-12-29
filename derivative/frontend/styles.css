@@ -331,3 +331,61 @@ body[data-view="replay"] canvas { height: clamp(175px, 42vh, 380px); }
 .dr-pair .dr-readout { background:white; padding:9px 10px; border-left:3px solid var(--teal); margin:10px 0 14px; }
 @container (max-width:800px) { .dr-pair { grid-template-columns:minmax(0,1fr); } .dr-map { font-size:clamp(10px,2.55cqi,13px); } }
 @container (max-width:380px) { .dr-pair article { padding:9px 6px; } .dr-map { gap:2px; } }
+
+/* Decision summary shared by the local page and the workbench shadow root. */
+.dv { container-type:inline-size; font-size:14px; line-height:1.6; font-variant-numeric:tabular-nums; }
+#decision-context { padding:16px 18px; margin:12px 0; }
+#decision-outcome,#decision-preview { margin:14px 0; border-top:1px solid var(--line); padding-top:14px; }
+.dv h2,.dv h3 { font-size:16px; color:var(--ink); }
+.dv-head,.dv-flow,.dv-links { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; }
+.dv-head { justify-content:space-between; margin-bottom:6px; }
+.dv-grid,.dv-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:10px 0; }
+.dv-columns { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); align-items:start; }
+.dv-window,.dv-actions,.dv-result { background:#f5f8fb; border:1px solid var(--line); border-radius:9px; padding:13px 16px; }
+.dv-actions { border-left:3px solid var(--teal); }
+.dv-window strong { font-size:18px; }
+.dv-gain,.dv-emphasis,.dv-flow b { color:var(--teal); }
+.dv-loss,.dv-alert { color:#994315; }
+.dv-alert,.dv-emphasis { margin:6px 0 0; font-weight:600; }
+.dv-leg,.dv-row { display:grid; grid-template-columns:7em 1fr 5em; gap:10px; align-items:center; padding:3px 0; text-align:right; }
+.dv-leg span:first-child,.dv-row span:first-child { text-align:left; }
+.dv-leg { grid-template-columns:11em 1fr 4.7em; font-size:13px; }
+@container (max-width:370px) {
+  .dv-leg { grid-template-columns:minmax(0,1fr) auto; font-size:12px; gap:2px; }
+  .dv-leg .dv-track { grid-column:1/-1; grid-row:2; }
+}
+.dv-track { position:relative; height:16px; background:linear-gradient(to right,transparent calc(50% - .5px),#9cb0c4 50%,transparent calc(50% + 1px)); }
+.dv-track i { position:absolute; top:4px; height:8px; background:currentColor; border-radius:2px; }
+.dv-track i.dv-loss { right:50%; }
+.dv-track i.dv-gain { left:50%; }
+.dv-row { grid-template-columns:6em minmax(0,1fr) repeat(3,5.4em); font-size:13px; border-bottom:1px solid #e8edf2; padding:5px 0; }
+.dv-row .dv-track i { height:6px; top:9px; background:var(--teal); }
+.dv-row .dv-track i:first-child { top:1px; background:#9aadc2; }
+.dv-caption { font-weight:600; color:var(--muted); }
+.dv-caption span:nth-child(2) { text-align:center; }
+.dv figcaption,.dv-note,.dv small { color:var(--muted); font-size:13px; margin-top:5px; }
+.dv-flow { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
+.dv-flow span::before { content:"→"; margin-right:10px; color:var(--muted); }
+.dv-links { margin-top:9px; gap:7px; }
+.dv button { border:1px solid #b7ced5; color:var(--teal); background:white; padding:7px 12px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; }
+.dv button:hover { border-color:var(--teal); }
+.dv button[aria-pressed=true] { color:white; background:var(--teal); border-color:var(--teal); }
+.dv button:disabled { opacity:.6; cursor:default; }
+.dv-trial { margin-top:10px; background:#eef8f6; border-radius:8px; padding:4px 14px 12px; }
+.dv-result { background:white; }
+.dv-result b,.dv-result small { display:block; }
+.dv-trial button { margin-top:10px; }
+#online-notes > summary { cursor:pointer; font-weight:600; color:var(--teal); }
+@container (max-width:850px) {
+  .dv-columns { grid-template-columns:minmax(0,1fr); }
+}
+@container (max-width:650px) {
+  .dv-grid { grid-template-columns:minmax(0,1fr); }
+  .dv-window,.dv-result,.dv-actions { padding:10px; }
+}
+@container (max-width:475px) {
+  .dv-row { font-size:12px; grid-template-columns:1.2fr repeat(3,minmax(0,1fr)); gap:3px; overflow-wrap:anywhere; }
+  .dv-row .dv-track { grid-column:1/-1; grid-row:2; }
+  .dv-caption span:nth-child(2) { display:none; }
+  .dv-window strong { font-size:15px; }
+}

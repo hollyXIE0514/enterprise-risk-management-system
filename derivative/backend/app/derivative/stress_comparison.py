@@ -49,21 +49,27 @@ def loss_metrics(contributions, group, omitted=None):
     return min(remaining), fmean(losses) if losses else 0
 
 
-def assess(terms, metrics, baseline, rules):
-    contributions = {s: baseline[s] + values[0] for s, values in metrics.items()}
-    peaks = {s: values[2] for s, values in metrics.items()}
-    premium = sum(max(0, leg['premium']) * leg['quantity_tonnes'] for leg in terms)
+def constraint_issues(premium, peak, shorts, path_legs, rules):
+    """Same fixed-stress checks for pricing runs and tighter-policy previews."""
     issues = []
     if premium > rules['premium_budget_cny']:
         issues.append('premium_budget_exceeded')
-    if max(peaks.values()) > rules['incremental_liquidity_budget_cny']:
+    if peak > rules['incremental_liquidity_budget_cny']:
         issues.append('stress_liquidity_budget_exceeded')
-    shorts = sum('sold_right' in leg for leg in terms)
-    path_legs = sum('observation_dates' in leg for leg in terms)
     if shorts and not rules['allow_short_options']:
         issues.append('short_options_not_permitted')
     if path_legs and not rules['allow_path_options']:
         issues.append('path_options_not_permitted')
+    return issues
+
+
+def assess(terms, metrics, baseline, rules):
+    contributions = {s: baseline[s] + values[0] for s, values in metrics.items()}
+    peaks = {s: values[2] for s, values in metrics.items()}
+    premium = sum(max(0, leg['premium']) * leg['quantity_tonnes'] for leg in terms)
+    shorts = sum('sold_right' in leg for leg in terms)
+    path_legs = sum('observation_dates' in leg for leg in terms)
+    issues = constraint_issues(premium, max(peaks.values()), shorts, path_legs, rules)
     worst, average = loss_metrics(contributions, rules['extreme_group'])
     return dict(legs=terms, issues=issues, net_paid_premium_budget_cny=premium,
                 stress_contributions_cny=contributions, stress_peak_liquidity_cny=peaks,

@@ -55,9 +55,9 @@
                 <option value="liquidity">降低资金峰值</option>
                 <option value="premium">降低权利金</option>
               </select></label>
-              <label>新增资金上限（万元）<input id="liquidity" type="number" min="0" step="0.01" value="85" required></label>
-              <label>权利金上限（万元）<input id="premium" type="number" min="0" step="0.01" value="35" required></label>
-              <label>每期保护上限（%）<input id="coverage" type="number" min="0" max="100" step="1" value="100" required></label>
+              <label>新增资金上限（万元）<input id="liquidity" type="number" min="0" step="0.000001" value="85" required></label>
+              <label>权利金上限（万元）<input id="premium" type="number" min="0" step="0.000001" value="35" required></label>
+              <label>每期保护上限（%）<input id="coverage" type="number" min="0.000001" max="100" step="any" value="100" required></label>
             </div>
             <div class="switches">
               <label><input id="short-options" type="checkbox" checked>允许卖出期权腿</label>
@@ -73,15 +73,18 @@
           <dl><div><dt>分析案例</dt><dd>RiskCase 碳酸锂</dd></div><div><dt>运行方式</dt><dd>历史行情与仿真业务台账</dd></div></dl>
         </section>
 
-        <section class="panel online-notes" id="online-notes" hidden>
-          <div class="section-head"><h2>模型分析</h2><span class="table-note" id="online-stats"></span></div>
+        <section id="decision-context" class="panel dv" aria-label="敞口与设计依据" hidden></section>
+        <details class="panel online-notes" id="online-notes" hidden>
+          <summary>查看智能体设计、淘汰与推荐记录　<span class="table-note" id="online-stats"></span></summary>
           <div id="online-body"></div>
-        </section>
+        </details>
         <article id="results" hidden aria-labelledby="results-title">
           <section class="panel comparison">
             <div class="section-head"><div><h2>方案比较</h2><p id="scope"></p></div>
               <label>查看明细 <select id="inspect"></select></label>
             </div>
+            <div id="decision-outcome" class="dv" hidden></div>
+            <div id="decision-preview" class="dv" hidden></div>
             <div id="comparison"></div>
             <section class="pricing-strip" id="pricing-strip" aria-labelledby="risk-title" hidden>
               <div class="risk-head">

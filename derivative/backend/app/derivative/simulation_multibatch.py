@@ -1,6 +1,5 @@
 """Dated business exposure and portfolio comparison for the versioned synthetic case."""
 
-from collections import Counter
 from dataclasses import dataclass
 from datetime import date, timedelta
 from hashlib import sha256
@@ -12,6 +11,7 @@ from random import Random
 from statistics import fmean, pstdev
 
 from . import stress_comparison as comparison
+from .exposure_windows import allocations
 from .market_risk_paths import GarchState, sample_aligned_shocks, simulate_garch
 from .pricing_model_registry import pricing_routes
 from . import pricing_ensemble as pricing
@@ -121,15 +121,11 @@ def _exposure(legs, series):
     spot = dict.fromkeys(ends, 0.0)
     futures_business = dict.fromkeys(ends, 0.0)
     existing = dict.fromkeys(ends, 0.0)
-    for leg in legs:
-        if leg['price_basis'] == 'FIXED':
-            continue
-        counts = Counter(next(end for end in ends if day <= end) for day in leg['dates'])
+    for end, leg, amount in allocations(legs, ends):
         ledger = spot if leg['price_basis'] == 'SPOT' else futures_business
         if leg['kind'] == '已有期货':
             ledger = existing
-        for end, count in counts.items():
-            ledger[end] += leg['sensitivity_tonnes'] * (count / len(leg['dates']))
+        ledger[end] += amount
     # The combined coefficient assumes parallel 1 CNY/t moves within each window.
     return spot, futures_business, existing, {day: spot[day] + futures_business[day] + existing[day] for day in ends}
 
