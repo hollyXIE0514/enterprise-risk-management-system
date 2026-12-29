@@ -931,6 +931,7 @@
             <dt>合约编号</dt><dd>${r.instrument.ref}</dd>
             <dt>名义金额</dt><dd>${r.instrument.notionalLabel}</dd>
             <dt>价格条款</dt><dd>${r.instrument.rate}</dd>
+            <dt>估值模型（上游）</dt><dd>${esc(r.valuation.modelLabel || "上游未提供")}${r.valuation.model ? ` <span class="hint">${esc(r.valuation.model)}</span>` : ""}</dd>
             <dt>存续期间</dt><dd>${r.instrument.start} 至 ${r.instrument.end}</dd>
             <dt>对手方</dt><dd>${r.instrument.counterparty}（${r.instrument.creditRating}）</dd>
           </dl>
@@ -1048,6 +1049,7 @@
           <div class="stat-mini"><div class="k">被套期项目变动</div><div class="v">${r.valuation.hedgedPV >= 0 ? "+" : "−"}${fmt0(Math.abs(r.valuation.hedgedPV))}</div><div class="n">预计现金流现值</div></div>
           <div class="stat-mini"><div class="k">抵销比率</div><div class="v">${pct(r.valuation.offset)}</div><div class="n">较小绝对值 ÷ 较大绝对值</div></div>
           <div class="stat-mini"><div class="k">无效部分</div><div class="v">${fmt0(r.valuation.ineffective)}</div><div class="n">计入当期损益</div></div>
+          <div class="hint" style="grid-column:1/-1">估值模型：${esc(r.valuation.modelLabel || "上游未提供")}${r.valuation.model ? `（${esc(r.valuation.model)}，上游 Derivative 传入）` : ""}</div>
         </div>
       </div>
     </div>

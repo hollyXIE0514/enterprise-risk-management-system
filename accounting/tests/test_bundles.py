@@ -44,6 +44,8 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(relation["status"], "pending")
         self.assertEqual(relation["hedged"]["amount"], 40.0)
         self.assertAlmostEqual(relation["ratio"], 1.0, places=4)
+        self.assertEqual(relation["valuation"]["model"], "")
+        self.assertEqual(relation["valuation"]["modelLabel"], "上游未提供")
 
         link = self.conn.execute("SELECT * FROM bundle_link WHERE relation_id = ?", (relation_id,)).fetchone()
         self.assertEqual(link["case_bundle_id"], "CASE-DEMO-0001")
@@ -87,9 +89,11 @@ class BundleTests(unittest.TestCase):
         terms["description"] = "测试场外领口"
         terms["components"] = [
             {"product": "OTC_COLLAR", "side": "LONG", "right": "CALL", "quantity_tonnes": 40,
-             "strike_cny_per_tonne": 72000, "premium_per_tonne": 123.45, "exercise_style": "EUROPEAN"},
+             "strike_cny_per_tonne": 72000, "premium_per_tonne": 123.45, "exercise_style": "EUROPEAN",
+             "model": "BLACK76"},
             {"product": "OTC_COLLAR", "side": "SHORT", "right": "PUT", "quantity_tonnes": 40,
-             "strike_cny_per_tonne": 68000, "premium_per_tonne": -20.25, "exercise_style": "EUROPEAN"},
+             "strike_cny_per_tonne": 68000, "premium_per_tonne": -20.25, "exercise_style": "EUROPEAN",
+             "model": "BLACK76"},
         ]
         result = bundles.import_package(self.conn, package, self.accountant)
         relation_id = result["relations"][0]["relationId"]
@@ -101,6 +105,8 @@ class BundleTests(unittest.TestCase):
         self.assertIn("净权利金", rate)
         self.assertIn("欧式", rate)
         self.assertEqual(relation["instrument"]["kind"], "期权")
+        self.assertEqual(relation["valuation"]["model"], "BLACK76")
+        self.assertEqual(relation["valuation"]["modelLabel"], "Black-76")
         # A legacy/display-only gap can still fall back to the stored structured summary.
         row = self.conn.execute("SELECT display_json FROM hedge_relation WHERE id = ?", (relation_id,)).fetchone()
         display = json.loads(row["display_json"])

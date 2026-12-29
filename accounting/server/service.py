@@ -39,7 +39,7 @@ from engine.pricing import MarketData, revalue as price_revalue
 from engine.hedge_cost import fx_spot_component, option_time_value
 from engine.scenarios import SCENARIOS as SCENARIO_DEFS, scenario as scenario_def, shock_market
 
-from . import effectiveness_methods, instrument_terms, market_feed, ratio_policy
+from . import effectiveness_methods, instrument_terms, market_feed, ratio_policy, valuation_models
 from .accounts import load_accounts
 
 from . import db
@@ -394,6 +394,11 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
     rel = _load_relation(row)
     val = _load_valuation(conn, row["id"])
     display = json.loads(row["display_json"] or "{}")
+    valuation_model_row = conn.execute(
+        "SELECT model FROM valuation WHERE relation_id = ? AND is_primary = 1 ORDER BY as_of DESC LIMIT 1",
+        (row["id"],),
+    ).fetchone()
+    valuation_model = (valuation_model_row["model"] if valuation_model_row else "") or ""
 
     m = measure(rel, val)
     eff = assess_effectiveness(rel, val)
@@ -489,6 +494,8 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
             "r2": method_metrics.get("r2"),
             "slope": method_metrics.get("slope"),
             "sampleSize": method_metrics.get("sampleSize"),
+            "model": valuation_model,
+            "modelLabel": valuation_models.label(valuation_model),
             "reserve": reserve_value,
         },
         "tests": _tests(conn, row["id"]),

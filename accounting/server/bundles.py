@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from engine.models import InstrumentKind, money, ratio
 
-from . import documents, instrument_terms, ratio_policy, service, upstream_store
+from . import documents, instrument_terms, ratio_policy, service, upstream_store, valuation_models
 
 
 class BundleError(ValueError):
@@ -357,6 +357,7 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
         instrument_fv = Decimal("0")
         hedged_pv = Decimal("0")
         valuation_source = "待导入"
+        valuation_model = valuation_models.from_terms(terms)
         if model_run is not None and model_run.get("validation_status") == "CHECKED":
             results = model_run.get("results") or {}
             if "instrument_fv" in results and "hedged_pv" in results:
@@ -374,11 +375,11 @@ def import_package(conn: sqlite3.Connection, payload: dict, user: dict, actor: s
 
         conn.execute(
             """INSERT INTO valuation
-               (id, relation_id, as_of, instrument_fv, hedged_pv, source, is_primary)
-               VALUES (?, ?, ?, ?, ?, ?, 1)""",
+               (id, relation_id, as_of, instrument_fv, hedged_pv, source, is_primary, model)
+               VALUES (?, ?, ?, ?, ?, ?, 1, ?)""",
             (f"V-{relation_id}", relation_id,
              (model_run or {}).get("market_as_of") or derivatives.get("as_of"),
-             str(instrument_fv), str(hedged_pv), valuation_source),
+             str(instrument_fv), str(hedged_pv), valuation_source, valuation_model),
         )
         created_valuations.append(f"V-{relation_id}")
 
