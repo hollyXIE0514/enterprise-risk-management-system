@@ -23,7 +23,7 @@ CASES = [
     {"id": "E11", "tool": "get_report", "args": {"id": "H-2026-031"}, "expect": {"eligible": True}},
     {"id": "E12", "tool": "get_report", "args": {"id": "H-2026-042"}, "expect": {"checks.balanced": True}},
     {"id": "E13", "tool": "list_alerts", "args": {}, "expect": {"0.relationId": "H-2026-007"}},
-    {"id": "E14", "tool": "list_alerts", "args": {}, "expect": {"2.title": "指定备忘录待复核"}},
+    {"id": "E14", "tool": "list_alerts", "args": {}, "expect": {"3.title": "指定备忘录待复核"}},
     {"id": "E15", "tool": "get_data_quality", "args": {}, "expect": {"summary.relations": 4}},
     {"id": "E16", "tool": "get_data_quality", "args": {}, "expect": {"summary.issues": 4}},
     {"id": "E17", "tool": "get_data_quality", "args": {}, "expect": {"market.ok": True}},

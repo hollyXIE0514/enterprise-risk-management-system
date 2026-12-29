@@ -1082,6 +1082,40 @@ def _relation_rows(conn: sqlite3.Connection, entity_ids: set[str] | None = None)
     return sorted(rows, key=lambda r: (rank.get(r["id"], 999), r["id"]))
 
 
+_ALERT_LEVEL = {"high": "red", "medium": "amber", "low": "blue"}
+
+
+def diagnosis_alerts(relations: list[dict]) -> list[dict]:
+    """从生效/预警关系当前诊断实时生成预警清单，避免静态 alert 表过期。"""
+    alerts: list[dict] = []
+    for relation in relations:
+        if relation.get("status") == "terminated":
+            continue
+        rid = relation["id"]
+        causes = (relation.get("diagnosis") or {}).get("causes") or []
+        for cause in causes:
+            alerts.append({
+                "id": f"D-{rid}-{cause.get('code', '')}",
+                "level": _ALERT_LEVEL.get(cause.get("severity"), "amber"),
+                "relationId": rid,
+                "title": cause.get("label", ""),
+                "desc": cause.get("detail", ""),
+                "meta": f"实时诊断 · 估值日 {relation.get('valuationDate') or '—'}",
+                "action": cause.get("action", ""),
+                "status": "open",
+            })
+        if relation.get("status") == "warning" and not any(a["relationId"] == rid for a in alerts):
+            alerts.append({
+                "id": f"D-{rid}-warning", "level": "red", "relationId": rid,
+                "title": "有效性结论：需再平衡", "desc": "关系处于预警状态，请复核有效性结论与套期比率。",
+                "meta": f"实时诊断 · 估值日 {relation.get('valuationDate') or '—'}",
+                "action": "评估再平衡或终止", "status": "open",
+            })
+    order = {"red": 0, "amber": 1, "blue": 2}
+    alerts.sort(key=lambda a: (order.get(a["level"], 9), a["relationId"], a["title"]))
+    return alerts
+
+
 def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
     scope = _scope_for(conn, user)
     relations = [relation_dict(conn, row) for row in _relation_rows(conn, scope)]
@@ -1118,25 +1152,7 @@ def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
             }
         )
 
-    alert_rows = conn.execute("SELECT * FROM alert ORDER BY id").fetchall()
-    if scope:
-        allowed = {r["id"] for r in conn.execute(
-            f"SELECT id FROM hedge_relation WHERE entity_id IN ({','.join('?' for _ in scope)})",
-            tuple(sorted(scope)),
-        ).fetchall()}
-        alert_rows = [a for a in alert_rows if a["relation_id"] in allowed]
-
-    alerts = [
-        {
-            "level": a["level"],
-            "relationId": a["relation_id"],
-            "title": a["title"],
-            "desc": a["description"],
-            "meta": a["meta"],
-            "action": a["action"],
-        }
-        for a in alert_rows
-    ]
+    alerts = diagnosis_alerts(relations)
 
     window = reporting_window(conn)
     period_relations = [r for r in relations

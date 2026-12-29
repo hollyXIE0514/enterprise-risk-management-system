@@ -56,6 +56,8 @@ def snapshot() -> dict:
 
 
 def business_counts(conn) -> dict:
+    from . import service
+
     def count(sql: str, params=()):
         row = conn.execute(sql, params).fetchone()
         return int(row[0]) if row else 0
@@ -66,7 +68,7 @@ def business_counts(conn) -> dict:
         "pendingRelations": count("SELECT COUNT(*) FROM hedge_relation WHERE status = 'pending'"),
         "journalEntries": count("SELECT COUNT(*) FROM journal_entry"),
         "draftEntries": count("SELECT COUNT(*) FROM journal_entry WHERE status = 'draft'"),
-        "alerts": count("SELECT COUNT(*) FROM alert WHERE status = 'open'"),
+        "alerts": len(service.bootstrap(conn)["alerts"]),
         "users": count("SELECT COUNT(*) FROM app_user WHERE active = 1"),
     }
 
