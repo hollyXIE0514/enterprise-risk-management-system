@@ -17,8 +17,9 @@ const sections=computed(()=>current.value?[
  {name:'交付与复核',items:['report','ledger','trace']},
  {name:'参考资料',items:['cases']}]:[
  {name:'工作空间',items:['start','new','cases','archive']},
+ {name:'RiskCase 分析台',items:['ranalyze','rlibrary','rproducts']},
  {name:'帮助与研究',items:['guide','research']}]);
-const labels:Record<string,string>={start:'工作台首页',new:'创建任务',guide:'使用指南',home:'任务总览',archive:'历史记录',research:'企业研究',risk:'风险识别',plans:'方案比较',report:'风险管理报告',ledger:'套期会计',trace:'来源追溯',derivative:'方案测算',reports:'全部报告与提交',accounting:'独立演示库',cases:'企业案例库',edit:'编辑报告',ai:'AI 研究稿',verify:'核查中心',review:'审核与版本',book:'本轮账簿'};
+const labels:Record<string,string>={start:'工作台首页',new:'创建任务',guide:'使用指南',home:'任务总览',archive:'历史记录',research:'企业研究',risk:'风险识别',plans:'方案比较',report:'风险管理报告',ledger:'套期会计',trace:'来源追溯',derivative:'方案测算',reports:'全部报告与提交',accounting:'独立演示库',cases:'企业案例库',edit:'编辑报告',ai:'AI 研究稿',verify:'核查中心',review:'审核与版本',book:'本轮账簿',rlibrary:'企业案例库（15 家）',rproducts:'产品中心',ranalyze:'风险分析台'};
 const icons:Record<string,string>={
 start:'M3 10 12 3 21 10v11H3z M9 21v-8h6v8',
 new:'M4 4h16v16H4z M8 12h8m-4-4v8',
@@ -31,11 +32,16 @@ ledger:'M5 3h14v18H5z M9 7h6M9 11h1m4 0h1m-6 4h1m4 0h1',
 trace:'M3 12a9 9 0 1 0 2-6L3 9m0-5v5h5 M12 7v5l4 2',
 derivative:'M2 12h5l3-8 4 16 3-8h5',reports:'M12 4H4v16h16v-8M10 14l1-4 8-8 3 3-8 8z',
 accounting:'M3 4h18v16H3z M3 10h18M10 10v10M15 15h2',
-cases:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15'};
+cases:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15',
+rlibrary:'M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15',
+rproducts:'M4 4h16v16H4z M8 8h8m-8 4h8m-8 4h5',
+ranalyze:'M4 20V10m5 10V4m5 16v-7m5 7V8'};
 const page=ref('start'),current=ref(''),archives=ref<Archive[]>([]);
 const detail=ref<Detail>(),error=ref(''),busy=ref(true),skipped=ref(0),newStamp=ref('');
 const access=ref<HTMLDialogElement>(),compact=ref(false);
 const host='http://127.0.0.1:';
+// RiskCase 模块走 localhost：与用户在 :3000 顶层的登录态（localStorage）同源共享
+const riskcaseHost='http://localhost:';
 type Surface={src:string;page:string;stamp:string};
 const frames=ref<Record<string,Surface>>({}),frame=ref('');
 const reportPages=['report','edit','review','verify','ai','reports'];
@@ -124,7 +130,11 @@ async function open(){
    return;
  }
  if(page.value==='archive'){await refresh();return}
- if(page.value==='cases'&&!current.value)return;
+ if(page.value==='cases'&&!current.value){
+  // v36：无任务态案例库与 RiskCase 模块同源呈现（卡片可进企业 Wiki）
+  const rcSrc=riskcaseHost+'3000/companies';
+  frames.value[rcSrc]??={src:rcSrc,page:'cases',stamp:''};frame.value=rcSrc;return;
+ }
  if(current.value.startsWith('V3-')){
    if(!/^V3-[0-9a-f-]+$/.test(current.value))throw Error('无效任务编号');
    detail.value=undefined;
@@ -149,6 +159,11 @@ async function open(){
  case 'research':src='/research'+(target?'?task='+encodeURIComponent(target):'');break;
 
  case 'reports':src=host+'8791/';break;
+
+ // RiskCase 分析台（v36）：完整分析流 / 15 家案例库 / 产品中心——内嵌模块原生页面，仅增量不改下游
+ case 'ranalyze':src=riskcaseHost+'3000/analyze';break;
+ case 'rlibrary':src=riskcaseHost+'3000/companies';break;
+ case 'rproducts':src=riskcaseHost+'3000/products';break;
  case 'accounting':src=host+'8792/';break;
  case 'ai':case 'edit':case 'verify':case 'review':
   src=host+'8791/desk/'+current.value+(page.value==='review'?'':'?mode='+page.value);break;

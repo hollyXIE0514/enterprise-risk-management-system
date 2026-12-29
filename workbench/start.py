@@ -180,14 +180,29 @@ def launch(open_browser=False):
         module("ledger","workbench.ledger","default","8792",cwd=HOME/"accounting",**model_env)
         module("derivative","derivative.frontend.serve","--port","8793","--workbench",WORKBENCH_MODEL_KEY=model_config.key,DEEPSEEK_MODEL=model_config.model)
         module("web","uvicorn","workbench.web:app","--host","127.0.0.1","--port","8790",**model_env)
+
+        # RiskCase 模块服务（v36 增量，best-effort）：侧边栏「RiskCase 分析台」依赖；
+        # 启动失败不阻塞工作台主链路（optional 集合放行，页面内给降级提示）。
+        rc = ROOT/'riskcase/riskcase-app'
+        npm = shutil.which('npm')
+        if (rc/'package.json').is_file() and not listening(8000):
+            module('riskcase-api','uvicorn','src.lib.api:app','--host','127.0.0.1','--port','8000',cwd=rc)
+        if (rc/'package.json').is_file() and npm and not listening(3000):
+            if (rc/'.next'/'BUILD_ID').is_file():
+                start('riskcase-web',[npm,'run','start','--','--port','3000','--hostname','127.0.0.1'],cwd=rc)
+            else:
+                start('riskcase-web',[npm,'run','dev','--','--port','3000','--hostname','127.0.0.1'],cwd=rc)
         for name,port in [("web",8790),("report",8791),("ledger",8792),("derivative",8793)]:
             wait_for(lambda:listening(port),name)
         wait_for(ready, "工作台服务")
         show_workbench(open_browser)
         print("报告 reviewer / auditor，账簿副本 accountant / reviewer / auditor，密码见",secret)
         print("独立会计演示沿用原演示账号。按 Ctrl+C 结束。")
+        optional={'riskcase-api','riskcase-web'}  # RiskCase 模块服务：退出不阻断主工作台
         while True:
             for name,proc in processes.items():
+                if name in optional and proc.poll() is not None:
+                    continue
                 if proc.poll() is not None:
                     raise RuntimeError(f"{name} 已退出，见 {HOME}/logs/{name}.log")
             time.sleep(1)
