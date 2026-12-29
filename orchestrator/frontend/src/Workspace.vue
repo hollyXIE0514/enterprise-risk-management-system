@@ -15,6 +15,7 @@ const sections=computed(()=>current.value?[
  {name:'工作空间',items:['start','archive']},
  {name:'当前任务',items:['home','risk','derivative','plans']},
  {name:'交付与复核',items:['report','ledger','trace']},
+ {name:'RiskCase 分析台',items:['ranalyze','rproducts','rmanage','rsettings']},
  {name:'参考资料',items:['cases']}]:[
  {name:'工作空间',items:['start','new','cases','archive']},
  {name:'RiskCase 分析台',items:['ranalyze','rproducts','rmanage','rsettings']},
