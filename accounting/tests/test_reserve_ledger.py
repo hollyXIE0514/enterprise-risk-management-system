@@ -95,6 +95,40 @@ class ReserveLedgerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             service.reclassify_reserve(self.conn, "H-2026-031", 40000, "pl", self.user)
 
+    def test_reclassify_negative_debit_reserve(self):
+        self.conn.execute(
+            "UPDATE valuation SET instrument_fv = -50000, hedged_pv = 30000 "
+            "WHERE relation_id = 'H-2026-031' AND is_primary = 1"
+        )
+        self.conn.commit()
+        service.generate_entries(self.conn, "H-2026-031", self.user)
+        self.assertEqual(service.get_relation(self.conn, "H-2026-031")["valuation"]["reserve"], -30000.0)
+
+        result = service.reclassify_reserve(self.conn, "H-2026-031", 10000, "pl", self.user)
+        self.assertEqual(result["valuation"]["reserve"], -20000.0)
+        self.assertEqual(result["reserveRoll"]["reclassified"], -10000.0)
+        self.assertEqual(result["reserveRoll"]["closing"], -20000.0)
+        entry = self.conn.execute(
+            "SELECT * FROM journal_entry WHERE relation_id = ? AND entry_type = 'reclass'",
+            ("H-2026-031",),
+        ).fetchone()
+        self.assertIsNotNone(entry)
+        lines = self.conn.execute("SELECT * FROM journal_line WHERE entry_id = ?", (entry["id"],)).fetchall()
+        self.assertAlmostEqual(sum(float(x["debit"]) for x in lines), sum(float(x["credit"]) for x in lines))
+        oci = [x for x in lines if "其他综合收益" in x["account_name"]]
+        self.assertEqual(len(oci), 1)
+        self.assertGreater(float(oci[0]["credit"]), 0)
+
+    def test_reclassify_negative_reserve_over_absolute_balance_rejected(self):
+        self.conn.execute(
+            "UPDATE valuation SET instrument_fv = -50000, hedged_pv = 30000 "
+            "WHERE relation_id = 'H-2026-031' AND is_primary = 1"
+        )
+        self.conn.commit()
+        service.generate_entries(self.conn, "H-2026-031", self.user)
+        with self.assertRaises(ValueError):
+            service.reclassify_reserve(self.conn, "H-2026-031", 30001, "pl", self.user)
+
     def test_fair_value_has_no_ledger(self):
         service.generate_entries(self.conn, "H-2026-042", self.user)
         self.assertIsNone(self._ledger("H-2026-042"))

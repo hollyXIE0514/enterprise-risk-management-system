@@ -12,16 +12,17 @@ import sqlite3
 
 
 LABELS = [
-    ("D-01", "套期策略与风险管理目标", "CAS 37 第七十六条", "text"),
-    ("D-02", "套期工具名义金额（外汇）", "CAS 37 第七十七条", "money"),
-    ("D-03", "套期工具名义金额（利率）", "CAS 37 第七十七条", "money"),
-    ("D-04", "套期工具名义金额（商品）", "CAS 37 第七十七条", "money"),
-    ("D-05", "套期工具期末公允价值", "CAS 37 第七十八条", "money"),
-    ("D-06", "现金流量套期储备期末余额", "CAS 37 第七十九条", "money"),
-    ("D-07", "本期计入损益的套期无效部分（净额）", "CAS 24 第二十四条", "money"),
-    ("D-08", "本期从储备转入损益的金额", "CAS 24 第二十五条", "money"),
-    ("D-09", "套期工具信用风险", "CAS 37 第八十条", "text"),
+    ("D-01", "套期策略与风险管理目标", "CAS 37 第五十七条第（一）项、第五十八条", "text"),
+    ("D-02", "套期工具名义金额（外汇）", "CAS 37 第六十六条第（四）项", "money"),
+    ("D-03", "套期工具名义金额（利率）", "CAS 37 第六十六条第（四）项", "money"),
+    ("D-04", "套期工具名义金额（商品）", "CAS 37 第六十六条第（四）项", "money"),
+    ("D-05", "套期工具期末公允价值", "CAS 37 第六十六条第（一）项", "money"),
+    ("D-06", "现金流量套期储备期末余额", "CAS 37 第六十五条第（二）项", "money"),
+    ("D-07", "本期计入损益的套期无效部分（净额）", "CAS 37 第六十七条第（一）项、第六十八条第（二）项", "money"),
+    ("D-08", "本期从储备转入损益的金额", "CAS 37 第六十八条第（四）项", "money"),
+    ("D-09", "套期工具信用风险", "CAS 37 第七十六、七十七条、第八十八条", "text"),
 ]
+STANDARDS = {code: standard for code, _label, standard, _kind in LABELS}
 
 
 def _period(conn: sqlite3.Connection) -> str:
@@ -84,6 +85,12 @@ def _source(ids: list[str], empty: str) -> str:
     return "、".join(ids) if ids else empty
 
 
+def refresh_citations(conn: sqlite3.Connection) -> None:
+    """把旧版披露项目中的错误条款引用更新为校正后的 CAS 37 引用。"""
+    for code, standard in STANDARDS.items():
+        conn.execute("UPDATE disclosure_item SET standard = ? WHERE code = ? AND standard <> ?", (standard, code, standard))
+
+
 def seed_disclosure_template(conn: sqlite3.Connection, period: str | None = None) -> int:
     """给一个尚无披露项目的期间插入 9 条模板，返回插入条数。
 
@@ -94,6 +101,7 @@ def seed_disclosure_template(conn: sqlite3.Connection, period: str | None = None
         return 0
     if not conn.execute("SELECT COUNT(*) FROM hedge_relation").fetchone()[0]:
         return 0
+    refresh_citations(conn)
     before = conn.execute(
         "SELECT COUNT(*) FROM disclosure_item WHERE period = ?", (period,)
     ).fetchone()[0]

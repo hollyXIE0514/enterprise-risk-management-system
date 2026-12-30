@@ -23,6 +23,11 @@ def record(conn: sqlite3.Connection, bundle_type: str, payload: dict,
             payload_json, payload_hash, status, error)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(bundle_id) DO UPDATE SET
+             task_id = excluded.task_id,
+             generation_id = excluded.generation_id,
+             producer_node = excluded.producer_node,
+             payload_json = excluded.payload_json,
+             payload_hash = excluded.payload_hash,
              status = excluded.status,
              error = excluded.error,
              imported_at = CURRENT_TIMESTAMP""",

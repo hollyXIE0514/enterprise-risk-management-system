@@ -48,7 +48,7 @@ class MetricsTests(unittest.TestCase):
         counts = metrics.business_counts(self.conn)
         self.assertEqual(counts["relations"], 5)
         self.assertEqual(counts["activeRelations"], 4)
-        self.assertEqual(counts["alerts"], 4)
+        self.assertEqual(counts["alerts"], 5)
         self.assertEqual(counts["users"], 4)
 
 

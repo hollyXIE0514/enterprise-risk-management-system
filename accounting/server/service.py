@@ -39,7 +39,7 @@ from engine.pricing import MarketData, revalue as price_revalue
 from engine.hedge_cost import fx_spot_component, option_time_value
 from engine.scenarios import SCENARIOS as SCENARIO_DEFS, scenario as scenario_def, shock_market
 
-from . import effectiveness_methods, instrument_terms, market_feed, ratio_policy
+from . import effectiveness_methods, instrument_terms, market_feed, ratio_policy, valuation_models
 from .accounts import load_accounts
 
 from . import db
@@ -352,7 +352,7 @@ def reserve_csv(conn: sqlite3.Connection, relation_id: str) -> str:
 
 def _tests(conn: sqlite3.Connection, relation_id: str) -> list[dict]:
     rows = conn.execute(
-        "SELECT * FROM effectiveness_test WHERE relation_id = ? ORDER BY test_date DESC, id DESC",
+        "SELECT * FROM effectiveness_test WHERE relation_id = ? ORDER BY test_date DESC, rowid DESC",
         (relation_id,),
     ).fetchall()
     return [
@@ -394,6 +394,11 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
     rel = _load_relation(row)
     val = _load_valuation(conn, row["id"])
     display = json.loads(row["display_json"] or "{}")
+    valuation_model_row = conn.execute(
+        "SELECT model FROM valuation WHERE relation_id = ? AND is_primary = 1 ORDER BY as_of DESC LIMIT 1",
+        (row["id"],),
+    ).fetchone()
+    valuation_model = (valuation_model_row["model"] if valuation_model_row else "") or ""
 
     m = measure(rel, val)
     eff = assess_effectiveness(rel, val)
@@ -489,6 +494,8 @@ def relation_dict(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
             "r2": method_metrics.get("r2"),
             "slope": method_metrics.get("slope"),
             "sampleSize": method_metrics.get("sampleSize"),
+            "model": valuation_model,
+            "modelLabel": valuation_models.label(valuation_model),
             "reserve": reserve_value,
         },
         "tests": _tests(conn, row["id"]),
@@ -997,10 +1004,15 @@ def reclassify_reserve(conn: sqlite3.Connection, relation_id: str, amount, targe
     amt = money(amount)
     if amt <= 0:
         raise ValueError("结转金额必须大于零")
-    if amt > closing:
-        raise ValueError(f"结转金额不能超过储备余额 {closing}")
+    if closing == 0:
+        raise ValueError("没有可结转的储备余额")
+    if amt > abs(closing):
+        raise ValueError(f"结转金额不能超过储备余额绝对值 {abs(closing)}")
+    # 结转金额由前端输入正数；借贷方向跟着储备余额的符号走。
+    # 贷方余额为正：借 OCI、贷损益/存货；借方余额为负：借损益/存货、贷 OCI。
+    signed = amt if closing > 0 else -amt
 
-    entry = journal_reclassify(amt, target, val.as_of, accounts=load_accounts())
+    entry = journal_reclassify(signed, target, val.as_of, accounts=load_accounts())
     if entry is None:
         raise ValueError("没有可结转的金额")
 
@@ -1026,9 +1038,10 @@ def reclassify_reserve(conn: sqlite3.Connection, relation_id: str, amount, targe
 
     sync_reserve_ledger(
         conn, relation_id, period, _yuan(ledger["additions_cents"]),
-        _yuan(ledger["reclassified_cents"]) + amt,
+        _yuan(ledger["reclassified_cents"]) + signed,
     )
-    add_audit(conn, user["name"], "结转储备", relation_id, f"结转 {amt}，目标 {target}")
+    add_audit(conn, user["name"], "结转储备", relation_id,
+              f"结转 {abs(signed):,.2f}（{'贷方' if signed > 0 else '借方'}余额），目标 {target}")
     conn.commit()
     return get_relation(conn, relation_id)
 
@@ -1075,6 +1088,40 @@ def _relation_rows(conn: sqlite3.Connection, entity_ids: set[str] | None = None)
     return sorted(rows, key=lambda r: (rank.get(r["id"], 999), r["id"]))
 
 
+_ALERT_LEVEL = {"high": "red", "medium": "amber", "low": "blue"}
+
+
+def diagnosis_alerts(relations: list[dict]) -> list[dict]:
+    """从生效/预警关系当前诊断实时生成预警清单，避免静态 alert 表过期。"""
+    alerts: list[dict] = []
+    for relation in relations:
+        if relation.get("status") == "terminated":
+            continue
+        rid = relation["id"]
+        causes = (relation.get("diagnosis") or {}).get("causes") or []
+        for cause in causes:
+            alerts.append({
+                "id": f"D-{rid}-{cause.get('code', '')}",
+                "level": _ALERT_LEVEL.get(cause.get("severity"), "amber"),
+                "relationId": rid,
+                "title": cause.get("label", ""),
+                "desc": cause.get("detail", ""),
+                "meta": f"实时诊断 · 估值日 {relation.get('valuationDate') or '—'}",
+                "action": cause.get("action", ""),
+                "status": "open",
+            })
+        if relation.get("status") == "warning" and not any(a["relationId"] == rid for a in alerts):
+            alerts.append({
+                "id": f"D-{rid}-warning", "level": "red", "relationId": rid,
+                "title": "有效性结论：需再平衡", "desc": "关系处于预警状态，请复核有效性结论与套期比率。",
+                "meta": f"实时诊断 · 估值日 {relation.get('valuationDate') or '—'}",
+                "action": "评估再平衡或终止", "status": "open",
+            })
+    order = {"red": 0, "amber": 1, "blue": 2}
+    alerts.sort(key=lambda a: (order.get(a["level"], 9), a["relationId"], a["title"]))
+    return alerts
+
+
 def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
     scope = _scope_for(conn, user)
     relations = [relation_dict(conn, row) for row in _relation_rows(conn, scope)]
@@ -1095,7 +1142,7 @@ def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
                 "ref": row["ref"],
                 "risk": RISK_LABEL.get(row["risk"], row["risk"]),
                 "pair": display.get("pair", row["currency"]),
-                "amountLabel": display.get("amountLabel", ""),
+                "amountLabel": str(display.get("amountLabel", "")).replace("tonne", "吨"),
                 "amount": float(row["notional"]),
                 "currency": row["currency"],
                 "date": row["maturity"],
@@ -1111,25 +1158,7 @@ def bootstrap(conn: sqlite3.Connection, user: dict | None = None) -> dict:
             }
         )
 
-    alert_rows = conn.execute("SELECT * FROM alert ORDER BY id").fetchall()
-    if scope:
-        allowed = {r["id"] for r in conn.execute(
-            f"SELECT id FROM hedge_relation WHERE entity_id IN ({','.join('?' for _ in scope)})",
-            tuple(sorted(scope)),
-        ).fetchall()}
-        alert_rows = [a for a in alert_rows if a["relation_id"] in allowed]
-
-    alerts = [
-        {
-            "level": a["level"],
-            "relationId": a["relation_id"],
-            "title": a["title"],
-            "desc": a["description"],
-            "meta": a["meta"],
-            "action": a["action"],
-        }
-        for a in alert_rows
-    ]
+    alerts = diagnosis_alerts(relations)
 
     window = reporting_window(conn)
     period_relations = [r for r in relations
@@ -1236,6 +1265,7 @@ def _disclosure(conn: sqlite3.Connection, relations: list[dict], period: str | N
         "D-03": "、".join(risk_ids["interest_rate"]) if risk_ids["interest_rate"] else "本期无利率套期关系",
         "D-04": "、".join(risk_ids["commodity"]) if risk_ids["commodity"] else "本期无商品套期关系",
     }
+    from .disclosure_template import STANDARDS
     items = []
     for row in conn.execute("SELECT * FROM disclosure_item WHERE period = ? ORDER BY code", (period,)).fetchall():
         code = row["code"]
@@ -1261,7 +1291,7 @@ def _disclosure(conn: sqlite3.Connection, relations: list[dict], period: str | N
         items.append({
             "code": code,
             "item": row["label"],
-            "standard": row["standard"],
+            "standard": STANDARDS.get(code, row["standard"]),
             "type": value_type,
             "value": value,
             "source": source,
