@@ -1004,10 +1004,15 @@ def reclassify_reserve(conn: sqlite3.Connection, relation_id: str, amount, targe
     amt = money(amount)
     if amt <= 0:
         raise ValueError("结转金额必须大于零")
-    if amt > closing:
-        raise ValueError(f"结转金额不能超过储备余额 {closing}")
+    if closing == 0:
+        raise ValueError("没有可结转的储备余额")
+    if amt > abs(closing):
+        raise ValueError(f"结转金额不能超过储备余额绝对值 {abs(closing)}")
+    # 结转金额由前端输入正数；借贷方向跟着储备余额的符号走。
+    # 贷方余额为正：借 OCI、贷损益/存货；借方余额为负：借损益/存货、贷 OCI。
+    signed = amt if closing > 0 else -amt
 
-    entry = journal_reclassify(amt, target, val.as_of, accounts=load_accounts())
+    entry = journal_reclassify(signed, target, val.as_of, accounts=load_accounts())
     if entry is None:
         raise ValueError("没有可结转的金额")
 
@@ -1033,9 +1038,10 @@ def reclassify_reserve(conn: sqlite3.Connection, relation_id: str, amount, targe
 
     sync_reserve_ledger(
         conn, relation_id, period, _yuan(ledger["additions_cents"]),
-        _yuan(ledger["reclassified_cents"]) + amt,
+        _yuan(ledger["reclassified_cents"]) + signed,
     )
-    add_audit(conn, user["name"], "结转储备", relation_id, f"结转 {amt}，目标 {target}")
+    add_audit(conn, user["name"], "结转储备", relation_id,
+              f"结转 {abs(signed):,.2f}（{'贷方' if signed > 0 else '借方'}余额），目标 {target}")
     conn.commit()
     return get_relation(conn, relation_id)
 

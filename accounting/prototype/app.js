@@ -432,7 +432,7 @@
   function openReclassify(r) {
     const closing = r.reserveRoll ? r.reserveRoll.closing : 0;
     openFormModal("结转储备", `${r.id} · 当前储备 ¥${fmt0(closing)}`, `
-      <label class="modal-field">结转金额<input id="rc-amount" type="number" step="0.01" value="${closing}"></label>
+      <label class="modal-field">结转金额（输入正数，借贷方向由余额方向决定）<input id="rc-amount" type="number" step="0.01" value="${Math.abs(closing)}"></label>
       <label class="modal-field">结转目标<select id="rc-target">
         <option value="pl">转损益</option>
         <option value="inventory">转存货成本</option>
@@ -1233,7 +1233,7 @@
       r.reserveRoll
         ? `<div class="card mt-16">
              <div class="card-head"><h2>储备滚动</h2><span class="sub">${r.reserveRoll.period} · 期初 + 本期 − 结转 = 期末</span>
-               ${canWrite() && r.reserveRoll.closing > 0 ? `<button class="btn btn-ghost btn-sm" data-action="reclassify-reserve" data-id="${r.id}">结转储备</button>` : ""}
+               ${canWrite() && Math.abs(r.reserveRoll.closing) > 0 ? `<button class="btn btn-ghost btn-sm" data-action="reclassify-reserve" data-id="${r.id}">结转储备</button>` : ""}
              </div>
              <div class="card-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
                <div class="stat-mini"><div class="k">期初余额</div><div class="v">${fmt0(r.reserveRoll.opening)}</div><div class="n">上期结转</div></div>

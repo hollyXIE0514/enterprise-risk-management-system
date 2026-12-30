@@ -41,4 +41,4 @@
 另修复：`_tests()` 以 `test_date DESC, id DESC` 排序，在午夜后新测试 ID 以 `00` 开头时可能排在种子测试之后。
 现改为 `test_date DESC, rowid DESC`，保证最新插入的测试为 `tests[0]`。
 
-HAA 全量测试 446 条通过、1 条跳过。
+HAA 全量测试 448 条通过、1 条跳过。
